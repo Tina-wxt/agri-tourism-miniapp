@@ -1,0 +1,481 @@
+// pages/user/user.js
+import { userApi, orderApi } from '../../utils/api'
+
+const app = getApp()
+
+Page({
+  data: {
+    showAIFloat: false, // AI悬浮按钮
+    cartCount: 0, // 购物车数量
+    userInfo: null,
+    hasUserInfo: false,
+    points: 1000, // 默认积分
+    orderCounts: {
+      pending: 0,
+      paid: 0,
+      shipped: 0,
+      completed: 0
+    },
+    menuList: [
+      {
+        title: '快捷服务',
+        items: [
+          { icon: 'scan', name: '扫一扫', action: 'scan' },
+          { icon: 'location-o', name: '打卡进度', url: '/pages/checkin-progress/checkin-progress' },
+          { icon: 'fire-o', name: '虚拟种植', url: '/pages/planting-game/planting-game' },
+          { icon: 'qr', name: '二维码生成', url: '/pages/qrcode-generator/qrcode-generator' },
+          { icon: 'passed', name: '门票验证', url: '/pages/ticket-verify/ticket-verify', staffOnly: true }
+        ]
+      },
+      {
+        title: '我的服务',
+        items: [
+          { icon: 'shopping-cart-o', name: '我的购物车', url: '/pages/cart/cart', showBadge: true },
+          { icon: 'calendar-o', name: '我的预约', url: '/pages/my-activities/my-activities' },
+          { icon: 'coupon-o', name: '我的优惠券', url: '/pages/coupon/coupon', showCouponBadge: true },
+          { icon: 'location-o', name: '收货地址', url: '/pages/address-list/address-list' },
+          { icon: 'gold-coin-o', name: '积分明细', url: '/pages/points-history/points-history' },
+          { icon: 'star-o', name: '我的收藏', url: '/pages/favorites/favorites' },
+          { icon: 'service-o', name: '售后服务', url: '/pages/aftersale/aftersale' },
+          { icon: 'question-o', name: '帮助中心', url: '/pages/help/help' },
+          { icon: 'setting-o', name: '设置', url: '/pages/setting/setting' }
+        ]
+      },
+      {
+        title: '本地便民服务',
+        items: [
+          { icon: 'guide-o', name: '交通指南', url: '/pages/traffic/traffic' },
+          { icon: 'friends-o', name: '天气预报', url: '/pages/weather/weather' },
+          { icon: 'phone-o', name: '景区电话', phone: '0663-2831234' }
+        ]
+      }
+    ],
+    couponCount: 2 // 优惠券数量
+  },
+
+  onLoad() {
+    this.getUserInfo()
+    this.loadOrderCounts()
+  },
+  
+  onShow() {
+    this.getUserInfo()
+    this.loadOrderCounts()
+    this.updateCartCount() // 更新购物车数量
+    // 设置自定义tabBar选中状态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({
+        selected: 3
+      })
+    }
+    // 显示AI悬浮按钮
+    const app = getApp()
+    this.setData({
+      showAIFloat: app.globalData.showAIFloat
+    })
+  },
+
+  // 获取用户信息
+  getUserInfo() {
+    wx.showLoading({ title: '加载中...' })
+    
+    // 先从云数据库获取
+    const db = wx.cloud.database()
+    db.collection('users')
+      .where({ _openid: wx.cloud.getOpenId || '{auto}' })
+      .get()
+      .then(res => {
+        wx.hideLoading()
+        
+        if (res.data && res.data.length > 0) {
+          const userInfo = res.data[0]
+          
+          // 保存到本地和全局
+          wx.setStorageSync('userInfo', userInfo)
+          const app = getApp()
+          app.globalData.userInfo = userInfo
+          
+          this.setData({
+            userInfo: userInfo,
+            points: userInfo.points || 0,
+            isLogin: true,
+            hasUserInfo: true
+          })
+        } else {
+          // 用户不存在，创建新用户
+          this.createNewUser()
+        }
+      })
+      .catch(err => {
+        wx.hideLoading()
+        console.error('获取用户信息失败:', err)
+        
+        // 降级：使用本地存储
+        const localUserInfo = wx.getStorageSync('userInfo')
+        if (localUserInfo && localUserInfo.nickName) {
+          this.setData({
+            userInfo: localUserInfo,
+            points: localUserInfo.points || 0,
+            isLogin: true,
+            hasUserInfo: true
+          })
+        } else {
+          this.setData({
+            isLogin: false,
+            hasUserInfo: false
+          })
+        }
+      })
+  },
+
+  // 创建新用户
+  createNewUser() {
+    const db = wx.cloud.database()
+    const newUser = {
+      nickName: '微信用户',
+      avatarUrl: '/images/default-avatar.png',
+      points: 0,
+      level: 1,
+      createTime: new Date(),
+      updateTime: new Date()
+    }
+    
+    db.collection('users').add({
+      data: newUser
+    }).then(res => {
+      newUser._id = res._id
+      wx.setStorageSync('userInfo', newUser)
+      
+      this.setData({
+        userInfo: newUser,
+        points: 0,
+        isLogin: true,
+        hasUserInfo: true
+      })
+    }).catch(err => {
+      console.error('创建用户失败:', err)
+    })
+  },
+
+  // 选择头像
+  onChooseAvatar(e) {
+    const { avatarUrl } = e.detail
+    
+    wx.showLoading({ title: '上传中...' })
+    
+    // 上传到云存储
+    const cloudPath = `avatars/${Date.now()}-${Math.random().toString(36).substr(2, 9)}.jpg`
+    
+    wx.cloud.uploadFile({
+      cloudPath: cloudPath,
+      filePath: avatarUrl
+    }).then(res => {
+      // 更新用户头像
+      this.updateUserAvatar(res.fileID)
+    }).catch(err => {
+      wx.hideLoading()
+      console.error('上传头像失败:', err)
+      wx.showToast({
+        title: '上传失败',
+        icon: 'none'
+      })
+    })
+  },
+
+  // 更新用户头像
+  updateUserAvatar(avatarUrl) {
+    const db = wx.cloud.database()
+    const userInfo = this.data.userInfo
+    
+    db.collection('users')
+      .where({ _openid: wx.cloud.getOpenId || '{auto}' })
+      .update({
+        data: {
+          avatarUrl: avatarUrl,
+          updateTime: new Date()
+        }
+      })
+      .then(res => {
+        wx.hideLoading()
+        
+        userInfo.avatarUrl = avatarUrl
+        wx.setStorageSync('userInfo', userInfo)
+        
+        this.setData({ userInfo })
+        
+        wx.showToast({
+          title: '头像更新成功',
+          icon: 'success'
+        })
+      })
+      .catch(err => {
+        wx.hideLoading()
+        console.error('更新头像失败:', err)
+      })
+  },
+
+  // 昵称修改
+  onNicknameChange(e) {
+    const nickName = e.detail.value
+    
+    if (!nickName || nickName === this.data.userInfo.nickName) {
+      return
+    }
+    
+    wx.showLoading({ title: '保存中...' })
+    
+    const db = wx.cloud.database()
+    db.collection('users')
+      .where({ _openid: wx.cloud.getOpenId || '{auto}' })
+      .update({
+        data: {
+          nickName: nickName,
+          updateTime: new Date()
+        }
+      })
+      .then(res => {
+        wx.hideLoading()
+        
+        const userInfo = this.data.userInfo
+        userInfo.nickName = nickName
+        wx.setStorageSync('userInfo', userInfo)
+        
+        this.setData({ userInfo })
+        
+        wx.showToast({
+          title: '昵称更新成功',
+          icon: 'success'
+        })
+      })
+      .catch(err => {
+        wx.hideLoading()
+        console.error('更新昵称失败:', err)
+      })
+  },
+
+  // 快速登录
+  quickLogin() {
+    // 调用云函数初始化用户
+    wx.showLoading({ title: '登录中...' })
+    
+    wx.cloud.callFunction({
+      name: 'initUser',
+      data: {}
+    }).then(res => {
+      wx.hideLoading()
+      
+      if (res.result && res.result.success) {
+        this.getUserInfo()
+        
+        wx.showToast({
+          title: '登录成功',
+          icon: 'success'
+        })
+      }
+    }).catch(err => {
+      wx.hideLoading()
+      console.error('登录失败:', err)
+      
+      // 降级处理
+      this.createNewUser()
+    })
+  },
+
+  // 加载订单统计
+  loadOrderCounts() {
+    const db = wx.cloud.database()
+    const _ = db.command
+    
+    // 统计各状态订单数量
+    db.collection('orders')
+      .where({
+        status: _.in(['pending', 'paid', 'shipped', 'completed'])
+      })
+      .get()
+      .then(res => {
+        const orders = res.data
+        const counts = {
+          pending: 0,
+          paid: 0,
+          shipped: 0,
+          completed: 0
+        }
+        
+        orders.forEach(order => {
+          if (counts.hasOwnProperty(order.status)) {
+            counts[order.status]++
+          }
+        })
+        
+        this.setData({ orderCounts: counts })
+      })
+      .catch(err => {
+        console.error('加载订单统计失败:', err)
+      })
+  },
+
+  // 登录（旧方法，保留兼容）
+  login() {
+    this.quickLogin()
+  },
+
+  // 更新购物车数量
+  updateCartCount() {
+    const cart = wx.getStorageSync('cart') || []
+    const counts = {
+      pending: 0,
+      paid: 0,
+      shipped: 0,
+      completed: 0
+    }
+    
+    orders.forEach(order => {
+      if (counts[order.status] !== undefined) {
+        counts[order.status]++
+      }
+    })
+
+    this.setData({
+      orderCounts: counts
+    })
+  },
+
+  // 跳转订单列表
+  goToOrders(e) {
+    const tab = e.currentTarget.dataset.tab || 0
+    wx.navigateTo({
+      url: `/pages/order-list/order-list?tab=${tab}`
+    })
+  },
+
+  // 更新购物车数量
+  updateCartCount() {
+    const cart = wx.getStorageSync('cart') || []
+    const count = cart.reduce((total, item) => total + item.quantity, 0)
+    this.setData({
+      cartCount: count
+    })
+  },
+
+  // 菜单项点击
+  onMenuItemClick(e) {
+    const item = e.currentTarget.dataset.item
+    
+    // 处理扫码action
+    if (item.action === 'scan') {
+      this.openScan()
+      return
+    }
+    
+    if (item.phone) {
+      // 拨打电话
+      wx.makePhoneCall({
+        phoneNumber: item.phone,
+        fail: () => {
+          wx.showToast({
+            title: '拨号失败',
+            icon: 'none'
+          })
+        }
+      })
+    } else if (item.url) {
+      // 判断是否需要登录
+      const needLoginPages = [
+        '/pages/cart/cart',
+        '/pages/my-activities/my-activities',
+        '/pages/coupon/coupon', 
+        '/pages/address-list/address-list',
+        '/pages/points-exchange/points-exchange',
+        '/pages/points-history/points-history',
+        '/pages/favorites/favorites',
+        '/pages/aftersale/aftersale'
+      ]
+      
+      if (needLoginPages.includes(item.url) && !this.data.isLogin) {
+        wx.showModal({
+          title: '提示',
+          content: '该功能需要登录后使用',
+          confirmText: '去登录',
+          success: (res) => {
+            if (res.confirm) {
+              this.login()
+            }
+          }
+        })
+        return
+      }
+      
+      // 跳转页面
+      wx.navigateTo({
+        url: item.url,
+        fail: () => {
+          wx.showToast({
+            title: '功能开发中',
+            icon: 'none'
+          })
+        }
+      })
+    } else {
+      wx.showToast({
+        title: '功能开发中',
+        icon: 'none'
+      })
+    }
+  },
+
+  // 扫码功能
+  openScan() {
+    wx.scanCode({
+      success: (res) => {
+        console.log('扫码结果:', res.result)
+        this.handleScanResult(res.result)
+      },
+      fail: (err) => {
+        console.error('扫码失败:', err)
+        wx.showToast({
+          title: '扫码失败',
+          icon: 'none'
+        })
+      }
+    })
+  },
+
+  // 处理扫码结果
+  handleScanResult(code) {
+    console.log('处理二维码:', code)
+    
+    // 解析二维码类型
+    if (code.startsWith('SPOT_')) {
+      // 景点二维码
+      const spotId = code.split('_')[1]
+      wx.navigateTo({ 
+        url: `/pages/spot-detail/spot-detail?id=${spotId}` 
+      })
+    } else if (code.startsWith('CHECKIN_')) {
+      // 打卡二维码 - 跳转到打卡进度页面并触发打卡
+      wx.navigateTo({ 
+        url: `/pages/checkin-progress/checkin-progress?qrcode=${code}` 
+      })
+    } else if (code.startsWith('ACTIVITY_')) {
+      // 活动签到
+      const activityId = code.split('_')[1]
+      wx.navigateTo({ 
+        url: `/pages/activity-detail/activity-detail?id=${activityId}&signin=true` 
+      })
+    } else if (code.startsWith('PRODUCT_')) {
+      // 农产品溯源
+      const productCode = code.split('_')[1]
+      wx.navigateTo({ 
+        url: `/pages/traceability/traceability?code=${productCode}` 
+      })
+    } else {
+      // 未识别的二维码
+      wx.showModal({
+        title: '提示',
+        content: '无法识别的二维码类型',
+        showCancel: false
+      })
+    }
+  }
+})
+

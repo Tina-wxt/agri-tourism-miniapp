@@ -1,0 +1,427 @@
+// pages/ai-assistant/ai-assistant.js
+Page({
+  data: {
+    messages: [],
+    inputValue: '',
+    scrollIntoView: '',
+    loading: false,
+    conversationId: null,  // 用于保持对话上下文
+    currentChatId: null,   // 当前对话ID
+    chatTitle: '',         // 当前对话标题
+    showHistoryMenu: false, // 是否显示历史记录菜单
+    chatHistory: []        // 历史记录列表
+  },
+
+  onLoad(options) {
+    // 创建新对话
+    this.startNewChat()
+    // 加载历史记录列表
+    this.loadHistoryList()
+  },
+
+  onShow() {
+    // 每次显示时刷新历史记录列表
+    this.loadHistoryList()
+    // AI助手页面隐藏悬浮按钮
+    const app = getApp()
+    app.globalData.showAIFloat = false
+  },
+
+  onHide() {
+    // 离开AI助手页面显示悬浮按钮
+    const app = getApp()
+    app.globalData.showAIFloat = true
+  },
+
+  onUnload() {
+    // 卸载时也显示悬浮按钮
+    const app = getApp()
+    app.globalData.showAIFloat = true
+  },
+
+  // 开始新对话
+  startNewChat() {
+    const chatId = Date.now().toString()
+    this.setData({
+      currentChatId: chatId,
+      chatTitle: this.generateChatTitle()
+    })
+    
+    // 添加欢迎消息
+    this.addMessage({
+      type: 'ai',
+      content: '您好！我是南溪百事通🏮\n\n我能够精准回答关于广东省南溪镇的各类问题：\n🏞 景点推荐与历史故事\n🍎 特色农产品介绍\n🎭 非遗活动信息\n🧭 文旅导航指引\n\n有什么想了解的吗？'
+    })
+  },
+
+  // 生成对话标题
+  generateChatTitle() {
+    const date = new Date()
+    const month = date.getMonth() + 1
+    const day = date.getDate()
+    const hours = date.getHours()
+    const minutes = date.getMinutes()
+    return `${month}月${day}日 ${hours}:${minutes < 10 ? '0' + minutes : minutes} 的对话`
+  },
+
+  // 加载历史对话
+  loadHistoryChat(chatId) {
+    try {
+      const chatHistory = wx.getStorageSync('chatHistory') || []
+      const chat = chatHistory.find(item => item.chatId === chatId)
+      
+      if (chat) {
+        this.setData({
+          currentChatId: chatId,
+          messages: chat.messages,
+          chatTitle: chat.title,
+          conversationId: chat.conversationId
+        }, () => {
+          // 滚动到最新消息
+          if (chat.messages.length > 0) {
+            const lastMsg = chat.messages[chat.messages.length - 1]
+            this.setData({
+              scrollIntoView: lastMsg.id
+            })
+          }
+        })
+        
+        wx.showToast({
+          title: '已加载对话',
+          icon: 'success',
+          duration: 1500
+        })
+      } else {
+        wx.showToast({
+          title: '对话记录不存在',
+          icon: 'none'
+        })
+        this.startNewChat()
+      }
+    } catch (error) {
+      console.error('加载历史对话失败', error)
+      wx.showToast({
+        title: '加载失败',
+        icon: 'none'
+      })
+      this.startNewChat()
+    }
+  },
+
+  // 保存当前对话到历史
+  saveToHistory() {
+    try {
+      if (this.data.messages.length <= 1) {
+        return // 只有欢迎消息，不保存
+      }
+
+      const chatHistory = wx.getStorageSync('chatHistory') || []
+      
+      // 查找是否已存在当前对话
+      const existingIndex = chatHistory.findIndex(
+        item => item.chatId === this.data.currentChatId
+      )
+      
+      const chatData = {
+        chatId: this.data.currentChatId,
+        title: this.data.chatTitle,
+        messages: this.data.messages,
+        conversationId: this.data.conversationId,
+        updateTime: Date.now(),
+        // 使用第一条用户消息作为摘要
+        summary: this.getFirstUserMessage()
+      }
+      
+      if (existingIndex >= 0) {
+        // 更新已存在的对话
+        chatHistory[existingIndex] = chatData
+      } else {
+        // 添加新对话
+        chatHistory.unshift(chatData)
+      }
+      
+      // 只保留最近50条对话
+      const limitedHistory = chatHistory.slice(0, 50)
+      
+      wx.setStorageSync('chatHistory', limitedHistory)
+    } catch (error) {
+      console.error('保存对话历史失败', error)
+    }
+  },
+
+  // 获取第一条用户消息作为摘要
+  getFirstUserMessage() {
+    const userMessage = this.data.messages.find(msg => msg.type === 'user')
+    if (userMessage) {
+      const content = userMessage.content
+      return content.length > 30 ? content.substring(0, 30) + '...' : content
+    }
+    return '新对话'
+  },
+
+  // 添加消息
+  addMessage(message) {
+    const messages = this.data.messages
+    const msgId = `msg-${Date.now()}`
+    
+    messages.push({
+      id: msgId,
+      ...message,
+      time: this.formatTime(new Date())
+    })
+    
+    this.setData({
+      messages: messages,
+      scrollIntoView: msgId
+    })
+  },
+
+  // 格式化时间
+  formatTime(date) {
+    const h = date.getHours()
+    const m = date.getMinutes()
+    return `${h < 10 ? '0' + h : h}:${m < 10 ? '0' + m : m}`
+  },
+
+  // 输入框变化
+  onInputChange(e) {
+    this.setData({
+      inputValue: e.detail.value
+    })
+  },
+
+  // 发送消息
+  async sendMessage() {
+    const content = this.data.inputValue.trim()
+    
+    if (!content) {
+      wx.showToast({
+        title: '请输入内容',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 添加用户消息
+    this.addMessage({
+      type: 'user',
+      content: content
+    })
+
+    // 清空输入框
+    this.setData({
+      inputValue: '',
+      loading: true
+    })
+
+    // 调用 Coze API
+    try {
+      const response = await this.callCozeAPI(content)
+      
+      // 更新会话 ID（用于保持对话上下文）
+      if (response.conversationId) {
+        this.setData({
+          conversationId: response.conversationId
+        })
+      }
+      
+      // 添加 AI 回复
+      this.addMessage({
+        type: 'ai',
+        content: response.content
+      })
+      
+      // 保存到历史记录
+      this.saveToHistory()
+    } catch (error) {
+      console.error('调用 Coze API 失败', error)
+      this.addMessage({
+        type: 'ai',
+        content: '抱歉，我遇到了一些问题，请稍后再试。😔'
+      })
+    } finally {
+      this.setData({
+        loading: false
+      })
+    }
+  },
+
+  // 调用 Coze API（通过云函数）
+  async callCozeAPI(userMessage) {
+    return new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: 'callCozeBot',
+        data: {
+          message: userMessage,
+          conversationId: this.data.conversationId  // 传递会话 ID 以保持上下文
+        }
+      }).then(res => {
+        if (res.result.success) {
+          resolve({
+            content: res.result.data,
+            conversationId: res.result.conversationId
+          })
+        } else {
+          reject(new Error(res.result.message || '调用失败'))
+        }
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  },
+
+  // 快捷问题
+  quickQuestion(e) {
+    const question = e.currentTarget.dataset.question
+    this.setData({
+      inputValue: question
+    })
+    this.sendMessage()
+  },
+
+  // 清空对话
+  clearChat() {
+    wx.showModal({
+      title: '提示',
+      content: '确定要清空对话记录吗？',
+      success: (res) => {
+        if (res.confirm) {
+          // 先保存当前对话
+          this.saveToHistory()
+          
+          // 开始新对话
+          this.setData({
+            messages: [],
+            conversationId: null  // 重置会话 ID
+          })
+          this.startNewChat()
+        }
+      }
+    })
+  },
+
+  // 加载历史记录列表
+  loadHistoryList() {
+    try {
+      const chatHistory = wx.getStorageSync('chatHistory') || []
+      this.setData({
+        chatHistory: chatHistory
+      })
+    } catch (error) {
+      console.error('加载历史记录列表失败', error)
+    }
+  },
+
+  // 切换历史记录菜单
+  toggleHistoryMenu() {
+    this.setData({
+      showHistoryMenu: !this.data.showHistoryMenu
+    })
+  },
+
+  // 关闭历史记录菜单
+  closeHistoryMenu() {
+    this.setData({
+      showHistoryMenu: false
+    })
+  },
+
+  // 从历史记录中选择对话
+  selectHistoryChat(e) {
+    const chatId = e.currentTarget.dataset.chatId
+    
+    // 保存当前对话
+    if (this.data.messages.length > 1) {
+      this.saveToHistory()
+    }
+    
+    // 加载选中的对话
+    this.loadHistoryChat(chatId)
+    
+    // 关闭菜单
+    this.closeHistoryMenu()
+  },
+
+  // 删除历史对话
+  deleteHistoryChat(e) {
+    const chatId = e.currentTarget.dataset.chatId
+    const index = e.currentTarget.dataset.index
+    
+    wx.showModal({
+      title: '确认删除',
+      content: '确定要删除这条对话记录吗？',
+      success: (res) => {
+        if (res.confirm) {
+          try {
+            const chatHistory = wx.getStorageSync('chatHistory') || []
+            chatHistory.splice(index, 1)
+            wx.setStorageSync('chatHistory', chatHistory)
+            
+            this.setData({
+              chatHistory: chatHistory
+            })
+            
+            // 如果删除的是当前对话，则开始新对话
+            if (chatId === this.data.currentChatId) {
+              this.newChatDirect()
+            }
+            
+            wx.showToast({
+              title: '删除成功',
+              icon: 'success'
+            })
+          } catch (error) {
+            console.error('删除失败', error)
+            wx.showToast({
+              title: '删除失败',
+              icon: 'none'
+            })
+          }
+        }
+      }
+    })
+  },
+
+  // 新建对话
+  newChat() {
+    wx.showModal({
+      title: '提示',
+      content: '确定要新建对话吗？当前对话将自动保存。',
+      success: (res) => {
+        if (res.confirm) {
+          this.newChatDirect()
+        }
+      }
+    })
+  },
+
+  // 直接新建对话（不弹窗）
+  newChatDirect() {
+    // 保存当前对话
+    if (this.data.messages.length > 1) {
+      this.saveToHistory()
+    }
+    
+    // 重置数据
+    this.setData({
+      messages: [],
+      conversationId: null,
+      currentChatId: null,
+      chatTitle: ''
+    })
+    
+    // 开始新对话
+    this.startNewChat()
+    
+    // 刷新历史列表
+    this.loadHistoryList()
+  },
+
+  // 进入商城
+  goToMall() {
+    wx.switchTab({
+      url: '/pages/index/index'
+    })
+  }
+})
+

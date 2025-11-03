@@ -1,0 +1,81 @@
+<!--pages/payment/payment.wxml-->
+<view class="container">
+  <!-- 顶部金额 -->
+  <view class="amount-section">
+    <view class="amount-label">支付金额</view>
+    <view class="amount-value">
+      <text class="symbol">¥</text>
+      <text class="integer">{{amount}}</text>
+    </view>
+    <view class="countdown-tip">
+      <van-icon name="clock-o" size="14px" />
+      <text>请在 {{countdownText}} 内完成支付</text>
+    </view>
+  </view>
+
+  <!-- 支付方式 -->
+  <view class="payment-methods">
+    <view class="section-title">选择支付方式</view>
+    
+    <van-radio-group value="{{ selectedMethod }}" bind:change="selectPaymentMethod">
+      <view
+        class="payment-item"
+        wx:for="{{paymentMethods}}"
+        wx:key="id"
+        bindtap="selectPaymentMethod"
+        data-method="{{item.id}}"
+      >
+        <view class="payment-info">
+          <view class="payment-icon">
+            <van-icon name="{{item.icon}}" size="24px" color="#4CAF50" />
+          </view>
+          <view class="payment-text">
+            <view class="payment-name">{{item.name}}</view>
+            <view class="payment-desc">{{item.desc}}</view>
+          </view>
+        </view>
+        
+        <van-radio name="{{item.id}}" checked-color="#4CAF50" />
+      </view>
+    </van-radio-group>
+  </view>
+
+  <!-- 比赛演示说明 -->
+  <view class="demo-notice">
+    <van-notice-bar
+      left-icon="info-o"
+      text="比赛演示版本，支付为模拟过程，实际上线需要企业资质开通微信支付"
+      background="#fff3e0"
+      color="#ff9800"
+    />
+  </view>
+
+  <!-- 安全提示 -->
+  <view class="security-tips">
+    <view class="tip-item">
+      <van-icon name="shield-o" size="16px" color="#4CAF50" />
+      <text>支付安全由微信保障</text>
+    </view>
+    <view class="tip-item">
+      <van-icon name="lock" size="16px" color="#4CAF50" />
+      <text>订单信息已加密</text>
+    </view>
+  </view>
+
+  <!-- 底部支付按钮 -->
+  <view class="pay-button-wrapper">
+    <van-button
+      type="primary"
+      block
+      round
+      size="large"
+      loading="{{paying}}"
+      disabled="{{paying}}"
+      bindtap="confirmPay"
+      custom-class="pay-button"
+    >
+      {{paying ? '支付中...' : '确认支付 ¥' + amount}}
+    </van-button>
+  </view>
+</view>
+

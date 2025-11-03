@@ -1,0 +1,102 @@
+<!--pages/leaderboard/leaderboard.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 顶部横幅 -->
+  <view class="header-banner">
+    <view class="banner-content">
+      <text class="banner-title">🏆 南溪排行榜</text>
+      <text class="banner-subtitle">月度Top10可获南溪特色农产礼盒</text>
+    </view>
+  </view>
+
+  <!-- 我的排名卡片 -->
+  <view class="my-rank-card">
+    <view class="rank-item">
+      <text class="label">打卡排名</text>
+      <text class="rank-value">第 {{myRank.checkin}} 名</text>
+    </view>
+    <view class="divider"></view>
+    <view class="rank-item">
+      <text class="label">积分排名</text>
+      <text class="rank-value">第 {{myRank.points}} 名</text>
+    </view>
+  </view>
+
+  <!-- 标签页 -->
+  <van-tabs active="{{ activeTab }}" bind:change="onTabChange" color="#2D5B27">
+    <!-- 打卡达人榜 -->
+    <van-tab title="{{tabs[0]}}">
+      <view class="rank-list">
+        <view class="rank-card {{index < 3 ? 'top-' + (index + 1) : ''}}"
+              wx:for="{{checkinRank}}"
+              wx:key="id"
+              bindtap="viewUserDetail"
+              data-userid="{{item.id}}">
+          <!-- 排名徽章 -->
+          <view class="rank-badge">
+            <text wx:if="{{index === 0}}" class="medal">🥇</text>
+            <text wx:elif="{{index === 1}}" class="medal">🥈</text>
+            <text wx:elif="{{index === 2}}" class="medal">🥉</text>
+            <text wx:else class="rank-number">{{index + 1}}</text>
+          </view>
+
+          <!-- 用户信息 -->
+          <image class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+          <view class="user-info">
+            <text class="nickname">{{item.nickname}}</text>
+            <text class="stats">打卡 {{item.checkinCount}} 个点</text>
+          </view>
+
+          <!-- 奖励图标 -->
+          <view class="reward" wx:if="{{index < 10}}">
+            <text class="reward-icon">🎁</text>
+          </view>
+        </view>
+      </view>
+    </van-tab>
+
+    <!-- 积分排行榜 -->
+    <van-tab title="{{tabs[1]}}">
+      <view class="rank-list">
+        <view class="rank-card {{index < 3 ? 'top-' + (index + 1) : ''}}"
+              wx:for="{{pointsRank}}"
+              wx:key="id"
+              bindtap="viewUserDetail"
+              data-userid="{{item.id}}">
+          <!-- 排名徽章 -->
+          <view class="rank-badge">
+            <text wx:if="{{index === 0}}" class="medal">🥇</text>
+            <text wx:elif="{{index === 1}}" class="medal">🥈</text>
+            <text wx:elif="{{index === 2}}" class="medal">🥉</text>
+            <text wx:else class="rank-number">{{index + 1}}</text>
+          </view>
+
+          <!-- 用户信息 -->
+          <image class="avatar" src="{{item.avatar}}" mode="aspectFill" />
+          <view class="user-info">
+            <text class="nickname">{{item.nickname}}</text>
+            <text class="stats">{{item.points}} 积分</text>
+          </view>
+
+          <!-- 奖励图标 -->
+          <view class="reward" wx:if="{{index < 10}}">
+            <text class="reward-icon">🎁</text>
+          </view>
+        </view>
+      </view>
+    </van-tab>
+  </van-tabs>
+
+  <!-- 活动规则 -->
+  <view class="rules-card">
+    <view class="rules-title">📋 活动规则</view>
+    <view class="rules-content">
+      <text class="rule-item">• 每月统计一次，排名前10名可获得南溪特色农产礼盒</text>
+      <text class="rule-item">• 打卡达人榜按打卡点数量排名，积分榜按总积分排名</text>
+      <text class="rule-item">• 活动长期有效，每月更新排名</text>
+      <text class="rule-item">• 分享、购物、评价等行为均可获得积分</text>
+    </view>
+  </view>
+</view>
+

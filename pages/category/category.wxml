@@ -1,0 +1,134 @@
+<!--pages/category/category.wxml-->
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-left">
+      <van-icon name="search" size="22px" color="#FFFFFF" bindtap="goToSearch" />
+    </view>
+    <view class="nav-title">南溪农产商城</view>
+    <view class="nav-right">
+      <view class="nav-icon" bindtap="goToOrders">
+        <van-icon name="orders-o" size="22px" color="#FFFFFF" />
+      </view>
+      <view class="cart-icon" bindtap="goToCart">
+        <van-icon name="shopping-cart-o" size="22px" color="#FFFFFF" />
+        <view wx:if="{{cartNum > 0}}" class="cart-badge">{{cartNum > 99 ? '99+' : cartNum}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类导航区 -->
+  <scroll-view scroll-x class="category-nav">
+    <view class="category-list">
+      <view 
+        wx:for="{{categoryList}}" 
+        wx:key="type"
+        class="category-item {{activeCategory === item.type ? 'active' : ''}}"
+        bindtap="categoryChange"
+        data-type="{{item.type}}"
+      >
+        <text class="category-icon">{{item.icon}}</text>
+        <text class="category-name">{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 促销活动区 -->
+  <view class="promotion-banner" bindtap="promotionClick">
+    <image src="{{promotionBanner.url}}" mode="aspectFill" class="promotion-img" />
+  </view>
+
+  <scroll-view scroll-y class="goods-content">
+    <!-- 加载状态 -->
+    <view wx:if="{{isLoading}}" class="loading-container">
+      <van-loading type="spinner" color="#2D5B27" />
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 商品展示区 -->
+    <view wx:else class="goods-section">
+      <view class="goods-grid">
+        <view 
+          wx:for="{{goodsList}}" 
+          wx:key="id"
+          class="goods-card"
+          bindtap="goodsClick"
+          bindlongpress="quickBuy"
+          data-id="{{item.id}}"
+        >
+          <view class="goods-image">
+            <image src="{{item.img}}" mode="aspectFill" />
+            <view wx:if="{{item.tag}}" class="goods-tag {{item.tag === '热销' ? 'tag-hot' : item.tag === '新品' ? 'tag-new' : ''}}">{{item.tag}}</view>
+          </view>
+          <view class="goods-info">
+            <text class="goods-name">{{item.name}}</text>
+            <text class="goods-origin">{{item.origin}}</text>
+            <view class="goods-footer">
+              <view class="goods-price">
+                <text class="price-symbol">¥</text>
+                <text class="price-value">{{item.price}}</text>
+                <text class="price-unit">/斤</text>
+              </view>
+              <view 
+                class="add-cart-btn"
+                catchtap="addCart"
+                data-id="{{item.id}}"
+                data-name="{{item.name}}"
+                data-img="{{item.img}}"
+                data-price="{{item.price}}"
+              >
+                <van-icon name="cart-o" size="20px" color="#2D5B27" />
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view wx:if="{{goodsList.length === 0}}" class="empty-state">
+        <van-empty description="暂无商品" />
+      </view>
+    </view>
+
+    <!-- 推荐专区 -->
+    <view wx:if="{{activeCategory === 'all'}}" class="recommend-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">游玩伴手礼</text>
+      </view>
+      <scroll-view scroll-x class="recommend-scroll">
+        <view class="recommend-list">
+          <view 
+            wx:for="{{giftList}}" 
+            wx:key="id"
+            class="recommend-card"
+            bindtap="goodsClick"
+            data-id="{{item.id}}"
+          >
+            <view class="card-image">
+              <image src="{{item.img}}" mode="aspectFill" />
+              <view class="hot-tag">{{item.tag}}</view>
+            </view>
+            <view class="card-info">
+              <text class="card-name">{{item.name}}</text>
+              <text class="card-price">¥{{item.price}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 底部悬浮按钮 -->
+  <view wx:if="{{showCartBtn && cartNum > 0}}" class="float-cart-btn" bindtap="goToCart">
+    <van-icon name="shopping-cart-o" size="20px" color="#fff" />
+    <text class="btn-text">去购物车结算</text>
+    <view class="btn-badge">{{cartNum}}</view>
+  </view>
+</view>

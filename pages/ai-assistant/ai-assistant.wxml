@@ -1,0 +1,215 @@
+<!--pages/ai-assistant/ai-assistant.wxml-->
+<wxs module="utils">
+  var formatTime = function(timestamp) {
+    var date = getDate(timestamp);
+    var now = getDate();
+    var diff = now.getTime() - date.getTime();
+    
+    // 今天
+    if (diff < 24 * 60 * 60 * 1000 && date.getDate() === now.getDate()) {
+      var hours = date.getHours();
+      var minutes = date.getMinutes();
+      return '今天 ' + (hours < 10 ? '0' + hours : hours) + ':' + (minutes < 10 ? '0' + minutes : minutes);
+    }
+    
+    // 昨天
+    var yesterday = getDate(now.getTime() - 24 * 60 * 60 * 1000);
+    if (date.getDate() === yesterday.getDate() && date.getMonth() === yesterday.getMonth()) {
+      return '昨天';
+    }
+    
+    // 其他日期
+    var month = date.getMonth() + 1;
+    var day = date.getDate();
+    return month + '月' + day + '日';
+  };
+  
+  module.exports = {
+    formatTime: formatTime
+  };
+</wxs>
+
+<view class="container">
+  <image 
+    class="background-image" 
+    src="/images/nanxi-background.jpg" 
+    mode="aspectFill"
+  />
+  
+  <!-- 顶部工具栏 -->
+  <view class="toolbar">
+    <view class="toolbar-left">
+      <view class="toolbar-btn back-btn" bindtap="goToMall">
+        <text class="icon">🏠</text>
+        <text class="btn-text">进入商城</text>
+      </view>
+    </view>
+    <view class="toolbar-buttons">
+      <view class="toolbar-btn" bindtap="newChat">
+        <text class="icon">➕</text>
+        <text class="btn-text">新对话</text>
+      </view>
+      <view class="toolbar-btn" bindtap="toggleHistoryMenu">
+        <text class="icon">📋</text>
+        <text class="btn-text">历史</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录侧边菜单 -->
+  <view class="history-menu-overlay" wx:if="{{showHistoryMenu}}" bindtap="closeHistoryMenu">
+    <view class="history-menu" catchtap="">
+      <view class="menu-header">
+        <view class="menu-title">历史对话</view>
+        <view class="menu-close" bindtap="closeHistoryMenu">✕</view>
+      </view>
+      
+      <!-- 空状态 -->
+      <view class="menu-empty" wx:if="{{chatHistory.length === 0}}">
+        <view class="empty-icon">💬</view>
+        <view class="empty-text">暂无历史记录</view>
+      </view>
+      
+      <!-- 历史记录列表 -->
+      <scroll-view class="menu-list" scroll-y wx:else>
+        <view 
+          class="history-item {{item.chatId === currentChatId ? 'active' : ''}}"
+          wx:for="{{chatHistory}}"
+          wx:key="chatId"
+          bindtap="selectHistoryChat"
+          data-chat-id="{{item.chatId}}"
+        >
+          <view class="item-main">
+            <view class="item-header">
+              <view class="item-icon">🤖</view>
+              <view class="item-info">
+                <view class="item-title">{{item.title}}</view>
+                <view class="item-time">{{utils.formatTime(item.updateTime)}}</view>
+              </view>
+            </view>
+            <view class="item-summary">{{item.summary}}</view>
+            <view class="item-count">{{item.messages.length}} 条消息</view>
+          </view>
+          <view 
+            class="item-delete"
+            catchtap="deleteHistoryChat"
+            data-chat-id="{{item.chatId}}"
+            data-index="{{index}}"
+          >
+            🗑️
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+  
+  <!-- 聊天消息列表 -->
+  <scroll-view 
+    class="messages-container"
+    scroll-y
+    scroll-into-view="{{scrollIntoView}}"
+    scroll-with-animation
+  >
+    <view class="message-item" 
+      wx:for="{{messages}}" 
+      wx:key="id"
+      id="{{item.id}}"
+    >
+      <!-- AI 消息 -->
+      <view class="message-ai" wx:if="{{item.type === 'ai'}}">
+        <view class="avatar avatar-ai">🤖</view>
+        <view class="message-content">
+          <view class="message-bubble bubble-ai">
+            <text class="message-text">{{item.content}}</text>
+          </view>
+          <view class="message-time">{{item.time}}</view>
+        </view>
+      </view>
+
+      <!-- 用户消息 -->
+      <view class="message-user" wx:if="{{item.type === 'user'}}">
+        <view class="message-content">
+          <view class="message-bubble bubble-user">
+            <text class="message-text">{{item.content}}</text>
+          </view>
+          <view class="message-time">{{item.time}}</view>
+        </view>
+        <view class="avatar avatar-user">👤</view>
+      </view>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="loading-message" wx:if="{{loading}}">
+      <view class="typing-indicator">
+        <span></span>
+        <span></span>
+        <span></span>
+      </view>
+      <text class="loading-text">AI 正在思考中...</text>
+    </view>
+  </scroll-view>
+
+  <!-- 快捷问题 - 一直显示在底部 -->
+  <view class="quick-questions-fixed">
+    <view class="quick-title">💡 快速提问</view>
+    <view class="quick-buttons">
+      <button 
+        class="quick-btn" 
+        bindtap="quickQuestion"
+        data-question="南溪镇有哪些景点值得推荐？"
+      >
+        🏞 景点推荐
+      </button>
+      <button 
+        class="quick-btn" 
+        bindtap="quickQuestion"
+        data-question="南溪镇有什么特色农产品？"
+      >
+        🍎 农产品
+      </button>
+      <button 
+        class="quick-btn" 
+        bindtap="quickQuestion"
+        data-question="南溪镇有哪些非遗活动？"
+      >
+        🎭 非遗活动
+      </button>
+      <button 
+        class="quick-btn" 
+        bindtap="quickQuestion"
+        data-question="如何前往南溪镇景点？"
+      >
+        🧭 导航指引
+      </button>
+    </view>
+  </view>
+
+  <!-- 输入框 -->
+  <view class="input-container">
+    <view class="input-wrapper">
+      <input 
+        class="message-input"
+        type="text"
+        placeholder="输入您的问题..."
+        value="{{inputValue}}"
+        bindinput="onInputChange"
+        confirm-type="send"
+        bindconfirm="sendMessage"
+      />
+      <button 
+        class="send-btn"
+        bindtap="sendMessage"
+        disabled="{{loading || !inputValue}}"
+      >
+        发送
+      </button>
+    </view>
+  </view>
+
+  <!-- 清空按钮 -->
+  <view class="clear-btn" bindtap="clearChat" wx:if="{{messages.length > 1}}">
+    <van-icon name="delete-o" size="16px" />
+    <text>清空</text>
+  </view>
+</view>
+

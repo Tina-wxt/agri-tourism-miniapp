@@ -1,0 +1,95 @@
+<!--pages/forum/forum.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view class="header-title">打卡论坛</view>
+    <view class="header-subtitle">分享你的南溪之旅</view>
+  </view>
+
+  <!-- Tab切换 -->
+  <van-tabs active="{{ activeTab }}" bind:change="onTabChange" color="#4CAF50" sticky>
+    <van-tab title="{{item}}" wx:for="{{tabs}}" wx:key="index">
+      <!-- 帖子列表 -->
+      <view class="posts-list">
+        <view 
+          class="post-item"
+          wx:for="{{posts}}"
+          wx:key="id"
+        >
+          <!-- 用户信息 -->
+          <view class="post-header">
+            <image src="{{item.user.avatar}}" class="user-avatar" mode="aspectFill" />
+            <view class="user-info">
+              <view class="user-name">{{item.user.nickname}}</view>
+              <view class="post-time">{{item.time}}</view>
+            </view>
+          </view>
+
+          <!-- 帖子内容 -->
+          <view class="post-content" bindtap="viewPostDetail" data-id="{{item.id}}">
+            <view class="post-text">{{item.content}}</view>
+            
+            <!-- 图片 -->
+            <view class="post-images" wx:if="{{item.images && item.images.length > 0}}">
+              <view class="images-grid {{item.images.length === 1 ? 'single' : item.images.length === 2 ? 'double' : 'multiple'}}">
+                <image 
+                  wx:for="{{item.images}}"
+                  wx:key="index"
+                  wx:for-item="img"
+                  src="{{img}}"
+                  class="post-image"
+                  mode="aspectFill"
+                  catchtap="previewImage"
+                  data-current="{{img}}"
+                  data-images="{{item.images}}"
+                />
+              </view>
+            </view>
+
+            <!-- 位置 -->
+            <view class="post-location" wx:if="{{item.location}}">
+              <van-icon name="location-o" size="12px" color="#999" />
+              <text>{{item.location}}</text>
+            </view>
+          </view>
+
+          <!-- 互动栏 -->
+          <view class="post-actions">
+            <view 
+              class="action-item {{item.isLiked ? 'liked' : ''}}"
+              catchtap="toggleLike"
+              data-index="{{index}}"
+            >
+              <van-icon name="{{item.isLiked ? 'good-job' : 'good-job-o'}}" size="18px" />
+              <text>{{item.likes}}</text>
+            </view>
+            
+            <view 
+              class="action-item"
+              bindtap="viewPostDetail"
+              data-id="{{item.id}}"
+            >
+              <van-icon name="chat-o" size="18px" />
+              <text>{{item.comments}}</text>
+            </view>
+            
+            <view 
+              class="action-item"
+              catchtap="sharePost"
+              data-id="{{item.id}}"
+            >
+              <van-icon name="share-o" size="18px" />
+              <text>{{item.shares}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </van-tab>
+  </van-tabs>
+
+  <!-- 发布按钮 -->
+  <view class="publish-btn" bindtap="publishPost">
+    <van-icon name="edit" size="24px" color="#fff" />
+  </view>
+</view>
+

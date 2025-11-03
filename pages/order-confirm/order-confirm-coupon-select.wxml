@@ -1,0 +1,73 @@
+<!-- 优惠券选择弹窗 -->
+<van-popup 
+  show="{{ showCouponPopup }}" 
+  position="bottom" 
+  round
+  custom-style="height: 70%;"
+  bind:close="closeCouponPopup"
+>
+  <view class="coupon-select-modal">
+    <view class="modal-header">
+      <text class="modal-title">选择优惠券</text>
+      <van-icon name="cross" size="20px" bindtap="closeCouponPopup" />
+    </view>
+    
+    <scroll-view scroll-y class="modal-content">
+      <!-- 可用优惠券 -->
+      <view wx:if="{{availableCoupons.length > 0}}">
+        <view class="coupon-section-title">可用优惠券（{{availableCoupons.length}}张）</view>
+        <view class="coupon-item {{selectedCouponId === item.couponId ? 'selected' : ''}}" 
+          wx:for="{{availableCoupons}}" 
+          wx:key="couponId"
+          bindtap="selectCoupon"
+          data-id="{{item.couponId}}"
+        >
+          <view class="coupon-left">
+            <text class="amount">¥{{item.amount}}</text>
+            <text class="condition">{{item.desc}}</text>
+          </view>
+          <view class="coupon-right">
+            <text class="name">{{item.name}}</text>
+            <text class="expire">有效期至: {{item.expireDate}}</text>
+            <view class="discount-tip">可优惠 ¥{{item.amount}}</view>
+          </view>
+          <van-icon name="{{selectedCouponId === item.couponId ? 'success' : 'circle'}}" 
+            color="{{selectedCouponId === item.couponId ? '#2D5B27' : '#ccc'}}" 
+            size="24px" 
+            class="select-icon"
+          />
+        </view>
+      </view>
+      
+      <!-- 不可用优惠券 -->
+      <view wx:if="{{unavailableCoupons.length > 0}}">
+        <view class="coupon-section-title">不可用优惠券（{{unavailableCoupons.length}}张）</view>
+        <view class="coupon-item unavailable" wx:for="{{unavailableCoupons}}" wx:key="couponId">
+          <view class="coupon-left">
+            <text class="amount">¥{{item.amount}}</text>
+            <text class="condition">{{item.desc}}</text>
+          </view>
+          <view class="coupon-right">
+            <text class="name">{{item.name}}</text>
+            <text class="expire">有效期至: {{item.expireDate}}</text>
+            <text class="unavailable-reason">
+              {{goodsAmount < item.condition ? '还差¥' + (item.condition - goodsAmount).toFixed(2) : '不满足使用条件'}}
+            </text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 无优惠券 -->
+      <view wx:if="{{availableCoupons.length === 0 && unavailableCoupons.length === 0}}" class="empty-coupon">
+        <van-empty description="暂无优惠券" />
+        <button class="go-get-btn" bindtap="goToCoupon">去领取</button>
+      </view>
+    </scroll-view>
+    
+    <view class="modal-footer">
+      <view class="not-use-btn" bindtap="notUseCoupon">不使用优惠券</view>
+      <view class="confirm-btn" bindtap="confirmCoupon">确定</view>
+    </view>
+  </view>
+</van-popup>
+

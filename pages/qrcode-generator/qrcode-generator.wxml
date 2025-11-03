@@ -1,0 +1,73 @@
+<!--pages/qrcode-generator/qrcode-generator.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">🎯 景区二维码生成器</text>
+    <text class="subtitle">管理员工具 - 生成打卡点和景点二维码</text>
+  </view>
+
+  <!-- 使用说明 -->
+  <view class="guide-card">
+    <view class="guide-header">
+      <van-icon name="info-o" size="20px" color="#FF9800" />
+      <text class="guide-title">使用说明</text>
+    </view>
+    <view class="guide-content">
+      <text class="guide-step">1️⃣ 选择要生成的二维码类型</text>
+      <text class="guide-step">2️⃣ 点击"复制"按钮复制二维码内容</text>
+      <text class="guide-step">3️⃣ 使用在线工具生成二维码图片</text>
+      <text class="guide-step">4️⃣ 打印并放置在对应位置</text>
+    </view>
+    <button class="guide-btn" bindtap="exportGuide">
+      <van-icon name="question-o" size="16px" />
+      <text>详细说明</text>
+    </button>
+  </view>
+
+  <!-- 类型选择 -->
+  <view class="type-section">
+    <van-radio-group value="{{selectedType}}" bind:change="onTypeChange">
+      <van-radio name="checkin">打卡点（10个）</van-radio>
+      <van-radio name="spot">景点（4个）</van-radio>
+    </van-radio-group>
+    
+    <button class="generate-btn" bindtap="{{selectedType === 'checkin' ? 'generateAllCheckinQRCodes' : 'generateAllSpotQRCodes'}}">
+      生成全部二维码
+    </button>
+  </view>
+
+  <!-- 二维码列表 -->
+  <view class="qrcode-list">
+    <view class="qrcode-card" wx:for="{{generatedQRCodes}}" wx:key="content">
+      <view class="qrcode-header">
+        <text class="qrcode-name">{{item.name}}</text>
+        <view class="qrcode-type-tag">{{item.type === 'checkin' ? '打卡点' : '景点'}}</view>
+      </view>
+      
+      <view class="qrcode-content">
+        <text class="content-label">二维码内容：</text>
+        <text class="content-value">{{item.content}}</text>
+      </view>
+      
+      <view class="qrcode-actions">
+        <button class="copy-btn" bindtap="copyContent" data-content="{{item.content}}">
+          <van-icon name="copy" size="16px" />
+          <text>复制内容</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 推荐工具 -->
+  <view class="tools-section">
+    <text class="tools-title">📲 推荐二维码生成工具</text>
+    <view class="tool-item">
+      <text class="tool-name">草料二维码</text>
+      <text class="tool-url">https://cli.im/</text>
+    </view>
+    <view class="tool-item">
+      <text class="tool-name">微微二维码</text>
+      <text class="tool-url">https://www.wwei.cn/</text>
+    </view>
+  </view>
+</view>
+

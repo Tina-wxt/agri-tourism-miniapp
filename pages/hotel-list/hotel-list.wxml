@@ -1,0 +1,127 @@
+<!--pages/hotel-list/hotel-list.wxml-->
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 推荐住宿轮播 -->
+  <view class="recommend-banner">
+    <swiper
+      autoplay
+      interval="3000"
+      circular
+      indicator-dots
+      indicator-color="rgba(255, 255, 255, 0.5)"
+      indicator-active-color="#2D5B27"
+      class="banner-swiper"
+    >
+      <swiper-item wx:for="{{recommendList}}" wx:key="id" bindtap="bannerClick" data-link="{{item.link}}">
+        <image src="{{item.img}}" mode="aspectFill" class="banner-image" />
+        <view class="banner-overlay">
+          <text class="banner-title">{{item.name}}</text>
+        </view>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <!-- 分类和排序 -->
+  <view class="filter-bar">
+    <scroll-view scroll-x class="tab-scroll">
+      <view class="tab-list">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="type"
+          class="tab-item {{activeTab === item.type ? 'active' : ''}}"
+          bindtap="tabChange"
+          data-type="{{item.type}}"
+        >
+          {{item.name}}
+        </view>
+      </view>
+    </scroll-view>
+    <view class="sort-buttons">
+      <view
+        class="sort-btn {{sortType === 'price' ? 'active' : ''}}"
+        bindtap="sortChange"
+        data-type="price"
+      >
+        价格
+      </view>
+      <view
+        class="sort-btn {{sortType === 'rating' ? 'active' : ''}}"
+        bindtap="sortChange"
+        data-type="rating"
+      >
+        评分
+      </view>
+    </view>
+  </view>
+
+  <!-- 住宿列表 -->
+  <scroll-view scroll-y class="hotel-content">
+    <!-- 加载状态 -->
+    <view wx:if="{{isLoading}}" class="loading-wrapper">
+      <van-loading type="spinner" color="#2D5B27" />
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 住宿列表 -->
+    <view wx:else class="hotel-list">
+      <view
+        wx:for="{{hotelList}}"
+        wx:key="id"
+        class="hotel-card"
+        bindtap="hotelClick"
+        data-id="{{item.id}}"
+      >
+        <view class="card-image">
+          <image src="{{item.img}}" mode="aspectFill" />
+          <view class="type-badge">{{item.type === 'hotel' ? '酒店' : item.type === 'guesthouse' ? '民宿' : '农家乐'}}</view>
+        </view>
+        <view class="card-content">
+          <view class="hotel-header">
+            <text class="hotel-name">{{item.name}}</text>
+            <view class="hotel-rating">
+              <van-icon name="star" size="16px" color="#FFD700" />
+              <text class="rating-value">{{item.rating}}</text>
+              <text class="rating-count">({{item.reviews}})</text>
+            </view>
+          </view>
+          <view class="hotel-address">
+            <van-icon name="location-o" size="14px" color="#999" />
+            <text class="address-text">{{item.address}}</text>
+            <text class="distance-text">{{item.distance}}</text>
+          </view>
+          <view class="hotel-tags">
+            <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+          </view>
+          <view class="hotel-footer">
+            <view class="price-section">
+              <text wx:if="{{item.originalPrice > item.price}}" class="original-price">¥{{item.originalPrice}}</text>
+              <view class="current-price">
+                <text class="price-symbol">¥</text>
+                <text class="price-value">{{item.price}}</text>
+                <text class="price-unit">/晚</text>
+              </view>
+            </view>
+            <view
+              class="book-btn"
+              catchtap="quickBook"
+              data-id="{{item.id}}"
+            >
+              立即预订
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view wx:if="{{hotelList.length === 0}}" class="empty-state">
+        <van-empty description="暂无住宿" />
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>
+

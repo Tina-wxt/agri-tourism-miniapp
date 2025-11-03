@@ -1,0 +1,157 @@
+<!--pages/index/index.wxml-->
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-left">
+      <text class="app-name">南溪水乡文旅</text>
+    </view>
+    <view class="nav-center">
+      <view class="search-box" bindtap="onSearchClick">
+        <van-icon name="search" size="16px" color="#2D5B27" />
+        <text class="search-placeholder">搜索景点、农产、活动</text>
+      </view>
+    </view>
+    <view class="nav-right">
+      <view class="map-icon" bindtap="mapClick">
+        <van-icon name="location-o" size="20px" color="#2D5B27" />
+      </view>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="content-wrapper">
+    <!-- 轮播图区域 -->
+    <view class="swiper-section">
+      <swiper
+        autoplay="{{swiperAutoplay}}"
+        interval="{{swiperInterval}}"
+        indicator-dots
+        indicator-color="{{swiperIndicatorColor}}"
+        indicator-active-color="{{swiperIndicatorActiveColor}}"
+        circular
+        class="swiper-container"
+      >
+        <swiper-item 
+          wx:for="{{swiperList}}" 
+          wx:key="id"
+          bindtap="swiperClick"
+          data-link="{{item.link}}"
+        >
+          <image src="{{item.url}}" mode="aspectFill" class="swiper-image" />
+        </swiper-item>
+      </swiper>
+    </view>
+
+    <!-- 功能入口矩阵 -->
+    <view class="func-section">
+      <view class="func-grid">
+        <view 
+          wx:for="{{displayFuncList}}" 
+          wx:key="text"
+          class="func-item"
+          bindtap="funcClick"
+          data-link="{{item.link}}"
+          data-action="{{item.action}}"
+        >
+          <view class="func-icon-wrapper">
+            <text class="func-icon">{{item.icon}}</text>
+          </view>
+          <text class="func-text" style="color: {{item.color}}">{{item.text}}</text>
+        </view>
+        
+        <!-- 更多/收起按钮 -->
+        <view class="func-item func-more" bindtap="toggleFuncExpand">
+          <view class="func-icon-wrapper more-icon">
+            <text class="func-icon">{{funcExpanded ? '⬆️' : '⬇️'}}</text>
+          </view>
+          <text class="func-text" style="color: #2D5B27">{{funcExpanded ? '收起' : '更多'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 动态资讯栏 -->
+    <view class="activity-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">近期活动</text>
+      </view>
+      <scroll-view scroll-x class="activity-scroll">
+        <view class="activity-list">
+          <view 
+            wx:for="{{activityList}}" 
+            wx:key="id"
+            class="activity-item"
+            bindtap="activityClick"
+            data-link="{{item.link}}"
+          >
+            <view class="activity-name">{{item.name}}</view>
+            <view class="activity-info">
+              <text class="activity-time">{{item.time}}</text>
+              <text class="activity-divider">|</text>
+              <text class="activity-place">{{item.place}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 必游景点推荐 -->
+    <view class="recommend-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">必游景点</text>
+      </view>
+      <scroll-view scroll-x class="recommend-scroll">
+        <view class="recommend-list">
+          <view 
+            wx:for="{{spotRecommend}}" 
+            wx:key="id"
+            class="recommend-card"
+            bindtap="spotClick"
+            data-link="{{item.link}}"
+          >
+            <view class="card-image">
+              <image src="{{item.img}}" mode="aspectFill" />
+            </view>
+            <view class="card-info">
+              <text class="card-name">{{item.name}}</text>
+              <text class="card-desc">{{item.desc}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 当季农产推荐 -->
+    <view class="recommend-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">当季农产</text>
+      </view>
+      <scroll-view scroll-x class="recommend-scroll">
+        <view class="recommend-list">
+          <view 
+            wx:for="{{goodsRecommend}}" 
+            wx:key="id"
+            class="recommend-card"
+            bindtap="goodsClick"
+            data-link="{{item.link}}"
+          >
+            <view class="card-image">
+              <image src="{{item.img}}" mode="aspectFill" />
+            </view>
+            <view class="card-info">
+              <text class="card-name">{{item.name}}</text>
+              <text class="card-price">¥{{item.price}}/斤</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 底部占位（避免被TabBar遮挡） -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>

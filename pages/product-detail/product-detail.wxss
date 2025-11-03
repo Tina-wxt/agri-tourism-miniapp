@@ -1,0 +1,398 @@
+/* pages/product-detail/product-detail.wxss */
+
+.container {
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  padding-bottom: 120rpx;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* 商品图片 */
+.product-images {
+  position: relative;
+  width: 100%;
+  height: 750rpx;
+  background-color: #fff;
+}
+
+.images-swiper {
+  width: 100%;
+  height: 100%;
+}
+
+.product-image {
+  width: 100%;
+  height: 100%;
+}
+
+.image-indicator {
+  position: absolute;
+  bottom: 20rpx;
+  right: 20rpx;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+/* 商品信息 */
+.product-info {
+  margin-top: 20rpx;
+}
+
+.price-section {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 20rpx;
+}
+
+.current-price {
+  color: #ff3b30;
+  font-weight: bold;
+  margin-right: 16rpx;
+}
+
+.price-symbol {
+  font-size: 28rpx;
+}
+
+.price-integer {
+  font-size: 48rpx;
+}
+
+.original-price {
+  color: #999;
+  text-decoration: line-through;
+  font-size: 24rpx;
+  margin-right: auto;
+}
+
+.sales-count {
+  color: #999;
+  font-size: 24rpx;
+}
+
+.points-info {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 16rpx;
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.points-text {
+  color: #ff9800;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.product-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  line-height: 44rpx;
+  margin-bottom: 12rpx;
+}
+
+.product-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 36rpx;
+  margin-bottom: 16rpx;
+}
+
+.product-tags {
+  display: flex;
+  gap: 12rpx;
+}
+
+/* 规格信息 */
+.product-specs {
+  margin-top: 20rpx;
+}
+
+/* 商品详情 */
+.product-content {
+  margin-top: 20rpx;
+}
+
+.content-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.content-text {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 44rpx;
+  margin-bottom: 20rpx;
+}
+
+.content-images {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.detail-image {
+  width: 100%;
+  border-radius: 12rpx;
+}
+
+/* 底部操作栏 - 参考淘宝设计 */
+.bottom-action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.08);
+  z-index: 100;
+}
+
+/* 左侧图标区域 */
+.action-icons {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+  flex: 0 0 auto;
+}
+
+.action-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.icon-text {
+  font-size: 20rpx;
+  color: #666;
+}
+
+/* 右侧按钮区域 */
+.action-buttons {
+  flex: 1;
+  display: flex;
+  gap: 16rpx;
+  margin-left: 30rpx;
+}
+
+.action-buttons button {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: 48rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  border: none;
+  padding: 0;
+}
+
+.action-buttons button::after {
+  border: none;
+}
+
+/* 加入购物车按钮 */
+.cart-btn {
+  background: linear-gradient(90deg, #FFD54F 0%, #FFA726 100%);
+  color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(255, 167, 38, 0.3);
+}
+
+.cart-btn:active {
+  opacity: 0.9;
+}
+
+/* 立即购买按钮 */
+.buy-btn {
+  background: linear-gradient(90deg, #FF6B35 0%, #F7931E 100%);
+  color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(255, 107, 53, 0.3);
+}
+
+.buy-btn:active {
+  opacity: 0.9;
+}
+
+/* 购买弹窗 */
+.buy-popup {
+  padding: 30rpx 40rpx 40rpx;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.popup-header {
+  position: relative;
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+  padding-bottom: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.popup-image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}
+
+.popup-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.popup-price {
+  color: #ff3b30;
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.popup-stock {
+  color: #999;
+  font-size: 24rpx;
+  margin-bottom: 4rpx;
+}
+
+.popup-selected {
+  color: #666;
+  font-size: 24rpx;
+}
+
+.popup-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 40rpx;
+  color: #999;
+}
+
+/* 弹窗区域 */
+.popup-section {
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+/* 规格选择 */
+.spec-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.spec-option {
+  padding: 16rpx 32rpx;
+  background: #f5f5f5;
+  border: 2rpx solid #f5f5f5;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  color: #333;
+  transition: all 0.3s;
+}
+
+.spec-option.active {
+  background: #fff;
+  border-color: #4CAF50;
+  color: #4CAF50;
+}
+
+/* 支付方式选择 */
+.payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.payment-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx;
+  background: #f8f8f8;
+  border: 2rpx solid #f8f8f8;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+}
+
+.payment-option.active {
+  background: #f0f9f0;
+  border-color: #4CAF50;
+}
+
+.payment-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.payment-name {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.payment-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.payment-price {
+  font-size: 32rpx;
+  color: #ff3b30;
+  font-weight: bold;
+}
+
+.payment-points {
+  font-size: 32rpx;
+  color: #ff9800;
+  font-weight: bold;
+}
+
+/* 数量选择 */
+.popup-quantity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 0;
+  margin-bottom: 30rpx;
+}
+
+.quantity-label {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 确认按钮 */
+.popup-actions {
+  margin-top: 20rpx;
+}
+

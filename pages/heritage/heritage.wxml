@@ -1,0 +1,166 @@
+<!--pages/heritage/heritage.wxml-->
+<view class="container">
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <view class="header-title">南溪非遗</view>
+    <view class="header-subtitle">传承文化·匠心传世</view>
+  </view>
+
+  <!-- Tab切换 -->
+  <van-tabs active="{{ activeTab }}" bind:change="onTabChange" color="#4CAF50" sticky>
+    <van-tab title="{{item}}" wx:for="{{tabs}}" wx:key="index">
+      
+      <!-- 文化展示 -->
+      <view class="content-wrapper" wx:if="{{activeTab === 0}}">
+        <view 
+          class="culture-card"
+          wx:for="{{cultures}}"
+          wx:key="id"
+          bindtap="viewCultureDetail"
+          data-id="{{item.id}}"
+        >
+          <image src="{{item.image}}" class="culture-image" mode="aspectFill" />
+          
+          <view class="culture-overlay">
+            <view class="culture-name">{{item.name}}</view>
+            <view class="culture-subtitle">{{item.subtitle}}</view>
+          </view>
+          
+          <view class="culture-content">
+            <view class="culture-tags">
+              <van-tag 
+                wx:for="{{item.tags}}" 
+                wx:key="index"
+                wx:for-item="tag"
+                type="danger" 
+                plain
+                size="medium"
+              >
+                {{tag}}
+              </van-tag>
+            </view>
+            
+            <view class="culture-desc">{{item.description}}</view>
+            
+            <view class="master-info">
+              <view class="master-avatar">👨‍🎨</view>
+              <view class="master-details">
+                <view class="master-name">{{item.masterInfo.name}}</view>
+                <view class="master-title">{{item.masterInfo.title}} · 从业{{item.masterInfo.years}}年</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 活动预告 -->
+      <view class="content-wrapper" wx:if="{{activeTab === 1}}">
+        <view 
+          class="activity-card"
+          wx:for="{{activities}}"
+          wx:key="id"
+        >
+          <image src="{{item.image}}" class="activity-image" mode="aspectFill" />
+          
+          <view class="activity-badge {{item.status === '已满' ? 'full' : ''}}">
+            {{item.status}}
+          </view>
+          
+          <view class="activity-content">
+            <view class="activity-title">{{item.title}}</view>
+            <view class="activity-subtitle">{{item.subtitle}}</view>
+            
+            <view class="activity-info">
+              <view class="info-item">
+                <van-icon name="clock-o" size="14px" color="#666" />
+                <text>{{item.date}} {{item.time}}</text>
+              </view>
+              <view class="info-item">
+                <van-icon name="location-o" size="14px" color="#666" />
+                <text>{{item.location}}</text>
+              </view>
+              <view class="info-item">
+                <van-icon name="user-circle-o" size="14px" color="#666" />
+                <text>{{item.teacher}}</text>
+              </view>
+            </view>
+            
+            <view class="activity-footer">
+              <view class="price-box">
+                <text class="price" wx:if="{{item.price > 0}}">¥{{item.price}}</text>
+                <text class="price free" wx:else>免费</text>
+                <text class="capacity">已报名 {{item.enrolled}}/{{item.capacity}}</text>
+              </view>
+              <view 
+                class="enroll-btn"
+                catchtap="enrollActivity"
+                data-id="{{item.id}}"
+              >
+                立即报名
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 非遗商品 -->
+      <view class="content-wrapper" wx:if="{{activeTab === 2}}">
+        <view class="products-grid">
+          <view 
+            class="product-card"
+            wx:for="{{products}}"
+            wx:key="id"
+            bindtap="viewProductDetail"
+            data-id="{{item.id}}"
+          >
+            <view class="product-image-wrapper">
+              <image src="{{item.image}}" class="product-image" mode="aspectFill" />
+              
+              <!-- 状态标签 -->
+              <view class="status-badges">
+                <van-tag wx:if="{{item.isNew}}" type="success" size="small">新品</van-tag>
+                <van-tag wx:if="{{item.isHot}}" type="danger" size="small">热门</van-tag>
+              </view>
+            </view>
+            
+            <view class="product-info">
+              <view class="product-name">{{item.name}}</view>
+              
+              <!-- 标签 -->
+              <view class="product-tags">
+                <view 
+                  class="tag" 
+                  wx:for="{{item.tags}}" 
+                  wx:key="index"
+                  wx:for-item="tag"
+                >
+                  {{tag}}
+                </view>
+              </view>
+              
+              <view class="product-meta">
+                <text class="sales">已售 {{item.sales}}</text>
+                <text class="stock">库存 {{item.stock}}</text>
+              </view>
+              
+              <view class="product-footer">
+                <view class="price-box">
+                  <text class="price">¥{{item.price}}</text>
+                  <text class="original-price" wx:if="{{item.originalPrice}}">¥{{item.originalPrice}}</text>
+                </view>
+                <view 
+                  class="cart-btn"
+                  catchtap="addToCart"
+                  data-product="{{item}}"
+                >
+                  <van-icon name="shopping-cart-o" size="18px" />
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </van-tab>
+  </van-tabs>
+</view>
+

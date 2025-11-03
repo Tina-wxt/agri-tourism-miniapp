@@ -1,0 +1,20 @@
+/* 全局样式 */
+page {
+  background-color: #f5f5f5;
+}
+
+/* 底部导航栏圆角样式 */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #4CAF50;
+  border-radius: 40rpx 40rpx 0 0;
+  box-shadow: 0 -4rpx 16rpx rgba(76, 175, 80, 0.2);
+}
+
+/* 覆盖默认tabBar样式 */
+.tabbar-container {
+  background-color: transparent !important;
+}

@@ -1,0 +1,59 @@
+<!--pages/points-history/points-history.wxml-->
+<view class="container">
+  <!-- 积分卡片 -->
+  <view class="points-card">
+    <view class="card-content">
+      <view class="points-icon">💰</view>
+      <view class="points-info">
+        <view class="points-label">我的积分</view>
+        <view class="points-value">{{userPoints}}</view>
+      </view>
+    </view>
+    <view class="card-action">
+      <button class="exchange-btn" bindtap="goToExchange">
+        积分兑换 →
+      </button>
+    </view>
+  </view>
+
+  <!-- 积分说明 -->
+  <view class="points-rules">
+    <view class="rules-title">💡 积分说明</view>
+    <view class="rules-list">
+      <view class="rule-item">🎁 新用户注册赠送 1000 积分</view>
+      <view class="rule-item">🛒 每次购物可获得订单金额 10% 的积分</view>
+      <view class="rule-item">🎯 积分可用于兑换商品</view>
+    </view>
+  </view>
+
+  <!-- 积分历史 -->
+  <view class="history-section">
+    <view class="section-title">📊 积分明细</view>
+    
+    <view class="history-list" wx:if="{{pointsHistory.length > 0}}">
+      <view class="history-item" wx:for="{{pointsHistory}}" wx:key="id">
+        <view class="item-left">
+          <view class="item-icon" wx:if="{{item.type === 'init'}}">🎁</view>
+          <view class="item-icon" wx:elif="{{item.type === 'earn'}}">➕</view>
+          <view class="item-icon" wx:elif="{{item.type === 'exchange' || item.type === 'use'}}">➖</view>
+          <view class="item-info">
+            <view class="item-desc">{{item.description}}</view>
+            <view class="item-time">{{item.createTime}}</view>
+          </view>
+        </view>
+        <view class="item-right">
+          <view class="item-amount {{item.type === 'exchange' || item.type === 'use' ? 'minus' : 'plus'}}">
+            {{item.type === 'exchange' || item.type === 'use' ? '-' : '+'}}{{item.amount}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <van-empty 
+      wx:else
+      description="暂无积分记录"
+      image="search"
+    />
+  </view>
+</view>
+

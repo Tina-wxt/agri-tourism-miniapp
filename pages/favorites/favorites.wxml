@@ -1,0 +1,52 @@
+<!--pages/favorites/favorites.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- Tab切换 -->
+  <scroll-view scroll-x class="tabs-scroll">
+    <view class="tabs">
+      <view 
+        wx:for="{{tabs}}" 
+        wx:key="key"
+        class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+        bindtap="onTabChange"
+        data-key="{{item.key}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 收藏列表 -->
+  <scroll-view scroll-y class="content-scroll">
+    <view class="favorites-list" wx:if="{{!isEmpty}}">
+      <view 
+        class="product-card" 
+        wx:for="{{favorites}}" 
+        wx:key="_id"
+        bindtap="goToDetail"
+        data-index="{{index}}"
+      >
+        <image src="{{item.itemImage}}" class="product-image" mode="aspectFill" />
+        <view class="product-info">
+          <text class="product-name">{{item.itemName}}</text>
+          <text class="product-desc">{{item.itemType}}</text>
+          <view class="product-footer">
+            <view class="price-section" wx:if="{{item.itemPrice > 0}}">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{item.itemPrice}}</text>
+            </view>
+            <view class="action-buttons">
+              <van-icon name="delete-o" size="20px" color="#999" bindtap="removeFavorite" data-index="{{index}}" />
+              <button wx:if="{{item.itemType === 'product'}}" class="cart-btn" bindtap="addToCart" data-index="{{index}}">加购</button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="empty-state">
+      <van-empty description="暂无收藏" />
+    </view>
+  </scroll-view>
+</view>

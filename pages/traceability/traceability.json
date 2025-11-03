@@ -1,0 +1,13 @@
+{
+  "navigationBarTitleText": "产品溯源",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "van-loading": "@vant/weapp/loading/index",
+    "van-cell": "@vant/weapp/cell/index",
+    "van-cell-group": "@vant/weapp/cell-group/index",
+    "van-icon": "@vant/weapp/icon/index",
+    "ai-float-button": "/components/ai-float-button/ai-float-button"
+  }
+}
+

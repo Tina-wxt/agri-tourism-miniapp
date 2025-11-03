@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "虚拟种松茸",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "van-overlay": "@vant/weapp/overlay/index",
+    "ai-float-button": "/components/ai-float-button/ai-float-button"
+  }
+}
+

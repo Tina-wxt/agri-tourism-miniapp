@@ -1,0 +1,268 @@
+<!--pages/hotel-detail/hotel-detail.wxml-->
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container" wx:if="{{hotel}}">
+  <!-- 图片轮播 -->
+  <swiper
+    autoplay
+    interval="3000"
+    circular
+    indicator-dots
+    indicator-color="rgba(255, 255, 255, 0.5)"
+    indicator-active-color="#2D5B27"
+    class="cover-swiper"
+  >
+    <swiper-item wx:for="{{hotel.images}}" wx:key="*this">
+      <image src="{{item}}" mode="aspectFill" class="cover-image" bindtap="previewImage" data-current="{{item}}" />
+    </swiper-item>
+  </swiper>
+
+  <!-- 基本信息 -->
+  <view class="info-section">
+    <view class="hotel-header">
+      <text class="hotel-name">{{hotel.name}}</text>
+      <view class="hotel-rating">
+        <van-icon name="star" size="18px" color="#FFD700" />
+        <text class="rating-value">{{hotel.rating}}</text>
+        <text class="rating-count">({{hotel.reviews}}条评价)</text>
+      </view>
+    </view>
+    
+    <view class="hotel-tags">
+      <text wx:for="{{hotel.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+    </view>
+    
+    <view class="hotel-address">
+      <view class="address-info">
+        <van-icon name="location-o" size="16px" color="#2D5B27" />
+        <text class="address-text">{{hotel.address}}</text>
+        <text class="distance-text">{{hotel.distance}}</text>
+      </view>
+      <view class="nav-btn" bindtap="openNavigation">
+        <van-icon name="guide-o" size="14px" color="#2D5B27" />
+        <text class="nav-text">导航</text>
+      </view>
+    </view>
+    
+    <view class="price-section">
+      <text wx:if="{{hotel.originalPrice > hotel.price}}" class="original-price">¥{{hotel.originalPrice}}</text>
+      <view class="current-price">
+        <text class="price-symbol">¥</text>
+        <text class="price-value">{{hotel.price}}</text>
+        <text class="price-unit">/晚起</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 酒店介绍 -->
+  <view class="detail-section">
+    <view class="section-title">酒店介绍</view>
+    <text class="description-text">{{hotel.description}}</text>
+  </view>
+
+  <!-- 房型选择 -->
+  <view class="detail-section">
+    <view class="section-title">房型选择</view>
+    <view class="room-list">
+      <view 
+        wx:for="{{hotel.roomTypes}}" 
+        wx:key="id" 
+        class="room-card {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}"
+        bindtap="selectRoom"
+        data-room="{{item}}"
+      >
+        <image src="{{item.image}}" class="room-image" mode="aspectFill" />
+        <view class="room-info">
+          <view class="room-header">
+            <text class="room-name">{{item.name}}</text>
+            <view wx:if="{{item.available <= 0}}" class="booked-tag">已售罄</view>
+            <view wx:elif="{{item.available <= 2}}" class="warning-tag">仅剩{{item.available}}间</view>
+          </view>
+          <view class="room-description">{{item.description}}</view>
+          <view class="room-details">
+            <view class="room-detail-item">
+              <van-icon name="hotel-o" size="14px" color="#666" />
+              <text class="detail-text">{{item.bedType}}</text>
+            </view>
+            <view class="room-detail-item">
+              <van-icon name="records" size="14px" color="#666" />
+              <text class="detail-text">{{item.area}}平方米</text>
+            </view>
+          </view>
+          <view class="room-features">
+            <text wx:for="{{item.features}}" wx:for-item="feature" wx:key="*this" class="feature-tag">{{feature}}</text>
+          </view>
+          <view class="room-footer">
+            <view class="room-price">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{item.price}}</text>
+              <text class="price-unit">/晚</text>
+            </view>
+            <view class="select-btn {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}">
+              {{selectedRoom && selectedRoom.id === item.id ? '✓ 已选择' : '选择'}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设施服务 -->
+  <view class="detail-section">
+    <view class="section-title">设施服务</view>
+    <view class="facilities-grid">
+      <view wx:for="{{hotel.facilities}}" wx:key="name" class="facility-item">
+        <van-icon name="{{item.icon}}" size="24px" color="{{item.available ? '#2D5B27' : '#ccc'}}" />
+        <text class="facility-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 入住政策 -->
+  <view class="detail-section">
+    <view class="section-title">入住政策</view>
+    <view class="policy-list">
+      <view wx:for="{{hotel.policies}}" wx:key="title" class="policy-item">
+        <text class="policy-title">{{item.title}}：</text>
+        <text class="policy-content">{{item.content}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar">
+    <view class="action-buttons">
+      <view class="action-btn" bindtap="callPhone">
+        <van-icon name="phone-o" size="20px" color="#2D5B27" />
+        <text>电话</text>
+      </view>
+      <view class="action-btn" bindtap="viewMap">
+        <van-icon name="location-o" size="20px" color="#2D5B27" />
+        <text>地图</text>
+      </view>
+    </view>
+    <view class="book-btn {{hasBooked ? 'booked' : ''}}" bindtap="{{hasBooked ? 'viewBookingOrder' : 'openBookModal'}}">
+      {{hasBooked ? '已预订' : '立即预订'}}
+    </view>
+  </view>
+
+  <!-- 预订弹窗 -->
+  <van-popup 
+    show="{{ showBookModal }}" 
+    position="bottom" 
+    round
+    custom-style="height: 70%;"
+    bind:close="closeBookModal"
+  >
+    <view class="book-modal">
+      <view class="modal-header">
+        <text class="modal-title">预订住宿</text>
+        <van-icon name="cross" size="20px" bindtap="closeBookModal" />
+      </view>
+      <scroll-view scroll-y class="modal-content">
+        <!-- 选中的房型信息 -->
+        <view wx:if="{{selectedRoom}}" class="selected-room-info">
+          <view class="room-info-header">
+            <text class="room-info-title">已选房型</text>
+          </view>
+          <view class="room-info-content">
+            <text class="room-info-name">{{selectedRoom.name}}</text>
+            <text class="room-info-desc">{{selectedRoom.bedType}} | {{selectedRoom.area}}平方米</text>
+            <view class="room-info-price">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{selectedRoom.price}}</text>
+              <text class="price-unit">/晚</text>
+            </view>
+          </view>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">入住日期</text>
+          <picker mode="date" value="{{checkInDate}}" start="{{checkInDate}}" bindchange="onCheckInChange">
+            <view class="picker-box">
+              <text>{{checkInDate}}</text>
+              <van-icon name="arrow-down" size="16px" color="#999" />
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">离店日期</text>
+          <picker mode="date" value="{{checkOutDate}}" start="{{checkInDate}}" bindchange="onCheckOutChange">
+            <view class="picker-box">
+              <text>{{checkOutDate}}</text>
+              <van-icon name="arrow-down" size="16px" color="#999" />
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">房间数量</text>
+          <van-stepper value="{{ roomCount }}" min="1" max="5" bind:change="onRoomCountChange" />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">联系人姓名</text>
+          <input 
+            class="form-input" 
+            placeholder="请输入姓名" 
+            value="{{contactName}}"
+            bindinput="onNameInput"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">联系电话</text>
+          <input 
+            class="form-input" 
+            type="number" 
+            placeholder="请输入手机号" 
+            value="{{contactPhone}}"
+            bindinput="onPhoneInput"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">特殊要求（选填）</text>
+          <textarea
+            class="form-textarea"
+            placeholder="如有特殊需求请填写"
+            value="{{specialRequest}}"
+            bindinput="onRequestInput"
+            maxlength="200"
+          />
+        </view>
+        
+        <view class="total-price">
+          <view class="total-details">
+            <text class="total-label">房型价格:</text>
+            <text class="total-detail-value">¥{{selectedRoom ? selectedRoom.price : hotel.price}} × {{roomCount}}间</text>
+          </view>
+          <view class="total-details" wx:if="{{calculateDays > 0}}">
+            <text class="total-label">入住天数:</text>
+            <text class="total-detail-value">{{calculateDays}}晚</text>
+          </view>
+          <view class="total-main">
+            <text class="total-label">合计:</text>
+            <text class="total-value">¥{{totalPrice}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-footer">
+        <view class="cancel-btn" bindtap="closeBookModal">取消</view>
+        <view class="confirm-btn" bindtap="confirmBook">确认预订</view>
+      </view>
+    </view>
+  </van-popup>
+</view>
+
+<!-- 加载状态 -->
+<view wx:else class="loading-wrapper">
+  <van-loading type="spinner" color="#2D5B27" />
+  <text class="loading-text">加载中...</text>
+</view>
+

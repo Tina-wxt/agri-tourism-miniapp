@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "排行榜",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "van-tabs": "@vant/weapp/tabs/index",
+    "van-tab": "@vant/weapp/tab/index",
+    "ai-float-button": "/components/ai-float-button/ai-float-button"
+  }
+}
+

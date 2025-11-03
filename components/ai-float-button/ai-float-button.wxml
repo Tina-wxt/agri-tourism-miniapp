@@ -1,0 +1,33 @@
+<!-- components/ai-float-button/ai-float-button.wxml -->
+<view class="float-button-container" wx:if="{{show}}">
+  <movable-area class="movable-area">
+    <movable-view 
+      class="movable-view {{isDragging ? 'dragging' : ''}}"
+      x="{{x}}" 
+      y="{{y}}"
+      direction="all"
+      bindtouchstart="onTouchStart"
+      bindchange="onChange"
+      bindtouchend="onTouchEnd"
+      bindtap="onTap"
+      damping="40"
+      friction="1"
+      inertia
+      out-of-bounds
+      animation="{{animation}}"
+    >
+      <view class="float-button">
+        <!-- AI图标 -->
+        <view class="ai-icon">🤖</view>
+        
+        <!-- 脉动效果 -->
+        <view class="pulse-ring"></view>
+        <view class="pulse-ring pulse-ring-delay"></view>
+        
+        <!-- 提示文字 -->
+        <view class="ai-text">百事通</view>
+      </view>
+    </movable-view>
+  </movable-area>
+</view>
+

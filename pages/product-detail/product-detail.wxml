@@ -1,0 +1,215 @@
+<!--pages/product-detail/product-detail.wxml-->
+<view class="container">
+  <view wx:if="{{loading}}" class="loading-container">
+    <van-loading type="spinner" size="40px">加载中...</van-loading>
+  </view>
+
+  <view wx:else class="product-detail">
+    <!-- 商品图片 -->
+    <view class="product-images">
+      <swiper
+        class="images-swiper"
+        indicator-dots
+        indicator-color="rgba(255, 255, 255, 0.5)"
+        indicator-active-color="#4CAF50"
+        bindchange="onSwiperChange"
+      >
+        <swiper-item wx:for="{{product.images}}" wx:key="index">
+          <image
+            src="{{item}}"
+            class="product-image"
+            mode="aspectFill"
+            bindtap="previewImage"
+            data-url="{{item}}"
+          />
+        </swiper-item>
+      </swiper>
+      
+      <view class="image-indicator">
+        {{currentImageIndex + 1}}/{{product.images.length}}
+      </view>
+    </view>
+
+    <!-- 商品信息 -->
+    <view class="product-info card">
+      <!-- 价格 -->
+      <view class="price-section">
+        <view class="current-price">
+          <text class="price-symbol">¥</text>
+          <text class="price-integer">{{product.price}}</text>
+        </view>
+        <view class="original-price" wx:if="{{product.originalPrice}}">
+          ¥{{product.originalPrice}}
+        </view>
+        <view class="sales-count">已售{{product.sales || 0}}件</view>
+      </view>
+
+      <!-- 积分信息 -->
+      <view class="points-info" wx:if="{{product.points}}">
+        <van-icon name="gold-coin-o" color="#ff9800" />
+        <text class="points-text">{{product.points}}积分可兑换</text>
+      </view>
+
+      <!-- 商品名称 -->
+      <view class="product-name">{{product.name}}</view>
+      <view class="product-desc">{{product.description}}</view>
+
+      <!-- 标签 -->
+      <view class="product-tags">
+        <van-tag type="success" wx:if="{{product.isNew}}">新品</van-tag>
+        <van-tag type="danger" wx:if="{{product.isHot}}">热销</van-tag>
+        <van-tag type="primary" wx:if="{{product.isFresh}}">新鲜</van-tag>
+      </view>
+    </view>
+
+    <!-- 产地和规格 -->
+    <view class="product-specs card">
+      <van-cell title="产地" value="{{product.origin}}" />
+      <van-cell title="规格" value="{{product.spec || '500g/份'}}" />
+      <van-cell title="保质期" value="{{product.shelfLife || '3天'}}" />
+      <van-cell title="库存" value="{{product.stock}}件" />
+    </view>
+
+    <!-- 商品详情 -->
+    <view class="product-content card">
+      <view class="content-title">商品详情</view>
+      <view class="content-text">
+        {{product.content || product.description}}
+      </view>
+      
+      <!-- 详情图片 -->
+      <view class="content-images" wx:if="{{product.detailImages}}">
+        <image
+          wx:for="{{product.detailImages}}"
+          wx:key="index"
+          src="{{item}}"
+          class="detail-image"
+          mode="widthFix"
+        />
+      </view>
+    </view>
+
+    <!-- 占位，防止底部被遮挡 -->
+    <view style="height: 120rpx;"></view>
+  </view>
+
+  <!-- 底部操作栏 - 参考淘宝设计 -->
+  <view class="bottom-action-bar">
+    <!-- 左侧图标 -->
+    <view class="action-icons">
+      <view class="action-icon" bindtap="contactService">
+        <van-icon name="chat-o" size="44rpx" color="#666" />
+        <text class="icon-text">客服</text>
+      </view>
+      <view class="action-icon" bindtap="toggleFavorite">
+        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="44rpx" color="{{isFavorite ? '#ff9800' : '#666'}}" />
+        <text class="icon-text" style="color: {{isFavorite ? '#ff9800' : '#666'}}">{{isFavorite ? '已收藏' : '收藏'}}</text>
+      </view>
+    </view>
+    
+    <!-- 右侧按钮 -->
+    <view class="action-buttons">
+      <button class="cart-btn" bindtap="showBuyPopupHandler" data-type="cart">
+        加入购物车
+      </button>
+      <button class="buy-btn" bindtap="showBuyPopupHandler" data-type="buy">
+        立即购买
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 规格和支付方式选择弹窗 -->
+<van-popup show="{{ showBuyPopup }}" position="bottom" round bind:close="closeBuyPopup">
+  <view class="buy-popup">
+    <!-- 商品信息 -->
+    <view class="popup-header">
+      <image src="{{product.images[0]}}" class="popup-image" />
+      <view class="popup-info">
+        <view class="popup-price">¥{{product.price}}</view>
+        <view class="popup-stock">库存：{{product.stock}}件</view>
+        <view class="popup-selected" wx:if="{{selectedSpec}}">已选：{{selectedSpec}}</view>
+      </view>
+      <van-icon name="cross" class="popup-close" bind:click="closeBuyPopup" />
+    </view>
+    
+    <!-- 规格选择 -->
+    <view class="popup-section">
+      <view class="section-title">规格</view>
+      <view class="spec-options">
+        <view 
+          class="spec-option {{selectedSpec === '500g/份' ? 'active' : ''}}"
+          bindtap="selectSpec"
+          data-spec="500g/份"
+        >
+          500g/份
+        </view>
+        <view 
+          class="spec-option {{selectedSpec === '1000g/份' ? 'active' : ''}}"
+          bindtap="selectSpec"
+          data-spec="1000g/份"
+        >
+          1000g/份
+        </view>
+      </view>
+    </view>
+
+    <!-- 支付方式选择 -->
+    <view class="popup-section">
+      <view class="section-title">支付方式</view>
+      <view class="payment-options">
+        <view 
+          class="payment-option {{paymentMethod === 'normal' ? 'active' : ''}}"
+          bindtap="selectPayment"
+          data-method="normal"
+        >
+          <view class="payment-left">
+            <van-icon name="{{paymentMethod === 'normal' ? 'success' : 'circle'}}" color="{{paymentMethod === 'normal' ? '#4CAF50' : '#ccc'}}" />
+            <text class="payment-name">普通支付</text>
+          </view>
+          <text class="payment-price">¥{{product.price}}</text>
+        </view>
+        
+        <view 
+          class="payment-option {{paymentMethod === 'points' ? 'active' : ''}}"
+          bindtap="selectPayment"
+          data-method="points"
+          wx:if="{{product.points}}"
+        >
+          <view class="payment-left">
+            <van-icon name="{{paymentMethod === 'points' ? 'success' : 'circle'}}" color="{{paymentMethod === 'points' ? '#4CAF50' : '#ccc'}}" />
+            <view class="payment-name-row">
+              <text class="payment-name">积分兑换</text>
+              <van-tag type="warning" size="medium">推荐</van-tag>
+            </view>
+          </view>
+          <text class="payment-points">{{product.points}}积分</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 数量选择 -->
+    <view class="popup-quantity">
+      <text class="quantity-label">购买数量</text>
+      <van-stepper
+        value="{{ quantity }}"
+        min="1"
+        max="{{ product.stock }}"
+        bind:change="onQuantityChange"
+      />
+    </view>
+    
+    <!-- 确认按钮 -->
+    <view class="popup-actions">
+      <van-button
+        type="primary"
+        block
+        round
+        bind:click="confirmBuy"
+      >
+        确定
+      </van-button>
+    </view>
+  </view>
+</van-popup>
+

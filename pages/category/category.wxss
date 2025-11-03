@@ -1,0 +1,420 @@
+/* pages/category/category.wxss */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 顶部导航栏 */
+.nav-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  padding-top: calc(20rpx + env(safe-area-inset-top));
+  background-color: #2D5B27;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  position: sticky;
+  top: 0;
+}
+
+.nav-left {
+  width: 60rpx;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.nav-right {
+  display: flex;
+  gap: 20rpx;
+}
+
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -4rpx;
+  right: -4rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 6rpx;
+  background-color: #E53935;
+  color: #fff;
+  font-size: 20rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+/* 分类导航区 */
+.category-nav {
+  background-color: #fff;
+  white-space: nowrap;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.category-list {
+  display: inline-flex;
+  padding: 20rpx;
+  gap: 12rpx;
+}
+
+.category-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 24rpx;
+  border-radius: 40rpx;
+  background-color: #f5f5f5;
+  transition: all 0.3s;
+}
+
+.category-item.active {
+  background-color: #F0F9F2;
+  border: 1rpx solid #2D5B27;
+}
+
+.category-icon {
+  font-size: 36rpx;
+}
+
+.category-name {
+  font-size: 24rpx;
+  color: #666;
+  white-space: nowrap;
+}
+
+.category-item.active .category-name {
+  color: #2D5B27;
+  font-weight: 600;
+}
+
+/* 促销活动区 */
+.promotion-banner {
+  width: 100%;
+  height: 120rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+
+.promotion-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* 商品内容区 */
+.goods-content {
+  flex: 1;
+  padding: 20rpx;
+  padding-bottom: 140rpx; /* 为底部TabBar留出空间 */
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+
+.loading-text {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 商品展示区 */
+.goods-section {
+  margin-bottom: 20rpx;
+}
+
+.goods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.goods-card {
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+}
+
+.goods-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.goods-image {
+  position: relative;
+  width: 100%;
+  height: 200rpx;
+}
+
+.goods-image image {
+  width: 100%;
+  height: 100%;
+}
+
+.goods-tag {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  color: #fff;
+  font-weight: 500;
+}
+
+.tag-hot {
+  background-color: #E53935;
+}
+
+.tag-new {
+  background-color: #FF9800;
+}
+
+.goods-info {
+  padding: 16rpx;
+}
+
+.goods-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 8rpx;
+}
+
+.goods-origin {
+  font-size: 22rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.goods-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.goods-price {
+  display: flex;
+  align-items: baseline;
+  color: #E53935;
+  font-weight: 600;
+}
+
+.price-symbol {
+  font-size: 22rpx;
+}
+
+.price-value {
+  font-size: 32rpx;
+}
+
+.price-unit {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 4rpx;
+}
+
+.add-cart-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background-color: #F5F9F2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2rpx 8rpx rgba(45, 91, 39, 0.2);
+  transition: all 0.3s;
+}
+
+.add-cart-btn:active {
+  background-color: #2D5B27;
+  transform: scale(0.9);
+}
+
+/* 推荐专区 */
+.recommend-section {
+  background-color: #fff;
+  padding: 24rpx 20rpx;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-line {
+  width: 6rpx;
+  height: 32rpx;
+  background-color: #2D5B27;
+  border-radius: 3rpx;
+  margin-right: 12rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2D5B27;
+}
+
+.recommend-scroll {
+  white-space: nowrap;
+}
+
+.recommend-list {
+  display: inline-flex;
+  gap: 16rpx;
+}
+
+.recommend-card {
+  display: inline-block;
+  width: 200rpx;
+  background-color: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+}
+
+.card-image {
+  position: relative;
+  width: 100%;
+  height: 150rpx;
+}
+
+.card-image image {
+  width: 100%;
+  height: 100%;
+}
+
+.hot-tag {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 16rpx;
+  background-color: #E53935;
+  color: #fff;
+  font-size: 20rpx;
+}
+
+.card-info {
+  padding: 16rpx;
+}
+
+.card-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 8rpx;
+}
+
+.card-price {
+  font-size: 28rpx;
+  color: #E53935;
+  font-weight: 600;
+}
+
+/* 底部悬浮按钮 */
+.float-cart-btn {
+  position: fixed;
+  bottom: 140rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  max-width: 600rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
+  box-shadow: 0 8rpx 24rpx rgba(45, 91, 39, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  z-index: 100;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateX(-50%) translateY(100rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+.btn-text {
+  font-size: 30rpx;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-badge {
+  position: absolute;
+  top: -8rpx;
+  right: 20rpx;
+  min-width: 36rpx;
+  height: 36rpx;
+  padding: 0 8rpx;
+  background-color: #E53935;
+  color: #fff;
+  font-size: 22rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 100rpx 0;
+}
+
+/* 底部占位 */
+.bottom-placeholder {
+  height: 40rpx;
+}

@@ -1,0 +1,96 @@
+<!--pages/checkin-progress/checkin-progress.wxml-->
+<!-- WXS模块：检查是否已打卡 -->
+<wxs module="checkUtil">
+  var isChecked = function(checkinList, pointId) {
+    for (var i = 0; i < checkinList.length; i++) {
+      if (checkinList[i].pointId === pointId) {
+        return true;
+      }
+    }
+    return false;
+  };
+  
+  module.exports.isChecked = isChecked;
+</wxs>
+
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 进度卡片 -->
+  <view class="progress-card">
+    <view class="progress-header">
+      <text class="title">🏆 水乡寻宝进度</text>
+      <text class="subtitle">探索南溪十大打卡点</text>
+    </view>
+    
+    <view class="progress-bar-container">
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progress}}%"></view>
+      </view>
+      <text class="progress-text">{{checkinList.length}}/{{checkPoints.length}}</text>
+    </view>
+    
+    <view class="progress-info">
+      <view class="info-item">
+        <text class="label">已打卡</text>
+        <text class="value">{{checkinList.length}}个</text>
+      </view>
+      <view class="info-item">
+        <text class="label">获得积分</text>
+        <text class="value">{{currentPoints}}分</text>
+      </view>
+      <view class="info-item">
+        <text class="label">完成度</text>
+        <text class="value">{{progress}}%</text>
+      </view>
+    </view>
+    
+    <view class="action-buttons">
+      <button class="scan-btn" bindtap="scanToCheckin">
+        <van-icon name="scan" size="18px" />
+        <text>扫码打卡</text>
+      </button>
+      <button class="rank-btn" bindtap="goToLeaderboard">
+        <van-icon name="award-o" size="18px" />
+        <text>排行榜</text>
+      </button>
+    </view>
+  </view>
+  
+  <!-- 打卡点列表 -->
+  <view class="points-list">
+    <view class="list-header">
+      <text class="title">打卡点列表</text>
+      <text class="subtitle">完成所有打卡点可获得50元优惠券</text>
+    </view>
+    
+    <view class="point-card {{checkUtil.isChecked(checkinList, point.id) ? 'checked' : ''}}"
+          wx:for="{{checkPoints}}"
+          wx:key="id"
+          wx:for-item="point"
+          bindtap="viewPoint"
+          data-id="{{point.id}}"
+          data-name="{{point.name}}"
+          data-lat="{{point.lat}}"
+          data-lng="{{point.lng}}">
+      <view class="point-icon">
+        <text wx:if="{{checkUtil.isChecked(checkinList, point.id)}}">✅</text>
+        <text wx:else>📍</text>
+      </view>
+      
+      <view class="point-info">
+        <view class="point-name">{{point.name}}</view>
+        <view class="point-desc">{{point.desc}}</view>
+      </view>
+      
+      <view class="point-status">
+        <text class="checked-badge" wx:if="{{checkUtil.isChecked(checkinList, point.id)}}">已打卡</text>
+        <view class="unchecked-info" wx:else>
+          <text class="points-reward">+{{point.points}}积分</text>
+          <van-icon name="arrow" color="#999" size="16px" />
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+

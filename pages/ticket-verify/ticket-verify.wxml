@@ -1,0 +1,149 @@
+<!--pages/ticket-verify/ticket-verify.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 顶部标题 -->
+  <view class="header">
+    <view class="header-icon">🎫</view>
+    <view class="header-info">
+      <text class="header-title">门票验证系统</text>
+      <text class="header-subtitle">工作人员专用</text>
+    </view>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-section">
+    <view class="stat-card">
+      <text class="stat-value">{{todayCount}}</text>
+      <text class="stat-label">今日验票</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{totalCount}}</text>
+      <text class="stat-label">累计验票</text>
+    </view>
+  </view>
+
+  <!-- 扫码按钮 -->
+  <view class="scan-section">
+    <button class="scan-btn" bindtap="scanTicket">
+      <van-icon name="scan" size="60px" color="#fff" />
+      <text class="scan-text">点击扫描门票</text>
+    </button>
+  </view>
+
+  <!-- 最近验证记录 -->
+  <view class="records-section" wx:if="{{recentRecords.length > 0}}">
+    <view class="section-header">
+      <text class="section-title">最近验证记录</text>
+      <text class="section-more" bindtap="viewRecords">查看全部</text>
+    </view>
+    
+    <view class="records-list">
+      <view class="record-item" wx:for="{{recentRecords}}" wx:key="orderId">
+        <view class="record-icon">✅</view>
+        <view class="record-info">
+          <text class="record-name">{{item.targetName}}</text>
+          <text class="record-detail">游客：{{item.visitorName}} | 人数：{{item.visitorCount}}</text>
+          <text class="record-time">{{item.verifyTime}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{recentRecords.length === 0}}">
+    <van-empty description="暂无验证记录" />
+  </view>
+</view>
+
+<!-- 验证结果弹窗 -->
+<van-popup show="{{verifyResult !== null}}" position="center" round custom-style="width: 85%; padding: 0;" bind:close="closeResult">
+  <view class="result-modal">
+    <!-- 成功 -->
+    <view wx:if="{{verifyResult === 'success'}}" class="result-content success">
+      <view class="result-icon">✅</view>
+      <text class="result-title">验证成功</text>
+      <text class="result-subtitle">请放行</text>
+      
+      <view class="ticket-info-card">
+        <view class="info-row">
+          <text class="info-label">订单编号</text>
+          <text class="info-value">{{ticketInfo.orderId}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">预订项目</text>
+          <text class="info-value">{{ticketInfo.targetName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">游客姓名</text>
+          <text class="info-value">{{ticketInfo.visitorName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">联系电话</text>
+          <text class="info-value">{{ticketInfo.visitorPhone}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">人数</text>
+          <text class="info-value">{{ticketInfo.visitorCount}}人</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">预订日期</text>
+          <text class="info-value">{{ticketInfo.bookingDate}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 已使用 -->
+    <view wx:if="{{verifyResult === 'used'}}" class="result-content used">
+      <view class="result-icon">⚠️</view>
+      <text class="result-title">门票已使用</text>
+      <text class="result-subtitle">请勿重复入园</text>
+      
+      <view class="ticket-info-card">
+        <view class="info-row">
+          <text class="info-label">订单编号</text>
+          <text class="info-value">{{ticketInfo.orderId}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">游客姓名</text>
+          <text class="info-value">{{ticketInfo.visitorName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">验票时间</text>
+          <text class="info-value">{{ticketInfo.validateTime}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 已过期 -->
+    <view wx:if="{{verifyResult === 'expired'}}" class="result-content expired">
+      <view class="result-icon">❌</view>
+      <text class="result-title">门票已过期</text>
+      <text class="result-subtitle">请联系客服处理</text>
+      
+      <view class="ticket-info-card">
+        <view class="info-row">
+          <text class="info-label">订单编号</text>
+          <text class="info-value">{{ticketInfo.orderId}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">游客姓名</text>
+          <text class="info-value">{{ticketInfo.visitorName}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无效 -->
+    <view wx:if="{{verifyResult === 'invalid'}}" class="result-content invalid">
+      <view class="result-icon">❌</view>
+      <text class="result-title">无效二维码</text>
+      <text class="result-subtitle">请扫描有效的门票二维码</text>
+    </view>
+
+    <view class="result-footer">
+      <button class="result-btn" bindtap="closeResult">关闭</button>
+      <button class="result-btn primary" bindtap="scanAgain">继续扫码</button>
+    </view>
+  </view>
+</van-popup>
+

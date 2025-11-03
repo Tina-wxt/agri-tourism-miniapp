@@ -1,0 +1,341 @@
+<!--pages/order-detail/order-detail.wxml-->
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container" wx:if="{{order}}">
+  <!-- 订单状态 -->
+  <view class="status-section">
+    <van-icon name="{{order.status === 'completed' ? 'checked' : 'clock-o'}}" size="60px" color="{{order.status === 'completed' ? '#2D5B27' : '#FF9800'}}" />
+    <text class="status-text">
+      <block wx:if="{{order.orderType === 'product'}}">
+        {{order.status === 'pending' ? '等待买家付款' : order.status === 'paid' ? '商家备货中' : order.status === 'shipped' ? '商品正在配送' : order.status === 'completed' ? '交易完成' : '订单已取消'}}
+      </block>
+      <block wx:elif="{{order.orderType === 'spot'}}">
+        {{order.status === 'pending' ? '等待付款' : order.status === 'paid' ? '预约成功' : order.status === 'completed' ? '已游览' : '订单已取消'}}
+      </block>
+      <block wx:elif="{{order.orderType === 'activity'}}">
+        {{order.status === 'pending' ? '等待付款' : order.status === 'paid' ? '报名成功' : order.status === 'completed' ? '活动已结束' : '订单已取消'}}
+      </block>
+      <block wx:elif="{{order.orderType === 'hotel'}}">
+        {{order.status === 'pending' ? '等待付款' : order.status === 'paid' ? '预订成功' : order.status === 'completed' ? '已入住' : '订单已取消'}}
+      </block>
+      <block wx:else>
+        {{order.status === 'pending' ? '等待买家付款' : order.status === 'paid' ? '订单已完成' : order.status === 'completed' ? '交易完成' : '订单已取消'}}
+      </block>
+    </text>
+  </view>
+
+  <!-- 电子门票入口 (景点/活动/酒店订单) -->
+  <view class="ticket-section" wx:if="{{ticketQRCodeData && (order.status === 'paid' || order.status === 'completed')}}" bindtap="showTicket">
+    <view class="ticket-card">
+      <view class="ticket-icon">🎫</view>
+      <view class="ticket-info">
+        <text class="ticket-title">电子门票</text>
+        <text class="ticket-subtitle">点击查看二维码，入园时出示</text>
+      </view>
+      <view class="ticket-status {{ticketStatus}}">
+        <text wx:if="{{ticketStatus === 'unused'}}">未使用</text>
+        <text wx:elif="{{ticketStatus === 'used'}}">已使用</text>
+        <text wx:else>已过期</text>
+      </view>
+      <van-icon name="arrow" size="16px" color="#999" />
+    </view>
+  </view>
+
+  <!-- 物流信息 (仅商品订单显示) -->
+  <view class="logistics-section" wx:if="{{order.orderType === 'product' && (order.status === 'shipped' || order.status === 'completed')}}">
+    <view class="logistics-header" bindtap="viewLogistics">
+      <van-icon name="logistics" size="20px" color="#2D5B27" />
+      <text class="logistics-title">物流信息</text>
+      <van-icon name="arrow" size="16px" color="#999" class="arrow-icon" />
+    </view>
+    <view class="logistics-timeline" wx:if="{{logistics.length > 0}}">
+      <view class="timeline-item" wx:for="{{logistics}}" wx:key="time" wx:for-index="idx">
+        <view class="timeline-dot {{idx === 0 ? 'active' : ''}}"></view>
+        <view class="timeline-content">
+          <text class="timeline-desc {{idx === 0 ? 'active' : ''}}">{{item.desc}}</text>
+          <text class="timeline-time">{{item.time}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收货地址 / 自提信息 (仅商品订单显示) -->
+  <view class="address-section" wx:if="{{order.orderType === 'product' && (order.address || order.deliveryMethod === 'pickup')}}">
+    <view class="section-title">
+      <van-icon name="{{order.deliveryMethod === 'pickup' ? 'shop-o' : 'location-o'}}" size="18px" color="#2D5B27" />
+      <text>{{order.deliveryMethod === 'pickup' ? '自提信息' : '收货地址'}}</text>
+    </view>
+    
+    <view wx:if="{{order.deliveryMethod === 'express'}}" class="address-info">
+      <view class="contact-row">
+        <text class="contact-name">{{order.address.name}}</text>
+        <text class="contact-phone">{{order.address.phone}}</text>
+      </view>
+      <text class="address-detail">{{order.address.province}} {{order.address.city}} {{order.address.district}} {{order.address.detail}}</text>
+    </view>
+    
+    <view wx:else class="pickup-info">
+      <text class="pickup-text">📍 南溪镇农产品集散中心</text>
+      <text class="pickup-text">👤 {{order.contactName}} {{order.contactPhone}}</text>
+    </view>
+  </view>
+
+  <!-- 商品/服务列表 -->
+  <view class="products-section">
+    <view class="section-title">
+      <van-icon name="{{order.orderType === 'product' ? 'shopping-cart-o' : 'description'}}" size="18px" color="#2D5B27" />
+      <text>
+        <block wx:if="{{order.orderType === 'product'}}">商品清单</block>
+        <block wx:elif="{{order.orderType === 'spot'}}">景点信息</block>
+        <block wx:elif="{{order.orderType === 'activity'}}">活动信息</block>
+        <block wx:elif="{{order.orderType === 'hotel'}}">酒店信息</block>
+        <block wx:else>订单内容</block>
+      </text>
+    </view>
+    
+    <!-- 商品订单显示商品列表 -->
+    <view class="products-list" wx:if="{{order.orderType === 'product' && order.products}}">
+      <view class="product-item" wx:for="{{order.products}}" wx:key="_id">
+        <image src="{{item.image || item.img}}" class="product-image" mode="aspectFill" />
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          <view class="product-footer">
+            <text class="product-price">¥{{item.price}}</text>
+            <text class="product-quantity">x{{item.quantity}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 景点订单显示景点信息 -->
+    <view class="booking-info" wx:if="{{order.orderType === 'spot'}}">
+      <view class="info-item">
+        <image src="{{order.coverImg || order.targetImage}}" class="info-image" mode="aspectFill" />
+        <view class="info-content">
+          <text class="info-name">{{order.targetName}}</text>
+          <view class="info-details">
+            <text class="info-label">游客姓名：</text>
+            <text class="info-value">{{order.visitorName || order.contactName}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">游览时间：</text>
+            <text class="info-value">{{order.bookingDate || order.visitDate}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">门票数量：</text>
+            <text class="info-value">{{order.ticketCount || 1}}张</text>
+          </view>
+          <view class="info-footer">
+            <text class="info-price">¥{{order.totalAmount}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 活动订单显示活动信息 -->
+    <view class="booking-info" wx:if="{{order.orderType === 'activity'}}">
+      <view class="info-item">
+        <image src="{{order.coverImg || order.targetImage}}" class="info-image" mode="aspectFill" />
+        <view class="info-content">
+          <text class="info-name">{{order.targetName}}</text>
+          <view class="info-details">
+            <text class="info-label">参与人：</text>
+            <text class="info-value">{{order.participantName || order.contactName}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">联系电话：</text>
+            <text class="info-value">{{order.contactPhone}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">活动时间：</text>
+            <text class="info-value">{{order.activityDate || order.eventDate}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">报名人数：</text>
+            <text class="info-value">{{order.participantCount || 1}}人</text>
+          </view>
+          <view class="info-footer">
+            <text class="info-price">
+              <block wx:if="{{order.totalAmount > 0}}">¥{{order.totalAmount}}</block>
+              <block wx:else>免费活动</block>
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 酒店订单显示酒店信息 -->
+    <view class="booking-info" wx:if="{{order.orderType === 'hotel'}}">
+      <view class="info-item">
+        <image src="{{order.coverImg || order.targetImage}}" class="info-image" mode="aspectFill" />
+        <view class="info-content">
+          <text class="info-name">{{order.targetName}}</text>
+          <view class="info-details">
+            <text class="info-label">入住人：</text>
+            <text class="info-value">{{order.guestName || order.contactName}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">联系电话：</text>
+            <text class="info-value">{{order.contactPhone}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">房型：</text>
+            <text class="info-value">{{order.roomType}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">入住时间：</text>
+            <text class="info-value">{{order.checkInDate}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">退房时间：</text>
+            <text class="info-value">{{order.checkOutDate}}</text>
+          </view>
+          <view class="info-details">
+            <text class="info-label">房间数量：</text>
+            <text class="info-value">{{order.roomCount || 1}}间</text>
+          </view>
+          <view class="info-footer">
+            <text class="info-price">¥{{order.totalAmount}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="order-info-section">
+    <view class="section-title">
+      <van-icon name="orders-o" size="18px" color="#2D5B27" />
+      <text>订单信息</text>
+    </view>
+    <van-cell title="订单编号" value="{{order.id}}" is-link bindtap="copyOrderNo" />
+    <van-cell title="订单类型" value="{{order.orderType === 'product' ? '商品订单' : order.orderType === 'spot' ? '景点门票' : order.orderType === 'activity' ? '活动报名' : order.orderType === 'hotel' ? '酒店预订' : '其他'}}" />
+    <van-cell title="创建时间" value="{{order.createTime}}" />
+    <van-cell title="支付时间" value="{{order.payTime || '-'}}" wx:if="{{order.status !== 'pending'}}" />
+    <van-cell title="配送方式" value="{{order.deliveryMethod === 'express' ? '快递配送' : '到店自提'}}" wx:if="{{order.orderType === 'product'}}" />
+    <van-cell title="订单备注" value="{{order.remark || '无'}}" wx:if="{{order.remark}}" />
+  </view>
+
+  <!-- 费用明细 -->
+  <view class="fee-section">
+    <view class="section-title">
+      <van-icon name="balance-o" size="18px" color="#2D5B27" />
+      <text>费用明细</text>
+    </view>
+    <view class="fee-list">
+      <!-- 商品订单显示商品总额和配送费 -->
+      <block wx:if="{{order.orderType === 'product'}}">
+        <view class="fee-item">
+          <text class="fee-label">商品总额</text>
+          <text class="fee-value">¥{{order.goodsAmount}}</text>
+        </view>
+        <view class="fee-item">
+          <text class="fee-label">配送费</text>
+          <text class="fee-value">¥{{order.deliveryFee}}</text>
+        </view>
+      </block>
+      
+      <!-- 其他订单显示订单金额 -->
+      <block wx:else>
+        <view class="fee-item">
+          <text class="fee-label">
+            <block wx:if="{{order.orderType === 'spot'}}">门票金额</block>
+            <block wx:elif="{{order.orderType === 'activity'}}">活动费用</block>
+            <block wx:elif="{{order.orderType === 'hotel'}}">住宿费用</block>
+            <block wx:else>订单金额</block>
+          </text>
+          <text class="fee-value">¥{{order.totalAmount}}</text>
+        </view>
+      </block>
+      
+      <view class="fee-item total">
+        <text class="fee-label">实付款</text>
+        <text class="fee-value">¥{{order.totalAmount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <button class="action-btn" bindtap="contactService">联系客服</button>
+    
+    <block wx:if="{{order.status === 'pending'}}">
+      <button class="action-btn cancel-btn" bindtap="cancelOrder">取消订单</button>
+      <button class="action-btn primary-btn" bindtap="payOrder">去支付</button>
+    </block>
+    
+    <block wx:if="{{order.status === 'shipped'}}">
+      <button class="action-btn primary-btn" bindtap="confirmReceive">确认收货</button>
+    </block>
+  </view>
+</view>
+
+<!-- 加载状态 -->
+<view wx:else class="loading-wrapper">
+  <van-loading type="spinner" color="#2D5B27" />
+  <text class="loading-text">加载中...</text>
+</view>
+
+<!-- 电子门票弹窗 -->
+<van-popup show="{{showTicketQRCode}}" position="center" round custom-style="width: 85%; padding: 0;" bind:close="closeTicket">
+  <view class="ticket-modal">
+    <view class="ticket-modal-header">
+      <text class="modal-title">电子门票</text>
+      <van-icon name="cross" size="24px" bindtap="closeTicket" />
+    </view>
+    
+    <view class="ticket-modal-content">
+      <!-- 二维码显示区域 -->
+      <view class="qrcode-container">
+        <view class="qrcode-placeholder">
+          <text class="qrcode-text">{{ticketQRCodeData}}</text>
+        </view>
+        <text class="qrcode-tip">请将此二维码出示给工作人员扫描</text>
+      </view>
+      
+      <!-- 门票信息 -->
+      <view class="ticket-details">
+        <view class="detail-row">
+          <text class="detail-label">订单编号</text>
+          <text class="detail-value">{{order.id}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">预订项目</text>
+          <text class="detail-value">{{order.targetName}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{order.visitorName || order.contactName}}">
+          <text class="detail-label">游客姓名</text>
+          <text class="detail-value">{{order.visitorName || order.contactName}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{order.bookingDate || order.checkInDate}}">
+          <text class="detail-label">预订日期</text>
+          <text class="detail-value">{{order.bookingDate || order.checkInDate}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">门票状态</text>
+          <text class="detail-value status-{{ticketStatus}}">
+            {{ticketStatus === 'unused' ? '未使用' : ticketStatus === 'used' ? '已使用' : '已过期'}}
+          </text>
+        </view>
+      </view>
+      
+      <!-- 温馨提示 -->
+      <view class="ticket-tips">
+        <text class="tips-title">📌 温馨提示</text>
+        <text class="tips-item">• 请在入园时出示此二维码</text>
+        <text class="tips-item">• 每张门票仅可使用一次</text>
+        <text class="tips-item">• 建议截图保存，以防网络不佳</text>
+      </view>
+    </view>
+    
+    <view class="ticket-modal-footer">
+      <button class="modal-btn" bindtap="saveTicketToAlbum">保存到相册</button>
+      <button class="modal-btn primary" bindtap="closeTicket">确定</button>
+    </view>
+  </view>
+</van-popup>

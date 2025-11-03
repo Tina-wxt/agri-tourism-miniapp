@@ -1,0 +1,127 @@
+// 农产品销售小程序 - 主入口文件
+App({
+  onLaunch: function () {
+    // 初始化云开发
+    if (!wx.cloud) {
+      console.error('请使用 2.2.3 或以上的基础库以使用云能力')
+    } else {
+      wx.cloud.init({
+        // 此处请填写环境 ID, 环境 ID 可打开云控制台查看
+        env: 'cloud1-6gipsb7i25b7525c', // TODO: 替换为您的云环境ID
+        traceUser: true,
+      })
+    }
+
+    // 检查并初始化用户
+    this.initUser()
+    
+    // 获取系统信息
+    this.getSystemInfo()
+  },
+
+  // 初始化用户（新用户赠送积分）
+  initUser() {
+    const userInfo = wx.getStorageSync('userInfo')
+    if (userInfo && userInfo.nickName) {
+      this.globalData.userInfo = userInfo
+      console.log('已登录用户:', userInfo.nickName)
+    } else {
+      // 首次使用，引导用户授权（但不立即弹窗，在需要时再弹）
+      console.log('用户未登录，将在需要时请求授权')
+    }
+  },
+  
+  // 获取用户信息（供页面调用）
+  getUserProfile(callback) {
+    wx.getUserProfile({
+      desc: '用于完善会员资料',
+      success: (res) => {
+        const userInfo = res.userInfo
+        // 添加初始积分和注册时间
+        userInfo.points = userInfo.points || 1000 // 新用户赠送1000积分
+        userInfo.registerTime = userInfo.registerTime || new Date().toISOString()
+        userInfo.level = userInfo.level || 1
+        
+        // 保存用户信息
+        wx.setStorageSync('userInfo', userInfo)
+        this.globalData.userInfo = userInfo
+        
+        wx.showToast({
+          title: '登录成功！获得1000积分',
+          icon: 'success',
+          duration: 2000
+        })
+        
+        if (callback) callback(userInfo)
+      },
+      fail: (err) => {
+        console.log('获取用户信息失败', err)
+        wx.showToast({
+          title: '取消登录',
+          icon: 'none'
+        })
+        if (callback) callback(null)
+      }
+    })
+  },
+
+  // 获取系统信息
+  getSystemInfo() {
+    try {
+      const windowInfo = wx.getWindowInfo()
+      const deviceInfo = wx.getDeviceInfo()
+      
+      this.globalData.systemInfo = {
+        ...windowInfo,
+        ...deviceInfo
+      }
+      this.globalData.statusBarHeight = windowInfo.statusBarHeight
+    } catch (e) {
+      console.error('获取系统信息失败', e)
+    }
+  },
+
+  // 全局数据
+  globalData: {
+    userInfo: null,
+    systemInfo: null,
+    statusBarHeight: 0,
+    cart: [], // 购物车数据
+    showAIFloat: false // AI悬浮按钮显示状态（启动时不显示，只有离开AI页面后才显示）
+  },
+
+  // 获取购物车数量
+  getCartCount() {
+    const cart = wx.getStorageSync('cart') || []
+    return cart.reduce((total, item) => total + item.quantity, 0)
+  },
+
+  // 添加到购物车
+  addToCart(product, quantity = 1) {
+    let cart = wx.getStorageSync('cart') || []
+    const existIndex = cart.findIndex(item => item._id === product._id)
+    
+    if (existIndex > -1) {
+      // 已存在，增加数量
+      cart[existIndex].quantity += quantity
+    } else {
+      // 新商品
+      cart.push({
+        ...product,
+        quantity: quantity,
+        selected: true
+      })
+    }
+    
+    wx.setStorageSync('cart', cart)
+    this.globalData.cart = cart
+    
+    wx.showToast({
+      title: '已加入购物车',
+      icon: 'success'
+    })
+    
+    return cart
+  }
+})
+

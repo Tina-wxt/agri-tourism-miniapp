@@ -1,0 +1,135 @@
+<!--pages/global-search/global-search.wxml-->
+<view class="container">
+  <!-- 搜索框 -->
+  <view class="search-header">
+    <van-search
+      value="{{searchValue}}"
+      placeholder="搜索农产品、景点、美食、非遗..."
+      bind:change="onSearchInput"
+      bind:search="onSearch"
+      bind:clear="onClear"
+      use-action-slot
+      shape="round"
+      focus="{{!hasSearched}}"
+    >
+      <view slot="action" bindtap="onSearch">搜索</view>
+    </van-search>
+  </view>
+
+  <!-- 搜索前：热门和历史 -->
+  <view class="search-suggest" wx:if="{{!hasSearched}}">
+    <!-- 历史搜索 -->
+    <view class="history-section" wx:if="{{searchHistory.length > 0}}">
+      <view class="section-header">
+        <view class="section-title">
+          <van-icon name="clock-o" size="16px" color="#666" />
+          <text>历史搜索</text>
+        </view>
+        <text class="clear-btn" bindtap="clearHistory">
+          <van-icon name="delete-o" size="14px" />
+        </text>
+      </view>
+      
+      <view class="history-tags">
+        <view 
+          class="tag-item"
+          wx:for="{{searchHistory}}"
+          wx:key="index"
+          bindtap="clickHistory"
+          data-keyword="{{item}}"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 热门搜索 -->
+    <view class="hot-section">
+      <view class="section-header">
+        <view class="section-title">
+          <van-icon name="fire-o" size="16px" color="#ff6b6b" />
+          <text>热门搜索</text>
+        </view>
+      </view>
+      
+      <view class="hot-tags">
+        <view 
+          class="tag-item hot-tag"
+          wx:for="{{hotSearches}}"
+          wx:key="index"
+          bindtap="clickHotSearch"
+          data-keyword="{{item}}"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-results" wx:if="{{hasSearched}}">
+    <!-- Tab切换 -->
+    <van-tabs active="{{ activeTab }}" bind:change="onTabChange" color="#4CAF50" sticky>
+      <van-tab 
+        title="{{item}}" 
+        wx:for="{{tabs}}" 
+        wx:key="index"
+      >
+        <!-- 加载中 -->
+        <view class="loading-box" wx:if="{{isSearching}}">
+          <van-loading type="spinner" size="24px">搜索中...</van-loading>
+        </view>
+
+        <!-- 结果列表 -->
+        <scroll-view scroll-y class="results-scroll" wx:else>
+          <view class="results-list">
+            <view 
+              class="result-item"
+              wx:for="{{displayResults}}"
+              wx:key="id"
+              bindtap="goToDetail"
+              data-type="{{item.type}}"
+              data-id="{{item.id}}"
+            >
+              <image src="{{item.image}}" class="result-image" mode="aspectFill" />
+              
+              <view class="result-info">
+                <view class="result-name">{{item.name}}</view>
+                <view class="result-desc" wx:if="{{item.description}}">{{item.description}}</view>
+                
+                <!-- 不同类型显示不同信息 -->
+                <view class="result-meta">
+                  <!-- 价格 -->
+                  <view class="price" wx:if="{{item.price}}">¥{{item.price}}</view>
+                  
+                  <!-- 评分 -->
+                  <view class="rating" wx:if="{{item.rating}}">
+                    <van-icon name="star" size="12px" color="#FFD700" />
+                    <text>{{item.rating}}</text>
+                  </view>
+                  
+                  <!-- 销量/打卡数 -->
+                  <text class="sales" wx:if="{{item.sales}}">已售{{item.sales}}</text>
+                  <text class="checkins" wx:if="{{item.checkIns}}">{{item.checkIns}}人打卡</text>
+                  
+                  <!-- 店铺 -->
+                  <text class="shop" wx:if="{{item.shop}}">{{item.shop}}</text>
+                </view>
+              </view>
+              
+              <!-- 类型标签 -->
+              <view class="type-badge {{item.type}}">{{item.typeLabel}}</view>
+            </view>
+          </view>
+          
+          <!-- 空状态 -->
+          <van-empty 
+            wx:if="{{displayResults.length === 0}}" 
+            description="未找到相关内容"
+          />
+        </scroll-view>
+      </van-tab>
+    </van-tabs>
+  </view>
+</view>
+

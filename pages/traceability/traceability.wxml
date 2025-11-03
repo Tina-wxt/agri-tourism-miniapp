@@ -1,0 +1,168 @@
+<!--pages/traceability/traceability.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <van-loading wx:if="{{loading}}" type="spinner" size="50px" />
+  
+  <view wx:else class="content">
+    <!-- 产品头部 -->
+    <view class="product-header">
+      <view class="header-bg"></view>
+      <view class="product-info">
+        <text class="product-name">{{product.name}}</text>
+        <view class="product-meta">
+          <text class="category">{{product.category}}</text>
+          <text class="origin">📍 {{product.origin}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 溯源码 -->
+    <view class="trace-code">
+      <text class="label">溯源码</text>
+      <text class="code">{{product.productCode}}</text>
+      <text class="verified">✓ 已验证</text>
+    </view>
+
+    <!-- 生长相册 -->
+    <view class="section photos-section">
+      <view class="section-title">
+        <text class="title-icon">📸</text>
+        <text class="title-text">生长相册</text>
+      </view>
+      <scroll-view class="photos-scroll" scroll-x>
+        <view class="photo-item" 
+              wx:for="{{product.photos}}" 
+              wx:key="index"
+              bindtap="previewImage"
+              data-index="{{index}}">
+          <image src="{{item}}" mode="aspectFill" />
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 种植信息 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="title-icon">🌱</text>
+        <text class="title-text">种植信息</text>
+      </view>
+      <van-cell-group>
+        <van-cell title="播种时间" value="{{product.planting.date}}" />
+        <van-cell title="种植地点" value="{{product.planting.location}}" />
+        <van-cell title="品种" value="{{product.planting.variety}}" />
+        <van-cell title="种植面积" value="{{product.planting.area}}" />
+        <van-cell title="预计产量" value="{{product.planting.expectedYield}}" />
+      </van-cell-group>
+    </view>
+
+    <!-- 施肥记录 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="title-icon">💧</text>
+        <text class="title-text">施肥记录</text>
+      </view>
+      <view class="timeline">
+        <view class="timeline-item" wx:for="{{product.fertilization}}" wx:key="date">
+          <view class="timeline-dot"></view>
+          <view class="timeline-content">
+            <view class="timeline-date">{{item.date}}</view>
+            <view class="timeline-title">{{item.type}} - {{item.amount}}</view>
+            <view class="timeline-desc">操作员：{{item.operator}}</view>
+            <view class="timeline-remark">{{item.remark}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 病虫害防治 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="title-icon">🛡️</text>
+        <text class="title-text">病虫害防治</text>
+      </view>
+      <view class="timeline">
+        <view class="timeline-item" wx:for="{{product.pestControl}}" wx:key="date">
+          <view class="timeline-dot"></view>
+          <view class="timeline-content">
+            <view class="timeline-date">{{item.date}}</view>
+            <view class="timeline-title">{{item.method}} - {{item.agent}}</view>
+            <view class="timeline-desc">操作员：{{item.operator}}</view>
+            <view class="timeline-remark">{{item.remark}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 采收信息 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="title-icon">🌾</text>
+        <text class="title-text">采收信息</text>
+      </view>
+      <van-cell-group>
+        <van-cell title="采收时间" value="{{product.harvest.date}}" />
+        <van-cell title="采收产量" value="{{product.harvest.weight}}" />
+        <van-cell title="产品等级" value="{{product.harvest.grade}}" />
+        <van-cell title="备注" value="{{product.harvest.remark}}" />
+      </van-cell-group>
+    </view>
+
+    <!-- 检测报告 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="title-icon">🔬</text>
+        <text class="title-text">检测报告</text>
+      </view>
+      <van-cell-group>
+        <van-cell title="检测日期" value="{{product.inspection.date}}" />
+        <van-cell title="检测机构" value="{{product.inspection.agency}}" />
+        <van-cell title="报告编号" value="{{product.inspection.number}}" />
+        <van-cell title="检测结果" value="{{product.inspection.result}}" />
+      </van-cell-group>
+      
+      <view class="inspection-items">
+        <view class="item-row" wx:for="{{product.inspection.items}}" wx:key="name">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-result">{{item.result}}</text>
+          <text class="item-standard">标准: {{item.standard}}</text>
+        </view>
+      </view>
+      
+      <button class="cert-btn" bindtap="viewCertificate">
+        查看质检证书
+      </button>
+    </view>
+
+    <!-- 认证证书 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="title-icon">🏅</text>
+        <text class="title-text">认证证书</text>
+      </view>
+      <view class="certifications">
+        <view class="cert-card" wx:for="{{product.certifications}}" wx:key="code">
+          <view class="cert-badge">✓</view>
+          <view class="cert-info">
+            <text class="cert-name">{{item.name}}</text>
+            <text class="cert-code">编号：{{item.code}}</text>
+            <text class="cert-date">{{item.date}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="footer-actions">
+      <button class="action-btn contact" bindtap="contactFarm">
+        <van-icon name="phone-o" size="20px" />
+        <text>联系农场</text>
+      </button>
+      <button class="action-btn buy" bindtap="goToBuy">
+        <van-icon name="shopping-cart-o" size="20px" />
+        <text>立即购买</text>
+      </button>
+    </view>
+  </view>
+</view>
+

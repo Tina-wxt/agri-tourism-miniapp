@@ -1,0 +1,265 @@
+<!--pages/order-confirm/order-confirm.wxml-->
+
+<!-- WXS模块：数字格式化 -->
+<wxs module="util">
+  var toFixed = function(num, digits) {
+    if (typeof num === 'undefined' || num === null) {
+      return '0.00';
+    }
+    var d = digits || 2;
+    var n = parseFloat(num);
+    if (n != n) { // 检查NaN (NaN != NaN is true)
+      return '0.00';
+    }
+    return n.toFixed(d);
+  };
+  
+  module.exports.toFixed = toFixed;
+</wxs>
+
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 收货地址 / 自提信息 -->
+  <view class="address-section" wx:if="{{deliveryMethod === 'express'}}">
+    <view wx:if="{{address}}" class="address-card" bindtap="selectAddress">
+      <view class="address-header">
+        <van-icon name="location-o" color="#2D5B27" size="20px" />
+        <text class="address-label">收货地址</text>
+      </view>
+      <view class="address-info">
+        <view class="contact-info">
+          <text class="contact-name">{{address.name}}</text>
+          <text class="contact-phone">{{address.phone}}</text>
+        </view>
+        <view class="address-detail">
+          {{address.province}} {{address.city}} {{address.district}} {{address.detail}}
+        </view>
+      </view>
+      <van-icon name="arrow" color="#999" class="arrow-icon" />
+    </view>
+    
+    <view wx:else class="add-address-btn" bindtap="addAddress">
+      <van-icon name="add-o" color="#2D5B27" size="24px" />
+      <text>添加收货地址</text>
+    </view>
+  </view>
+
+  <view class="pickup-section" wx:else>
+    <view class="section-title">
+      <van-icon name="shop-o" color="#2D5B27" size="20px" />
+      <text>自提信息</text>
+    </view>
+    <view class="pickup-info">
+      <text class="pickup-location">📍 自提点：南溪镇农产品集散中心</text>
+      <text class="pickup-time">⏰ 营业时间：每天 08:00-18:00</text>
+      <text class="pickup-tip">💡 请在订单完成后24小时内取货</text>
+    </view>
+    <view class="contact-form">
+      <van-field
+        label="联系人"
+        placeholder="请输入姓名"
+        value="{{contactName}}"
+        bindinput="onNameInput"
+        border="{{false}}"
+      />
+      <van-field
+        label="手机号"
+        type="number"
+        placeholder="请输入联系电话"
+        value="{{contactPhone}}"
+        bindinput="onPhoneInput"
+        border="{{false}}"
+      />
+    </view>
+  </view>
+
+  <!-- 配送方式 -->
+  <view class="delivery-section">
+    <view class="section-title">配送方式</view>
+    <view class="delivery-methods">
+      <view 
+        class="delivery-item {{deliveryMethod === 'express' ? 'active' : ''}}"
+        bindtap="selectDelivery"
+        data-method="express"
+      >
+        <van-icon name="{{deliveryMethod === 'express' ? 'success' : 'circle'}}" color="{{deliveryMethod === 'express' ? '#2D5B27' : '#ccc'}}" />
+        <view class="delivery-info">
+          <text class="delivery-name">快递配送</text>
+          <text class="delivery-desc">预计2-3天送达</text>
+        </view>
+        <text class="delivery-fee">¥{{deliveryFee}}</text>
+      </view>
+      <view 
+        class="delivery-item {{deliveryMethod === 'pickup' ? 'active' : ''}}"
+        bindtap="selectDelivery"
+        data-method="pickup"
+      >
+        <van-icon name="{{deliveryMethod === 'pickup' ? 'success' : 'circle'}}" color="{{deliveryMethod === 'pickup' ? '#2D5B27' : '#ccc'}}" />
+        <view class="delivery-info">
+          <text class="delivery-name">到店自提</text>
+          <text class="delivery-desc">更快捷，免运费</text>
+        </view>
+        <text class="delivery-fee free">免费</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 商品列表 -->
+  <view class="products-section">
+    <view class="section-title">商品清单</view>
+    <view class="products-list">
+      <view class="product-item" wx:for="{{products}}" wx:key="_id">
+        <image src="{{item.image || item.img}}" class="product-image" mode="aspectFill" />
+        <view class="product-info">
+          <text class="product-name">{{item.name}}</text>
+          <text class="product-spec" wx:if="{{item.spec}}">{{item.spec}}</text>
+          <view class="product-footer">
+            <text class="product-price">¥{{item.price}}</text>
+            <text class="product-quantity">x{{item.quantity}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 备注 -->
+  <view class="remark-section">
+    <van-field
+      label="订单备注"
+      type="textarea"
+      placeholder="选填，可以告诉我们您的特殊需求"
+      value="{{remark}}"
+      bindinput="onRemarkInput"
+      autosize
+      maxlength="100"
+      show-word-limit
+      border="{{false}}"
+    />
+  </view>
+
+  <!-- 优惠券选择 -->
+  <view class="coupon-section" bindtap="openCouponPopup">
+    <view class="coupon-left">
+      <van-icon name="coupon-o" size="18px" color="#FF9800" />
+      <text class="coupon-label">优惠券</text>
+    </view>
+    <view class="coupon-right">
+      <text class="coupon-value" wx:if="{{selectedCoupon}}">
+        -¥{{couponDiscount}} ({{selectedCoupon.name}})
+      </text>
+      <text class="coupon-placeholder" wx:else>
+        {{availableCoupons.length > 0 ? availableCoupons.length + '张可用' : '暂无可用'}}
+      </text>
+      <van-icon name="arrow" size="16px" color="#999" />
+    </view>
+  </view>
+
+  <!-- 费用明细 -->
+  <view class="fee-section">
+    <view class="fee-item">
+      <text class="fee-label">商品总额</text>
+      <text class="fee-value">¥{{goodsAmount}}</text>
+    </view>
+    <view class="fee-item">
+      <text class="fee-label">配送费</text>
+      <text class="fee-value">¥{{deliveryFee}}</text>
+    </view>
+    <view class="fee-item discount" wx:if="{{couponDiscount > 0}}">
+      <text class="fee-label">优惠券</text>
+      <text class="fee-value discount">-¥{{couponDiscount}}</text>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="total-info">
+      <view class="total-row">
+        <text class="total-label">合计:</text>
+        <text class="total-amount">¥{{totalAmount}}</text>
+      </view>
+      <text class="savings-tip" wx:if="{{couponDiscount > 0}}">已优惠¥{{couponDiscount}}</text>
+    </view>
+    <button class="submit-btn" bindtap="submitOrder">提交订单</button>
+  </view>
+
+  <!-- 优惠券选择弹窗 -->
+  <van-popup 
+    show="{{ showCouponPopup }}" 
+    position="bottom" 
+    round
+    custom-style="height: 70%;"
+    bind:close="closeCouponPopup"
+  >
+    <view class="coupon-select-modal">
+      <view class="modal-header">
+        <text class="modal-title">选择优惠券</text>
+        <van-icon name="cross" size="20px" bindtap="closeCouponPopup" />
+      </view>
+      
+      <scroll-view scroll-y class="modal-content">
+        <!-- 可用优惠券 -->
+        <view wx:if="{{availableCoupons.length > 0}}">
+          <view class="coupon-section-title">可用优惠券（{{availableCoupons.length}}张）</view>
+          <view 
+            class="coupon-item {{selectedCoupon && selectedCoupon.couponId === item.couponId ? 'selected' : ''}}" 
+            wx:for="{{availableCoupons}}" 
+            wx:key="couponId"
+            bindtap="selectCoupon"
+            data-id="{{item.couponId}}"
+          >
+            <view class="coupon-left-side">
+              <text class="amount">¥{{item.amount}}</text>
+              <text class="condition">{{item.desc}}</text>
+            </view>
+            <view class="coupon-right-side">
+              <text class="name">{{item.name}}</text>
+              <text class="expire">有效期至: {{item.expireDate}}</text>
+              <view class="discount-tip">可优惠 ¥{{item.amount}}</view>
+            </view>
+            <van-icon 
+              name="{{selectedCoupon && selectedCoupon.couponId === item.couponId ? 'success' : 'circle'}}" 
+              color="{{selectedCoupon && selectedCoupon.couponId === item.couponId ? '#2D5B27' : '#ccc'}}" 
+              size="24px" 
+              class="select-icon"
+            />
+          </view>
+        </view>
+        
+        <!-- 不可用优惠券 -->
+        <view wx:if="{{unavailableCoupons.length > 0}}">
+          <view class="coupon-section-title">不可用优惠券（{{unavailableCoupons.length}}张）</view>
+          <view class="coupon-item unavailable" wx:for="{{unavailableCoupons}}" wx:key="couponId">
+            <view class="coupon-left-side">
+              <text class="amount">¥{{item.amount}}</text>
+              <text class="condition">{{item.desc}}</text>
+            </view>
+            <view class="coupon-right-side">
+              <text class="name">{{item.name}}</text>
+              <text class="expire">有效期至: {{item.expireDate}}</text>
+              <text class="unavailable-reason">
+                还差¥{{util.toFixed(item.condition - goodsAmount, 2)}}
+              </text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 无优惠券 -->
+        <view wx:if="{{availableCoupons.length === 0 && unavailableCoupons.length === 0}}" class="empty-coupon">
+          <van-empty description="暂无优惠券" />
+          <button class="go-get-btn" bindtap="goToCoupon">去领取</button>
+        </view>
+      </scroll-view>
+      
+      <view class="modal-footer">
+        <view class="not-use-btn" bindtap="notUseCoupon">不使用优惠券</view>
+        <view class="confirm-btn" bindtap="confirmCoupon">确定</view>
+      </view>
+    </view>
+  </van-popup>
+</view>
+

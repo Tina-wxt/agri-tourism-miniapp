@@ -1,0 +1,144 @@
+<!--pages/my-activities/my-activities.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- Tab切换 -->
+  <view class="tabs">
+    <view 
+      wx:for="{{tabs}}" 
+      wx:key="key"
+      class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+      bindtap="onTabChange"
+      data-key="{{item.key}}"
+    >
+      {{item.name}}
+    </view>
+  </view>
+
+  <!-- 活动报名列表 -->
+  <scroll-view scroll-y class="content-scroll" wx:if="{{activeTab === 'activity'}}">
+    <view wx:if="{{loading}}" class="loading-wrapper">
+      <van-loading type="spinner" color="#2D5B27" />
+    </view>
+    
+    <view wx:elif="{{activities.length > 0}}" class="list">
+      <view class="item-card" wx:for="{{activities}}" wx:key="id">
+        <view class="card-header">
+          <text class="activity-name">{{item.activityName || '活动报名'}}</text>
+          <text class="status {{item.status}}">
+            {{item.status === 'pending' ? '待付款' : item.status === 'paid' ? '已报名' : item.status === 'cancelled' ? '已取消' : '已完成'}}
+          </text>
+        </view>
+        
+        <view class="card-info">
+          <view class="info-row">
+            <text class="label">报名人数:</text>
+            <text class="value">{{item.enrollCount || 1}}人</text>
+          </view>
+          <view class="info-row">
+            <text class="label">联系电话:</text>
+            <text class="value">{{item.contactPhone}}</text>
+          </view>
+          <view class="info-row">
+            <text class="label">费用:</text>
+            <text class="value price">¥{{item.totalAmount}}</text>
+          </view>
+          <view class="info-row">
+            <text class="label">报名时间:</text>
+            <text class="value">{{item.createTime}}</text>
+          </view>
+        </view>
+        
+        <view class="card-actions">
+          <button class="action-btn" bindtap="viewDetail" data-id="{{item.activityId}}" data-type="activity">活动详情</button>
+          <button class="action-btn" bindtap="contactService">联系客服</button>
+          <button 
+            class="action-btn cancel" 
+            wx:if="{{item.status === 'paid'}}"
+            bindtap="cancelBooking" 
+            data-id="{{item.id}}"
+            data-type="activity"
+          >
+            取消报名
+          </button>
+          <button 
+            class="action-btn" 
+            wx:if="{{item.status === 'cancelled'}}"
+            bindtap="deleteRecord" 
+            data-id="{{item.id}}"
+          >
+            删除
+          </button>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:else class="empty-state">
+      <van-empty description="暂无活动报名" />
+    </view>
+  </scroll-view>
+
+  <!-- 酒店预订列表 -->
+  <scroll-view scroll-y class="content-scroll" wx:else>
+    <view wx:if="{{loading}}" class="loading-wrapper">
+      <van-loading type="spinner" color="#2D5B27" />
+    </view>
+    
+    <view wx:elif="{{hotels.length > 0}}" class="list">
+      <view class="item-card" wx:for="{{hotels}}" wx:key="id">
+        <view class="card-header">
+          <text class="activity-name">{{item.hotelName || '酒店预订'}}</text>
+          <text class="status {{item.status}}">
+            {{item.status === 'pending' ? '待付款' : item.status === 'paid' ? '已预订' : item.status === 'cancelled' ? '已取消' : '已入住'}}
+          </text>
+        </view>
+        
+        <view class="card-info">
+          <view class="info-row">
+            <text class="label">入住日期:</text>
+            <text class="value">{{item.checkInDate}}</text>
+          </view>
+          <view class="info-row">
+            <text class="label">退房日期:</text>
+            <text class="value">{{item.checkOutDate}}</text>
+          </view>
+          <view class="info-row">
+            <text class="label">房间类型:</text>
+            <text class="value">{{item.roomType}}</text>
+          </view>
+          <view class="info-row">
+            <text class="label">费用:</text>
+            <text class="value price">¥{{item.totalAmount}}</text>
+          </view>
+        </view>
+        
+        <view class="card-actions">
+          <button class="action-btn" bindtap="viewDetail" data-id="{{item.hotelId}}" data-type="hotel">酒店详情</button>
+          <button class="action-btn" bindtap="contactService">联系客服</button>
+          <button 
+            class="action-btn cancel" 
+            wx:if="{{item.status === 'paid'}}"
+            bindtap="cancelBooking" 
+            data-id="{{item.id}}"
+            data-type="hotel"
+          >
+            取消预订
+          </button>
+          <button 
+            class="action-btn" 
+            wx:if="{{item.status === 'cancelled'}}"
+            bindtap="deleteRecord" 
+            data-id="{{item.id}}"
+          >
+            删除
+          </button>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:else class="empty-state">
+      <van-empty description="暂无酒店预订" />
+    </view>
+  </scroll-view>
+</view>
+

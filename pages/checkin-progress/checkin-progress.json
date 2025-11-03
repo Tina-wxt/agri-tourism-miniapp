@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "打卡进度",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "van-icon": "@vant/weapp/icon/index",
+    "ai-float-button": "/components/ai-float-button/ai-float-button"
+  }
+}
+

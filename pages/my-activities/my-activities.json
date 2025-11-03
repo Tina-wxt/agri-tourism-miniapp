@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我的预约",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "ai-float-button": "/components/ai-float-button/ai-float-button"
+  }
+}
+

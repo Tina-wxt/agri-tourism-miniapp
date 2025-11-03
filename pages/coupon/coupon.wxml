@@ -1,0 +1,79 @@
+<!--pages/coupon/coupon.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 可领取优惠券 -->
+  <view class="receive-section">
+    <view class="section-title">
+      <van-icon name="gift-o" size="18px" color="#FF9800" />
+      <text>可领取优惠券</text>
+    </view>
+    <scroll-view scroll-x class="receive-scroll">
+      <view class="receive-list">
+        <view class="receive-card {{item.received ? 'received' : ''}}" wx:for="{{availableCoupons}}" wx:key="id">
+          <view class="card-top">
+            <text class="amount">¥{{item.amount}}</text>
+            <text class="condition">{{item.desc}}</text>
+          </view>
+          <view class="card-bottom">
+            <text class="source">{{item.source}}</text>
+            <button 
+              class="receive-btn {{item.received ? 'disabled' : ''}}" 
+              bindtap="receiveCoupon" 
+              data-id="{{item.id}}"
+              data-index="{{index}}"
+              disabled="{{item.received}}"
+            >
+              {{item.received ? '已领取' : '领取'}}
+            </button>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- Tab切换 -->
+  <view class="tabs">
+    <view 
+      wx:for="{{tabs}}" 
+      wx:key="key"
+      class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+      bindtap="onTabChange"
+      data-key="{{item.key}}"
+    >
+      {{item.name}}
+    </view>
+  </view>
+
+  <!-- 优惠券列表 -->
+  <scroll-view scroll-y class="coupon-scroll">
+    <view class="coupon-list" wx:if="{{coupons.length > 0}}">
+      <view class="coupon-item {{item.status}}" wx:for="{{coupons}}" wx:key="couponId">
+        <view class="coupon-left">
+          <text class="amount">¥{{item.amount}}</text>
+          <text class="condition">{{item.desc}}</text>
+        </view>
+        <view class="coupon-right">
+          <text class="name">{{item.name}}</text>
+          <text class="expire">有效期至: {{item.expireDate}}</text>
+          <button 
+            class="use-btn" 
+            wx:if="{{item.status === 'available'}}"
+            bindtap="useCoupon"
+            data-id="{{item.couponId}}"
+          >
+            立即使用
+          </button>
+          <text class="status-text" wx:else>
+            {{item.status === 'used' ? '已使用' : '已过期'}}
+          </text>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:else class="empty-state">
+      <van-empty description="暂无优惠券" />
+    </view>
+  </scroll-view>
+</view>
+

@@ -1,0 +1,448 @@
+/* pages/activity-list/activity-list.wxss */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 推荐活动轮播 */
+.recommend-banner {
+  width: 100%;
+  height: 300rpx;
+  background-color: #fff;
+}
+
+.banner-swiper {
+  width: 100%;
+  height: 100%;
+}
+
+.banner-image {
+  width: 100%;
+  height: 100%;
+}
+
+.banner-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+  padding: 20rpx 30rpx;
+}
+
+.banner-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 头部栏：标签 + 视图切换 */
+.header-bar {
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+/* 分类标签栏 */
+.tab-nav {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.tab-list {
+  display: inline-flex;
+  padding: 0 30rpx;
+  gap: 40rpx;
+}
+
+.tab-item {
+  display: inline-block;
+  padding: 24rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  position: relative;
+  transition: color 0.3s;
+}
+
+.tab-item.active {
+  color: #2D5B27;
+  font-weight: 600;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background-color: #2D5B27;
+  border-radius: 2rpx;
+}
+
+/* 活动内容区 */
+.activity-content {
+  flex: 1;
+  padding: 20rpx;
+}
+
+.loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 0;
+}
+
+.loading-text {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 活动列表 */
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.activity-card {
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+}
+
+.activity-card:active {
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.card-image {
+  position: relative;
+  width: 100%;
+  height: 300rpx;
+}
+
+.card-image image {
+  width: 100%;
+  height: 100%;
+}
+
+.status-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 48rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-overlay.ended {
+  background-color: rgba(255, 0, 0, 0.5);
+}
+
+.card-content {
+  padding: 24rpx;
+}
+
+.card-header {
+  margin-bottom: 16rpx;
+}
+
+.activity-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.activity-tags {
+  display: flex;
+  gap: 12rpx;
+}
+
+.tag {
+  padding: 6rpx 16rpx;
+  border-radius: 16rpx;
+  background-color: #F0F9F2;
+  color: #2D5B27;
+  font-size: 22rpx;
+}
+
+.activity-info {
+  margin-bottom: 20rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 12rpx;
+}
+
+.info-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.price-section {
+  display: flex;
+  align-items: baseline;
+  color: #E53935;
+  font-weight: 600;
+}
+
+.free-price {
+  font-size: 28rpx;
+  color: #2D5B27;
+}
+
+.price-symbol {
+  font-size: 22rpx;
+}
+
+.price-value {
+  font-size: 36rpx;
+}
+
+.price-unit {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 4rpx;
+}
+
+.participants-section {
+  flex: 1;
+  text-align: center;
+}
+
+.participants-count {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.enroll-btn {
+  padding: 12rpx 32rpx;
+  border-radius: 24rpx;
+  background-color: #2D5B27;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.enroll-btn:active {
+  background-color: #1F4019;
+}
+
+.enroll-btn.disabled {
+  background-color: #ccc;
+  color: #999;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 100rpx 0;
+}
+
+/* 视图切换按钮 */
+.view-switch {
+  padding: 20rpx 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* 日历视图 */
+.calendar-view {
+  background: #fff;
+  flex: 1;
+  overflow-y: auto;
+  padding: 20rpx;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 40rpx;
+  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.calendar-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+  padding: 20rpx 10rpx;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 24rpx;
+  color: #999;
+  font-weight: 500;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10rpx;
+  margin-bottom: 30rpx;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 12rpx;
+  background: #f5f5f5;
+  transition: all 0.3s;
+}
+
+.calendar-day.empty {
+  background: transparent;
+}
+
+.calendar-day.today {
+  background: #E8F5E9;
+  border: 2rpx solid #2D5B27;
+}
+
+.calendar-day.has-activity {
+  background: #FFF3E0;
+}
+
+.calendar-day.selected {
+  background: #2D5B27;
+}
+
+.calendar-day.selected .day-number {
+  color: #fff;
+}
+
+.day-number {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.activity-dot {
+  position: absolute;
+  bottom: 4rpx;
+  width: 28rpx;
+  height: 28rpx;
+  background: #FF5722;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dot-count {
+  font-size: 18rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 选中日期的活动列表 */
+.date-activities {
+  background: #f8f8f8;
+  border-radius: 20rpx;
+  padding: 20rpx;
+}
+
+.date-activities-header {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 2rpx solid #e0e0e0;
+}
+
+.mini-activity-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.mini-activity-card:last-child {
+  margin-bottom: 0;
+}
+
+.mini-img {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}
+
+.mini-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.mini-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.mini-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.mini-price {
+  font-size: 32rpx;
+  color: #FF6B35;
+  font-weight: 600;
+}
+
+/* 底部占位 */
+.bottom-placeholder {
+  height: 40rpx;
+}
+

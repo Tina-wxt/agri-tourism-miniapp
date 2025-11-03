@@ -1,0 +1,10 @@
+{
+  "name": "payWithPoints",
+  "version": "1.0.0",
+  "description": "积分支付",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

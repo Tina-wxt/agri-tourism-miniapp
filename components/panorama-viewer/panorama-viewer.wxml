@@ -1,0 +1,96 @@
+<!--components/panorama-viewer/panorama-viewer.wxml-->
+<van-popup show="{{show}}" position="center" round custom-style="width: 95%; height: 90%;" bind:close="close">
+  <view class="panorama-container">
+    <!-- 顶部导航栏 -->
+    <view class="panorama-header">
+      <text class="header-title">360° 全景浏览</text>
+      <view class="header-actions">
+        <view class="action-icon" bindtap="toggleGyroscope">
+          <van-icon name="eye-o" size="20px" color="#fff" />
+        </view>
+        <view class="action-icon" bindtap="close">
+          <van-icon name="cross" size="24px" color="#fff" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 全景图轮播 -->
+    <swiper 
+      class="panorama-swiper" 
+      circular 
+      indicator-dots="{{images.length > 1}}"
+      indicator-color="rgba(255,255,255,0.5)"
+      indicator-active-color="#2D5B27"
+      bindchange="onChange">
+      <swiper-item wx:for="{{images}}" wx:key="index">
+        <view class="panorama-item">
+          <image class="panorama-image" src="{{item}}" mode="aspectFill" />
+          
+          <!-- 热点标注层 -->
+          <view class="hotspots-layer">
+            <view 
+              wx:for="{{hotspots}}" 
+              wx:key="id"
+              wx:for-item="hotspot"
+              class="hotspot-marker"
+              style="left: {{hotspot.position.x}}%; top: {{hotspot.position.y}}%;"
+              bindtap="onHotspotClick"
+              data-hotspot="{{hotspot}}">
+              <view class="marker-pulse"></view>
+              <view class="marker-icon">{{hotspot.icon || '📍'}}</view>
+              <text class="marker-label">{{hotspot.name}}</text>
+            </view>
+          </view>
+
+          <!-- 操作提示 -->
+          <view class="panorama-tip">
+            <van-icon name="arrow-left" size="16px" />
+            <text>左右滑动查看更多角度</text>
+            <van-icon name="arrow" size="16px" />
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
+    <!-- 底部指示器 -->
+    <view class="panorama-footer">
+      <view class="angle-indicator">
+        <van-icon name="location-o" size="16px" color="#fff" />
+        <text>{{currentIndex + 1}} / {{images.length}}</text>
+      </view>
+      <view class="control-buttons">
+        <button class="control-btn" size="mini">
+          <van-icon name="volume-o" size="18px" />
+          <text>语音讲解</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 热点详情弹窗 -->
+<van-popup 
+  show="{{showHotspotDetail}}" 
+  position="bottom" 
+  round 
+  custom-style="padding: 0;"
+  bind:close="closeHotspotDetail">
+  <view class="hotspot-detail" wx:if="{{selectedHotspot}}">
+    <view class="detail-header">
+      <text class="detail-title">{{selectedHotspot.name}}</text>
+      <van-icon name="cross" size="20px" bindtap="closeHotspotDetail" />
+    </view>
+    <view class="detail-content">
+      <text class="detail-description">{{selectedHotspot.description}}</text>
+    </view>
+    <view class="detail-footer" wx:if="{{selectedHotspot.url}}">
+      <button 
+        class="detail-btn" 
+        bindtap="navigateToHotspot" 
+        data-url="{{selectedHotspot.url}}">
+        查看详情
+      </button>
+    </view>
+  </view>
+</van-popup>
+
