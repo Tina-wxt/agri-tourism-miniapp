@@ -21,7 +21,9 @@ Page({
     // 电子门票二维码
     showTicketQRCode: false,
     ticketQRCodeData: '',
-    ticketStatus: 'unused' // unused, used, expired
+    ticketStatus: 'unused', // unused, used, expired
+    // 短订单号（仅用于展示，不用于复制或二维码）
+    displayOrderNo: ''
   },
 
   onLoad(options) {
@@ -72,8 +74,36 @@ Page({
       }
       
       const order = res.data
-      this.setData({ order })
       
+      // 确保订单有 id 字段（兼容性处理）
+      if (!order.id && order._id) {
+        order.id = order._id
+      }
+      
+      // 如果是活动订单，优先从products中获取图片
+      if (order.orderType === 'activity') {
+        // 如果products中有图片，直接使用
+        if (order.products && order.products.length > 0 && order.products[0].image) {
+          order.coverImg = order.products[0].image
+          order.targetImage = order.products[0].image
+        }
+        // 如果还是没有图片且有targetId，从活动详情中获取图片
+        if (!order.coverImg && !order.targetImage && order.targetId) {
+          this.loadActivityImage(order.targetId, order)
+        } else {
+          this.setData({ order })
+        }
+      } else {
+        this.setData({ order })
+      }
+      
+      // 计算用于展示的短订单号
+      const fullOrderNo = order.orderNo || order._id || order.id || ''
+      const displayOrderNo = fullOrderNo && fullOrderNo.length > 10
+        ? fullOrderNo.slice(-8)
+        : fullOrderNo
+      this.setData({ displayOrderNo })
+
       // 如果是景点/活动/酒店订单，生成电子门票二维码
       if (order.orderType && ['spot', 'activity', 'hotel'].includes(order.orderType) && order.status === 'paid') {
         this.generateTicketQRCode(order)
@@ -113,8 +143,10 @@ Page({
 
   // 复制订单号
   copyOrderNo() {
+    const { order } = this.data
+    const orderNo = order.orderNo || order._id || order.id || this.data.orderId
     wx.setClipboardData({
-      data: this.data.orderId,
+      data: orderNo,
       success: () => {
         wx.showToast({
           title: '已复制',
@@ -226,9 +258,10 @@ Page({
   // 生成电子门票二维码
   generateTicketQRCode(order) {
     // 生成包含订单信息的二维码数据
+    const orderId = order.orderNo || order._id || order.id
     const ticketData = {
       type: 'TICKET',
-      orderId: order.id,
+      orderId: orderId,
       orderType: order.orderType, // spot, activity, hotel
       targetId: order.targetId, // 景点ID/活动ID/酒店ID
       targetName: order.targetName, // 名称
@@ -265,6 +298,44 @@ Page({
     wx.showToast({
       title: '请截图保存',
       icon: 'none'
+    })
+  },
+
+  // 加载活动图片
+  loadActivityImage(activityId, order) {
+    // 先设置订单数据，避免等待
+    this.setData({ order })
+    
+    if (!activityId) {
+      return
+    }
+    
+    const db = wx.cloud.database()
+    
+    // 先尝试使用doc().get()方式
+    db.collection('activities').doc(activityId).get().then(activityRes => {
+      if (activityRes.data) {
+        const activity = activityRes.data
+        // 尝试多种图片字段
+        const imageUrl = activity.coverImg || activity.coverImage || 
+                        (activity.images && activity.images.length > 0 ? activity.images[0] : null) ||
+                        activity.banner
+        
+        if (imageUrl) {
+          // 如果活动详情中有图片，更新订单数据
+          order.coverImg = imageUrl
+          order.targetImage = imageUrl
+          // 如果还没有targetName，也设置一下
+          if (!order.targetName && (activity.name || activity.title)) {
+            order.targetName = activity.name || activity.title
+          }
+          this.setData({ order })
+        }
+      }
+    }).catch(err => {
+      // 如果doc().get()失败，可能是ID不存在或格式不匹配
+      // 静默处理，不影响页面显示
+      // 订单数据已经设置，可以正常显示其他信息
     })
   }
 })

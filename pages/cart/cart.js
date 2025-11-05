@@ -31,11 +31,93 @@ Page({
   loadCart() {
     const cart = wx.getStorageSync('cart') || []
     
+    // 验证并过滤无效商品
+    const validCart = this.validateCartItems(cart)
+    
+    // 如果过滤后有变化，更新本地存储
+    if (validCart.length !== cart.length) {
+      wx.setStorageSync('cart', validCart)
+      if (validCart.length < cart.length) {
+        wx.showToast({
+          title: '已移除无效商品',
+          icon: 'none',
+          duration: 2000
+        })
+      }
+    }
+    
     this.setData({
-      cart: cart,
-      isEmpty: cart.length === 0
+      cart: validCart,
+      isEmpty: validCart.length === 0
     }, () => {
       this.calculateTotal()
+    })
+  },
+
+  // 验证购物车商品有效性
+  validateCartItems(cart) {
+    if (!Array.isArray(cart) || cart.length === 0) {
+      return []
+    }
+    
+    return cart.filter(item => {
+      // 验证商品是否有必要的字段
+      if (!item || !item._id || !item.name) {
+        console.warn('购物车商品缺少必要字段:', item)
+        return false
+      }
+      
+      // 验证价格是否有效（大于0）
+      const price = parseFloat(item.price)
+      if (isNaN(price) || price <= 0) {
+        console.warn('购物车商品价格无效:', item)
+        return false
+      }
+      
+      // 验证数量是否有效（大于0）
+      const quantity = parseInt(item.quantity)
+      if (isNaN(quantity) || quantity <= 0) {
+        console.warn('购物车商品数量无效:', item)
+        return false
+      }
+      
+      // 验证库存（如果存在库存字段）
+      if (item.stock !== undefined) {
+        const stock = parseInt(item.stock)
+        if (!isNaN(stock) && stock < quantity) {
+          console.warn('购物车商品库存不足:', item)
+          return false
+        }
+      }
+      
+      return true
+    }).map(item => {
+      // 确保必要字段存在并标准化数据
+      const price = parseFloat(item.price)
+      const quantity = parseInt(item.quantity)
+      
+      // 处理图片字段（兼容多种格式）
+      let imageUrl = ''
+      if (item.images && Array.isArray(item.images) && item.images.length > 0) {
+        imageUrl = item.images[0]
+      } else if (item.image) {
+        imageUrl = item.image
+      } else if (item.img) {
+        imageUrl = item.img
+      }
+      
+      return {
+        _id: item._id,
+        name: item.name,
+        price: price,
+        quantity: quantity,
+        selected: item.selected !== undefined ? item.selected : true,
+        spec: item.spec || '500g/份',
+        images: item.images || (imageUrl ? [imageUrl] : []),
+        image: imageUrl,
+        img: imageUrl, // 兼容字段
+        stock: item.stock !== undefined ? parseInt(item.stock) : 999
+      }
     })
   },
 
@@ -255,6 +337,21 @@ Page({
     wx.switchTab({
       url: '/pages/index/index'
     })
+  },
+
+  // 图片加载错误处理
+  onImageError(e) {
+    const index = e.currentTarget.dataset.index
+    const { cart } = this.data
+    
+    // 如果图片加载失败，可以设置一个默认占位图或清除图片
+    if (cart[index]) {
+      cart[index].image = ''
+      cart[index].img = ''
+      this.setData({
+        cart: cart
+      })
+    }
   }
 })
 

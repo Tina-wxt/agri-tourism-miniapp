@@ -47,7 +47,13 @@
 
           <!-- 商品图片 -->
           <view class="item-image" bindtap="goToDetail" data-id="{{item._id}}">
-            <image src="{{item.images[0]}}" mode="aspectFill" />
+            <image 
+              src="{{item.images && item.images[0] ? item.images[0] : (item.image || item.img || '')}}" 
+              mode="aspectFill"
+              lazy-load="{{true}}"
+              binderror="onImageError"
+              data-index="{{index}}"
+            />
           </view>
 
           <!-- 商品信息 -->

@@ -6,12 +6,31 @@
   <!-- 顶部导航栏 -->
   <view class="nav-bar">
     <view class="nav-title">南溪全景导览</view>
-    <view class="nav-right">
-      <view class="filter-icon" bindtap="toggleFilter">
-        <van-icon name="filter-o" size="20px" color="#2D5B27" />
+    <view class="nav-search">
+      <view class="search-box" bindtap="onSearchClick">
+        <van-icon name="search" size="16px" color="#2D5B27" />
+        <text class="search-placeholder">搜索景点、活动</text>
       </view>
     </view>
   </view>
+  
+  <!-- 搜索弹窗 -->
+  <van-popup show="{{ showSearchPopup }}" position="top" custom-style="padding-top: 100rpx;" bind:close="closeSearchPopup">
+    <view class="search-popup">
+      <van-search
+        value="{{ searchKeyword }}"
+        placeholder="搜索景点、活动"
+        bind:change="onSearchInput"
+        bind:search="onSearch"
+        bind:clear="onClearSearch"
+        use-action-slot
+        shape="round"
+        focus="{{ showSearchPopup }}"
+      >
+        <view slot="action" bindtap="onSearch">搜索</view>
+      </van-search>
+    </view>
+  </van-popup>
 
   <!-- 分类标签栏 -->
   <view class="tabs-container">
@@ -120,122 +139,4 @@
   </view>
 </view>
 
-<!-- 筛选面板 -->
-<van-popup
-  show="{{ filterShow }}"
-  position="right"
-  custom-style="height: 100%; width: 80%;"
-  bind:close="toggleFilter"
->
-  <view class="filter-panel">
-    <view class="filter-header">
-      <text class="filter-title">筛选条件</text>
-      <van-icon name="cross" size="20px" bindtap="toggleFilter" />
-    </view>
-
-    <scroll-view scroll-y class="filter-content">
-      <!-- 景点筛选 -->
-      <view wx:if="{{activeTab === 'spot'}}" class="filter-section">
-        <view class="filter-label">类型</view>
-        <view class="filter-options">
-          <view 
-            wx:for="{{filterOptions.spot.type}}" 
-            wx:key="*this"
-            class="filter-option {{filters.spot.type.indexOf(item) > -1 ? 'active' : ''}}"
-            bindtap="filterSelect"
-            data-key="type"
-            data-value="{{item}}"
-          >
-            {{item}}
-          </view>
-        </view>
-
-        <view class="filter-label">距离</view>
-        <view class="filter-options">
-          <view 
-            wx:for="{{filterOptions.spot.distance}}" 
-            wx:key="*this"
-            class="filter-option {{filters.spot.distance.indexOf(item) > -1 ? 'active' : ''}}"
-            bindtap="filterSelect"
-            data-key="distance"
-            data-value="{{item}}"
-          >
-            {{item}}
-          </view>
-        </view>
-      </view>
-
-      <!-- 农产筛选 -->
-      <view wx:if="{{activeTab === 'goods'}}" class="filter-section">
-        <view class="filter-label">品类</view>
-        <view class="filter-options">
-          <view 
-            wx:for="{{filterOptions.goods.category}}" 
-            wx:key="*this"
-            class="filter-option {{filters.goods.category.indexOf(item) > -1 ? 'active' : ''}}"
-            bindtap="filterSelect"
-            data-key="category"
-            data-value="{{item}}"
-          >
-            {{item}}
-          </view>
-        </view>
-
-        <view class="filter-label">产地</view>
-        <view class="filter-options">
-          <view 
-            wx:for="{{filterOptions.goods.origin}}" 
-            wx:key="*this"
-            class="filter-option {{filters.goods.origin.indexOf(item) > -1 ? 'active' : ''}}"
-            bindtap="filterSelect"
-            data-key="origin"
-            data-value="{{item}}"
-          >
-            {{item}}
-          </view>
-        </view>
-      </view>
-
-      <!-- 活动筛选 -->
-      <view wx:if="{{activeTab === 'activity'}}" class="filter-section">
-        <view class="filter-label">时间</view>
-        <view class="filter-options">
-          <view 
-            wx:for="{{filterOptions.activity.time}}" 
-            wx:key="*this"
-            class="filter-option {{filters.activity.time.indexOf(item) > -1 ? 'active' : ''}}"
-            bindtap="filterSelect"
-            data-key="time"
-            data-value="{{item}}"
-          >
-            {{item}}
-          </view>
-        </view>
-
-        <view class="filter-label">类型</view>
-        <view class="filter-options">
-          <view 
-            wx:for="{{filterOptions.activity.type}}" 
-            wx:key="*this"
-            class="filter-option {{filters.activity.type.indexOf(item) > -1 ? 'active' : ''}}"
-            bindtap="filterSelect"
-            data-key="type"
-            data-value="{{item}}"
-          >
-            {{item}}
-          </view>
-        </view>
-      </view>
-    </scroll-view>
-
-    <view class="filter-footer">
-      <van-button plain type="default" custom-class="filter-btn-reset" bind:click="filterReset">
-        重置
-      </van-button>
-      <van-button type="info" custom-class="filter-btn-confirm" custom-style="background-color: #2D5B27; border-color: #2D5B27;" bind:click="filterConfirm">
-        确认
-      </van-button>
-    </view>
-  </view>
-</van-popup>
 

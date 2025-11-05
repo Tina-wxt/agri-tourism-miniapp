@@ -68,10 +68,19 @@ Page({
       : query.limit(50).get()
     
     queryPromise.then(res => {
+      // 处理订单数据，确保有 id 字段
+      const orders = (res.data || []).map(order => {
+        // 如果订单没有 id 字段，使用 _id
+        if (!order.id && order._id) {
+          order.id = order._id
+        }
+        return order
+      })
+      
       this.setData({
-        orders: res.data || [],
+        orders: orders,
         loading: false,
-        isEmpty: res.data.length === 0
+        isEmpty: orders.length === 0
       })
     }).catch(err => {
       console.error('加载订单失败:', err)
