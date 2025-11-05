@@ -56,7 +56,8 @@
           data-action="{{item.action}}"
         >
           <view class="func-icon-wrapper">
-            <text class="func-icon">{{item.icon}}</text>
+            <image wx:if="{{item.iconType === 'image'}}" class="func-icon-image" src="{{item.icon}}" mode="aspectFit" />
+            <text wx:else class="func-icon">{{item.icon}}</text>
           </view>
           <text class="func-text" style="color: {{item.color}}">{{item.text}}</text>
         </view>
@@ -64,7 +65,7 @@
         <!-- 更多/收起按钮 -->
         <view class="func-item func-more" bindtap="toggleFuncExpand">
           <view class="func-icon-wrapper more-icon">
-            <text class="func-icon">{{funcExpanded ? '⬆️' : '⬇️'}}</text>
+            <image class="func-icon-image" src="{{funcExpanded ? collapseIcon : moreIcon}}" mode="aspectFit" />
           </view>
           <text class="func-text" style="color: #2D5B27">{{funcExpanded ? '收起' : '更多'}}</text>
         </view>

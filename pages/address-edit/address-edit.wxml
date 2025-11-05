@@ -37,6 +37,16 @@
       bindtap="showAreaPicker"
     />
     
+    <!-- 省市区三级联动选择器 -->
+    <van-popup show="{{showAreaPopup}}" position="bottom" bind:close="closeAreaPicker">
+      <van-area
+        area-list="{{areaList}}"
+        value="{{areaCode}}"
+        bind:confirm="onAreaConfirm"
+        bind:cancel="closeAreaPicker"
+      />
+    </van-popup>
+    
     <!-- 提示：使用微信地址选择器 -->
     <view class="area-tips">
       <text>💡 点击上方可快速选择地区</text>

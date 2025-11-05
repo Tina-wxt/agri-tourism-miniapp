@@ -8,7 +8,6 @@ Page({
     tabs: [
       { type: "all", name: "全部" },
       { type: "spot", name: "景点" },
-      { type: "goods", name: "农产" },
       { type: "activity", name: "活动" }
     ],
     activeTab: "all", // 默认选中全部
@@ -43,7 +42,12 @@ Page({
     
     // 内容列表数据（默认全部）
     contentList: [],
-    isLoading: false
+    isLoading: false,
+    
+    // 搜索相关
+    searchKeyword: '', // 搜索关键词
+    originalContentList: [], // 原始内容列表（用于搜索）
+    showSearchPopup: false // 是否显示搜索弹窗
   },
   
   // 页面加载时执行
@@ -73,7 +77,11 @@ Page({
   // 切换分类标签
   tabChange(e) {
     const type = e.currentTarget.dataset.type;
-    this.setData({ activeTab: type });
+    // 切换分类时，如果有搜索关键词，先清空搜索
+    this.setData({ 
+      activeTab: type,
+      searchKeyword: '' // 清空搜索关键词
+    });
     // 加载对应分类内容
     this.loadContent(type);
   },
@@ -92,30 +100,39 @@ Page({
           list = [
             { 
               id: 1, 
-              name: "南溪水乡", 
+              name: "南溪古镇", 
               desc: "岭南乌镇，80公里水道环绕", 
-              img: "https://via.placeholder.com/400x300/2D5B27/FFFFFF?text=南溪水乡", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
               distance: "2.5km", 
               checkIns: 1520,
               link: "/pages/spot-detail/spot-detail?id=1" 
             },
             { 
               id: 2, 
-              name: "南岩古寺", 
-              desc: "千年古寺，东方玉佛国", 
-              img: "https://via.placeholder.com/400x300/45a049/FFFFFF?text=南岩古寺", 
+              name: "兰寨南江文化创意基地", 
+              desc: "南江文脉・艺创新生地", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
               distance: "3.2km",
               checkIns: 980,
               link: "/pages/spot-detail/spot-detail?id=2" 
             },
             { 
               id: 3, 
-              name: "杨石魂故居", 
-              desc: "红色教育基地，革命先驱故居", 
-              img: "https://via.placeholder.com/400x300/388e3c/FFFFFF?text=杨石魂故居", 
-              distance: "1.8km",
-              checkIns: 756,
+              name: "大湾古村", 
+              desc: "千年古村落", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
+              distance: "4.5km",
+              checkIns: 856,
               link: "/pages/spot-detail/spot-detail?id=3" 
+            },
+            { 
+              id: 4, 
+              name: "洪山洞自然保护区", 
+              desc: "自然生态宝地", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
+              distance: "5.8km",
+              checkIns: 642,
+              link: "/pages/spot-detail/spot-detail?id=4" 
             }
           ];
           break;
@@ -126,31 +143,11 @@ Page({
               id: 1, 
               name: "登峰村红松茸", 
               desc: "林下种植，营养丰富", 
-              img: "https://via.placeholder.com/400x300/D2691E/FFFFFF?text=红松茸", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png", 
               origin: "登峰村", 
               price: 39.9,
               sales: 256,
               link: "/pages/product-detail/product-detail?id=1" 
-            },
-            { 
-              id: 2, 
-              name: "水培樱桃番茄", 
-              desc: "无土栽培，酸甜可口", 
-              img: "https://via.placeholder.com/400x300/FF6347/FFFFFF?text=樱桃番茄", 
-              origin: "科技示范基地", 
-              price: 29.9,
-              sales: 432,
-              link: "/pages/product-detail/product-detail?id=2" 
-            },
-            { 
-              id: 3, 
-              name: "大陇淮山", 
-              desc: "粉质细腻，药食同源", 
-              img: "https://via.placeholder.com/400x300/8B4513/FFFFFF?text=大陇淮山", 
-              origin: "大陇村", 
-              price: 19.9,
-              sales: 589,
-              link: "/pages/product-detail/product-detail?id=3" 
             }
           ];
           break;
@@ -161,7 +158,7 @@ Page({
               id: 1, 
               name: "中秋乌篷船巡游", 
               desc: "夜游水乡，赏中秋月色", 
-              img: "https://via.placeholder.com/400x300/4A7C47/FFFFFF?text=中秋巡游", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lzj.png", 
               time: "9月15日 19:00", 
               place: "大港码头",
               enrollCount: 125,
@@ -171,7 +168,7 @@ Page({
               id: 2, 
               name: "红松茸采摘节", 
               desc: "亲手采摘，体验农耕乐趣", 
-              img: "https://via.placeholder.com/400x300/8B4513/FFFFFF?text=采摘节", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr.png", 
               time: "10月20日 09:00", 
               place: "登峰村基地",
               enrollCount: 89,
@@ -179,13 +176,23 @@ Page({
             },
             { 
               id: 3, 
-              name: "潮剧经典演出", 
+              name: "潮剧表演", 
               desc: "国家级非遗，传统戏曲魅力", 
-              img: "https://via.placeholder.com/400x300/DC143C/FFFFFF?text=潮剧演出", 
-              time: "每周六 20:00", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/cj1.png", 
+              time: "每周六 19:30", 
               place: "南溪文化广场",
-              enrollCount: 234,
+              enrollCount: 120,
               link: "/pages/activity-detail/activity-detail?id=3" 
+            },
+            { 
+              id: 4, 
+              name: "龙舟竞渡", 
+              desc: "传统节日，感受水乡文化", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/jd1.png", 
+              time: "端午节 14:00", 
+              place: "南溪水道",
+              enrollCount: 300,
+              link: "/pages/activity-detail/activity-detail?id=4" 
             }
           ];
           break;
@@ -195,28 +202,29 @@ Page({
             { 
               type: "spot", 
               id: "spot-1", 
-              name: "南溪水乡", 
-              img: "https://via.placeholder.com/400x300/2D5B27/FFFFFF?text=南溪水乡", 
+              name: "南溪古镇", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
               desc: "岭南乌镇",
               distance: "2.5km",
               checkIns: 1520,
               link: "/pages/spot-detail/spot-detail?id=1" 
             },
             { 
-              type: "goods", 
-              id: "goods-1", 
-              name: "登峰村红松茸", 
-              img: "https://via.placeholder.com/400x300/D2691E/FFFFFF?text=红松茸", 
-              desc: "39.9元/斤",
-              price: 39.9,
-              sales: 256,
-              link: "/pages/product-detail/product-detail?id=1" 
+              type: "activity", 
+              id: "activity-1", 
+              name: "红松茸采摘节", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr.png", 
+              desc: "10月20日 09:00",
+              time: "10月20日 09:00",
+              place: "登峰村基地",
+              enrollCount: 89,
+              link: "/pages/activity-detail/activity-detail?id=2" 
             },
             { 
               type: "activity", 
-              id: "activity-1", 
+              id: "activity-2", 
               name: "中秋乌篷船巡游", 
-              img: "https://via.placeholder.com/400x300/4A7C47/FFFFFF?text=中秋巡游", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lzj.png", 
               desc: "9月15日 19:00",
               time: "9月15日 19:00",
               place: "大港码头",
@@ -226,37 +234,68 @@ Page({
             { 
               type: "spot", 
               id: "spot-2", 
-              name: "南岩古寺", 
-              img: "https://via.placeholder.com/400x300/45a049/FFFFFF?text=南岩古寺", 
-              desc: "千年古寺",
+              name: "兰寨南江文化创意基地", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
+              desc: "南江文脉・艺创新生地",
               distance: "3.2km",
               checkIns: 980,
               link: "/pages/spot-detail/spot-detail?id=2" 
             },
             { 
-              type: "goods", 
-              id: "goods-2", 
-              name: "水培樱桃番茄", 
-              img: "https://via.placeholder.com/400x300/FF6347/FFFFFF?text=樱桃番茄", 
-              desc: "29.9元/斤",
-              price: 29.9,
-              sales: 432,
-              link: "/pages/product-detail/product-detail?id=2" 
+              type: "activity", 
+              id: "activity-3", 
+              name: "潮剧表演", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/cj1.png", 
+              desc: "每周六 19:30",
+              time: "每周六 19:30",
+              place: "南溪文化广场",
+              enrollCount: 120,
+              link: "/pages/activity-detail/activity-detail?id=3" 
             },
             { 
               type: "activity", 
-              id: "activity-2", 
-              name: "红松茸采摘节", 
-              img: "https://via.placeholder.com/400x300/8B4513/FFFFFF?text=采摘节", 
-              desc: "10月20日 09:00",
-              time: "10月20日 09:00",
-              place: "登峰村基地",
-              enrollCount: 89,
-              link: "/pages/activity-detail/activity-detail?id=2" 
+              id: "activity-4", 
+              name: "龙舟竞渡", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/jd1.png", 
+              desc: "端午节 14:00",
+              time: "端午节 14:00",
+              place: "南溪水道",
+              enrollCount: 300,
+              link: "/pages/activity-detail/activity-detail?id=4" 
+            },
+            { 
+              type: "spot", 
+              id: "spot-3", 
+              name: "大湾古村", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
+              desc: "千年古村落",
+              distance: "4.5km",
+              checkIns: 856,
+              link: "/pages/spot-detail/spot-detail?id=3" 
+            },
+            { 
+              type: "spot", 
+              id: "spot-4", 
+              name: "洪山洞自然保护区", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
+              desc: "自然生态宝地",
+              distance: "5.8km",
+              checkIns: 642,
+              link: "/pages/spot-detail/spot-detail?id=4" 
             }
           ];
       }
-      this.setData({ contentList: list, isLoading: false });
+      // 保存原始列表用于搜索
+      this.setData({ 
+        contentList: list, 
+        originalContentList: list,
+        isLoading: false 
+      });
+      
+      // 如果有搜索关键词，执行搜索
+      if (this.data.searchKeyword) {
+        this.performSearch(this.data.searchKeyword);
+      }
     }, 500);
   },
   
@@ -344,6 +383,76 @@ Page({
     wx.showToast({
       title: 'AR功能开发中',
       icon: 'none'
+    });
+  },
+  
+  // 搜索框点击事件
+  onSearchClick() {
+    this.setData({ showSearchPopup: true });
+  },
+  
+  // 关闭搜索弹窗
+  closeSearchPopup() {
+    this.setData({ showSearchPopup: false });
+  },
+  
+  // 搜索输入
+  onSearchInput(e) {
+    const value = e.detail || '';
+    this.setData({ searchKeyword: value });
+    // 实时搜索
+    if (value.trim()) {
+      this.performSearch(value);
+    } else {
+      // 如果清空，恢复原始列表
+      this.setData({ contentList: this.data.originalContentList });
+    }
+  },
+  
+  // 执行搜索（点击搜索按钮）
+  onSearch(e) {
+    const keyword = (e.detail && e.detail.value) || this.data.searchKeyword || '';
+    if (keyword.trim()) {
+      this.performSearch(keyword);
+    }
+    this.setData({ showSearchPopup: false });
+  },
+  
+  // 清空搜索
+  onClearSearch() {
+    this.setData({ 
+      searchKeyword: '',
+      contentList: this.data.originalContentList
+    });
+  },
+  
+  // 执行搜索（在页面内搜索）
+  performSearch(keyword) {
+    if (!keyword || keyword.trim() === '') {
+      // 如果关键词为空，显示原始列表
+      this.setData({
+        contentList: this.data.originalContentList,
+        searchKeyword: ''
+      });
+      return;
+    }
+    
+    const keywordLower = keyword.toLowerCase().trim();
+    const { originalContentList } = this.data;
+    
+    // 过滤匹配的内容
+    const filteredList = originalContentList.filter(item => {
+      // 搜索名称和描述
+      const nameMatch = item.name && item.name.toLowerCase().includes(keywordLower);
+      const descMatch = item.desc && item.desc.toLowerCase().includes(keywordLower);
+      
+      // 只搜索景点和活动
+      return (nameMatch || descMatch) && (item.type === 'spot' || item.type === 'activity');
+    });
+    
+    this.setData({
+      contentList: filteredList,
+      searchKeyword: keyword
     });
   }
 });

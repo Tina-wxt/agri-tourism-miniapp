@@ -76,6 +76,9 @@ Page({
       this.setData({ address: selectedAddress })
       wx.removeStorageSync('selectedAddress')
       this.calculateFees()
+    } else {
+      // 如果没有选中地址，重新加载默认地址（确保获取最新数据）
+      this.loadDefaultAddress()
     }
   },
 
@@ -88,18 +91,390 @@ Page({
 
   // 加载单个商品
   loadSingleProduct(productId, quantity, spec) {
-    // Mock商品数据
+    // 使用和商品详情页相同的商品数据源
+    const mockProduct = this.getMockProduct(productId)
+    if (!mockProduct) {
+      wx.showToast({ title: '商品不存在', icon: 'none' })
+      setTimeout(() => wx.navigateBack(), 1500)
+      return
+    }
+    
+    // 根据商品类型选择默认规格（如果未指定）
+    let finalSpec = spec
+    if (!finalSpec) {
+      if (mockProduct.specs && mockProduct.specs.length > 0) {
+        finalSpec = mockProduct.specs[0]
+      } else if (mockProduct.category === 'gift' || mockProduct.isGiftBox) {
+        finalSpec = '1盒'
+      } else {
+        finalSpec = '500g/份'
+      }
+    }
+    
+    // 根据规格计算价格
+    const finalPrice = this.calculatePriceBySpec(mockProduct, finalSpec)
+    
     const product = {
-      _id: productId,
-      name: '登峰村红松茸',
-      price: 39.9,
-      quantity: parseInt(quantity),
-      spec: spec || '500g/份',
-      image: 'https://via.placeholder.com/150x150/D2691E/FFFFFF?text=红松茸'
+      _id: mockProduct._id,
+      name: mockProduct.name,
+      price: finalPrice,
+      quantity: parseInt(quantity) || 1,
+      spec: finalSpec,
+      image: mockProduct.images ? mockProduct.images[0] : '',
+      img: mockProduct.images ? mockProduct.images[0] : '' // 兼容字段
     }
     
     this.setData({ products: [product] })
     this.calculateFees()
+  },
+
+  // 获取mock商品数据（与商品详情页保持一致）
+  getMockProduct(productId) {
+    const mockProducts = {
+      '1': {
+        _id: '1',
+        name: '登峰村红松茸',
+        price: 39.9,
+        originalPrice: 49.9,
+        stock: 100,
+        sales: 520,
+        description: '产自登峰村高山地区的野生红松茸，肉质细嫩，营养丰富，具有提高免疫力、抗癌等功效。',
+        category: 'fungus',
+        origin: '登峰村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr3.png'
+        ],
+        specs: ['500g/份', '1000g/份', '2000g/份'],
+        points: 200,
+        tags: ['热销', '有机', '新鲜']
+      },
+      '2': {
+        _id: '2',
+        name: '水培樱桃番茄',
+        price: 29.9,
+        originalPrice: 35.9,
+        stock: 200,
+        sales: 680,
+        description: '采用先进水培技术种植的樱桃番茄，口感清甜，富含维生素C和番茄红素。',
+        category: 'fruit',
+        origin: '新溪村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt3.png'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 150,
+        tags: ['新品', '水培', '有机']
+      },
+      '3': {
+        _id: '3',
+        name: '大陇淮山',
+        price: 19.9,
+        originalPrice: 26.9,
+        stock: 300,
+        sales: 450,
+        description: '大陇出产的优质淮山，粉糯香甜，营养丰富，是滋补佳品。',
+        category: 'root',
+        origin: '大陇村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs1.jpg',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs3.jpg'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 120,
+        tags: ['新鲜', '当季']
+      },
+      '4': {
+        _id: '4',
+        name: '南溪土蜂蜜',
+        price: 68,
+        originalPrice: 79,
+        stock: 120,
+        sales: 260,
+        description: '源自南溪山区土蜂，冷冻过滤保留活性成分，天然健康。',
+        category: 'honey',
+        origin: '南溪镇',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/fm1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/fm2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/fm3.png'
+        ],
+        specs: ['500g/瓶', '1000g/瓶'],
+        points: 260,
+        tags: ['天然', '无添加']
+      },
+      'p1': {
+        _id: 'p1',
+        name: '南溪有机香菇',
+        price: 35.5,
+        originalPrice: 40,
+        stock: 150,
+        sales: 320,
+        description: '南溪本地种植的有机香菇，肉质饱满，香味浓郁，适合炖汤、炒菜。',
+        category: 'fungus',
+        origin: '登峰村',
+        images: [
+          'https://via.placeholder.com/750x750/8B4513/FFFFFF?text=有机香菇1',
+          'https://via.placeholder.com/750x750/A0522D/FFFFFF?text=有机香菇2',
+          'https://via.placeholder.com/750x750/D2691E/FFFFFF?text=有机香菇3'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 180,
+        tags: ['热销', '有机']
+      },
+      // 菌菇类
+      'f1': {
+        _id: 'f1',
+        name: '登峰村红松茸',
+        price: 39.9,
+        originalPrice: 49.9,
+        stock: 50,
+        sales: 256,
+        description: '产自登峰村高山地区的野生红松茸，肉质细嫩，营养丰富，具有提高免疫力、抗癌等功效。',
+        category: 'fungus',
+        origin: '登峰村基地',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr3.png'
+        ],
+        specs: ['500g/份', '1000g/份', '2000g/份'],
+        points: 200,
+        tags: ['热销', '有机', '新鲜']
+      },
+      'f2': {
+        _id: 'f2',
+        name: '林下香菇',
+        price: 25.9,
+        originalPrice: 32.9,
+        stock: 100,
+        sales: 432,
+        description: '在天然林下环境生长的香菇，肉质厚实，香味浓郁。',
+        category: 'fungus',
+        origin: '洪山洞村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/xg1.jpg'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 130,
+        tags: ['新鲜', '有机']
+      },
+      'f3': {
+        _id: 'f3',
+        name: '野生黑木耳',
+        price: 32.9,
+        originalPrice: 39.9,
+        stock: 80,
+        sales: 189,
+        description: '野生黑木耳，营养丰富，口感爽脆。',
+        category: 'fungus',
+        origin: '大陇村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/mr1.jpg'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 165,
+        tags: ['野生', '新鲜']
+      },
+      // 瓜果类
+      'fr1': {
+        _id: 'fr1',
+        name: '水培樱桃番茄',
+        price: 29.9,
+        originalPrice: 35.9,
+        stock: 80,
+        sales: 567,
+        description: '采用先进水培技术种植的樱桃番茄，口感清甜，富含维生素C和番茄红素。',
+        category: 'fruit',
+        origin: '科技示范基地',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt3.png'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 150,
+        tags: ['新品', '水培', '有机']
+      },
+      'fr2': {
+        _id: 'fr2',
+        name: '麒麟西瓜',
+        price: 35.9,
+        originalPrice: 42.9,
+        stock: 30,
+        sales: 234,
+        description: '麒麟西瓜，果肉鲜红，甜度高，水分充足。',
+        category: 'fruit',
+        origin: '新溪村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/qlxg1.png'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 180,
+        tags: ['新鲜', '当季']
+      },
+      'fr3': {
+        _id: 'fr3',
+        name: '荔枝',
+        price: 28.9,
+        originalPrice: 35.9,
+        stock: 60,
+        sales: 678,
+        description: '新鲜荔枝，果肉饱满，甜度高。',
+        category: 'fruit',
+        origin: '南溪镇',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/1lz.png'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 145,
+        tags: ['新鲜', '当季']
+      },
+      // 蔬菜类
+      'v1': {
+        _id: 'v1',
+        name: '大陇淮山',
+        price: 19.9,
+        originalPrice: 26.9,
+        stock: 120,
+        sales: 892,
+        description: '大陇出产的优质淮山，粉糯香甜，营养丰富，是滋补佳品。',
+        category: 'vegetable',
+        origin: '大陇村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs1.jpg',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs3.jpg'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 120,
+        tags: ['新鲜', '当季']
+      },
+      'v2': {
+        _id: 'v2',
+        name: '南溪姜薯',
+        price: 22.9,
+        originalPrice: 28.9,
+        stock: 60,
+        sales: 445,
+        description: '南溪特产姜薯，口感粉糯，营养丰富。',
+        category: 'vegetable',
+        origin: '篮兜村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/js1.png'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 115,
+        tags: ['特产', '新鲜']
+      },
+      'v3': {
+        _id: 'v3',
+        name: '有机芥蓝',
+        price: 15.9,
+        originalPrice: 19.9,
+        stock: 90,
+        sales: 356,
+        description: '有机种植的芥蓝，口感鲜嫩，营养丰富。',
+        category: 'vegetable',
+        origin: '科技示范基地',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/1jl.png'
+        ],
+        specs: ['500g/份', '1000g/份'],
+        points: 80,
+        tags: ['有机', '新鲜']
+      },
+      // 礼盒类
+      'g1': {
+        _id: 'g1',
+        name: '南溪农产大礼盒',
+        price: 128,
+        originalPrice: 158,
+        stock: 50,
+        sales: 123,
+        description: '精选南溪特色农产品组合，包含多种优质农产，是送礼佳品。',
+        category: 'gift',
+        origin: '博源文旅',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/dlh1.jpg'
+        ],
+        specs: ['1盒', '2盒'],
+        points: 640,
+        tags: ['热销', '礼盒'],
+        isGiftBox: true
+      },
+      'g2': {
+        _id: 'g2',
+        name: '红松茸精品礼盒',
+        price: 88,
+        originalPrice: 108,
+        stock: 30,
+        sales: 89,
+        description: '精选登峰村红松茸，包装精美，是送礼佳品。',
+        category: 'gift',
+        origin: '登峰村',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/hsrlh1.png'
+        ],
+        specs: ['1盒', '2盒'],
+        points: 440,
+        tags: ['新品', '礼盒'],
+        isGiftBox: true
+      },
+      'g3': {
+        _id: 'g3',
+        name: '南溪土特产组合',
+        price: 158,
+        originalPrice: 198,
+        stock: 20,
+        sales: 67,
+        description: '南溪特色土特产组合，包含多种当地优质农产品。',
+        category: 'gift',
+        origin: '博源文旅',
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/ttc1.png'
+        ],
+        specs: ['1盒', '2盒'],
+        points: 790,
+        tags: ['热销', '礼盒'],
+        isGiftBox: true
+      }
+    }
+    
+    return mockProducts[productId] || null
+  },
+
+  // 根据规格计算价格（与商品详情页保持一致）
+  calculatePriceBySpec(product, spec) {
+    if (!product || !spec) return product?.price || 0
+    
+    // 获取基础价格（500g/份或1盒的价格）
+    const basePrice = product.price || 0
+    
+    // 根据规格计算价格
+    // 礼盒类商品（规格为"盒"）
+    if (spec.includes('盒')) {
+      const boxCount = parseInt(spec) || 1
+      return Math.round(basePrice * boxCount * 10) / 10  // 保留一位小数
+    }
+    // 普通商品规格
+    // 500g/份 -> 基础价格
+    // 1000g/份 -> 基础价格 * 1.8（稍微优惠）
+    // 2000g/份 -> 基础价格 * 3.5（更优惠）
+    else if (spec.includes('500')) {
+      return basePrice
+    } else if (spec.includes('1000')) {
+      return Math.round(basePrice * 1.8 * 10) / 10  // 保留一位小数
+    } else if (spec.includes('2000')) {
+      return Math.round(basePrice * 3.5 * 10) / 10
+    }
+    
+    // 默认返回基础价格
+    return basePrice
   },
 
   // 加载默认收货地址
@@ -181,7 +556,7 @@ Page({
   // 添加收货地址
   addAddress() {
     wx.navigateTo({
-      url: '/pages/address-edit/address-edit',
+      url: '/pages/address-edit/address-edit?from=order',
       fail: () => {
         wx.showToast({
           title: '地址管理开发中',

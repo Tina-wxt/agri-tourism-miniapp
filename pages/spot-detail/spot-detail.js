@@ -118,6 +118,39 @@ Page({
         if (res.data && res.data.length > 0) {
           const spot = res.data[0]
           
+          // 如果是南溪水乡（id=1），使用指定的图片
+          if (String(id) === '1') {
+            spot.images = [
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz3.jpg'
+            ]
+          }
+          // 如果是南岩古寺（id=2），使用指定的图片
+          if (String(id) === '2') {
+            spot.images = [
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz2.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz3.png'
+            ]
+          }
+          // 如果是杨石魂故居（id=3），使用指定的图片
+          if (String(id) === '3') {
+            spot.images = [
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw2.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw3.png'
+            ]
+          }
+          // 如果是洪山洞风景区（id=4），使用指定的图片
+          if (String(id) === '4') {
+            spot.images = [
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd2.png',
+              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd3.png'
+            ]
+          }
+          
           this.setData({
             spot: spot,
             loading: false,

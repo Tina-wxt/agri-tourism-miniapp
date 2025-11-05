@@ -15,30 +15,32 @@ Page({
     // 功能图标展开/收起状态
     funcExpanded: false,
     displayFuncList: [], // 实际显示的功能列表
+    moreIcon: "/images/gd.svg", // 更多图标
+    collapseIcon: "/images/sq.svg", // 收起图标
     
     // 轮播图配置
     swiperList: [
       { 
         id: 1, 
-        url: "https://via.placeholder.com/750x300/2D5B27/FFFFFF?text=南溪水乡全景", 
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/1.png", 
         link: "/pages/spot-detail/spot-detail?id=1",
         title: "南溪水乡全景"
       },
       { 
         id: 2, 
-        url: "https://via.placeholder.com/750x300/4A7C47/FFFFFF?text=龙舟节盛况", 
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/2.png", 
         link: "/pages/activity-detail/activity-detail?id=1",
         title: "龙舟节盛况"
       },
       { 
         id: 3, 
-        url: "https://via.placeholder.com/750x300/8B4513/FFFFFF?text=红松茸种植基地", 
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/3.png", 
         link: "/pages/product-detail/product-detail?id=1",
         title: "红松茸种植基地"
       },
       { 
         id: 4, 
-        url: "https://via.placeholder.com/750x300/45a049/FFFFFF?text=南岩古寺玉佛", 
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/4.png", 
         link: "/pages/spot-detail/spot-detail?id=2",
         title: "南岩古寺玉佛"
       }
@@ -51,49 +53,57 @@ Page({
     // 功能入口矩阵（8个）
     funcList: [
       { 
-        icon: "📷",
+        icon: "/images/sys.svg",
+        iconType: "image",
         text: "扫一扫", 
         color: "#2D5B27",
         action: "scan"  // 扫码中心
       },
       { 
-        icon: "🏞️",
+        icon: "/images/jsdl.svg",
+        iconType: "image",
         text: "景点导览", 
         color: "#2D5B27",
         link: "/pages/guide/guide?type=spot" 
       },
       { 
-        icon: "📅",
+        icon: "/images/hdrl.svg",
+        iconType: "image",
         text: "活动日历", 
         color: "#2D5B27",
         link: "/pages/activity-list/activity-list" 
       },
       { 
-        icon: "🛒",
+        icon: "/images/store.svg",
+        iconType: "image",
         text: "农产商城", 
         color: "#2D5B27",
         link: "/pages/category/category" 
       },
       { 
-        icon: "🏨",
+        icon: "/images/zsyd.svg",
+        iconType: "image",
         text: "住宿预订", 
         color: "#2D5B27",
         link: "/pages/hotel-list/hotel-list" 
       },
       { 
-        icon: "🎯",
+        icon: "/images/ARhd.svg",
+        iconType: "image",
         text: "AR互动", 
         color: "#2D5B27",
         action: "ar"  // 使用action而不是link
       },
       { 
-        icon: "🧭",
+        icon: "/images/yjdh.svg",
+        iconType: "image",
         text: "一键导航", 
         color: "#2D5B27",
         action: "navigation"
       },
       { 
-        icon: "🏆",
+        icon: "/images/phb.svg",
+        iconType: "image",
         text: "排行榜", 
         color: "#2D5B27",
         link: "/pages/leaderboard/leaderboard"
@@ -136,30 +146,30 @@ Page({
     spotRecommend: [
       { 
         id: 1, 
-        name: "南溪水乡", 
-        desc: "岭南乌镇", 
-        img: "https://via.placeholder.com/200x150/2D5B27/FFFFFF?text=南溪水乡", 
+        name: "南溪古镇", 
+        desc: "南溪水乡", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
         link: "/pages/spot-detail/spot-detail?id=1" 
       },
       { 
         id: 2, 
-        name: "南岩古寺", 
-        desc: "东方玉佛国", 
-        img: "https://via.placeholder.com/200x150/45a049/FFFFFF?text=南岩古寺", 
+        name: "兰寨江南文化创意基地", 
+        desc: "南江文脉・艺创新生地", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
         link: "/pages/spot-detail/spot-detail?id=2" 
       },
       { 
         id: 3, 
-        name: "杨石魂故居", 
-        desc: "红色教育基地", 
-        img: "https://via.placeholder.com/200x150/388e3c/FFFFFF?text=杨石魂故居", 
+        name: "大湾古村", 
+        desc: "千年古村落", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
         link: "/pages/spot-detail/spot-detail?id=3" 
       },
       { 
         id: 4, 
-        name: "洪山洞风景区", 
+        name: "洪山洞自然保护区", 
         desc: "自然生态宝地", 
-        img: "https://via.placeholder.com/200x150/4A7C47/FFFFFF?text=洪山洞", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
         link: "/pages/spot-detail/spot-detail?id=4" 
       }
     ],
@@ -170,28 +180,28 @@ Page({
         id: 1, 
         name: "登峰村红松茸", 
         price: 39.9, 
-        img: "https://via.placeholder.com/200x150/D2691E/FFFFFF?text=红松茸", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png", 
         link: "/pages/product-detail/product-detail?id=1" 
       },
       { 
         id: 2, 
         name: "水培樱桃番茄", 
         price: 29.9, 
-        img: "https://via.placeholder.com/200x150/FF6347/FFFFFF?text=樱桃番茄", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt1.png", 
         link: "/pages/product-detail/product-detail?id=2" 
       },
       { 
         id: 3, 
         name: "大陇淮山", 
         price: 19.9, 
-        img: "https://via.placeholder.com/200x150/8B4513/FFFFFF?text=大陇淮山", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs1.jpg", 
         link: "/pages/product-detail/product-detail?id=3" 
       },
       { 
         id: 4, 
         name: "南溪土蜂蜜", 
         price: 68, 
-        img: "https://via.placeholder.com/200x150/FFB74D/FFFFFF?text=土蜂蜜", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/fm1.png", 
         link: "/pages/product-detail/product-detail?id=4" 
       }
     ]
@@ -249,8 +259,31 @@ Page({
   
   // 地图图标点击
   mapClick() {
-    wx.navigateTo({ 
-      url: "/pages/map/map" 
+    // 南溪的坐标（南溪镇中心位置）
+    const nanxiLocation = {
+      latitude: 23.1475,
+      longitude: 111.5631,
+      name: '南溪',
+      address: '广东省云浮市郁南县南溪镇'
+    }
+    
+    // 打开系统地图并定位到南溪
+    wx.openLocation({
+      latitude: nanxiLocation.latitude,
+      longitude: nanxiLocation.longitude,
+      name: nanxiLocation.name,
+      address: nanxiLocation.address,
+      scale: 15, // 地图缩放级别，范围3-28
+      success: () => {
+        console.log('打开地图成功')
+      },
+      fail: (err) => {
+        console.error('打开地图失败:', err)
+        wx.showToast({
+          title: '无法打开地图',
+          icon: 'none'
+        })
+      }
     })
   },
   

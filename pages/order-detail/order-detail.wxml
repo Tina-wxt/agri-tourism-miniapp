@@ -137,7 +137,7 @@
     <!-- 活动订单显示活动信息 -->
     <view class="booking-info" wx:if="{{order.orderType === 'activity'}}">
       <view class="info-item">
-        <image src="{{order.coverImg || order.targetImage}}" class="info-image" mode="aspectFill" />
+        <image src="{{order.coverImg || order.targetImage || order.image || order.coverImage || (order.products && order.products[0] && order.products[0].image)}}" class="info-image" mode="aspectFill" />
         <view class="info-content">
           <text class="info-name">{{order.targetName}}</text>
           <view class="info-details">
@@ -210,7 +210,11 @@
       <van-icon name="orders-o" size="18px" color="#2D5B27" />
       <text>订单信息</text>
     </view>
-    <van-cell title="订单编号" value="{{order.id}}" is-link bindtap="copyOrderNo" />
+    <van-cell title="订单编号" value="{{displayOrderNo}}" clickable bindtap="copyOrderNo">
+      <view slot="right-icon" class="copy-icon-wrapper">
+        <van-icon name="copy" size="16px" color="#999" />
+      </view>
+    </van-cell>
     <van-cell title="订单类型" value="{{order.orderType === 'product' ? '商品订单' : order.orderType === 'spot' ? '景点门票' : order.orderType === 'activity' ? '活动报名' : order.orderType === 'hotel' ? '酒店预订' : '其他'}}" />
     <van-cell title="创建时间" value="{{order.createTime}}" />
     <van-cell title="支付时间" value="{{order.payTime || '-'}}" wx:if="{{order.status !== 'pending'}}" />
@@ -302,7 +306,7 @@
       <view class="ticket-details">
         <view class="detail-row">
           <text class="detail-label">订单编号</text>
-          <text class="detail-value">{{order.id}}</text>
+          <text class="detail-value">{{displayOrderNo}}</text>
         </view>
         <view class="detail-row">
           <text class="detail-label">预订项目</text>

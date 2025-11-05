@@ -221,14 +221,16 @@
   padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
   box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.08);
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 20rpx;
   z-index: 100;
 }
 
 .action-buttons {
   display: flex;
-  gap: 24rpx;
+  gap: 20rpx;
+  flex: 1;
+  align-items: center;
 }
 
 .action-btn {
@@ -241,10 +243,11 @@
 }
 
 .icon-btn {
-  padding: 10rpx 16rpx;
+  padding: 10rpx 24rpx;
   border-radius: 12rpx;
   background-color: #f5f5f5;
   transition: all 0.3s;
+  min-width: 80rpx;
 }
 
 .icon-btn:active {
@@ -252,8 +255,27 @@
 }
 
 .share-btn {
-  border: none;
-  padding: 10rpx 16rpx;
+  border: none !important;
+  padding: 8rpx 8rpx !important;
+  margin-left: 0;
+  font-size: 16rpx !important;
+  width: auto;
+  min-width: 60rpx !important;
+  max-width: 70rpx;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background-color: #f5f5f5 !important;
+  border-radius: 12rpx !important;
+}
+
+.share-btn van-icon {
+  transform: scaleX(0.7);
+  transform-origin: center;
+  font-size: 14px !important;
+}
+
+.share-btn text {
+  font-size: 16rpx !important;
 }
 
 .share-btn::after {
@@ -262,14 +284,14 @@
 
 .enroll-btn {
   flex: 1;
-  margin-left: 30rpx;
+  min-width: 300rpx;
   height: 80rpx;
   line-height: 80rpx;
   text-align: center;
-  border-radius: 40rpx;
+  border-radius: 20rpx;
   background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
   color: #fff;
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 600;
   box-shadow: 0 4rpx 12rpx rgba(45, 91, 39, 0.4);
   transition: all 0.3s;
@@ -322,7 +344,7 @@
 }
 
 .form-input {
-  width: 100%;
+  width: 85%;
   height: 80rpx;
   padding: 0 24rpx;
   border: 1rpx solid #e0e0e0;
@@ -335,8 +357,8 @@
   padding-top: 40rpx;
   border-top: 1rpx solid #f0f0f0;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12rpx;
 }
 
 .total-label {

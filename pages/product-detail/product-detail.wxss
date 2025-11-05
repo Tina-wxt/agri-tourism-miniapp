@@ -42,6 +42,13 @@
   font-size: 24rpx;
 }
 
+/* 通用卡片样式 */
+.card {
+  background-color: #fff;
+  padding: 30rpx;
+  border-radius: 0;
+}
+
 /* 商品信息 */
 .product-info {
   margin-top: 20rpx;
@@ -120,9 +127,83 @@
   margin-top: 20rpx;
 }
 
+/* 礼盒内容区域 */
+.gift-box-section {
+  margin-top: 20rpx;
+  background-color: #fff;
+  padding: 30rpx;
+  border-radius: 0;
+}
+
+.gift-box-section .content-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 24rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.gift-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.gift-item {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx;
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+  border: 1rpx solid #f0f0f0;
+}
+
+.gift-item-image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+  background-color: #fff;
+}
+
+.gift-item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gift-item-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.gift-item-desc {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 36rpx;
+  margin-bottom: 12rpx;
+  flex: 1;
+}
+
+.gift-item-price {
+  font-size: 32rpx;
+  color: #ff3b30;
+  font-weight: bold;
+}
+
 /* 商品详情 */
 .product-content {
   margin-top: 20rpx;
+  background-color: #fff;
+  padding: 30rpx;
+  border-radius: 0;
 }
 
 .content-title {
@@ -194,10 +275,12 @@
   display: flex;
   gap: 16rpx;
   margin-left: 30rpx;
+  justify-content: flex-end;
 }
 
 .action-buttons button {
-  flex: 1;
+  flex: 0 0 auto;
+  width: 280rpx;
   height: 72rpx;
   line-height: 72rpx;
   border-radius: 48rpx;
@@ -394,5 +477,16 @@
 /* 确认按钮 */
 .popup-actions {
   margin-top: 20rpx;
+}
+
+/* 确定按钮文字大小 */
+.popup-actions .van-button {
+  font-size: 36rpx !important;
+  font-weight: bold !important;
+}
+
+.popup-actions .van-button__text {
+  font-size: 36rpx !important;
+  font-weight: bold !important;
 }
 

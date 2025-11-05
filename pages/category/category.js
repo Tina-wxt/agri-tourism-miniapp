@@ -33,7 +33,7 @@ Page({
       { 
         id: 'g1', 
         name: "南溪农产大礼盒", 
-        img: "https://via.placeholder.com/400x400/2D5B27/FFFFFF?text=大礼盒", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/dlh1.jpg", 
         price: 128,
         origin: "博源文旅",
         tag: "热销",
@@ -42,7 +42,7 @@ Page({
       { 
         id: 'g2', 
         name: "红松茸精品礼盒", 
-        img: "https://via.placeholder.com/400x400/8B4513/FFFFFF?text=松茸礼盒", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/hsrlh1.png", 
         price: 88,
         origin: "登峰村",
         tag: "新品",
@@ -51,7 +51,7 @@ Page({
       { 
         id: 'g3', 
         name: "南溪土特产组合", 
-        img: "https://via.placeholder.com/400x400/FF9800/FFFFFF?text=土特产", 
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/ttc1.png", 
         price: 158,
         origin: "博源文旅",
         tag: "热销",
@@ -118,7 +118,7 @@ Page({
             { 
               id: 'f1', 
               name: "登峰村红松茸", 
-              img: "https://via.placeholder.com/400x400/D2691E/FFFFFF?text=红松茸", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png", 
               origin: "登峰村基地", 
               price: 39.9, 
               stock: 50,
@@ -127,7 +127,7 @@ Page({
             { 
               id: 'f2', 
               name: "林下香菇", 
-              img: "https://via.placeholder.com/400x400/8B4513/FFFFFF?text=香菇", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/xg1.jpg", 
               origin: "洪山洞村", 
               price: 25.9, 
               stock: 100,
@@ -136,7 +136,7 @@ Page({
             { 
               id: 'f3', 
               name: "野生黑木耳", 
-              img: "https://via.placeholder.com/400x400/000000/FFFFFF?text=黑木耳", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/mr1.jpg", 
               origin: "大陇村", 
               price: 32.9, 
               stock: 80,
@@ -149,7 +149,7 @@ Page({
             { 
               id: 'fr1', 
               name: "水培樱桃番茄", 
-              img: "https://via.placeholder.com/400x400/FF6347/FFFFFF?text=樱桃番茄", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt1.png", 
               origin: "科技示范基地", 
               price: 29.9, 
               stock: 80,
@@ -158,7 +158,7 @@ Page({
             { 
               id: 'fr2', 
               name: "麒麟西瓜", 
-              img: "https://via.placeholder.com/400x400/90EE90/FFFFFF?text=麒麟西瓜", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/qlxg1.png", 
               origin: "新溪村", 
               price: 35.9, 
               stock: 30,
@@ -167,7 +167,7 @@ Page({
             { 
               id: 'fr3', 
               name: "荔枝", 
-              img: "https://via.placeholder.com/400x400/DC143C/FFFFFF?text=荔枝", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/1lz.png", 
               origin: "南溪镇", 
               price: 28.9, 
               stock: 60,
@@ -180,7 +180,7 @@ Page({
             { 
               id: 'v1', 
               name: "大陇淮山", 
-              img: "https://via.placeholder.com/400x400/D2B48C/FFFFFF?text=大陇淮山", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs1.jpg", 
               origin: "大陇村", 
               price: 19.9, 
               stock: 120,
@@ -189,7 +189,7 @@ Page({
             { 
               id: 'v2', 
               name: "南溪姜薯", 
-              img: "https://via.placeholder.com/400x400/CD853F/FFFFFF?text=姜薯", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/js1.png", 
               origin: "篮兜村", 
               price: 22.9, 
               stock: 60,
@@ -198,7 +198,7 @@ Page({
             { 
               id: 'v3', 
               name: "有机芥蓝", 
-              img: "https://via.placeholder.com/400x400/228B22/FFFFFF?text=芥蓝", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/1jl.png", 
               origin: "科技示范基地", 
               price: 15.9, 
               stock: 90,
@@ -211,12 +211,12 @@ Page({
           break;
         default: // 全部农产
           list = [
-            { id: 'f1', name: "登峰村红松茸", img: "https://via.placeholder.com/400x400/D2691E/FFFFFF?text=红松茸", origin: "登峰村基地", price: 39.9, stock: 50, sales: 256 },
-            { id: 'fr1', name: "水培樱桃番茄", img: "https://via.placeholder.com/400x400/FF6347/FFFFFF?text=樱桃番茄", origin: "科技示范基地", price: 29.9, stock: 80, sales: 567 },
-            { id: 'v1', name: "大陇淮山", img: "https://via.placeholder.com/400x400/D2B48C/FFFFFF?text=大陇淮山", origin: "大陇村", price: 19.9, stock: 120, sales: 892 },
-            { id: 'g1', name: "南溪农产大礼盒", img: "https://via.placeholder.com/400x400/2D5B27/FFFFFF?text=大礼盒", origin: "博源文旅", price: 128, stock: 50, tag: "热销", sales: 123 },
-            { id: 'f2', name: "林下香菇", img: "https://via.placeholder.com/400x400/8B4513/FFFFFF?text=香菇", origin: "洪山洞村", price: 25.9, stock: 100, sales: 432 },
-            { id: 'fr2', name: "麒麟西瓜", img: "https://via.placeholder.com/400x400/90EE90/FFFFFF?text=麒麟西瓜", origin: "新溪村", price: 35.9, stock: 30, sales: 234 }
+            { id: 'f1', name: "登峰村红松茸", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png", origin: "登峰村基地", price: 39.9, stock: 50, sales: 256 },
+            { id: 'fr1', name: "水培樱桃番茄", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt1.png", origin: "科技示范基地", price: 29.9, stock: 80, sales: 567 },
+            { id: 'v1', name: "大陇淮山", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs1.jpg", origin: "大陇村", price: 19.9, stock: 120, sales: 892 },
+            { id: 'g1', name: "南溪农产大礼盒", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/dlh1.jpg", origin: "博源文旅", price: 128, stock: 50, tag: "热销", sales: 123 },
+            { id: 'f2', name: "林下香菇", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/xg1.jpg", origin: "洪山洞村", price: 25.9, stock: 100, sales: 432 },
+            { id: 'fr2', name: "麒麟西瓜", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/qlxg1.png", origin: "新溪村", price: 35.9, stock: 30, sales: 234 }
           ];
       }
       this.setData({ goodsList: list, isLoading: false });
@@ -232,43 +232,12 @@ Page({
   
   // 加入购物车
   addCart(e) {
-    const { id, name, img, price } = e.currentTarget.dataset;
+    const { id } = e.currentTarget.dataset;
+    // catchtap 已经自动阻止冒泡，不需要手动调用 stopPropagation
     
-    // 弹出数量选择器
-    wx.showActionSheet({
-      itemList: ["1斤", "2斤", "3斤", "5斤", "10斤"],
-      success: (res) => {
-        const nums = [1, 2, 3, 5, 10];
-        const num = nums[res.tapIndex];
-        
-        // 添加到购物车
-        const cart = wx.getStorageSync('cart') || [];
-        const existIndex = cart.findIndex(item => item._id === id);
-        
-        if (existIndex > -1) {
-          cart[existIndex].quantity += num;
-        } else {
-          cart.push({
-            _id: id,
-            name: name,
-            price: price,
-            quantity: num,
-            selected: true,
-            images: [img],
-            spec: '500g/份'
-          });
-        }
-        
-        wx.setStorageSync('cart', cart);
-        
-        // 更新购物车数量
-        this.loadCartNum();
-        
-        wx.showToast({ 
-          title: `已加入${num}斤到购物车`,
-          icon: 'success'
-        });
-      }
+    // 跳转到商品详情页，并自动打开购买弹窗（加入购物车模式）
+    wx.navigateTo({
+      url: `/pages/product-detail/product-detail?id=${id}&action=addCart&autoOpen=1`
     });
   },
   

@@ -84,7 +84,7 @@ Page({
     }
     
     wx.navigateTo({
-      url: `/pages/address-edit/address-edit?id=${address._id}`
+      url: `/pages/address-edit/address-edit?id=${address._id}&from=${this.data.from || ''}`
     })
   },
 
@@ -205,7 +205,7 @@ Page({
 
   addAddress() {
     wx.navigateTo({
-      url: '/pages/address-edit/address-edit'
+      url: `/pages/address-edit/address-edit?from=${this.data.from || ''}`
     })
   }
 })
