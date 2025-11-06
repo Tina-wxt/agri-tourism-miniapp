@@ -51,7 +51,7 @@
             <text class="name">{{item.name}}</text>
             <text class="expire">有效期至: {{item.expireDate}}</text>
             <text class="unavailable-reason">
-              {{goodsAmount < item.condition ? '还差¥' + (item.condition - goodsAmount).toFixed(2) : '不满足使用条件'}}
+              {{item.unavailableReason || '不满足使用条件'}}
             </text>
           </view>
         </view>

@@ -1,0 +1,84 @@
+<!--pages/culture-knowledge-detail/culture-knowledge-detail.wxml-->
+
+<view class="container">
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-wrapper">
+    <van-loading type="spinner" color="#2D5B27" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 知识详情 -->
+  <scroll-view wx:else scroll-y class="detail-content">
+    <view wx:if="{{knowledge}}" class="detail-wrapper">
+      <!-- 封面图 -->
+      <view class="detail-cover">
+        <image src="{{knowledge.cover}}" mode="aspectFill" />
+      </view>
+
+      <!-- 标题和标签 -->
+      <view class="detail-header">
+        <text class="detail-title">{{knowledge.title}}</text>
+        <view class="detail-tags">
+          <text wx:for="{{knowledge.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+        </view>
+      </view>
+
+      <!-- 音频播放器 -->
+      <view wx:if="{{knowledge.audioUrl}}" class="audio-player">
+        <view class="audio-control" bindtap="toggleAudio">
+          <view class="audio-icon {{isPlaying ? 'playing' : ''}}">
+            <van-icon name="{{isPlaying ? 'pause' : 'play'}}" size="32px" color="#2D5B27" />
+          </view>
+          <view class="audio-info">
+            <text class="audio-title">语音讲解</text>
+            <text class="audio-time">{{currentTime}}'' / {{duration}}''</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 内容正文 -->
+      <view class="detail-body">
+        <text class="detail-text">{{knowledge.content}}</text>
+      </view>
+
+      <!-- 图片展示 -->
+      <view wx:if="{{knowledge.images && knowledge.images.length > 0}}" class="detail-images">
+        <image
+          wx:for="{{knowledge.images}}"
+          wx:for-item="img"
+          wx:key="*this"
+          src="{{img}}"
+          mode="widthFix"
+          class="detail-image"
+          bindtap="previewImage"
+          data-url="{{img}}"
+        />
+      </view>
+
+      <!-- 底部信息 -->
+      <view class="detail-footer">
+        <view class="footer-info">
+          <view class="info-item">
+            <van-icon name="eye-o" size="16px" color="#999" />
+            <text class="info-text">{{knowledge.readCount}} 阅读</text>
+          </view>
+          <view class="info-item">
+            <van-icon name="calendar-o" size="16px" color="#999" />
+            <text class="info-text">{{knowledge.publishDate}}</text>
+          </view>
+        </view>
+        <view 
+          class="like-btn {{knowledge.isLiked ? 'liked' : ''}}"
+          bindtap="toggleLike"
+        >
+          <van-icon name="{{knowledge.isLiked ? 'good-job' : 'good-job-o'}}" size="20px" color="{{knowledge.isLiked ? '#DC143C' : '#999'}}" />
+          <text class="like-count">{{knowledge.likeCount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>
+

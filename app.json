@@ -6,7 +6,6 @@
     "pages/category/category",
     "pages/cart/cart",
     "pages/user/user",
-    "pages/activity-list/activity-list",
     "pages/activity-detail/activity-detail",
     "pages/hotel-list/hotel-list",
     "pages/hotel-detail/hotel-detail",
@@ -33,7 +32,9 @@
     "pages/traceability/traceability",
     "pages/planting-game/planting-game",
     "pages/qrcode-generator/qrcode-generator",
-    "pages/ticket-verify/ticket-verify"
+    "pages/ticket-verify/ticket-verify",
+    "pages/culture-knowledge/culture-knowledge",
+    "pages/culture-knowledge-detail/culture-knowledge-detail"
   ],
   "window": {
     "backgroundTextStyle": "light",

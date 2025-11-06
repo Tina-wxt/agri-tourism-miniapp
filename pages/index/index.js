@@ -71,7 +71,7 @@ Page({
         iconType: "image",
         text: "活动日历", 
         color: "#2D5B27",
-        link: "/pages/activity-list/activity-list" 
+        link: "/pages/guide/guide?type=activity" 
       },
       { 
         icon: "/images/store.svg",
@@ -107,6 +107,13 @@ Page({
         text: "排行榜", 
         color: "#2D5B27",
         link: "/pages/leaderboard/leaderboard"
+      },
+      { 
+        icon: "/images/zsyd.svg",
+        iconType: "image",
+        text: "文化知识库", 
+        color: "#2D5B27",
+        link: "/pages/culture-knowledge/culture-knowledge"
       }
     ],
     
@@ -327,19 +334,22 @@ Page({
       const tabBarPages = ['/pages/index/index', '/pages/guide/guide', '/pages/category/category', '/pages/user/user']
       
       if (tabBarPages.includes(basePath)) {
-        // TabBar页面，先跳转再传递参数
-        wx.switchTab({ 
-          url: basePath,
-          success: () => {
-            // 如果有参数，通过事件通道传递
-            if (queryString) {
-              const pages = getCurrentPages()
-              const currentPage = pages[pages.length - 1]
-              if (currentPage && currentPage.onTabItemTap) {
-                currentPage.onTabItemTap({ type: queryString.split('=')[1] })
-              }
+        // TabBar页面，通过全局数据传递参数
+        if (queryString) {
+          const params = {}
+          queryString.split('&').forEach(param => {
+            const [key, value] = param.split('=')
+            if (key && value) {
+              params[key] = decodeURIComponent(value)
             }
-          }
+          })
+          // 保存到全局数据，供目标页面使用
+          const app = getApp()
+          app.globalData.navigationParams = params
+        }
+        // 跳转到TabBar页面
+        wx.switchTab({ 
+          url: basePath
         })
       } else {
         wx.navigateTo({ 

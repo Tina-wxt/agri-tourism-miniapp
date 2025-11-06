@@ -1,0 +1,114 @@
+<!--pages/culture-knowledge/culture-knowledge.wxml-->
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 专栏切换 -->
+  <view class="column-tabs">
+    <view 
+      wx:for="{{columns}}" 
+      wx:key="id"
+      class="column-tab {{activeColumn === item.id ? 'active' : ''}}"
+      style="border-color: {{activeColumn === item.id ? item.color : '#e0e0e0'}}; color: {{activeColumn === item.id ? item.color : '#666'}}"
+      bindtap="switchColumn"
+      data-column="{{item.id}}"
+    >
+      <text class="column-icon">{{item.icon}}</text>
+      <text class="column-name">{{item.name}}</text>
+      <text class="column-desc">{{item.desc}}</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-wrapper">
+    <van-loading type="spinner" color="#2D5B27" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 文化知识列表 -->
+  <scroll-view wx:else scroll-y class="knowledge-content">
+    <view class="knowledge-list">
+      <view
+        wx:for="{{knowledgeList}}"
+        wx:key="id"
+        class="knowledge-card"
+        bindtap="viewDetail"
+        data-id="{{item.id}}"
+      >
+        <!-- 封面图 -->
+        <view class="card-cover">
+          <image src="{{item.cover}}" mode="aspectFill" />
+          <!-- 音频播放按钮 -->
+          <view 
+            wx:if="{{item.audioUrl}}"
+            class="audio-play-btn {{currentAudioId === item.id && isPlaying ? 'playing' : ''}}"
+            catchtap="toggleAudio"
+            data-id="{{item.id}}"
+            data-url="{{item.audioUrl}}"
+          >
+            <van-icon name="{{currentAudioId === item.id && isPlaying ? 'pause' : 'play'}}" size="24px" color="#fff" />
+          </view>
+          <!-- 音频时长 -->
+          <view wx:if="{{item.audioUrl && item.audioDuration}}" class="audio-duration">
+            {{item.audioDuration}}''
+          </view>
+        </view>
+
+        <!-- 内容区域 -->
+        <view class="card-content">
+          <view class="card-header">
+            <text class="knowledge-title">{{item.title}}</text>
+            <view class="knowledge-tags">
+              <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+            </view>
+          </view>
+          
+          <text class="knowledge-summary">{{item.summary}}</text>
+          
+          <!-- 图片预览 -->
+          <view wx:if="{{item.images && item.images.length > 0}}" class="knowledge-images">
+            <image 
+              wx:for="{{item.images}}" 
+              wx:for-item="img" 
+              wx:key="*this"
+              src="{{img}}" 
+              mode="aspectFill" 
+              class="preview-image"
+            />
+          </view>
+          
+          <!-- 底部信息 -->
+          <view class="card-footer">
+            <view class="footer-info">
+              <view class="info-item">
+                <van-icon name="eye-o" size="14px" color="#999" />
+                <text class="info-text">{{item.readCount}}</text>
+              </view>
+              <view class="info-item">
+                <van-icon name="calendar-o" size="14px" color="#999" />
+                <text class="info-text">{{item.publishDate}}</text>
+              </view>
+            </view>
+            <view 
+              class="like-btn {{item.isLiked ? 'liked' : ''}}"
+              catchtap="toggleLike"
+              data-id="{{item.id}}"
+            >
+              <van-icon name="{{item.isLiked ? 'good-job' : 'good-job-o'}}" size="18px" color="{{item.isLiked ? '#DC143C' : '#999'}}" />
+              <text class="like-count">{{item.likeCount}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view wx:if="{{knowledgeList.length === 0}}" class="empty-state">
+        <van-empty description="暂无文化知识内容" />
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>
+

@@ -603,7 +603,15 @@ Page({
     const available = userCoupons.filter(c => c.status === 'available')
     
     const availableCoupons = available.filter(c => goodsAmount >= c.condition)
-    const unavailableCoupons = available.filter(c => goodsAmount < c.condition)
+    // 为不可用优惠券添加原因说明
+    const unavailableCoupons = available
+      .filter(c => goodsAmount < c.condition)
+      .map(c => ({
+        ...c,
+        unavailableReason: goodsAmount < c.condition 
+          ? `还差¥${(c.condition - goodsAmount).toFixed(2)}` 
+          : '不满足使用条件'
+      }))
     
     this.setData({
       availableCoupons,

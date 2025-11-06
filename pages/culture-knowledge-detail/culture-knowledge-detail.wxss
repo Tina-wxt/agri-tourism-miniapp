@@ -1,0 +1,206 @@
+/* pages/culture-knowledge-detail/culture-knowledge-detail.wxss */
+
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 0;
+}
+
+.loading-text {
+  margin-top: 20rpx;
+  font-size: 28rpx;
+  color: #999;
+}
+
+.detail-content {
+  height: 100vh;
+}
+
+.detail-wrapper {
+  background-color: #fff;
+}
+
+/* 封面图 */
+.detail-cover {
+  width: 100%;
+  height: 500rpx;
+  overflow: hidden;
+}
+
+.detail-cover image {
+  width: 100%;
+  height: 100%;
+}
+
+/* 标题和标签 */
+.detail-header {
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.detail-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  line-height: 1.5;
+  margin-bottom: 20rpx;
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.tag {
+  padding: 8rpx 16rpx;
+  background-color: #f0f0f0;
+  color: #666;
+  font-size: 24rpx;
+  border-radius: 20rpx;
+}
+
+/* 音频播放器 */
+.audio-player {
+  margin: 24rpx 32rpx;
+  padding: 24rpx;
+  background: linear-gradient(135deg, rgba(45, 91, 39, 0.05), rgba(220, 20, 60, 0.05));
+  border-radius: 16rpx;
+  border: 2rpx solid rgba(45, 91, 39, 0.2);
+}
+
+.audio-control {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.audio-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2D5B27, #DC143C);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.2);
+}
+
+.audio-icon.playing {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.audio-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.audio-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.audio-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 内容正文 */
+.detail-body {
+  padding: 32rpx;
+}
+
+.detail-text {
+  font-size: 30rpx;
+  line-height: 2;
+  color: #333;
+  white-space: pre-wrap;
+}
+
+/* 图片展示 */
+.detail-images {
+  padding: 0 32rpx 32rpx;
+}
+
+.detail-image {
+  width: 100%;
+  margin-bottom: 20rpx;
+  border-radius: 12rpx;
+}
+
+/* 底部信息 */
+.detail-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  border-top: 1rpx solid #f0f0f0;
+  background-color: #fff;
+}
+
+.footer-info {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.info-text {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.like-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 24rpx;
+  background-color: #f5f5f5;
+  transition: all 0.3s;
+}
+
+.like-btn.liked {
+  background-color: rgba(220, 20, 60, 0.1);
+}
+
+.like-count {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.like-btn.liked .like-count {
+  color: #DC143C;
+  font-weight: bold;
+}
+
+.bottom-placeholder {
+  height: 40rpx;
+}
+

@@ -1,0 +1,10 @@
+{
+  "name": "getCultureKnowledge",
+  "version": "1.0.0",
+  "description": "获取文化知识列表",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

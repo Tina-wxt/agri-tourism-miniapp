@@ -12,7 +12,6 @@
     "van-field": "@vant/weapp/field/index",
     "van-stepper": "@vant/weapp/stepper/index",
     "van-button": "@vant/weapp/button/index",
-    "van-uploader": "@vant/weapp/uploader/index",
     "van-rate": "@vant/weapp/rate/index",
     "van-datetime-picker": "@vant/weapp/datetime-picker/index",
     "van-picker": "@vant/weapp/picker/index"

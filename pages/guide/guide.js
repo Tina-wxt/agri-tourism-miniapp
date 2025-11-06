@@ -72,6 +72,18 @@ Page({
     this.setData({
       showAIFloat: app.globalData.showAIFloat
     });
+    
+    // 检查是否有从首页传递过来的参数
+    if (app.globalData.navigationParams && app.globalData.navigationParams.type) {
+      const type = app.globalData.navigationParams.type;
+      // 如果当前分类与传递的参数不一致，则切换分类
+      if (this.data.activeTab !== type) {
+        this.setData({ activeTab: type });
+        this.loadContent(type);
+      }
+      // 清除参数，避免重复触发
+      app.globalData.navigationParams = null;
+    }
   },
   
   // 切换分类标签
