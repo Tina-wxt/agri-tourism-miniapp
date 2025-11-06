@@ -37,7 +37,8 @@ exports.main = async (event, context) => {
     }
     
     // 计算所需积分（1元 = 10积分）
-    const requiredPoints = Math.ceil(order.totalPrice * 10)
+    const orderAmount = order.totalAmount || order.totalPrice || 0
+    const requiredPoints = Math.ceil(orderAmount * 10)
     
     // 获取用户积分
     const userResult = await db.collection('users')
@@ -81,7 +82,7 @@ exports.main = async (event, context) => {
         data: {
           status: 'paid',
           paymentMethod: 'points',
-          payTime: Date.now(),
+          payTime: new Date(), // 记录支付时间
           pointsUsed: requiredPoints
         }
       })

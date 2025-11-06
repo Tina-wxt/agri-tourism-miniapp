@@ -77,11 +77,7 @@
           <view class="card-desc">{{item.desc}}</view>
           <view class="card-meta">
             <!-- 景点元信息 -->
-            <block wx:if="{{item.distance}}">
-              <view class="meta-item">
-                <van-icon name="location-o" size="14px" color="#999" />
-                <text class="meta-text">{{item.distance}}</text>
-              </view>
+            <block wx:if="{{item.type === 'spot'}}">
               <view class="meta-item">
                 <van-icon name="like-o" size="14px" color="#999" />
                 <text class="meta-text">{{item.checkIns}}人打卡</text>

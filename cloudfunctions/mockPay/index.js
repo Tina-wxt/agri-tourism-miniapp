@@ -28,7 +28,8 @@ exports.main = async (event, context) => {
     
     const order = orderResult.data
     // 计算赠送积分（订单金额的10%，向上取整）
-    const earnedPoints = Math.ceil(order.totalPrice * 0.1)
+    const orderAmount = order.totalAmount || order.totalPrice || 0
+    const earnedPoints = Math.ceil(orderAmount * 0.1)
     
     // 更新订单状态为已支付
     await db.collection('orders')
@@ -37,7 +38,7 @@ exports.main = async (event, context) => {
         data: {
           status: payMethod === 'cod' ? 'paid' : 'paid', // 货到付款也标记为已支付，等待发货
           paymentMethod: payMethod,
-          payTime: Date.now()
+          payTime: new Date() // 记录支付时间
         }
       })
     
@@ -58,9 +59,9 @@ exports.main = async (event, context) => {
       message: '支付成功',
       data: {
         orderId: orderId,
-        payTime: Date.now(),
+        payTime: new Date(),
         earnedPoints: earnedPoints, // 返回获得的积分数
-        orderAmount: order.totalPrice
+        orderAmount: order.totalAmount || order.totalPrice
       }
     }
   } catch (err) {

@@ -228,63 +228,53 @@ Page({
             mask: true
           })
           
-          // 模拟延迟
-          setTimeout(() => {
-            // 更新本地订单状态
-            let orders = wx.getStorageSync('orders') || []
-            const orderIndex = orders.findIndex(o => o.id === orderId || o._id === orderId)
+          // 调用云函数进行积分支付
+          wx.cloud.callFunction({
+            name: 'payWithPoints',
+            data: {
+              orderId: orderId
+            }
+          }).then(res => {
+            wx.hideLoading()
+            this.setData({ paying: false })
             
-            if (orderIndex === -1) {
-              wx.hideLoading()
-              this.setData({ paying: false })
+            if (res.result && res.result.success) {
+              // 更新本地用户积分
+              userInfo.points = res.result.data.remainingPoints
+              wx.setStorageSync('userInfo', userInfo)
+              
+              wx.showToast({
+                title: '兑换成功！',
+                icon: 'success',
+                duration: 2000
+              })
+
+              if (this.timer) {
+                clearInterval(this.timer)
+              }
+
+              setTimeout(() => {
+                wx.redirectTo({
+                  url: `/pages/order-detail/order-detail?orderId=${orderId}`
+                })
+              }, 2000)
+            } else {
               wx.showModal({
                 title: '支付失败',
-                content: '订单不存在，请重试',
+                content: res.result?.message || '支付失败，请重试',
                 showCancel: false
               })
-              return
             }
-            
-            // 更新订单状态
-            orders[orderIndex].status = 'paid'
-            orders[orderIndex].paymentMethod = 'points'
-            orders[orderIndex].payTime = new Date().toISOString()
-            orders[orderIndex].pointsUsed = requiredPoints
-            wx.setStorageSync('orders', orders)
-            
-            // 扣除积分
-            userInfo.points = currentPoints - requiredPoints
-            wx.setStorageSync('userInfo', userInfo)
-            
-            // 添加积分消费历史记录
-            const pointsHistory = wx.getStorageSync('pointsHistory') || []
-            pointsHistory.push({
-              id: Date.now(),
-              type: 'use',
-              amount: requiredPoints,
-              description: `积分支付订单（¥${amount.toFixed(2)}）`,
-              createTime: new Date().toLocaleString()
-            })
-            wx.setStorageSync('pointsHistory', pointsHistory)
-            
+          }).catch(err => {
             wx.hideLoading()
-            
-            wx.showToast({
-              title: '兑换成功！',
-              icon: 'success',
-              duration: 2000
+            this.setData({ paying: false })
+            console.error('积分支付失败:', err)
+            wx.showModal({
+              title: '支付失败',
+              content: '网络错误，请重试',
+              showCancel: false
             })
-
-            if (this.timer) {
-              clearInterval(this.timer)
-            }
-
-            setTimeout(() => {
-              wx.redirectTo({
-                url: `/pages/order-detail/order-detail?orderId=${orderId}`
-              })
-            }, 2000)
-          }, 1500)
+          })
         }
       }
     })
