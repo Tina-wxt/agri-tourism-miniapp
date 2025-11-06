@@ -72,7 +72,16 @@
         bindtap="selectRoom"
         data-room="{{item}}"
       >
-        <image src="{{item.image}}" class="room-image" mode="aspectFill" />
+        <image 
+          src="{{item.image}}" 
+          class="room-image" 
+          mode="aspectFill"
+          lazy-load="{{false}}"
+          catchtap="previewRoomImage"
+          data-url="{{item.image}}"
+          binderror="onImageError"
+          show-menu-by-longpress="{{false}}"
+        />
         <view class="room-info">
           <view class="room-header">
             <text class="room-name">{{item.name}}</text>
@@ -155,7 +164,7 @@
     show="{{ showBookModal }}" 
     position="bottom" 
     round
-    custom-style="height: 70%;"
+    custom-style="height: 80%; width: 100%; box-sizing: border-box;"
     bind:close="closeBookModal"
   >
     <view class="book-modal">
@@ -164,18 +173,33 @@
         <van-icon name="cross" size="20px" bindtap="closeBookModal" />
       </view>
       <scroll-view scroll-y class="modal-content">
-        <!-- 选中的房型信息 -->
-        <view wx:if="{{selectedRoom}}" class="selected-room-info">
-          <view class="room-info-header">
-            <text class="room-info-title">已选房型</text>
-          </view>
-          <view class="room-info-content">
-            <text class="room-info-name">{{selectedRoom.name}}</text>
-            <text class="room-info-desc">{{selectedRoom.bedType}} | {{selectedRoom.area}}平方米</text>
-            <view class="room-info-price">
-              <text class="price-symbol">¥</text>
-              <text class="price-value">{{selectedRoom.price}}</text>
-              <text class="price-unit">/晚</text>
+        <!-- 房型选择 -->
+        <view class="modal-room-section">
+          <text class="form-label">选择房型</text>
+          <view class="modal-room-list">
+            <view 
+              wx:for="{{hotel.roomTypes}}" 
+              wx:key="id" 
+              class="modal-room-item {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}"
+              bindtap="selectRoom"
+              data-room="{{item}}"
+            >
+              <image 
+                src="{{item.image}}" 
+                class="modal-room-thumb" 
+                mode="aspectFill"
+              />
+              <view class="modal-room-info">
+                <text class="modal-room-name">{{item.name}}</text>
+                <view class="modal-room-price">
+                  <text class="price-symbol">¥</text>
+                  <text class="price-value">{{item.price}}</text>
+                  <text class="price-unit">/晚</text>
+                </view>
+              </view>
+              <view wx:if="{{selectedRoom && selectedRoom.id === item.id}}" class="modal-room-check">
+                <van-icon name="success" size="20px" color="#2D5B27" />
+              </view>
             </view>
           </view>
         </view>
@@ -251,6 +275,9 @@
             <text class="total-value">¥{{totalPrice}}</text>
           </view>
         </view>
+        
+        <!-- 底部占位，确保内容不被按钮遮挡 -->
+        <view class="modal-content-bottom-placeholder"></view>
       </scroll-view>
       <view class="modal-footer">
         <view class="cancel-btn" bindtap="closeBookModal">取消</view>

@@ -115,19 +115,19 @@ Page({
   // 加载住宿详情
   loadHotelDetail(id) {
     // 模拟接口请求
+    const that = this;
     setTimeout(() => {
       // 基础数据：不同住宿ID对应不同详情
       const baseDataMap = {
         // 酒店
         h1: {
           type: 'hotel',
-          name: '南溪水乡度假酒店',
-          coverImg: 'https://via.placeholder.com/750x400/2D5B27/FFFFFF?text=度假酒店',
+          name: '普宁•碧辉园',
+          coverImg: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy1.jpg',
           images: [
-            'https://via.placeholder.com/750x400/2D5B27/FFFFFF?text=酒店外观',
-            'https://via.placeholder.com/750x400/4A7C47/FFFFFF?text=大堂',
-            'https://via.placeholder.com/750x400/90EE90/FFFFFF?text=客房',
-            'https://via.placeholder.com/750x400/8FBC8F/FFFFFF?text=餐厅'
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy1.jpg',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy2.jpg',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy3.jpg'
           ],
           address: '南溪镇文化路88号',
           distance: '1.2km',
@@ -136,17 +136,16 @@ Page({
           phone: '0663-2831288',
           tags: ['早餐', '停车', '空调', 'WiFi', '24小时热水'],
           features: ['江景房', '健身房', '餐厅', '会议室'],
-          description: '南溪水乡度假酒店坐落于风景秀丽的南溪河畔，环境优雅，设施完善。酒店拥有各类客房120间，配备现代化设施，提供舒适的住宿体验。'
+          description: '普宁•碧辉园坐落于风景秀丽的南溪河畔，环境优雅，设施完善。酒店拥有各类客房120间，配备现代化设施，提供舒适的住宿体验。'
         },
         h2: {
           type: 'hotel',
-          name: '锦江之星（南溪店）',
-          coverImg: 'https://via.placeholder.com/750x400/FF9800/FFFFFF?text=锦江之星',
+          name: '芸朵S酒店',
+          coverImg: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd1.jpg',
           images: [
-            'https://via.placeholder.com/750x400/FF9800/FFFFFF?text=酒店外观',
-            'https://via.placeholder.com/750x400/FFA726/FFFFFF?text=前台',
-            'https://via.placeholder.com/750x400/FFB74D/FFFFFF?text=标准客房',
-            'https://via.placeholder.com/750x400/FFE0B2/FFFFFF?text=早餐区'
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd1.jpg',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd2.jpg',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd3.jpg'
           ],
           address: '南溪镇中山路66号',
           distance: '0.8km',
@@ -155,18 +154,17 @@ Page({
           phone: '0663-2888666',
           tags: ['早餐', '停车', 'WiFi'],
           features: ['连锁品牌', '交通便利'],
-          description: '锦江之星（南溪店）位于市中心商圈，交通便捷，客房简洁舒适，适合商务与短住客人。'
+          description: '芸朵S酒店位于市中心商圈，交通便捷，客房简洁舒适，适合商务与短住客人。'
         },
         // 民宿
         g1: {
           type: 'guesthouse',
           name: '登峰村生态民宿',
-          coverImg: 'https://via.placeholder.com/750x400/90EE90/FFFFFF?text=生态民宿',
+          coverImg: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms1.png',
           images: [
-            'https://via.placeholder.com/750x400/90EE90/FFFFFF?text=民宿外观',
-            'https://via.placeholder.com/750x400/8B4513/FFFFFF?text=庭院',
-            'https://via.placeholder.com/750x400/FFD700/FFFFFF?text=客房',
-            'https://via.placeholder.com/750x400/2D5B27/FFFFFF?text=餐厅'
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms1.png',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms2.png',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms3.png'
           ],
           address: '登峰村生态旅游区',
           distance: '3.5km',
@@ -180,12 +178,11 @@ Page({
         g2: {
           type: 'guesthouse',
           name: '新溪古韵民宿',
-          coverImg: 'https://via.placeholder.com/750x400/8B4513/FFFFFF?text=古韵民宿',
+          coverImg: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx1.png',
           images: [
-            'https://via.placeholder.com/750x400/795548/FFFFFF?text=古宅外观',
-            'https://via.placeholder.com/750x400/6D4C41/FFFFFF?text=天井庭院',
-            'https://via.placeholder.com/750x400/A1887F/FFFFFF?text=古风客房',
-            'https://via.placeholder.com/750x400/D7CCC8/FFFFFF?text=茶室'
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx1.png',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx2.png',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx3.png'
           ],
           address: '新溪村古街12号',
           distance: '2.8km',
@@ -200,12 +197,11 @@ Page({
         f1: {
           type: 'farmhouse',
           name: '大陇村农家乐',
-          coverImg: 'https://via.placeholder.com/750x400/FFD700/333333?text=大陇村农家乐',
+          coverImg: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl1.png',
           images: [
-            'https://via.placeholder.com/750x400/FFD700/333333?text=农家乐外观',
-            'https://via.placeholder.com/750x400/FFEE58/333333?text=农家餐厅',
-            'https://via.placeholder.com/750x400/FFF59D/333333?text=客房',
-            'https://via.placeholder.com/750x400/FFE082/333333?text=采摘体验'
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl1.png',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl2.png',
+            'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl3.png'
           ],
           address: '大陇村淮山种植基地',
           distance: '4.2km',
@@ -217,7 +213,7 @@ Page({
           description: '大陇村农家乐贴近自然与田园生活，提供地道农家菜与采摘垂钓体验，适合亲子与团体出游。'
         },
         // 兼容推荐位ID
-        r1: { type: 'hotel', name: '南溪水乡度假酒店' },
+        r1: { type: 'hotel', name: '普宁•碧辉园' },
         r2: { type: 'guesthouse', name: '登峰村生态民宿' }
       };
 
@@ -225,8 +221,8 @@ Page({
       const isHotel = base.type === 'hotel';
       const isGuesthouse = base.type === 'guesthouse';
 
-      // 酒店房型数据
-      const hotelRoomTypes = [
+      // 碧辉园（h1/r1）房型数据
+      const bhyRoomTypes = [
         {
           id: 'hotel-room-1',
           name: '雅致大床房',
@@ -235,7 +231,7 @@ Page({
           description: '32平方米，带河景阳台',
           features: ['配备免费MiniBar'],
           price: 398,
-          image: 'https://via.placeholder.com/400x300/2D5B27/FFFFFF?text=雅致大床房',
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bdcf.jpg',
           available: 5
         },
         {
@@ -246,7 +242,7 @@ Page({
           description: '35平方米，临河视野',
           features: ['智能客房控制系统'],
           price: 428,
-          image: 'https://via.placeholder.com/400x300/4A7C47/FFFFFF?text=豪华双床房',
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bscf.jpg',
           available: 3
         },
         {
@@ -257,7 +253,7 @@ Page({
           description: '58平方米独立空间',
           features: ['配备浴缸', '儿童玩具'],
           price: 598,
-          image: 'https://via.placeholder.com/400x300/90EE90/FFFFFF?text=家庭套房',
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bqzf.jpg',
           available: 2
         },
         {
@@ -268,68 +264,193 @@ Page({
           description: '72平方米奢华空间',
           features: ['独立办公区', '专属礼遇'],
           price: 888,
-          image: 'https://via.placeholder.com/400x300/8FBC8F/FFFFFF?text=行政套房',
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bxzf.jpg',
           available: 1
         }
       ];
       
-      // 民宿房型数据
-      const guesthouseRoomTypes = [
+      // 芸朵S酒店（h2）房型数据
+      const ydRoomTypes = [
         {
-          id: 'guesthouse-room-1',
+          id: 'yd-room-1',
+          name: '雅致大床房',
+          bedType: '1张1.8米双人床',
+          area: '32',
+          description: '32平方米，带河景阳台',
+          features: ['配备免费MiniBar'],
+          price: 398,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/ydcf.jpg',
+          available: 5
+        },
+        {
+          id: 'yd-room-2',
+          name: '豪华双床房',
+          bedType: '2张1.2米单人床',
+          area: '35',
+          description: '35平方米，临河视野',
+          features: ['智能客房控制系统'],
+          price: 428,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yscf.jpg',
+          available: 3
+        },
+        {
+          id: 'yd-room-3',
+          name: '家庭套房',
+          bedType: '1张1.8米大床+1张1.2米小床',
+          area: '58',
+          description: '58平方米独立空间',
+          features: ['配备浴缸', '儿童玩具'],
+          price: 598,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yqzf.jpg',
+          available: 2
+        },
+        {
+          id: 'yd-room-4',
+          name: '行政套房',
+          bedType: '1张2.0米双人床',
+          area: '72',
+          description: '72平方米奢华空间',
+          features: ['独立办公区', '专属礼遇'],
+          price: 888,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yxzf.jpg',
+          available: 1
+        }
+      ];
+      
+      // 登峰村生态民宿（g1/r2）房型数据
+      const dfRoomTypes = [
+        {
+          id: 'df-room-1',
           name: '观景大床房',
           bedType: '1张1.8米双人床',
           area: '28',
           description: '28平方米，带落地窗和露台',
           features: ['直面山景', '自然通风'],
           price: 288,
-          image: 'https://via.placeholder.com/400x300/90EE90/FFFFFF?text=观景大床房',
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/ddcf.png',
           available: 4
         },
         {
-          id: 'guesthouse-room-2',
-          name: '田园双人间',
-          bedType: '2张1.2米单人床',
-          area: '30',
-          description: '30平方米，带独立小院',
-          features: ['配备茶具', '田园视野'],
-          price: 328,
-          image: 'https://via.placeholder.com/400x300/8B4513/FFFFFF?text=田园双人间',
-          available: 3
-        },
-        {
-          id: 'guesthouse-room-3',
+          id: 'df-room-2',
           name: '亲子loft房',
           bedType: '1张大床+2张小床',
           area: '45',
           description: '45平方米复式空间',
           features: ['阁楼儿童区', '家庭投影仪'],
           price: 488,
-          image: 'https://via.placeholder.com/400x300/FFD700/FFFFFF?text=亲子loft房',
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dloft.png',
           available: 2
         },
         {
-          id: 'guesthouse-room-4',
+          id: 'df-room-3',
           name: '整栋小院',
           bedType: '3间卧室的独立院落',
           area: '120',
           description: '120平方米私密空间',
           features: ['配备厨房', '烧烤区', '私密花园'],
           price: 1288,
-          image: 'https://via.placeholder.com/400x300/2D5B27/FFFFFF?text=整栋小院',
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dxl.png',
           available: 1
         }
       ];
       
-      // 根据类型设置房型和基本信息（仅对 g1/g2 强制使用指定民宿房型，其它不改）
+      // 新溪古韵民宿（g2）房型数据
+      const xxRoomTypes = [
+        {
+          id: 'xx-room-1',
+          name: '观景大床房',
+          bedType: '1张1.8米双人床',
+          area: '28',
+          description: '28平方米，带落地窗和露台',
+          features: ['直面山景', '自然通风'],
+          price: 288,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xjddcf.png',
+          available: 4
+        },
+        {
+          id: 'xx-room-2',
+          name: '田园双床房',
+          bedType: '2张1.2米单人床',
+          area: '32',
+          description: '32平方米，传统风格',
+          features: ['传统装饰', '文化体验'],
+          price: 328,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xtyscf.png',
+          available: 3
+        },
+        {
+          id: 'xx-room-3',
+          name: '亲子loft房',
+          bedType: '1张大床+2张小床',
+          area: '45',
+          description: '45平方米复式空间',
+          features: ['阁楼儿童区', '家庭投影仪'],
+          price: 488,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xloft.png',
+          available: 2
+        },
+        {
+          id: 'xx-room-4',
+          name: '整栋小院',
+          bedType: '3间卧室的独立院落',
+          area: '120',
+          description: '120平方米私密空间',
+          features: ['配备厨房', '烧烤区', '私密花园'],
+          price: 1288,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xxl.png',
+          available: 1
+        }
+      ];
+      
+      // 大陇村农家乐（f1）房型数据
+      const farmhouseRoomTypes = [
+        {
+          id: 'farmhouse-room-1',
+          name: '观景大床房',
+          bedType: '1张1.8米双人床',
+          area: '28',
+          description: '28平方米，带落地窗和露台',
+          features: ['直面山景', '自然通风'],
+          price: 288,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/ndcf.png',
+          available: 4
+        },
+        {
+          id: 'farmhouse-room-2',
+          name: '三床房',
+          bedType: '3张1.2米单人床',
+          area: '35',
+          description: '35平方米，适合多人入住',
+          features: ['独立卫浴', '免费WiFi'],
+          price: 328,
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/nscf.png',
+          available: 3
+        }
+      ];
+      
+      // 根据住宿ID设置房型数据
       let roomTypes;
-      if (id === 'g1' || id === 'g2') {
-        roomTypes = guesthouseRoomTypes;
+      if (id === 'h1' || id === 'r1') {
+        // 普宁•碧辉园
+        roomTypes = bhyRoomTypes;
+      } else if (id === 'h2') {
+        // 芸朵S酒店
+        roomTypes = ydRoomTypes;
+      } else if (id === 'g1' || id === 'r2') {
+        // 登峰村生态民宿
+        roomTypes = dfRoomTypes;
+      } else if (id === 'g2') {
+        // 新溪古韵民宿
+        roomTypes = xxRoomTypes;
+      } else if (id === 'f1') {
+        // 大陇村农家乐
+        roomTypes = farmhouseRoomTypes;
       } else if (isHotel) {
-        roomTypes = hotelRoomTypes;
+        // 其他酒店使用碧辉园房型
+        roomTypes = bhyRoomTypes;
       } else {
-        // 其它类型保持现状（如农家乐沿用民宿样式）
-        roomTypes = guesthouseRoomTypes;
+        // 其他民宿使用登峰村房型
+        roomTypes = dfRoomTypes;
       }
       const minPrice = Math.min(...roomTypes.map(r => r.price));
       const maxPrice = Math.max(...roomTypes.map(r => r.price));
@@ -382,15 +503,30 @@ Page({
         ]
       };
       
-      this.setData({ hotel: mockHotel }, () => {
-        // 设置页面标题
-        wx.setNavigationBarTitle({
-          title: mockHotel.name
+      // 转换房型图片路径为临时文件URL（如果需要）
+      that.convertRoomImages(mockHotel).then(() => {
+        that.setData({ hotel: mockHotel }, () => {
+          // 设置页面标题
+          wx.setNavigationBarTitle({
+            title: mockHotel.name
+          });
+          // 计算初始总价
+          if (that.data.checkInDate && that.data.checkOutDate) {
+            that.calculateTotalPrice();
+          }
         });
-        // 计算初始总价
-        if (this.data.checkInDate && this.data.checkOutDate) {
-          this.calculateTotalPrice();
-        }
+      }).catch(() => {
+        // 如果转换失败，直接使用原始路径
+        that.setData({ hotel: mockHotel }, () => {
+          // 设置页面标题
+          wx.setNavigationBarTitle({
+            title: mockHotel.name
+          });
+          // 计算初始总价
+          if (that.data.checkInDate && that.data.checkOutDate) {
+            that.calculateTotalPrice();
+          }
+        });
       });
     }, 300);
   },
@@ -440,32 +576,115 @@ Page({
     
     this.setData({ selectedRoom: room }, () => {
       this.calculateTotalPrice();
-      
-      // 如果还没有选择房型，选择后自动打开预订弹窗
-      if (!this.data.showBookModal) {
-        setTimeout(() => {
-          this.openBookModal();
-        }, 300);
-      }
     });
   },
   
   // 打开预订弹窗
   openBookModal() {
-    // 如果没有选择房型，提示先选择房型
-    if (!this.data.selectedRoom) {
-      wx.showToast({
-        title: '请先选择房型',
-        icon: 'none'
-      });
-      return;
-    }
     this.setData({ showBookModal: true });
   },
   
   // 关闭预订弹窗
   closeBookModal() {
     this.setData({ showBookModal: false });
+  },
+  
+  // 预览房型图片
+  previewRoomImage(e) {
+    const { url } = e.currentTarget.dataset;
+    const { hotel } = this.data;
+    
+    if (!hotel || !hotel.roomTypes) {
+      return;
+    }
+    
+    // 获取所有房型图片
+    const urls = hotel.roomTypes.map(room => room.image);
+    const currentIndex = urls.indexOf(url);
+    
+    wx.previewImage({
+      urls: urls,
+      current: currentIndex >= 0 ? urls[currentIndex] : url
+    });
+  },
+  
+  // 图片加载错误处理
+  onImageError(e) {
+    console.error('图片加载失败:', e.detail);
+    // 设置默认占位图
+    const { url } = e.currentTarget.dataset;
+    const { hotel } = this.data;
+    if (!hotel || !hotel.roomTypes) {
+      return;
+    }
+    // 找到对应的房型并设置占位图
+    const roomIndex = hotel.roomTypes.findIndex(room => room.image === url);
+    if (roomIndex >= 0) {
+      const roomTypes = hotel.roomTypes.map((room, index) => {
+        if (index === roomIndex) {
+          return {
+            ...room,
+            image: 'https://via.placeholder.com/400x300/f5f5f5/999999?text=图片加载失败'
+          };
+        }
+        return room;
+      });
+      this.setData({
+        'hotel.roomTypes': roomTypes
+      });
+    }
+  },
+  
+  // 转换房型图片路径为临时文件URL
+  convertRoomImages(hotel) {
+    if (!hotel || !hotel.roomTypes || !Array.isArray(hotel.roomTypes)) {
+      return Promise.resolve();
+    }
+    
+    // 收集所有需要转换的图片路径
+    const imagePaths = hotel.roomTypes
+      .map(room => room.image)
+      .filter(path => path && path.startsWith('cloud://'));
+    
+    if (imagePaths.length === 0) {
+      return Promise.resolve();
+    }
+    
+    // 使用云存储API获取临时文件URL
+    return new Promise((resolve, reject) => {
+      wx.cloud.getTempFileURL({
+        fileList: imagePaths,
+        success: (res) => {
+          // 创建路径映射
+          const urlMap = {};
+          if (res.fileList && Array.isArray(res.fileList)) {
+            res.fileList.forEach(file => {
+              if (file.status === 0 && file.tempFileURL) {
+                urlMap[file.fileID] = file.tempFileURL;
+              }
+            });
+          }
+          
+          // 更新房型图片路径
+          hotel.roomTypes = hotel.roomTypes.map(room => {
+            if (room.image && room.image.startsWith('cloud://') && urlMap[room.image]) {
+              return {
+                ...room,
+                image: urlMap[room.image]
+              };
+            }
+            return room;
+          });
+          
+          resolve();
+        },
+        fail: (err) => {
+          console.error('获取临时文件URL失败:', err);
+          // 转换失败时，保持原始路径
+          resolve();
+        }
+      });
+    });
   },
   
   // 计算总价
