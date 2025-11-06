@@ -39,6 +39,37 @@ Page({
     app.globalData.showAIFloat = true
   },
 
+  // 生成欢迎消息的rich-text nodes
+  generateWelcomeMessageNodes() {
+    return [
+      { type: 'text', text: '您好！我是南溪百事通🏮\n\n我能够精准回答关于广东省南溪镇的各类问题：\n' },
+      { 
+        type: 'node', 
+        name: 'img', 
+        attrs: { src: '/images/景点.png', style: 'width: 20px; height: 20px; vertical-align: middle; margin-right: 4px; display: inline-block;' } 
+      },
+      { type: 'text', text: ' 景点推荐与历史故事\n' },
+      { 
+        type: 'node', 
+        name: 'img', 
+        attrs: { src: '/images/农产品.png', style: 'width: 20px; height: 20px; vertical-align: middle; margin-right: 4px; display: inline-block;' } 
+      },
+      { type: 'text', text: ' 特色农产品介绍\n' },
+      { 
+        type: 'node', 
+        name: 'img', 
+        attrs: { src: '/images/非遗.png', style: 'width: 20px; height: 20px; vertical-align: middle; margin-right: 4px; display: inline-block;' } 
+      },
+      { type: 'text', text: ' 非遗活动信息\n' },
+      { 
+        type: 'node', 
+        name: 'img', 
+        attrs: { src: '/images/导航.png', style: 'width: 20px; height: 20px; vertical-align: middle; margin-right: 4px; display: inline-block;' } 
+      },
+      { type: 'text', text: ' 文旅导航指引\n\n有什么想了解的吗？' }
+    ]
+  },
+
   // 开始新对话
   startNewChat() {
     const chatId = Date.now().toString()
@@ -50,7 +81,9 @@ Page({
     // 添加欢迎消息
     this.addMessage({
       type: 'ai',
-      content: '您好！我是南溪百事通🏮\n\n我能够精准回答关于广东省南溪镇的各类问题：\n🏞 景点推荐与历史故事\n🍎 特色农产品介绍\n🎭 非遗活动信息\n🧭 文旅导航指引\n\n有什么想了解的吗？'
+      content: '您好！我是南溪百事通🏮\n\n我能够精准回答关于广东省南溪镇的各类问题：\n🏞 景点推荐与历史故事\n🍎 特色农产品介绍\n🎭 非遗活动信息\n🧭 文旅导航指引\n\n有什么想了解的吗？',
+      isRichText: true,
+      liked: false
     })
   },
 
@@ -71,15 +104,27 @@ Page({
       const chat = chatHistory.find(item => item.chatId === chatId)
       
       if (chat) {
+        // 确保消息有必要的属性
+        const messages = chat.messages.map(msg => {
+          if (msg.type === 'ai') {
+            return {
+              ...msg,
+              liked: msg.liked || false,
+              originalUserQuery: msg.originalUserQuery || ''
+            }
+          }
+          return msg
+        })
+        
         this.setData({
           currentChatId: chatId,
-          messages: chat.messages,
+          messages: messages,
           chatTitle: chat.title,
           conversationId: chat.conversationId
         }, () => {
           // 滚动到最新消息
-          if (chat.messages.length > 0) {
-            const lastMsg = chat.messages[chat.messages.length - 1]
+          if (messages.length > 0) {
+            const lastMsg = messages[messages.length - 1]
             this.setData({
               scrollIntoView: lastMsg.id
             })
@@ -228,7 +273,9 @@ Page({
       // 添加 AI 回复
       this.addMessage({
         type: 'ai',
-        content: response.content
+        content: response.content,
+        originalUserQuery: content,  // 保存原始用户查询
+        liked: false  // 初始化点赞状态
       })
       
       // 保存到历史记录
@@ -237,7 +284,9 @@ Page({
       console.error('调用 Coze API 失败', error)
       this.addMessage({
         type: 'ai',
-        content: '抱歉，我遇到了一些问题，请稍后再试。😔'
+        content: '抱歉，我遇到了一些问题，请稍后再试。😔',
+        originalUserQuery: content,
+        liked: false
       })
     } finally {
       this.setData({
@@ -422,6 +471,128 @@ Page({
     wx.switchTab({
       url: '/pages/index/index'
     })
+  },
+
+  // 复制消息
+  copyMessage(e) {
+    const content = e.currentTarget.dataset.content
+    wx.setClipboardData({
+      data: content,
+      success: () => {
+        wx.showToast({
+          title: '已复制',
+          icon: 'success',
+          duration: 1500
+        })
+      }
+    })
+  },
+
+  // 重新生成回答
+  async regenerateResponse(e) {
+    const index = e.currentTarget.dataset.index
+    const userQuery = e.currentTarget.dataset.userQuery
+    
+    if (!userQuery) {
+      wx.showToast({
+        title: '无法重新生成',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 删除当前的AI消息
+    const messages = this.data.messages
+    messages.splice(index, 1)
+    this.setData({
+      messages: messages,
+      loading: true
+    })
+
+    // 重新调用API
+    try {
+      const response = await this.callCozeAPI(userQuery)
+      
+      // 更新会话 ID
+      if (response.conversationId) {
+        this.setData({
+          conversationId: response.conversationId
+        })
+      }
+      
+      // 添加新的AI回复
+      const newMessage = {
+        type: 'ai',
+        content: response.content,
+        originalUserQuery: userQuery,
+        liked: false
+      }
+      
+      messages.splice(index, 0, {
+        id: `msg-${Date.now()}`,
+        ...newMessage,
+        time: this.formatTime(new Date())
+      })
+      
+      this.setData({
+        messages: messages,
+        scrollIntoView: messages[index].id
+      })
+      
+      // 保存到历史记录
+      this.saveToHistory()
+    } catch (error) {
+      console.error('重新生成失败', error)
+      wx.showToast({
+        title: '重新生成失败',
+        icon: 'none'
+      })
+    } finally {
+      this.setData({
+        loading: false
+      })
+    }
+  },
+
+  // 编辑消息
+  editMessage(e) {
+    const userQuery = e.currentTarget.dataset.userQuery
+    
+    if (!userQuery) {
+      wx.showToast({
+        title: '无法编辑',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 将用户查询填入输入框
+    this.setData({
+      inputValue: userQuery
+    })
+    
+    wx.showToast({
+      title: '已填入输入框',
+      icon: 'success',
+      duration: 1500
+    })
+  },
+
+  // 点赞/取消点赞
+  toggleLike(e) {
+    const index = e.currentTarget.dataset.index
+    const messages = this.data.messages
+    
+    if (messages[index] && messages[index].type === 'ai') {
+      messages[index].liked = !messages[index].liked
+      
+      this.setData({
+        messages: messages
+      })
+      
+      // 保存到历史记录
+      this.saveToHistory()
+    }
   }
 })
 
