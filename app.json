@@ -9,6 +9,7 @@
     "pages/activity-detail/activity-detail",
     "pages/hotel-list/hotel-list",
     "pages/hotel-detail/hotel-detail",
+    "pages/hotel-order-list/hotel-order-list",
     "pages/spot-detail/spot-detail",
     "pages/global-search/global-search",
     "pages/scenic/scenic",

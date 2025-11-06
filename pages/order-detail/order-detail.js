@@ -80,6 +80,14 @@ Page({
         order.id = order._id
       }
       
+      // 格式化时间字段
+      if (order.createTime) {
+        order.createTime = this.formatTime(order.createTime)
+      }
+      if (order.payTime) {
+        order.payTime = this.formatTime(order.payTime)
+      }
+      
       // 如果是活动订单，优先从products中获取图片
       if (order.orderType === 'activity') {
         // 如果products中有图片，直接使用
@@ -299,6 +307,63 @@ Page({
       title: '请截图保存',
       icon: 'none'
     })
+  },
+
+  // 格式化时间
+  formatTime(time) {
+    if (!time) return '-'
+    
+    // 如果是对象（可能是云数据库返回的 Date 对象）
+    if (typeof time === 'object' && time !== null) {
+      // 检查是否是云数据库的 Date 对象（有 getTime 方法）
+      if (typeof time.getTime === 'function') {
+        time = time.getTime()
+      } else if (time.constructor && time.constructor.name === 'Date') {
+        // 尝试转换为时间戳
+        try {
+          time = new Date(time).getTime()
+        } catch (e) {
+          return String(time)
+        }
+      } else {
+        // 如果是普通对象，尝试转换为字符串
+        return String(time)
+      }
+    }
+    
+    // 如果是字符串，尝试解析
+    if (typeof time === 'string') {
+      // 检查是否已经是格式化好的时间字符串
+      if (/^\d{4}-\d{2}-\d{2}/.test(time)) {
+        return time
+      }
+      const date = new Date(time)
+      if (isNaN(date.getTime())) {
+        return time // 如果无法解析，返回原字符串
+      }
+      time = date.getTime()
+    }
+    
+    // 如果是 Date 对象
+    if (time instanceof Date) {
+      time = time.getTime()
+    }
+    
+    // 如果是时间戳（数字）
+    if (typeof time === 'number') {
+      const date = new Date(time)
+      if (isNaN(date.getTime())) {
+        return '-'
+      }
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      return `${year}-${month}-${day} ${hours}:${minutes}`
+    }
+    
+    return String(time)
   },
 
   // 加载活动图片

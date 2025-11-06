@@ -23,35 +23,17 @@
     </swiper>
   </view>
 
-  <!-- 分类和排序 -->
+  <!-- 分类和筛选 -->
   <view class="filter-bar">
-    <scroll-view scroll-x class="tab-scroll">
-      <view class="tab-list">
-        <view
-          wx:for="{{tabs}}"
-          wx:key="type"
-          class="tab-item {{activeTab === item.type ? 'active' : ''}}"
-          bindtap="tabChange"
-          data-type="{{item.type}}"
-        >
-          {{item.name}}
-        </view>
+    <view class="tab-item active">全部</view>
+    <view class="action-buttons">
+      <view class="order-btn" bindtap="openHotelOrders">
+        <van-icon name="orders-o" size="18px" color="#2D5B27" />
+        <text>订单</text>
       </view>
-    </scroll-view>
-    <view class="sort-buttons">
-      <view
-        class="sort-btn {{sortType === 'price' ? 'active' : ''}}"
-        bindtap="sortChange"
-        data-type="price"
-      >
-        价格
-      </view>
-      <view
-        class="sort-btn {{sortType === 'rating' ? 'active' : ''}}"
-        bindtap="sortChange"
-        data-type="rating"
-      >
-        评分
+      <view class="filter-btn" bindtap="openFilter">
+        <van-icon name="filter-o" size="18px" color="#2D5B27" />
+        <text>筛选</text>
       </view>
     </view>
   </view>
@@ -123,5 +105,81 @@
     <!-- 底部占位 -->
     <view class="bottom-placeholder"></view>
   </scroll-view>
+
+  <!-- 筛选弹窗 -->
+  <van-popup 
+    show="{{ showFilterModal }}" 
+    position="right" 
+    custom-style="width: 70%; height: 100%;"
+    bind:close="closeFilter"
+  >
+    <view class="filter-modal">
+      <view class="filter-header">
+        <text class="filter-title">筛选</text>
+        <van-icon name="cross" size="20px" bindtap="closeFilter" />
+      </view>
+      
+      <scroll-view scroll-y class="filter-content">
+        <!-- 类型选择 -->
+        <view class="filter-section">
+          <text class="filter-section-title">类型</text>
+          <view class="filter-options">
+            <view 
+              wx:for="{{filterTypes}}" 
+              wx:key="type"
+              class="filter-option {{selectedFilterType === item.type ? 'selected' : ''}}"
+              bindtap="selectFilterType"
+              data-type="{{item.type}}"
+            >
+              {{item.name}}
+            </view>
+          </view>
+        </view>
+
+        <!-- 价格区间 -->
+        <view class="filter-section">
+          <text class="filter-section-title">价格区间(元)</text>
+          <view class="price-range">
+            <input 
+              class="price-input" 
+              type="number" 
+              placeholder="最低价"
+              value="{{minPrice}}"
+              bindinput="onMinPriceInput"
+            />
+            <text class="price-separator">-</text>
+            <input 
+              class="price-input" 
+              type="number" 
+              placeholder="最高价"
+              value="{{maxPrice}}"
+              bindinput="onMaxPriceInput"
+            />
+          </view>
+        </view>
+
+        <!-- 评分选择 -->
+        <view class="filter-section">
+          <text class="filter-section-title">评分</text>
+          <view class="filter-options">
+            <view 
+              wx:for="{{ratingOptions}}" 
+              wx:key="value"
+              class="filter-option {{selectedRating === item.value ? 'selected' : ''}}"
+              bindtap="selectRating"
+              data-rating="{{item.value}}"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="filter-footer">
+        <view class="filter-btn-reset" bindtap="resetFilter">重置</view>
+        <view class="filter-btn-confirm" bindtap="applyFilter">确定</view>
+      </view>
+    </view>
+  </van-popup>
 </view>
 

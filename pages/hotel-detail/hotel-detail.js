@@ -130,7 +130,7 @@ Page({
             'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy3.jpg'
           ],
           address: '南溪镇文化路88号',
-          distance: '1.2km',
+          distance: '150km',
           rating: 4.8,
           reviews: 256,
           phone: '0663-2831288',
@@ -148,7 +148,7 @@ Page({
             'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd3.jpg'
           ],
           address: '南溪镇中山路66号',
-          distance: '0.8km',
+          distance: '150km',
           rating: 4.5,
           reviews: 432,
           phone: '0663-2888666',
@@ -167,7 +167,7 @@ Page({
             'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms3.png'
           ],
           address: '登峰村生态旅游区',
-          distance: '3.5km',
+          distance: '150km',
           rating: 4.9,
           reviews: 128,
           phone: '0663-2877001',
@@ -185,7 +185,7 @@ Page({
             'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx3.png'
           ],
           address: '新溪村古街12号',
-          distance: '2.8km',
+          distance: '150km',
           rating: 4.7,
           reviews: 89,
           phone: '0663-2877002',
@@ -204,7 +204,7 @@ Page({
             'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl3.png'
           ],
           address: '大陇村淮山种植基地',
-          distance: '4.2km',
+          distance: '150km',
           rating: 4.6,
           reviews: 167,
           phone: '0663-2877003',
@@ -278,7 +278,7 @@ Page({
           area: '32',
           description: '32平方米，带河景阳台',
           features: ['配备免费MiniBar'],
-          price: 398,
+          price: 298,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/ydcf.jpg',
           available: 5
         },
@@ -289,7 +289,7 @@ Page({
           area: '35',
           description: '35平方米，临河视野',
           features: ['智能客房控制系统'],
-          price: 428,
+          price: 328,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yscf.jpg',
           available: 3
         },
@@ -300,7 +300,7 @@ Page({
           area: '58',
           description: '58平方米独立空间',
           features: ['配备浴缸', '儿童玩具'],
-          price: 598,
+          price: 488,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yqzf.jpg',
           available: 2
         },
@@ -311,7 +311,7 @@ Page({
           area: '72',
           description: '72平方米奢华空间',
           features: ['独立办公区', '专属礼遇'],
-          price: 888,
+          price: 688,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yxzf.jpg',
           available: 1
         }
@@ -363,7 +363,7 @@ Page({
           area: '28',
           description: '28平方米，带落地窗和露台',
           features: ['直面山景', '自然通风'],
-          price: 288,
+          price: 388,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xjddcf.png',
           available: 4
         },
@@ -374,7 +374,7 @@ Page({
           area: '32',
           description: '32平方米，传统风格',
           features: ['传统装饰', '文化体验'],
-          price: 328,
+          price: 28,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xtyscf.png',
           available: 3
         },
@@ -385,7 +385,7 @@ Page({
           area: '45',
           description: '45平方米复式空间',
           features: ['阁楼儿童区', '家庭投影仪'],
-          price: 488,
+          price: 688,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xloft.png',
           available: 2
         },
@@ -396,7 +396,7 @@ Page({
           area: '120',
           description: '120平方米私密空间',
           features: ['配备厨房', '烧烤区', '私密花园'],
-          price: 1288,
+          price: 1388,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xxl.png',
           available: 1
         }
@@ -462,7 +462,7 @@ Page({
         coverImg: base.coverImg || (isHotel ? 'https://via.placeholder.com/750x400/2D5B27/FFFFFF?text=度假酒店' : 'https://via.placeholder.com/750x400/90EE90/FFFFFF?text=生态民宿'),
         images: base.images || [],
         address: base.address || (isHotel ? '南溪镇文化路88号' : '登峰村生态旅游区'),
-        distance: base.distance || (isHotel ? '1.2km' : '3.5km'),
+        distance: base.distance || '150km',
         latitude: 23.1475,
         longitude: 111.5631,
         price: minPrice,
@@ -555,10 +555,8 @@ Page({
   
   // 查看地图
   viewMap() {
-    wx.showToast({
-      title: '地图功能开发中',
-      icon: 'none'
-    });
+    // 底部操作栏的地图按钮，调用导航功能
+    this.openNavigation()
   },
   
   // 选择房型
@@ -581,6 +579,15 @@ Page({
   
   // 打开预订弹窗
   openBookModal() {
+    const { selectedRoom } = this.data;
+    if (!selectedRoom) {
+      wx.showToast({
+        title: '请先选择房型',
+        icon: 'none',
+        duration: 2000
+      });
+      return;
+    }
     this.setData({ showBookModal: true });
   },
   
@@ -800,8 +807,12 @@ Page({
     wx.showLoading({ title: '创建订单...' })
     
     const db = wx.cloud.database()
+    // 生成订单号
+    const orderNo = 'HTL' + Date.now().toString()
+    
     const orderData = {
       orderType: 'hotel',
+      orderNo: orderNo,
       targetId: hotel.id || hotel._id,
       targetName: hotel.name,
       products: [{
@@ -813,11 +824,18 @@ Page({
       }],
       roomCount: roomCount,
       days: days,
+      checkInDate: checkInDate,
+      checkOutDate: checkOutDate,
       bookingDate: checkInDate,
       checkoutDate: checkOutDate,
       roomType: selectedRoom.name,
+      roomTypeImage: selectedRoom.image,
+      guestName: contactName,
       visitorName: contactName,
+      contactName: contactName,
       visitorPhone: contactPhone,
+      contactPhone: contactPhone,
+      distance: hotel.distance || '',
       visitorCount: roomCount,
       goodsAmount: totalPrice,
       deliveryFee: 0,
@@ -856,8 +874,13 @@ Page({
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   },
   
-  // 地图导航
+  // 地图导航（备用方法，已统一到 openNavigation）
   openLocation() {
+    this.openNavigation()
+  },
+  
+  // 旧版地图导航（已废弃，保留兼容性）
+  openLocationOld() {
     const { hotel } = this.data
     if (hotel && hotel.latitude && hotel.longitude) {
       wx.openLocation({
@@ -973,20 +996,44 @@ Page({
   openNavigation() {
     const { hotel } = this.data
     
-    if (!hotel.lat || !hotel.lng) {
+    if (!hotel) {
       wx.showToast({
-        title: '暂无位置信息',
+        title: '酒店信息不存在',
         icon: 'none'
       })
       return
     }
     
+    // 兼容多种坐标字段名
+    const latitude = hotel.latitude || hotel.lat
+    const longitude = hotel.longitude || hotel.lng
+    
+    if (!latitude || !longitude) {
+      wx.showToast({
+        title: '暂无位置信息',
+        icon: 'none',
+        duration: 2000
+      })
+      return
+    }
+    
     wx.openLocation({
-      latitude: hotel.lat,
-      longitude: hotel.lng,
-      name: hotel.name,
+      latitude: parseFloat(latitude),
+      longitude: parseFloat(longitude),
+      name: hotel.name || '目的地',
       address: hotel.address || '',
-      scale: 15
+      scale: 15,
+      success: () => {
+        console.log('打开地图导航成功')
+      },
+      fail: (err) => {
+        console.error('打开地图导航失败:', err)
+        wx.showToast({
+          title: '打开地图失败，请检查定位权限',
+          icon: 'none',
+          duration: 2000
+        })
+      }
     })
   },
   

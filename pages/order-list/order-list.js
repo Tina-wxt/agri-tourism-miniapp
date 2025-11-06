@@ -58,29 +58,62 @@ Page({
   loadOrders(status) {
     this.setData({ loading: true })
     
-    // 从云数据库读取订单
+    // 从云数据库读取订单（排除酒店订单，只显示商品订单）
+    // 注意：云数据库会自动过滤当前用户的订单（_openid）
     const db = wx.cloud.database()
-    const query = db.collection('orders').orderBy('createTime', 'desc')
+    
+    // 构建查询条件：排除酒店订单，只查询商品订单
+    // 注意：如果 orderType 字段不存在，则认为是商品订单（兼容旧数据）
+    let whereCondition = {}
     
     // 按状态筛选
-    const queryPromise = status !== 'all' 
-      ? query.where({ status: status }).limit(50).get()
-      : query.limit(50).get()
+    if (status !== 'all') {
+      whereCondition.status = status
+    }
     
-    queryPromise.then(res => {
-      // 处理订单数据，确保有 id 字段
-      const orders = (res.data || []).map(order => {
-        // 如果订单没有 id 字段，使用 _id
-        if (!order.id && order._id) {
-          order.id = order._id
-        }
-        return order
-      })
+    // 云数据库会自动添加 _openid 条件，只查询当前用户的订单
+    db.collection('orders')
+      .where(whereCondition)
+      .orderBy('createTime', 'desc')
+      .limit(50)
+      .get()
+      .then(res => {
+      console.log('查询到的订单总数:', res.data.length)
+      console.log('订单详情:', res.data.map(o => ({
+        id: o._id,
+        orderType: o.orderType,
+        status: o.status
+      })))
+      
+      // 处理订单数据，排除酒店订单，只保留商品订单
+      const orders = (res.data || [])
+        .filter(order => {
+          // 排除酒店订单（orderType === 'hotel'）
+          // 如果 orderType 不存在或为空，则认为是商品订单（兼容旧数据）
+          const isNotHotel = !order.orderType || order.orderType !== 'hotel'
+          console.log('订单', order._id, 'orderType:', order.orderType, '是否保留:', isNotHotel)
+          return isNotHotel
+        })
+        .map(order => {
+          // 如果订单没有 id 字段，使用 _id
+          if (!order.id && order._id) {
+            order.id = order._id
+          }
+          return order
+        })
+      
+      console.log('过滤后的商品订单数:', orders.length)
+      console.log('订单数据:', orders)
       
       this.setData({
         orders: orders,
         loading: false,
         isEmpty: orders.length === 0
+      }, () => {
+        console.log('setData完成，当前orders数量:', this.data.orders.length)
+        console.log('当前loading状态:', this.data.loading)
+        console.log('当前isEmpty状态:', this.data.isEmpty)
+        console.log('orders数组:', this.data.orders)
       })
     }).catch(err => {
       console.error('加载订单失败:', err)

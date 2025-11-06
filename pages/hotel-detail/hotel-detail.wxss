@@ -449,6 +449,102 @@
   height: 0;
 }
 
+/* 已选房型信息 */
+.selected-room-section {
+  margin-bottom: 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.selected-room-header {
+  margin-bottom: 16rpx;
+}
+
+.selected-room-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.selected-room-card {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx;
+  background: #f8f8f8;
+  border-radius: 12rpx;
+  border: 1rpx solid #e0e0e0;
+}
+
+.selected-room-image {
+  width: 200rpx;
+  height: 150rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+
+.selected-room-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.selected-room-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.3;
+}
+
+.selected-room-details {
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.selected-room-detail-item {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.selected-room-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.selected-room-feature-tag {
+  font-size: 22rpx;
+  color: #2D5B27;
+  background: #F0F9F2;
+  padding: 4rpx 12rpx;
+  border-radius: 4rpx;
+}
+
+.selected-room-price {
+  display: flex;
+  align-items: baseline;
+  margin-top: auto;
+}
+
+.selected-room-price .price-symbol {
+  font-size: 24rpx;
+  color: #FF6B35;
+  font-weight: 600;
+}
+
+.selected-room-price .price-value {
+  font-size: 32rpx;
+  color: #FF6B35;
+  font-weight: 600;
+}
+
+.selected-room-price .price-unit {
+  font-size: 24rpx;
+  color: #999;
+  margin-left: 4rpx;
+}
+
 .modal-content-bottom-placeholder {
   height: 40rpx;
   width: 100%;

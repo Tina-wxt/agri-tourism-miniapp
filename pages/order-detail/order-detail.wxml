@@ -25,8 +25,8 @@
     </text>
   </view>
 
-  <!-- 电子门票入口 (景点/活动/酒店订单) -->
-  <view class="ticket-section" wx:if="{{ticketQRCodeData && (order.status === 'paid' || order.status === 'completed')}}" bindtap="showTicket">
+  <!-- 电子门票入口 (景点/活动订单，酒店订单不显示) -->
+  <view class="ticket-section" wx:if="{{ticketQRCodeData && (order.status === 'paid' || order.status === 'completed') && order.orderType !== 'hotel'}}" bindtap="showTicket">
     <view class="ticket-card">
       <view class="ticket-icon">🎫</view>
       <view class="ticket-info">
@@ -168,17 +168,24 @@
     
     <!-- 酒店订单显示酒店信息 -->
     <view class="booking-info" wx:if="{{order.orderType === 'hotel'}}">
-      <view class="info-item">
-        <image src="{{order.coverImg || order.targetImage}}" class="info-image" mode="aspectFill" />
+      <view class="info-item hotel-info-item">
+        <!-- 房型缩略图放在左侧 -->
+        <image wx:if="{{order.roomTypeImage || (order.products && order.products[0] && order.products[0].image)}}" 
+               src="{{order.roomTypeImage || (order.products && order.products[0] && order.products[0].image)}}" 
+               class="room-type-thumbnail-left" 
+               mode="aspectFill" />
         <view class="info-content">
-          <text class="info-name">{{order.targetName}}</text>
+          <view class="hotel-name-row">
+            <text class="info-name">{{order.targetName}}</text>
+            <text class="distance-text" wx:if="{{order.distance}}">{{order.distance}}</text>
+          </view>
           <view class="info-details">
             <text class="info-label">入住人：</text>
-            <text class="info-value">{{order.guestName || order.contactName}}</text>
+            <text class="info-value">{{order.guestName || order.visitorName || order.contactName}}</text>
           </view>
           <view class="info-details">
             <text class="info-label">联系电话：</text>
-            <text class="info-value">{{order.contactPhone}}</text>
+            <text class="info-value">{{order.contactPhone || order.visitorPhone}}</text>
           </view>
           <view class="info-details">
             <text class="info-label">房型：</text>
@@ -186,11 +193,11 @@
           </view>
           <view class="info-details">
             <text class="info-label">入住时间：</text>
-            <text class="info-value">{{order.checkInDate}}</text>
+            <text class="info-value">{{order.checkInDate || order.bookingDate}}</text>
           </view>
           <view class="info-details">
             <text class="info-label">退房时间：</text>
-            <text class="info-value">{{order.checkOutDate}}</text>
+            <text class="info-value">{{order.checkOutDate || order.checkoutDate}}</text>
           </view>
           <view class="info-details">
             <text class="info-label">房间数量：</text>

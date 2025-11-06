@@ -173,32 +173,26 @@
         <van-icon name="cross" size="20px" bindtap="closeBookModal" />
       </view>
       <scroll-view scroll-y class="modal-content">
-        <!-- 房型选择 -->
-        <view class="modal-room-section">
-          <text class="form-label">选择房型</text>
-          <view class="modal-room-list">
-            <view 
-              wx:for="{{hotel.roomTypes}}" 
-              wx:key="id" 
-              class="modal-room-item {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}"
-              bindtap="selectRoom"
-              data-room="{{item}}"
-            >
-              <image 
-                src="{{item.image}}" 
-                class="modal-room-thumb" 
-                mode="aspectFill"
-              />
-              <view class="modal-room-info">
-                <text class="modal-room-name">{{item.name}}</text>
-                <view class="modal-room-price">
-                  <text class="price-symbol">¥</text>
-                  <text class="price-value">{{item.price}}</text>
-                  <text class="price-unit">/晚</text>
-                </view>
+        <!-- 已选房型信息 -->
+        <view class="selected-room-section" wx:if="{{selectedRoom}}">
+          <view class="selected-room-header">
+            <text class="selected-room-title">已选房型</text>
+          </view>
+          <view class="selected-room-card">
+            <image src="{{selectedRoom.image}}" class="selected-room-image" mode="aspectFill" />
+            <view class="selected-room-info">
+              <text class="selected-room-name">{{selectedRoom.name}}</text>
+              <view class="selected-room-details">
+                <text class="selected-room-detail-item">{{selectedRoom.bedType}}</text>
+                <text class="selected-room-detail-item">{{selectedRoom.area}}平方米</text>
               </view>
-              <view wx:if="{{selectedRoom && selectedRoom.id === item.id}}" class="modal-room-check">
-                <van-icon name="success" size="20px" color="#2D5B27" />
+              <view class="selected-room-features">
+                <text wx:for="{{selectedRoom.features}}" wx:for-item="feature" wx:key="*this" class="selected-room-feature-tag">{{feature}}</text>
+              </view>
+              <view class="selected-room-price">
+                <text class="price-symbol">¥</text>
+                <text class="price-value">{{selectedRoom.price}}</text>
+                <text class="price-unit">/晚</text>
               </view>
             </view>
           </view>
