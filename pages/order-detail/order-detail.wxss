@@ -260,11 +260,25 @@
   border-radius: 12rpx;
 }
 
+/* 酒店信息特殊布局：缩略图在左侧 */
+.hotel-info-item {
+  position: relative;
+}
+
 .info-image {
   width: 180rpx;
   height: 240rpx;
   border-radius: 12rpx;
   flex-shrink: 0;
+}
+
+/* 房型缩略图放在左侧 */
+.room-type-thumbnail-left {
+  width: 200rpx;
+  height: 280rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+  margin-right: 20rpx;
 }
 
 .info-content {
@@ -274,11 +288,25 @@
   gap: 12rpx;
 }
 
+.hotel-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
 .info-name {
   font-size: 30rpx;
   font-weight: 600;
   color: #333;
   line-height: 1.3;
+  flex: 1;
+}
+
+.distance-text {
+  font-size: 24rpx;
+  color: #666;
+  flex-shrink: 0;
 }
 
 .info-details {
@@ -296,6 +324,7 @@
   color: #333;
   flex: 1;
 }
+
 
 .info-footer {
   margin-top: auto;

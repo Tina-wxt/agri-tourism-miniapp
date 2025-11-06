@@ -7,17 +7,33 @@ Page({
     // AI悬浮按钮
     showAIFloat: false,
     
-    // 筛选标签
-    tabs: [
+    // 筛选弹窗
+    showFilterModal: false,
+    
+    // 筛选选项
+    filterTypes: [
       { type: 'all', name: '全部' },
       { type: 'hotel', name: '酒店' },
       { type: 'guesthouse', name: '民宿' },
       { type: 'farmhouse', name: '农家乐' }
     ],
-    activeTab: 'all',
+    selectedFilterType: 'all',
     
-    // 排序方式
-    sortType: 'default', // default默认 | price价格 | rating评分 | distance距离
+    // 价格区间
+    minPrice: '',
+    maxPrice: '',
+    
+    // 评分选项
+    ratingOptions: [
+      { value: '', label: '全部' },
+      { value: '4.5', label: '4.5分以上' },
+      { value: '4.0', label: '4.0分以上' },
+      { value: '3.5', label: '3.5分以上' }
+    ],
+    selectedRating: '',
+    
+    // 原始数据（用于筛选）
+    allHotels: [],
     
     // 住宿列表
     hotelList: [],
@@ -41,9 +57,7 @@ Page({
   },
   
   onLoad(options) {
-    const type = options.type || 'all';
-    this.setData({ activeTab: type });
-    this.loadHotels(type);
+    this.loadHotels('all');
   },
   
   onShow() {
@@ -54,152 +68,120 @@ Page({
     });
   },
   
-  // Tab切换
-  tabChange(e) {
-    const type = e.currentTarget.dataset.type;
-    this.setData({ activeTab: type });
-    this.loadHotels(type);
+  // 打开酒店订单列表
+  openHotelOrders() {
+    wx.navigateTo({
+      url: '/pages/hotel-order-list/hotel-order-list',
+      fail: () => {
+        wx.showToast({
+          title: '页面加载失败',
+          icon: 'none'
+        });
+      }
+    });
   },
   
-  // 排序切换
-  sortChange(e) {
-    const type = e.currentTarget.dataset.type;
-    this.setData({ sortType: type });
-    this.sortHotels(type);
+  // 打开筛选弹窗
+  openFilter() {
+    this.setData({ showFilterModal: true });
   },
   
-  // 加载住宿列表
-  loadHotels(type) {
+  // 关闭筛选弹窗
+  closeFilter() {
+    this.setData({ showFilterModal: false });
+  },
+  
+  // 选择筛选类型
+  selectFilterType(e) {
+    const type = e.currentTarget.dataset.type;
+    this.setData({ selectedFilterType: type });
+  },
+  
+  // 最低价输入
+  onMinPriceInput(e) {
+    this.setData({ minPrice: e.detail.value });
+  },
+  
+  // 最高价输入
+  onMaxPriceInput(e) {
+    this.setData({ maxPrice: e.detail.value });
+  },
+  
+  // 选择评分
+  selectRating(e) {
+    const rating = e.currentTarget.dataset.rating;
+    this.setData({ selectedRating: rating });
+  },
+  
+  // 重置筛选
+  resetFilter() {
+    this.setData({
+      selectedFilterType: 'all',
+      minPrice: '',
+      maxPrice: '',
+      selectedRating: ''
+    });
+    this.applyFilter();
+  },
+  
+  // 应用筛选
+  applyFilter() {
+    const { allHotels, selectedFilterType, minPrice, maxPrice, selectedRating } = this.data;
+    
+    let filtered = [...allHotels];
+    
+    // 类型筛选
+    if (selectedFilterType !== 'all') {
+      filtered = filtered.filter(item => item.type === selectedFilterType);
+    }
+    
+    // 价格筛选
+    if (minPrice) {
+      filtered = filtered.filter(item => item.price >= parseFloat(minPrice));
+    }
+    if (maxPrice) {
+      filtered = filtered.filter(item => item.price <= parseFloat(maxPrice));
+    }
+    
+    // 评分筛选
+    if (selectedRating) {
+      filtered = filtered.filter(item => item.rating >= parseFloat(selectedRating));
+    }
+    
+    this.setData({ 
+      hotelList: filtered,
+      showFilterModal: false 
+    });
+  },
+  
+  // 加载住宿列表（加载所有数据）
+  loadHotels() {
     this.setData({ isLoading: true });
     
     setTimeout(() => {
-      let list = [];
-      
-      switch (type) {
-        case 'hotel': // 酒店
-          list = [
-            {
-              id: 'h1',
-              name: '普宁•碧辉园',
-              type: 'hotel',
-              img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy1.jpg',
-              address: '南溪镇文化路88号',
-              distance: '1.2km',
-              price: 298,
-              originalPrice: 398,
-              rating: 4.8,
-              reviews: 256,
-              tags: ['早餐', '停车', '空调', 'WiFi'],
-              features: ['江景房', '24小时热水']
-            },
-            {
-              id: 'h2',
-              name: '芸朵S酒店',
-              type: 'hotel',
-              img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd1.jpg',
-              address: '南溪镇中山路66号',
-              distance: '0.8km',
-              price: 168,
-              originalPrice: 208,
-              rating: 4.5,
-              reviews: 432,
-              tags: ['早餐', '停车', 'WiFi'],
-              features: ['连锁品牌', '交通便利']
-            }
-          ];
-          break;
-          
-        case 'guesthouse': // 民宿
-          list = [
-            {
-              id: 'g1',
-              name: '登峰村生态民宿',
-              type: 'guesthouse',
-              img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms1.png',
-              address: '登峰村生态旅游区',
-              distance: '3.5km',
-              price: 228,
-              originalPrice: 288,
-              rating: 4.9,
-              reviews: 128,
-              tags: ['田园风光', '有机早餐', '免费停车'],
-              features: ['独栋小院', '农耕体验']
-            },
-            {
-              id: 'g2',
-              name: '新溪古韵民宿',
-              type: 'guesthouse',
-              img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx1.png',
-              address: '新溪村古街12号',
-              distance: '2.8km',
-              price: 198,
-              originalPrice: 248,
-              rating: 4.7,
-              reviews: 89,
-              tags: ['传统建筑', '文化体验', 'WiFi'],
-              features: ['客家特色', '手工茶艺']
-            }
-          ];
-          break;
-          
-        case 'farmhouse': // 农家乐
-          list = [
-            {
-              id: 'f1',
-              name: '大陇村农家乐',
-              type: 'farmhouse',
-              img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl1.png',
-              address: '大陇村淮山种植基地',
-              distance: '4.2km',
-              price: 128,
-              originalPrice: 158,
-              rating: 4.6,
-              reviews: 167,
-              tags: ['农家餐', '采摘', '垂钓'],
-              features: ['包吃包住', '亲子活动']
-            }
-          ];
-          break;
-          
-        default: // 全部
-          list = [
-            { id: 'h1', name: '普宁•碧辉园', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy1.jpg', address: '南溪镇文化路88号', distance: '1.2km', price: 298, originalPrice: 398, rating: 4.8, reviews: 256, tags: ['早餐', '停车', '空调', 'WiFi'], features: ['江景房', '24小时热水'] },
-            { id: 'g1', name: '登峰村生态民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms1.png', address: '登峰村生态旅游区', distance: '3.5km', price: 228, originalPrice: 288, rating: 4.9, reviews: 128, tags: ['田园风光', '有机早餐', '免费停车'], features: ['独栋小院', '农耕体验'] },
-            { id: 'h2', name: '芸朵S酒店', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd1.jpg', address: '南溪镇中山路66号', distance: '0.8km', price: 168, originalPrice: 208, rating: 4.5, reviews: 432, tags: ['早餐', '停车', 'WiFi'], features: ['连锁品牌', '交通便利'] },
-            { id: 'g2', name: '新溪古韵民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx1.png', address: '新溪村古街12号', distance: '2.8km', price: 198, originalPrice: 248, rating: 4.7, reviews: 89, tags: ['传统建筑', '文化体验', 'WiFi'], features: ['客家特色', '手工茶艺'] },
-            { id: 'f1', name: '大陇村农家乐', type: 'farmhouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl1.png', address: '大陇村淮山种植基地', distance: '4.2km', price: 128, originalPrice: 158, rating: 4.6, reviews: 167, tags: ['农家餐', '采摘', '垂钓'], features: ['包吃包住', '亲子活动'] }
-          ];
-      }
+      // 加载所有住宿数据
+      // 注意：价格应该与酒店详情页的房型最低价格保持一致
+      // 普宁•碧辉园：最低398（雅致大床房），最高888（行政套房）
+      // 登峰村生态民宿：最低288（观景大床房），最高1288（整栋小院）
+      // 芸朵S酒店：最低298（雅致大床房），最高688（行政套房）
+      // 新溪古韵民宿：最低28（田园双床房），最高1388（整栋小院）
+      // 大陇村农家乐：最低288（观景大床房），最高328（三床房）
+      const list = [
+        { id: 'h1', name: '普宁•碧辉园', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy1.jpg', address: '南溪镇文化路88号', distance: '150km', price: 398, originalPrice: 888, rating: 4.8, reviews: 256, tags: ['早餐', '停车', '空调', 'WiFi'], features: ['江景房', '24小时热水'] },
+        { id: 'g1', name: '登峰村生态民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms1.png', address: '登峰村生态旅游区', distance: '150km', price: 288, originalPrice: 1288, rating: 4.9, reviews: 128, tags: ['田园风光', '有机早餐', '免费停车'], features: ['独栋小院', '农耕体验'] },
+        { id: 'h2', name: '芸朵S酒店', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd1.jpg', address: '南溪镇中山路66号', distance: '150km', price: 298, originalPrice: 688, rating: 4.5, reviews: 432, tags: ['早餐', '停车', 'WiFi'], features: ['连锁品牌', '交通便利'] },
+        { id: 'g2', name: '新溪古韵民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx1.png', address: '新溪村古街12号', distance: '150km', price: 28, originalPrice: 1388, rating: 4.7, reviews: 89, tags: ['传统建筑', '文化体验', 'WiFi'], features: ['客家特色', '手工茶艺'] },
+        { id: 'f1', name: '大陇村农家乐', type: 'farmhouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl1.png', address: '大陇村淮山种植基地', distance: '150km', price: 288, originalPrice: 328, rating: 4.6, reviews: 167, tags: ['农家餐', '采摘', '垂钓'], features: ['包吃包住', '亲子活动'] }
+      ];
       
       this.setData({ 
         hotelList: list,
+        allHotels: list, // 保存原始数据用于筛选
         isLoading: false 
       });
     }, 300);
   },
   
-  // 排序住宿列表
-  sortHotels(type) {
-    const { hotelList } = this.data;
-    let sorted = [...hotelList];
-    
-    switch (type) {
-      case 'price':
-        sorted.sort((a, b) => a.price - b.price);
-        break;
-      case 'rating':
-        sorted.sort((a, b) => b.rating - a.rating);
-        break;
-      case 'distance':
-        sorted.sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
-        break;
-      default:
-        // 保持原顺序
-        break;
-    }
-    
-    this.setData({ hotelList: sorted });
-  },
   
   // 轮播图点击
   bannerClick(e) {

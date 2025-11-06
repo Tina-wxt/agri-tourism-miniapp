@@ -103,7 +103,7 @@ Page({
               name: "南溪古镇", 
               desc: "岭南乌镇，80公里水道环绕", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              distance: "2.5km", 
+              distance: "150km", 
               checkIns: 1520,
               link: "/pages/spot-detail/spot-detail?id=1" 
             },
@@ -112,7 +112,7 @@ Page({
               name: "兰寨南江文化创意基地", 
               desc: "南江文脉・艺创新生地", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
-              distance: "3.2km",
+              distance: "152km",
               checkIns: 980,
               link: "/pages/spot-detail/spot-detail?id=2" 
             },
@@ -121,7 +121,7 @@ Page({
               name: "大湾古村", 
               desc: "千年古村落", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
-              distance: "4.5km",
+              distance: "158km",
               checkIns: 856,
               link: "/pages/spot-detail/spot-detail?id=3" 
             },
@@ -130,7 +130,7 @@ Page({
               name: "洪山洞自然保护区", 
               desc: "自然生态宝地", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
-              distance: "5.8km",
+              distance: "154km",
               checkIns: 642,
               link: "/pages/spot-detail/spot-detail?id=4" 
             }
@@ -205,7 +205,7 @@ Page({
               name: "南溪古镇", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
               desc: "岭南乌镇",
-              distance: "2.5km",
+              distance: "150km",
               checkIns: 1520,
               link: "/pages/spot-detail/spot-detail?id=1" 
             },
@@ -237,7 +237,7 @@ Page({
               name: "兰寨南江文化创意基地", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
               desc: "南江文脉・艺创新生地",
-              distance: "3.2km",
+              distance: "152km",
               checkIns: 980,
               link: "/pages/spot-detail/spot-detail?id=2" 
             },
@@ -269,7 +269,7 @@ Page({
               name: "大湾古村", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
               desc: "千年古村落",
-              distance: "4.5km",
+              distance: "158km",
               checkIns: 856,
               link: "/pages/spot-detail/spot-detail?id=3" 
             },
@@ -279,7 +279,7 @@ Page({
               name: "洪山洞自然保护区", 
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
               desc: "自然生态宝地",
-              distance: "5.8km",
+              distance: "154km",
               checkIns: 642,
               link: "/pages/spot-detail/spot-detail?id=4" 
             }
