@@ -3,34 +3,164 @@
 <ai-float-button show="{{showAIFloat}}" />
 
 <view class="container">
-  <!-- 用户信息 -->
-  <view class="user-header">
-    <view class="header-bg"></view>
-    <view class="user-info">
-      <view wx:if="{{isLogin}}" class="info-content">
-        <!-- 使用button获取头像 -->
-        <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-          <image src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="avatar" />
-        </button>
-        <view class="info-text">
+  <!-- 顶部导航栏 -->
+  <view class="top-nav">
+    <view class="nav-left" bindtap="openScan">
+      <van-icon name="scan" size="20px" color="#333" />
+    </view>
+    <view class="nav-right">
+      <view class="gift-box" bindtap="onGiftClick">
+        <image src="/images/农产品.png" class="gift-icon" />
+        <text class="gift-text">+50</text>
+      </view>
+      <view class="settings-icon" bindtap="goToSettings">
+        <van-icon name="setting-o" size="20px" color="#333" />
+        <view class="red-dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户信息区域 -->
+  <view class="user-profile-section">
+    <view wx:if="{{isLogin}}" class="profile-content">
+      <!-- 使用button获取头像 -->
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="profile-avatar" />
+      </button>
+      <view class="profile-info">
+        <view class="profile-header">
           <!-- 使用input type="nickname"获取昵称 -->
           <input 
             type="nickname" 
-            class="nickname-input"
+            class="profile-nickname"
             placeholder="点击设置昵称"
             value="{{userInfo.nickName}}"
             bindblur="onNicknameChange"
           />
-          <view class="points-info">
-            <van-icon name="gold-coin-o" size="16px" color="#ff9800" />
-            <text class="points-text">{{userInfo.points || 0}} 积分</text>
+          <view class="badges">
+            <view class="badge badge-grey">
+              <van-icon name="leaf-o" size="10px" color="#666" />
+              <text class="badge-text">极光Lv1</text>
+            </view>
+            <view class="badge badge-grey">
+              <text class="badge-text">信誉**</text>
+            </view>
           </view>
         </view>
+        <view class="profile-signature">
+          <text class="signature-text">{{userInfo.signature || '未设置签名'}}</text>
+        </view>
       </view>
-      
-      <view wx:else class="login-tip" bindtap="quickLogin">
-        <image src="/images/default-avatar.png" class="avatar" />
+    </view>
+    
+    <view wx:else class="login-tip" bindtap="quickLogin">
+      <image src="/images/default-avatar.png" class="profile-avatar" />
+      <view class="profile-info">
         <text class="login-text">点击登录</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 统计数据行 -->
+  <view class="stats-row">
+    <view class="stat-item" bindtap="goToLikes">
+      <text class="stat-number">{{stats.likes || 0}}</text>
+      <text class="stat-label">获赞与收藏</text>
+    </view>
+    <view class="stat-item" bindtap="goToFollowers">
+      <text class="stat-number">{{stats.followers || 0}}</text>
+      <text class="stat-label">粉丝</text>
+    </view>
+    <view class="stat-item" bindtap="goToFollowing">
+      <text class="stat-number">{{stats.following || 0}}</text>
+      <text class="stat-label">关注</text>
+    </view>
+    <view class="stat-item" bindtap="goToActivities">
+      <text class="stat-number">{{stats.activities || 0}}</text>
+      <text class="stat-label">动态</text>
+    </view>
+  </view>
+
+  <!-- 创作中心标签栏 -->
+  <view class="creation-tabs">
+    <view class="creation-tab active">
+      <text class="tab-text">创作中心</text>
+    </view>
+    <view class="creation-tab" bindtap="goToData">
+      <van-icon name="chart-trending-o" size="18px" color="#666" />
+      <text class="tab-text">数据</text>
+    </view>
+    <view class="creation-tab" bindtap="goToRevenue">
+      <van-icon name="gold-coin-o" size="18px" color="#666" />
+      <text class="tab-text">收益</text>
+    </view>
+    <view class="creation-tab" bindtap="goToActivitiesTab">
+      <van-icon name="flag-o" size="18px" color="#666" />
+      <text class="tab-text">活动</text>
+    </view>
+    <view class="creation-tab" bindtap="goToFreeOrder">
+      <van-icon name="shopping-bag-o" size="18px" color="#666" />
+      <text class="tab-text">免单</text>
+    </view>
+  </view>
+
+  <!-- 优惠券横幅 -->
+  <view class="coupon-banner" bindtap="claimCoupon">
+    <view class="banner-left">
+      <text class="banner-title">随心省Pro</text>
+    </view>
+    <view class="banner-center">
+      <text class="banner-text">领</text>
+      <text class="banner-amount">125</text>
+      <text class="banner-text">元通用券</text>
+    </view>
+    <view class="banner-btn">
+      <text class="btn-text">立即领取</text>
+    </view>
+  </view>
+
+  <!-- 交互区域 -->
+  <view class="interactive-section">
+    <view class="interactive-item" bindtap="goToWant">
+      <view class="item-left">
+        <van-icon name="like-o" size="24px" color="#ff6b6b" />
+        <text class="item-label">想要</text>
+      </view>
+      <view class="item-right">
+        <text class="item-count">{{interactiveCounts.want || 0}}</text>
+        <van-icon name="arrow" size="14px" color="#999" />
+      </view>
+    </view>
+    <view class="interactive-item" bindtap="goToHave">
+      <view class="item-left">
+        <van-icon name="passed" size="24px" color="#4CAF50" />
+        <text class="item-label">我有</text>
+      </view>
+      <view class="item-right">
+        <text class="item-count">{{interactiveCounts.have || 0}}</text>
+        <van-icon name="arrow" size="14px" color="#999" />
+      </view>
+    </view>
+    <view class="interactive-item" bindtap="goToFootprint">
+      <view class="item-left">
+        <van-icon name="location-o" size="24px" color="#2196F3" />
+        <text class="item-label">足迹</text>
+      </view>
+      <view class="item-right">
+        <text class="item-count">{{interactiveCounts.footprint || 0}}</text>
+        <van-icon name="arrow" size="14px" color="#999" />
+      </view>
+    </view>
+    <view class="interactive-item" bindtap="goToFollowedBrands">
+      <view class="item-left">
+        <view class="brand-icon">
+          <van-icon name="plus" size="16px" color="#666" />
+        </view>
+        <text class="item-label">关注品牌</text>
+      </view>
+      <view class="item-right">
+        <text class="item-count">{{interactiveCounts.brands || 0}}</text>
+        <van-icon name="arrow" size="14px" color="#999" />
       </view>
     </view>
   </view>

@@ -16,6 +16,18 @@ Page({
       shipped: 0,
       completed: 0
     },
+    stats: {
+      likes: 0,
+      followers: 0,
+      following: 0,
+      activities: 0
+    },
+    interactiveCounts: {
+      want: 7,
+      have: 2,
+      footprint: 5,
+      brands: 0
+    },
     menuList: [
       {
         title: '快捷服务',
@@ -476,6 +488,125 @@ Page({
         showCancel: false
       })
     }
+  },
+
+  // 礼盒点击
+  onGiftClick() {
+    wx.showToast({
+      title: '领取成功 +50积分',
+      icon: 'success'
+    })
+  },
+
+  // 跳转到设置
+  goToSettings() {
+    wx.navigateTo({
+      url: '/pages/setting/setting'
+    })
+  },
+
+  // 跳转到获赞与收藏
+  goToLikes() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到粉丝
+  goToFollowers() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到关注
+  goToFollowing() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到动态
+  goToActivities() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到数据
+  goToData() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到收益
+  goToRevenue() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到活动标签
+  goToActivitiesTab() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到免单
+  goToFreeOrder() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 领取优惠券
+  claimCoupon() {
+    wx.showToast({
+      title: '领取成功',
+      icon: 'success'
+    })
+  },
+
+  // 跳转到想要
+  goToWant() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到我有
+  goToHave() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到足迹
+  goToFootprint() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 跳转到关注品牌
+  goToFollowedBrands() {
+    wx.showToast({
+      title: '功能开发中',
+      icon: 'none'
+    })
   }
 })
 

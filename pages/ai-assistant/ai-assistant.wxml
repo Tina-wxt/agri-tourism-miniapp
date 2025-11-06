@@ -35,6 +35,8 @@
     src="/images/nanxi-background.jpg" 
     mode="aspectFill"
   />
+  <!-- 白色半透明遮罩层 -->
+  <view class="background-overlay"></view>
   
   <!-- 顶部工具栏 -->
   <view class="toolbar">
@@ -46,11 +48,11 @@
     </view>
     <view class="toolbar-buttons">
       <view class="toolbar-btn" bindtap="newChat">
-        <text class="icon">➕</text>
+        <image class="toolbar-icon" src="/images/新对话.png" mode="aspectFit" />
         <text class="btn-text">新对话</text>
       </view>
       <view class="toolbar-btn" bindtap="toggleHistoryMenu">
-        <text class="icon">📋</text>
+        <image class="toolbar-icon" src="/images/历史记录.png" mode="aspectFit" />
         <text class="btn-text">历史</text>
       </view>
     </view>
@@ -81,7 +83,9 @@
         >
           <view class="item-main">
             <view class="item-header">
-              <view class="item-icon">🤖</view>
+              <view class="item-icon">
+                <image class="item-icon-image" src="/pages/ai-assistant/AI机器人.png" mode="aspectFit" />
+              </view>
               <view class="item-info">
                 <view class="item-title">{{item.title}}</view>
                 <view class="item-time">{{utils.formatTime(item.updateTime)}}</view>
@@ -113,16 +117,58 @@
     <view class="message-item" 
       wx:for="{{messages}}" 
       wx:key="id"
+      wx:for-index="index"
       id="{{item.id}}"
     >
       <!-- AI 消息 -->
       <view class="message-ai" wx:if="{{item.type === 'ai'}}">
-        <view class="avatar avatar-ai">🤖</view>
+        <view class="avatar avatar-ai">
+          <image class="avatar-image" src="/pages/ai-assistant/AI机器人.png" mode="aspectFit" />
+        </view>
         <view class="message-content">
           <view class="message-bubble bubble-ai">
-            <text class="message-text">{{item.content}}</text>
+            <view wx:if="{{item.isRichText}}" class="message-text welcome-message">
+              <text>您好！我是南溪百事通🏮\n\n我能够精准回答关于广东省南溪镇的各类问题：\n</text>
+              <view class="welcome-item">
+                <image class="welcome-icon" src="/images/景点.png" mode="aspectFit" />
+                <text> 景点推荐与历史故事</text>
+              </view>
+              <view class="welcome-item">
+                <image class="welcome-icon" src="/images/农产品.png" mode="aspectFit" />
+                <text> 特色农产品介绍</text>
+              </view>
+              <view class="welcome-item">
+                <image class="welcome-icon" src="/images/非遗.png" mode="aspectFit" />
+                <text> 非遗活动信息</text>
+              </view>
+              <view class="welcome-item">
+                <image class="welcome-icon" src="/images/导航.png" mode="aspectFit" />
+                <text> 文旅导航指引</text>
+              </view>
+              <text>\n\n有什么想了解的吗？</text>
+            </view>
+            <text wx:else class="message-text">{{item.content}}</text>
           </view>
           <view class="message-time">{{item.time}}</view>
+          <!-- AI消息操作按钮 -->
+          <view class="ai-message-actions" wx:if="{{!item.isRichText}}">
+            <view class="action-btn" bindtap="copyMessage" data-content="{{item.content}}">
+              <image class="action-icon" src="/images/复制.png" mode="aspectFit" />
+              <text class="action-text">复制</text>
+            </view>
+            <view class="action-btn" bindtap="regenerateResponse" data-index="{{index}}" data-user-query="{{item.originalUserQuery}}">
+              <image class="action-icon" src="/images/重新生成.png" mode="aspectFit" />
+              <text class="action-text">重新生成</text>
+            </view>
+            <view class="action-btn" bindtap="editMessage" data-user-query="{{item.originalUserQuery}}">
+              <image class="action-icon" src="/images/编辑.png" mode="aspectFit" />
+              <text class="action-text">编辑</text>
+            </view>
+            <view class="action-btn {{item.liked ? 'action-btn-liked' : ''}}" bindtap="toggleLike" data-index="{{index}}">
+              <image class="action-icon" src="/images/点赞.png" mode="aspectFit" />
+              <text class="action-text">点赞</text>
+            </view>
+          </view>
         </view>
       </view>
 
@@ -134,7 +180,9 @@
           </view>
           <view class="message-time">{{item.time}}</view>
         </view>
-        <view class="avatar avatar-user">👤</view>
+        <view class="avatar avatar-user">
+          <image class="avatar-image" src="/images/用户.png" mode="aspectFit" />
+        </view>
       </view>
     </view>
 
@@ -158,28 +206,32 @@
         bindtap="quickQuestion"
         data-question="南溪镇有哪些景点值得推荐？"
       >
-        🏞 景点推荐
+        <image class="quick-btn-icon" src="/images/景点.png" mode="aspectFit" />
+        <text>景点推荐</text>
       </button>
       <button 
         class="quick-btn" 
         bindtap="quickQuestion"
         data-question="南溪镇有什么特色农产品？"
       >
-        🍎 农产品
+        <image class="quick-btn-icon" src="/images/农产品.png" mode="aspectFit" />
+        <text>农产品</text>
       </button>
       <button 
         class="quick-btn" 
         bindtap="quickQuestion"
         data-question="南溪镇有哪些非遗活动？"
       >
-        🎭 非遗活动
+        <image class="quick-btn-icon" src="/images/非遗.png" mode="aspectFit" />
+        <text>非遗活动</text>
       </button>
       <button 
         class="quick-btn" 
         bindtap="quickQuestion"
         data-question="如何前往南溪镇景点？"
       >
-        🧭 导航指引
+        <image class="quick-btn-icon" src="/images/导航.png" mode="aspectFit" />
+        <text>导航指引</text>
       </button>
     </view>
   </view>
