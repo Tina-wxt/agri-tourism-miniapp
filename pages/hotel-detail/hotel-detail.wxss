@@ -186,6 +186,7 @@
   overflow: hidden;
   border: 2rpx solid #f0f0f0;
   transition: all 0.3s;
+  min-height: 180rpx;
 }
 
 .room-card.selected {
@@ -195,8 +196,12 @@
 
 .room-image {
   width: 240rpx;
-  height: 240rpx;
+  height: 370rpx;
   flex-shrink: 0;
+  display: block;
+  background-color: #f5f5f5;
+  object-fit: cover;
+  border-radius: 12rpx 0 0 12rpx;
 }
 
 .room-info {
@@ -279,10 +284,11 @@
 
 .room-footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   padding-top: 16rpx;
   border-top: 1rpx solid #f0f0f0;
+  gap: 20rpx;
 }
 
 .room-price {
@@ -414,14 +420,18 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 30rpx;
+  padding: 30rpx 24rpx;
   border-bottom: 1rpx solid #f0f0f0;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .modal-title {
@@ -432,11 +442,22 @@
 
 .modal-content {
   flex: 1;
-  padding: 30rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  height: 0;
+}
+
+.modal-content-bottom-placeholder {
+  height: 40rpx;
+  width: 100%;
 }
 
 .form-item {
   margin-bottom: 36rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .form-label {
@@ -450,71 +471,115 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16rpx 24rpx;
+  padding: 16rpx 20rpx;
   border: 1rpx solid #e0e0e0;
   border-radius: 12rpx;
   font-size: 28rpx;
   color: #333;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+}
+
+.picker-box text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-box van-icon {
+  flex-shrink: 0;
+  margin-left: 12rpx;
 }
 
 .form-input {
   width: 100%;
   height: 80rpx;
-  padding: 0 24rpx;
+  padding: 0 20rpx;
   border: 1rpx solid #e0e0e0;
   border-radius: 12rpx;
   font-size: 28rpx;
+  box-sizing: border-box;
 }
 
 .form-textarea {
   width: 100%;
   min-height: 120rpx;
-  padding: 16rpx 24rpx;
+  padding: 16rpx 20rpx;
   border: 1rpx solid #e0e0e0;
   border-radius: 12rpx;
   font-size: 28rpx;
+  box-sizing: border-box;
 }
 
-/* 已选房型信息 */
-.selected-room-info {
+/* 弹窗内房型选择 */
+.modal-room-section {
+  margin-bottom: 36rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modal-room-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  width: 100%;
+}
+
+.modal-room-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  background-color: #fff;
+  transition: all 0.3s;
+  box-sizing: border-box;
+}
+
+.modal-room-item.selected {
+  border-color: #2D5B27;
   background: linear-gradient(135deg, #F0F9F2 0%, #E8F5E9 100%);
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 30rpx;
 }
 
-.room-info-header {
-  margin-bottom: 12rpx;
+.modal-room-thumb {
+  width: 120rpx;
+  height: 90rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+  background-color: #f5f5f5;
+  object-fit: cover;
 }
 
-.room-info-title {
-  font-size: 24rpx;
-  color: #2D5B27;
-  font-weight: 600;
-}
-
-.room-info-content {
+.modal-room-info {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 8rpx;
+  margin-left: 16rpx;
+  min-width: 0;
 }
 
-.room-info-name {
-  font-size: 30rpx;
-  font-weight: bold;
+.modal-room-name {
+  font-size: 28rpx;
+  font-weight: 600;
   color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.room-info-desc {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.room-info-price {
+.modal-room-price {
   display: flex;
   align-items: baseline;
   color: #E53935;
-  margin-top: 8rpx;
+}
+
+.modal-room-check {
+  flex-shrink: 0;
+  margin-left: 12rpx;
 }
 
 .total-price {
@@ -566,8 +631,15 @@
 .modal-footer {
   display: flex;
   gap: 20rpx;
-  padding: 30rpx;
+  padding: 24rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
   border-top: 1rpx solid #f0f0f0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 100%;
+  background-color: #fff;
+  position: relative;
+  z-index: 10;
 }
 
 .cancel-btn, .confirm-btn {
@@ -576,8 +648,10 @@
   line-height: 80rpx;
   text-align: center;
   border-radius: 40rpx;
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 600;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .cancel-btn {
