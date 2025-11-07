@@ -18,9 +18,22 @@
       <!-- 标题和标签 -->
       <view class="detail-header">
         <text class="detail-title">{{knowledge.title}}</text>
+        <!-- 发布单位（官方文件） -->
+        <view wx:if="{{knowledge.type === 'official' && knowledge.publisher}}" class="detail-publisher">
+          <text class="publisher-text">{{knowledge.publisher}} 发布</text>
+        </view>
         <view class="detail-tags">
           <text wx:for="{{knowledge.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
         </view>
+      </view>
+      
+      <!-- 官方文件下载按钮 -->
+      <view wx:if="{{knowledge.type === 'official' && knowledge.fileUrl}}" class="file-download-section">
+        <button class="download-btn" bindtap="downloadFile">
+          <van-icon name="down" size="18px" color="#fff" />
+          <text>下载/预览文件</text>
+          <text wx:if="{{knowledge.fileSize}}" class="file-size-text">({{knowledge.fileSize}})</text>
+        </button>
       </view>
 
       <!-- 音频播放器 -->
@@ -38,7 +51,10 @@
 
       <!-- 内容正文 -->
       <view class="detail-body">
-        <text class="detail-text">{{knowledge.content}}</text>
+        <!-- 富文本内容 -->
+        <rich-text wx:if="{{knowledge.richContent}}" nodes="{{knowledge.richContent}}" class="detail-rich-text"></rich-text>
+        <!-- 普通文本内容 -->
+        <text wx:else class="detail-text">{{knowledge.content}}</text>
       </view>
 
       <!-- 图片展示 -->
@@ -67,12 +83,43 @@
             <text class="info-text">{{knowledge.publishDate}}</text>
           </view>
         </view>
-        <view 
-          class="like-btn {{knowledge.isLiked ? 'liked' : ''}}"
-          bindtap="toggleLike"
-        >
-          <van-icon name="{{knowledge.isLiked ? 'good-job' : 'good-job-o'}}" size="20px" color="{{knowledge.isLiked ? '#DC143C' : '#999'}}" />
-          <text class="like-count">{{knowledge.likeCount}}</text>
+        <view class="footer-actions">
+          <view 
+            class="action-btn like-btn {{knowledge.isLiked ? 'liked' : ''}}"
+            bindtap="toggleLike"
+          >
+            <van-icon name="{{knowledge.isLiked ? 'good-job' : 'good-job-o'}}" size="20px" color="{{knowledge.isLiked ? '#DC143C' : '#999'}}" />
+            <text class="action-count">{{knowledge.likeCount}}</text>
+          </view>
+          <view 
+            class="action-btn collect-btn {{isCollected ? 'collected' : ''}}"
+            bindtap="toggleCollect"
+          >
+            <van-icon name="{{isCollected ? 'star' : 'star-o'}}" size="20px" color="{{isCollected ? '#FFD700' : '#999'}}" />
+            <text class="action-text">{{isCollected ? '已收藏' : '收藏'}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 相关推荐 -->
+      <view wx:if="{{relatedList.length > 0}}" class="related-section">
+        <view class="related-title">
+          <text>相关推荐</text>
+        </view>
+        <view class="related-list">
+          <view 
+            wx:for="{{relatedList}}" 
+            wx:key="id"
+            class="related-item"
+            bindtap="viewRelated"
+            data-id="{{item.id}}"
+          >
+            <image wx:if="{{item.cover}}" src="{{item.cover}}" mode="aspectFill" class="related-cover" />
+            <view class="related-content">
+              <text class="related-title-text">{{item.title}}</text>
+              <text class="related-summary">{{item.summary}}</text>
+            </view>
+          </view>
         </view>
       </view>
     </view>
