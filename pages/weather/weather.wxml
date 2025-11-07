@@ -1,0 +1,157 @@
+<!--pages/weather/weather.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="weather-container">
+  <!-- 背景图片层 -->
+  <image 
+    class="background-image" 
+    src="/images/天气背景图.jpg" 
+    mode="aspectFill"
+  />
+  <!-- 顶部状态栏区域 -->
+  <view class="status-bar">
+    <view class="status-left">
+      <text class="current-time">{{currentTime}}</text>
+    </view>
+    <view class="status-right">
+      <text class="city-name">{{cityName || '普宁'}}</text>
+      <view class="city-dots">
+        <view class="dot"></view>
+        <view class="dot"></view>
+        <view class="dot"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 当前天气核心区域 -->
+  <view class="current-weather-section">
+    <view class="main-temp">{{currentWeather.temp || '26'}}°</view>
+    <view class="weather-info">
+      <text class="weather-desc">{{currentWeather.weather || '多云'}}</text>
+      <text class="temp-range">{{currentWeather.tempMin || '20'}}°/{{currentWeather.tempMax || '29'}}°</text>
+      <text class="air-quality-brief">空气良 {{currentWeather.aqi || '52'}}</text>
+    </view>
+  </view>
+
+  <!-- 空气质量摘要卡片 -->
+  <view class="air-quality-card">
+    <view class="air-quality-left">
+      <text class="leaf-icon">🍃</text>
+      <text class="air-quality-text">空气良</text>
+    </view>
+    <view class="air-quality-content">
+      <text class="air-quality-desc">空气不错,可正常在户外活动,易敏感人群减少外出。</text>
+    </view>
+    <view class="air-quality-right">
+      <view class="aqi-circle">
+        <text class="aqi-value">{{currentWeather.aqi || '52'}}</text>
+        <view class="aqi-progress"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 逐时天气预报 -->
+  <view class="hourly-forecast-section">
+    <scroll-view class="hourly-scroll" scroll-x="true" show-scrollbar="false">
+      <view class="hourly-list">
+        <view class="hourly-item" wx:for="{{hourlyForecast}}" wx:key="time">
+          <text class="hourly-time">{{item.time}}</text>
+          <text class="hourly-icon">{{item.icon}}</text>
+          <text class="hourly-temp">{{item.temp}}°</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 多日天气预报 -->
+  <view class="daily-forecast-section">
+    <view class="daily-item" wx:for="{{dailyForecast}}" wx:key="date">
+      <view class="daily-date-info">
+        <text class="daily-date">{{item.date}}</text>
+        <text class="daily-label">{{item.label}}</text>
+      </view>
+      <view class="daily-weather-icon">
+        <text class="weather-icon-emoji">{{item.icon}}</text>
+        <text class="precipitation" wx:if="{{item.precipitation}}">{{item.precipitation}}</text>
+      </view>
+      <view class="daily-temp-range">
+        <text class="temp-max">{{item.tempMax}}°</text>
+        <text class="temp-min">/{{item.tempMin}}°</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未来15日天气预报按钮 -->
+  <view class="forecast-15d-btn">
+    <button class="btn-15d" bindtap="goTo15DayForecast">未来十五天</button>
+  </view>
+
+  <!-- 空气质量详情卡片 -->
+  <view class="air-quality-detail-card">
+    <view class="card-header">
+      <text class="card-title">空气质量</text>
+      <text class="card-arrow">›</text>
+    </view>
+    <view class="card-content">
+      <view class="aqi-info">
+        <text class="aqi-level">良</text>
+        <text class="aqi-number">{{currentWeather.aqi || '52'}}</text>
+      </view>
+      <text class="aqi-desc">空气不错,可正常在户外活动,易敏感人群减少外出。</text>
+      <view class="aqi-color-bar">
+        <view class="color-segment green"></view>
+        <view class="color-segment yellow"></view>
+        <view class="color-segment orange"></view>
+        <view class="color-segment red"></view>
+        <view class="color-segment purple"></view>
+        <view class="aqi-indicator" style="left: {{aqiIndicatorPosition}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 气象指标网格 -->
+  <view class="weather-metrics-grid">
+    <view class="metric-item" wx:for="{{weatherMetrics}}" wx:key="name">
+      <text class="metric-icon">{{item.icon}}</text>
+      <text class="metric-name">{{item.name}}</text>
+      <text class="metric-value">{{item.value}}</text>
+    </view>
+  </view>
+
+  <!-- 日出日落时间条 -->
+  <view class="sunrise-sunset-bar">
+    <view class="sun-icon-left">☀️</view>
+    <view class="sun-time-left">{{sunTimes.sunrise || '06:24'}}</view>
+    <view class="sun-bar">
+      <view class="sun-indicator" style="left: {{sunPosition}}%">☀️</view>
+    </view>
+    <view class="sun-time-right">{{sunTimes.sunset || '17:34'}}</view>
+    <view class="sun-icon-right">☀️</view>
+  </view>
+
+  <!-- 生活建议模块 -->
+  <view class="life-suggestions-section">
+    <view class="suggestions-header">
+      <text class="suggestions-title">生活建议</text>
+      <text class="suggestions-arrow">›</text>
+    </view>
+    <view class="suggestions-grid">
+      <view class="suggestion-item" wx:for="{{lifeSuggestions}}" wx:key="name">
+        <text class="suggestion-icon">{{item.icon}}</text>
+        <text class="suggestion-text">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据来源 -->
+  <view class="attribution">
+    <text class="attribution-text">墨迹天气提供气象支持</text>
+    <text class="attribution-logo">☁️</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-overlay" wx:if="{{loading}}">
+    <van-loading type="spinner" color="#fff" />
+    <text class="loading-text">加载中...</text>
+  </view>
+</view>

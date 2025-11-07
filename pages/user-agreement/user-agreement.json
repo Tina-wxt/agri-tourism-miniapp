@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "用户协议",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "ai-float-button": "/components/ai-float-button/ai-float-button"
+  }
+}
+
+
+

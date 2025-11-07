@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "售后服务",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "ai-float-button": "/components/ai-float-button/ai-float-button",
+    "van-popup": "@vant/weapp/popup/index",
+    "van-field": "@vant/weapp/field/index",
+    "van-tag": "@vant/weapp/tag/index"
+  }
+}
+

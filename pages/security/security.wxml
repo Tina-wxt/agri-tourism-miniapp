@@ -1,0 +1,135 @@
+<!--pages/security/security.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 实名认证 -->
+  <view class="cell-item" bindtap="goToRealNameAuth">
+    <view class="cell-left">
+      <text class="cell-title">实名认证</text>
+    </view>
+    <view class="cell-right">
+      <text class="cell-value gray">{{realNameVerified ? '已认证' : '未认证'}}</text>
+      <van-icon name="arrow" size="14px" color="#999" />
+    </view>
+  </view>
+
+  <!-- 绑定手机 -->
+  <view class="cell-item">
+    <view class="cell-left">
+      <text class="cell-title">绑定手机</text>
+      <text class="cell-label" wx:if="{{phoneNumber}}">{{phoneNumber}}</text>
+    </view>
+    <view class="cell-right">
+      <text class="cell-value gray" wx:if="{{phoneNumber}}" bindtap="changePhone">更换号码</text>
+      <text class="cell-value gray" wx:else>未绑定</text>
+      <button 
+        wx:if="{{!phoneNumber}}"
+        class="bind-phone-btn"
+        open-type="getPhoneNumber"
+        bindgetphonenumber="getPhoneNumber"
+      >
+        绑定
+      </button>
+      <button 
+        wx:else
+        class="bind-phone-btn"
+        open-type="getPhoneNumber"
+        bindgetphonenumber="getPhoneNumber"
+      >
+        更换
+      </button>
+    </view>
+  </view>
+
+  <!-- 设置登录密码 -->
+  <view class="cell-item" bindtap="setPassword">
+    <view class="cell-left">
+      <text class="cell-title">设置登录密码</text>
+    </view>
+    <view class="cell-right">
+      <van-icon name="arrow" size="14px" color="#999" />
+    </view>
+  </view>
+
+  <!-- 社交账号绑定 -->
+  <view class="section-title">社交账号绑定</view>
+  
+  <!-- 微信 -->
+  <view class="cell-item social-item">
+    <view class="cell-left">
+      <view class="social-icon wechat">
+        <van-icon name="chat-o" size="20px" color="#333" />
+      </view>
+      <text class="cell-title">微信</text>
+    </view>
+    <view class="cell-right">
+      <button 
+        class="bind-btn {{wechatBound ? 'bound' : ''}}" 
+        bindtap="bindWechat"
+        disabled="{{wechatBound}}"
+      >
+        {{wechatBound ? '已绑定' : '绑定'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- QQ -->
+  <view class="cell-item social-item">
+    <view class="cell-left">
+      <view class="social-icon qq">
+        <text class="qq-icon">Q</text>
+      </view>
+      <text class="cell-title">QQ</text>
+    </view>
+    <view class="cell-right">
+      <button 
+        class="bind-btn {{qqBound ? 'bound' : ''}}" 
+        bindtap="bindQQ"
+        disabled="{{qqBound}}"
+      >
+        {{qqBound ? '已绑定' : '绑定'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 微博 -->
+  <view class="cell-item social-item">
+    <view class="cell-left">
+      <view class="social-icon weibo">
+        <text class="weibo-icon">W</text>
+      </view>
+      <text class="cell-title">微博</text>
+    </view>
+    <view class="cell-right">
+      <button 
+        class="bind-btn {{weiboBound ? 'bound' : ''}}" 
+        bindtap="bindWeibo"
+        disabled="{{weiboBound}}"
+      >
+        {{weiboBound ? '已绑定' : '绑定'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 账户注销 -->
+  <view class="cell-item" bindtap="cancelAccount">
+    <view class="cell-left">
+      <text class="cell-title">账户注销</text>
+    </view>
+    <view class="cell-right">
+      <van-icon name="arrow" size="14px" color="#999" />
+    </view>
+  </view>
+
+  <!-- 安全中心 -->
+  <view class="cell-item" bindtap="goToSecurityCenter">
+    <view class="cell-left">
+      <text class="cell-title">安全中心</text>
+      <text class="cell-desc">如遇到账号信息泄漏、诈骗、忘记密码等账户安全问题,可前往安全中心。</text>
+    </view>
+    <view class="cell-right">
+      <van-icon name="arrow" size="14px" color="#999" />
+    </view>
+  </view>
+</view>
+

@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "我拥有的",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "van-icon": "@vant/weapp/icon/index",
+    "van-popup": "@vant/weapp/popup/index",
+    "ai-float-button": "/components/ai-float-button/ai-float-button"
+  }
+}
+

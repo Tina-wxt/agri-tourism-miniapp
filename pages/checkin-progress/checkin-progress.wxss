@@ -1,17 +1,17 @@
 /* pages/checkin-progress/checkin-progress.wxss */
 .container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: linear-gradient(135deg, #f0f9f2 0%, #e8f5e9 100%);
   padding: 20rpx;
 }
 
 /* 进度卡片 */
 .progress-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #2D5B27 0%, #4CAF50 100%);
   border-radius: 20rpx;
   padding: 40rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 10rpx 30rpx rgba(102, 126, 234, 0.3);
+  box-shadow: 0 10rpx 30rpx rgba(45, 91, 39, 0.3);
 }
 
 .progress-header {
@@ -46,7 +46,7 @@
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+  background: linear-gradient(90deg, #66BB6A 0%, #81C784 100%);
   border-radius: 10rpx;
   transition: width 0.3s ease;
 }
@@ -83,7 +83,7 @@
 .info-item .value {
   font-size: 32rpx;
   font-weight: bold;
-  color: #ffd700;
+  color: #C8E6C9;
 }
 
 .action-buttons {
@@ -106,8 +106,8 @@
 }
 
 .scan-btn {
-  background: #ffd700;
-  color: #764ba2;
+  background: #66BB6A;
+  color: #fff;
 }
 
 .rank-btn {
@@ -197,7 +197,7 @@
 
 .points-reward {
   font-size: 24rpx;
-  color: #ff9800;
+  color: #4CAF50;
   font-weight: bold;
 }
 

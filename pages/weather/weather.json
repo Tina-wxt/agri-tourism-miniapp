@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "天气预报",
+  "navigationBarBackgroundColor": "#87CEEB",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "ai-float-button": "/components/ai-float-button/ai-float-button",
+    "van-loading": "@vant/weapp/loading/index"
+  }
+}

@@ -159,6 +159,9 @@ Page({
         // 计算赠送积分
         const earnedPoints = Math.ceil(amount * 0.1 * 10)
         
+        // 支付成功后，同步订单到"我拥有的"列表
+        this.syncOrderToOwned(orderId)
+        
         // 显示支付成功动画
         wx.showToast({
           title: '支付成功！',
@@ -358,6 +361,101 @@ Page({
         }
       }
     })
+  },
+
+  // 同步订单到"我拥有的"列表
+  syncOrderToOwned(orderId) {
+    // 获取订单详情
+    const db = wx.cloud.database()
+    db.collection('orders').doc(orderId).get()
+      .then(res => {
+        const order = res.data
+        if (!order || order.orderType !== 'product' || !order.products || order.products.length === 0) {
+          return
+        }
+        
+        // 只同步已付款的订单
+        if (order.status !== 'paid' && order.status !== 'shipped' && order.status !== 'completed') {
+          return
+        }
+
+        // 获取收货人信息
+        const recipient = order.address?.name || order.visitorName || order.contactName || '匿名'
+        const phone = order.address?.phone || order.visitorPhone || order.contactPhone || ''
+        const maskedPhone = phone ? phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : ''
+        
+        // 格式化订单时间（优先使用支付时间）
+        const orderTime = this.formatDate(order.payTime || order.createTime)
+        const purchaseDate = orderTime
+        
+        // 获取现有的拥有的物品列表
+        let ownedItems = wx.getStorageSync('ownedItems') || []
+        const existingIds = new Set(ownedItems.map(item => item.id))
+        
+        // 遍历订单中的每个商品
+        order.products.forEach((product, productIndex) => {
+          // 获取商品数量（如果quantity存在且大于0，否则默认为1）
+          const quantity = (product.quantity && product.quantity > 0) ? product.quantity : 1
+          
+          // 为每个商品创建多个卡片（根据quantity）
+          for (let i = 0; i < quantity; i++) {
+            // 为每个商品实例创建唯一的ID（订单ID + 商品索引 + 实例索引）
+            const itemId = `${order._id}_${productIndex}_${i}`
+            
+            // 如果已经存在，跳过
+            if (existingIds.has(itemId)) continue
+            existingIds.add(itemId)
+            
+            // 确定商品分类
+            let category = 'food'
+            if (product.category) {
+              category = product.category
+            } else if (product.name && (product.name.includes('包') || product.name.includes('袋'))) {
+              category = 'bag'
+            }
+            
+            // 创建拥有的物品对象
+            const ownedItem = {
+              id: itemId,
+              productId: product._id || product.id || '',
+              name: product.name || '商品',
+              image: product.image || product.img || '',
+              spec: product.spec || product.specification || '',
+              price: product.price || 0,
+              quantity: 1, // 每个卡片代表1个商品
+              purchaseDate: purchaseDate,
+              orderTime: orderTime,
+              category: category,
+              recipient: recipient,
+              phone: maskedPhone,
+              orderId: order._id,
+              orderNo: order.orderNo || order._id
+            }
+            
+            ownedItems.push(ownedItem)
+          }
+        })
+        
+        // 保存到本地存储
+        wx.setStorageSync('ownedItems', ownedItems)
+      })
+      .catch(err => {
+        console.error('同步订单到拥有的物品失败:', err)
+      })
+  },
+
+  // 格式化日期
+  formatDate(date) {
+    if (!date) return ''
+    
+    const d = date instanceof Date ? date : new Date(date)
+    if (isNaN(d.getTime())) return ''
+    
+    const year = d.getFullYear()
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    
+    return `${year}.${month}.${day}`
   }
 })
 

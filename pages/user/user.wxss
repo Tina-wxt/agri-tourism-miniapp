@@ -360,8 +360,10 @@
 
 /* 我的订单 */
 .orders-section {
-  margin-bottom: 20rpx;
+  background-color: #fff;
+  margin: 0 30rpx 20rpx;
   padding: 30rpx;
+  border-radius: 16rpx;
 }
 
 .section-header {

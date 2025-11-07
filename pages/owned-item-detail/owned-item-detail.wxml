@@ -1,0 +1,264 @@
+<!--pages/owned-item-detail/owned-item-detail.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 物品卡片 -->
+  <view class="item-card">
+    <!-- 物品图片 -->
+    <view class="item-image-wrapper">
+      <image class="item-image" src="{{item.image}}" mode="aspectFill" />
+      <view class="auth-stamp">
+        <view class="stamp-content">
+          <text class="stamp-title">南溪水乡文旅</text>
+          <text class="stamp-brand">正品保障</text>
+          <text class="stamp-desc">品质认证 放心购买</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 物品信息 -->
+    <view class="item-details">
+      <view class="item-header" wx:if="{{item.rank}}">
+        <van-icon name="leaf-o" size="14px" color="#4CAF50" />
+        <text class="item-rank">{{item.rank}}</text>
+      </view>
+      
+      <view class="item-title-wrapper">
+        <text class="item-title">{{item.name}}</text>
+        <view class="detail-btn" bindtap="viewProductDetail">
+          <text>进入详情 ></text>
+        </view>
+      </view>
+      
+      <text class="item-spec">规格 {{item.spec}}</text>
+
+      <!-- 购买信息 -->
+      <view class="purchase-info">
+        <view class="info-row">
+          <text class="info-label">收货人</text>
+          <text class="info-value">{{item.recipient}} {{item.phone}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">购入金额</text>
+          <text class="info-value price">¥ {{item.price}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">下单时间</text>
+          <text class="info-value">{{item.orderTime}}</text>
+        </view>
+      </view>
+
+      <!-- 记录心情 -->
+      <view class="mood-section">
+        <van-icon name="edit" size="16px" color="#999" />
+        <text class="mood-text">记录一下你拥有Ta时的心情吧~</text>
+      </view>
+
+      <!-- 底部品牌信息 -->
+      <view class="brand-footer">
+        <view class="brand-logo">
+          <text class="brand-name">南溪水乡文旅</text>
+        </view>
+        <text class="brand-slogan">发现南溪×特产×好物</text>
+        <text class="brand-tagline">传承水乡文化 品味地道特产</text>
+      </view>
+
+      <!-- 记录心情按钮 -->
+      <button class="mood-btn" bindtap="recordMood">
+        <van-icon name="edit" size="16px" />
+        <text>记录心情</text>
+      </button>
+    </view>
+
+    <!-- 分页指示器 -->
+    <view class="pagination-dots">
+      <view class="dot active"></view>
+      <view class="dot"></view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar">
+    <button class="action-item share-btn" open-type="share">
+      <view class="action-icon wechat">
+        <van-icon name="wechat" size="20px" color="#07C160" />
+      </view>
+      <text class="action-label">微信好友</text>
+    </button>
+    <view class="action-item" bindtap="publishPost">
+      <view class="action-icon camera">
+        <van-icon name="photo-o" size="20px" color="#333" />
+      </view>
+      <text class="action-label">发布动态</text>
+    </view>
+    <view class="action-item" bindtap="goToReview">
+      <view class="action-icon review">
+        <van-icon name="edit" size="20px" color="#333" />
+      </view>
+      <text class="action-label">去评价</text>
+    </view>
+    <view class="action-item" bindtap="saveImage">
+      <view class="action-icon save">
+        <van-icon name="down" size="20px" color="#333" />
+      </view>
+      <text class="action-label">保存图片</text>
+    </view>
+  </view>
+
+  <!-- 隐藏的canvas用于生成图片 -->
+  <canvas 
+    canvas-id="shareCanvas" 
+    class="share-canvas"
+    style="width: 750rpx; height: 1100rpx; position: fixed; top: -9999rpx; left: -9999rpx;">
+  </canvas>
+
+  <!-- 评价弹窗 -->
+  <van-popup 
+    show="{{showReviewPopup}}" 
+    position="bottom" 
+    custom-style="height: 90vh; border-radius: 20rpx 20rpx 0 0;"
+    bind:close="closeReviewPopup">
+    <view class="review-popup">
+      <!-- 弹窗头部 -->
+      <view class="review-header">
+        <view class="review-header-left" bindtap="closeReviewPopup">
+          <van-icon name="arrow-left" size="20px" color="#333" />
+        </view>
+        <view class="review-header-center">
+          <text class="review-title">写评价</text>
+          <van-icon name="question-o" size="16px" color="#999" />
+        </view>
+        <view class="review-header-right" bindtap="reviewSettings">
+          <text class="review-settings">设置</text>
+        </view>
+      </view>
+
+      <!-- 评价内容 -->
+      <scroll-view class="review-content" scroll-y="true">
+        <!-- 感受选择 -->
+        <view class="review-section">
+          <view class="section-label">
+            <text>口味感受</text>
+            <text class="optional">选填</text>
+          </view>
+          <view class="feeling-options">
+            <view 
+              class="feeling-option {{reviewData.taste === '偏淡' ? 'active' : ''}}"
+              bindtap="selectTaste"
+              data-value="偏淡">
+              <text>偏淡</text>
+            </view>
+            <view 
+              class="feeling-option {{reviewData.taste === '合适' ? 'active' : ''}}"
+              bindtap="selectTaste"
+              data-value="合适">
+              <text>合适</text>
+            </view>
+            <view 
+              class="feeling-option {{reviewData.taste === '偏重' ? 'active' : ''}}"
+              bindtap="selectTaste"
+              data-value="偏重">
+              <text>偏重</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 包装感受 -->
+        <view class="review-section">
+          <view class="section-label">
+            <text>包装感受</text>
+            <text class="optional">选填</text>
+          </view>
+          <view class="feeling-options">
+            <view 
+              class="feeling-option {{reviewData.packaging === '一般' ? 'active' : ''}}"
+              bindtap="selectPackaging"
+              data-value="一般">
+              <text>一般</text>
+            </view>
+            <view 
+              class="feeling-option {{reviewData.packaging === '不错' ? 'active' : ''}}"
+              bindtap="selectPackaging"
+              data-value="不错">
+              <text>不错</text>
+            </view>
+            <view 
+              class="feeling-option {{reviewData.packaging === '很好' ? 'active' : ''}}"
+              bindtap="selectPackaging"
+              data-value="很好">
+              <text>很好</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 文本输入 -->
+        <view class="review-section">
+          <textarea 
+            class="review-textarea"
+            placeholder="这个商品有什么优缺点?说说你的使用体验吧"
+            value="{{reviewData.content}}"
+            bindinput="onContentInput"
+            maxlength="500"
+            show-confirm-bar="{{false}}"
+            auto-height
+            placeholder-class="textarea-placeholder">
+          </textarea>
+          <view class="char-count">{{reviewData.content.length}}/500</view>
+        </view>
+
+        <!-- 图片上传 -->
+        <view class="review-section">
+          <view class="media-upload">
+            <view class="upload-btn" bindtap="chooseImage">
+              <van-icon name="plus" size="24px" color="#999" />
+              <text>添加图/视频</text>
+            </view>
+            <view class="upload-btn" bindtap="takePhoto">
+              <van-icon name="photo-o" size="24px" color="#999" />
+              <text>拍摄</text>
+            </view>
+          </view>
+          <!-- 已上传的图片 -->
+          <view class="uploaded-images" wx:if="{{reviewData.images.length > 0}}">
+            <view 
+              class="image-item" 
+              wx:for="{{reviewData.images}}" 
+              wx:key="index">
+              <image src="{{item}}" mode="aspectFill" />
+              <view class="image-delete" bindtap="deleteImage" data-index="{{index}}">
+                <van-icon name="cross" size="16px" color="#fff" />
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 星级评分 -->
+        <view class="review-section">
+          <view class="rating-section">
+            <view 
+              class="rating-item {{reviewData.rating >= (index + 1) ? 'active' : ''}}"
+              wx:for="{{[1,2,3,4,5]}}"
+              wx:key="*this"
+              wx:for-index="index"
+              bindtap="selectRating"
+              data-rating="{{index + 1}}">
+              <view class="rating-star">
+                <van-icon name="star" size="40rpx" color="{{reviewData.rating >= (index + 1) ? '#FFD700' : '#E0E0E0'}}" />
+              </view>
+              <text class="rating-label">{{['糟糕', '较差', '一般', '不错', '超赞'][index]}}</text>
+              <text class="rating-emoji">{{['😠', '😟', '😐', '🙂', '👍'][index]}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 发布按钮 -->
+      <view class="review-footer">
+        <button class="publish-btn" bindtap="submitReview">
+          <text>发布</text>
+        </button>
+      </view>
+    </view>
+  </van-popup>
+</view>
+

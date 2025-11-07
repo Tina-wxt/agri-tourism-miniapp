@@ -1,0 +1,135 @@
+<!--pages/setting/setting.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 账户设置 -->
+  <view class="section">
+    <view class="section-title">账户设置</view>
+    <van-cell-group>
+      <van-cell 
+        title="收货地址" 
+        is-link 
+        bind:click="goToAddress"
+        icon="location-o"
+      />
+      <van-cell 
+        title="账户安全" 
+        is-link 
+        bind:click="goToSecurity"
+        icon="shield-o"
+      />
+    </van-cell-group>
+  </view>
+
+  <!-- 通用设置 -->
+  <view class="section">
+    <view class="section-title">通用设置</view>
+    <van-cell-group>
+      <van-cell 
+        title="消息通知" 
+        is-link 
+        bind:click="goToNotification"
+        icon="bell-o"
+      />
+      <van-cell 
+        title="隐私设置" 
+        is-link 
+        bind:click="goToPrivacy"
+        icon="lock"
+      />
+      <van-cell 
+        title="语言设置" 
+        value="{{language}}" 
+        is-link 
+        bind:click="changeLanguage"
+        icon="notes-o"
+      />
+      <van-cell 
+        title="清除缓存" 
+        value="{{cacheSize}}" 
+        is-link 
+        bind:click="clearCache"
+        icon="delete-o"
+      />
+    </van-cell-group>
+  </view>
+
+  <!-- 功能设置 -->
+  <view class="section">
+    <view class="section-title">功能设置</view>
+    <van-cell-group>
+      <van-cell 
+        title="定位服务" 
+        icon="location"
+      >
+        <van-switch 
+          slot="right-icon"
+          checked="{{locationEnabled}}" 
+          bind:change="onLocationChange"
+          active-color="#4CAF50"
+          size="24px"
+        />
+      </van-cell>
+      <van-cell 
+        title="推送通知" 
+        icon="bell"
+      >
+        <van-switch 
+          slot="right-icon"
+          checked="{{notificationEnabled}}" 
+          bind:change="onNotificationChange"
+          active-color="#4CAF50"
+          size="24px"
+        />
+      </van-cell>
+      <van-cell 
+        title="自动播放视频" 
+        icon="video-o"
+      >
+        <van-switch 
+          slot="right-icon"
+          checked="{{autoPlayVideo}}" 
+          bind:change="onAutoPlayChange"
+          active-color="#4CAF50"
+          size="24px"
+        />
+      </van-cell>
+    </van-cell-group>
+  </view>
+
+  <!-- 关于 -->
+  <view class="section">
+    <view class="section-title">关于</view>
+    <van-cell-group>
+      <van-cell 
+        title="版本信息" 
+        value="v1.0.0" 
+        icon="info-o"
+      />
+      <van-cell 
+        title="隐私政策" 
+        is-link 
+        bind:click="viewPrivacyPolicy"
+        icon="shield-o"
+      />
+      <van-cell 
+        title="意见反馈" 
+        is-link 
+        bind:click="goToFeedback"
+        icon="chat-o"
+      />
+      <van-cell 
+        title="联系客服" 
+        is-link 
+        bind:click="contactService"
+        icon="service-o"
+      />
+    </van-cell-group>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section" wx:if="{{isLogin}}">
+    <button class="logout-btn" bindtap="logout">退出登录</button>
+  </view>
+</view>
+

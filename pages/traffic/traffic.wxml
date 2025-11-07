@@ -1,0 +1,151 @@
+<!--pages/traffic/traffic.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 当前位置 -->
+  <view class="location-section">
+    <view class="location-card">
+      <view class="location-header">
+        <van-icon name="location-o" size="20px" color="#2D5B27" />
+        <text class="location-title">目的地：南溪水乡</text>
+      </view>
+      <view class="location-address">
+        <text>广东省揭阳市普宁市南溪镇</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 交通方式 -->
+  <view class="section">
+    <view class="section-title">交通方式</view>
+    
+    <!-- 自驾 -->
+    <view class="traffic-item">
+      <view class="traffic-header" bindtap="toggleTraffic" data-type="drive">
+        <view class="traffic-icon drive">
+          <van-icon name="location" size="24px" color="#fff" />
+        </view>
+        <view class="traffic-info">
+          <text class="traffic-name">自驾</text>
+          <text class="traffic-desc">推荐方式，便捷快速</text>
+        </view>
+        <van-icon name="{{trafficExpanded.drive ? 'arrow-up' : 'arrow-down'}}" size="16px" color="#999" />
+      </view>
+      <view class="traffic-content" wx:if="{{trafficExpanded.drive}}">
+        <view class="route-item">
+          <text class="route-title">推荐路线：</text>
+          <text class="route-text">从广州出发：广惠高速 → 深汕高速 → 揭普高速 → 南溪出口，全程约3小时</text>
+        </view>
+        <view class="route-item">
+          <text class="route-title">从深圳出发：</text>
+          <text class="route-text">深汕高速 → 揭普高速 → 南溪出口，全程约2.5小时</text>
+        </view>
+        <view class="route-item">
+          <text class="route-title">从揭阳出发：</text>
+          <text class="route-text">揭普高速 → 南溪出口，全程约40分钟</text>
+        </view>
+        <view class="action-btn" bindtap="openMap">
+          <van-icon name="location-o" size="16px" /> 打开导航
+        </view>
+      </view>
+    </view>
+
+    <!-- 公共交通 -->
+    <view class="traffic-item">
+      <view class="traffic-header" bindtap="toggleTraffic" data-type="public">
+        <view class="traffic-icon public">
+          <van-icon name="logistics" size="24px" color="#fff" />
+        </view>
+        <view class="traffic-info">
+          <text class="traffic-name">公共交通</text>
+          <text class="traffic-desc">经济实惠，适合无车游客</text>
+        </view>
+        <van-icon name="{{trafficExpanded.public ? 'arrow-up' : 'arrow-down'}}" size="16px" color="#999" />
+      </view>
+      <view class="traffic-content" wx:if="{{trafficExpanded.public}}">
+        <view class="transport-item">
+          <view class="transport-type">
+            <van-icon name="orders-o" size="20px" color="#2D5B27" />
+            <text class="transport-name">长途客车</text>
+          </view>
+          <text class="transport-desc">可乘坐前往普宁市的长途客车，在普宁汽车站转乘前往南溪镇的班车</text>
+          <text class="transport-time">班次：每天6:00-18:00，每30分钟一班</text>
+        </view>
+        <view class="transport-item">
+          <view class="transport-type">
+            <van-icon name="train-o" size="20px" color="#2D5B27" />
+            <text class="transport-name">高铁/火车</text>
+          </view>
+          <text class="transport-desc">乘坐高铁到达普宁站，转乘公交或出租车前往南溪镇（约30分钟）</text>
+          <text class="transport-time">普宁站距离南溪镇约25公里</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 包车/拼车 -->
+    <view class="traffic-item">
+      <view class="traffic-header" bindtap="toggleTraffic" data-type="charter">
+        <view class="traffic-icon charter">
+          <van-icon name="friends-o" size="24px" color="#fff" />
+        </view>
+        <view class="traffic-info">
+          <text class="traffic-name">包车/拼车</text>
+          <text class="traffic-desc">舒适便捷，适合团体出行</text>
+        </view>
+        <van-icon name="{{trafficExpanded.charter ? 'arrow-up' : 'arrow-down'}}" size="16px" color="#999" />
+      </view>
+      <view class="traffic-content" wx:if="{{trafficExpanded.charter}}">
+        <view class="charter-item">
+          <text class="charter-title">包车服务</text>
+          <text class="charter-desc">可提前预约包车服务，提供专车接送</text>
+          <text class="charter-contact">联系电话：400-123-4567</text>
+        </view>
+        <view class="charter-item">
+          <text class="charter-title">拼车服务</text>
+          <text class="charter-desc">可与他人拼车前往，节省费用</text>
+          <button class="contact-btn" bindtap="contactCharter">联系拼车</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 停车信息 -->
+  <view class="section">
+    <view class="section-title">停车信息</view>
+    <view class="parking-info">
+      <view class="parking-item">
+        <van-icon name="location" size="20px" color="#2D5B27" />
+        <view class="parking-detail">
+          <text class="parking-name">景区停车场</text>
+          <text class="parking-address">位置：南溪水乡游客服务中心旁</text>
+          <text class="parking-fee">收费标准：免费停车</text>
+        </view>
+      </view>
+      <view class="parking-item">
+        <van-icon name="location" size="20px" color="#2D5B27" />
+        <view class="parking-detail">
+          <text class="parking-name">临时停车场</text>
+          <text class="parking-address">位置：各景点附近设有临时停车位</text>
+          <text class="parking-fee">收费标准：免费停车</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 温馨提示 -->
+  <view class="tips-section">
+    <view class="tips-title">
+      <van-icon name="info-o" size="20px" color="#ff9800" />
+      <text>温馨提示</text>
+    </view>
+    <view class="tips-list">
+      <text class="tip-item">1. 节假日期间车流量较大，建议提前规划路线</text>
+      <text class="tip-item">2. 建议使用导航软件，实时查看路况</text>
+      <text class="tip-item">3. 景区内部分路段较窄，请注意行车安全</text>
+      <text class="tip-item">4. 如遇问题，可拨打景区咨询电话：0663-2831234</text>
+    </view>
+  </view>
+</view>
+
+
+

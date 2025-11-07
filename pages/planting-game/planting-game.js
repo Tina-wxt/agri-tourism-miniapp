@@ -241,12 +241,109 @@ Page({
 
   // 加载用户积分
   loadUserPoints() {
-    const userInfo = wx.getStorageSync('userInfo')
-    if (userInfo) {
-      this.setData({
-        points: userInfo.points || 0
+    // 优先从云数据库获取
+    const db = wx.cloud.database()
+    db.collection('users')
+      .where({ _openid: wx.cloud.getOpenId || '{auto}' })
+      .get()
+      .then(res => {
+        if (res.data && res.data.length > 0) {
+          const userInfo = res.data[0]
+          const points = userInfo.points || 0
+          
+          // 更新本地存储
+          const localUserInfo = wx.getStorageSync('userInfo') || {}
+          localUserInfo.points = points
+          wx.setStorageSync('userInfo', localUserInfo)
+          
+          this.setData({
+            points: points,
+            userInfo: localUserInfo
+          })
+        } else {
+          // 降级：从本地存储获取
+          const userInfo = wx.getStorageSync('userInfo')
+          if (userInfo) {
+            this.setData({
+              points: userInfo.points || 0,
+              userInfo: userInfo
+            })
+          }
+        }
       })
+      .catch(err => {
+        console.error('获取用户积分失败:', err)
+        // 降级：从本地存储获取
+        const userInfo = wx.getStorageSync('userInfo')
+        if (userInfo) {
+          this.setData({
+            points: userInfo.points || 0,
+            userInfo: userInfo
+          })
+        }
+      })
+  },
+
+  // 更新积分到云数据库和本地存储
+  updatePointsToCloud(points, type, description, amount) {
+    const db = wx.cloud.database()
+    const userInfo = wx.getStorageSync('userInfo') || {}
+    
+    // 更新本地存储
+    userInfo.points = points
+    wx.setStorageSync('userInfo', userInfo)
+    
+    // 更新云数据库
+    db.collection('users')
+      .where({ _openid: wx.cloud.getOpenId || '{auto}' })
+      .update({
+        data: {
+          points: points,
+          updateTime: new Date()
+        }
+      })
+      .catch(err => {
+        console.error('更新积分到云数据库失败:', err)
+      })
+    
+    // 记录积分历史到云数据库
+    if (type && description) {
+      const pointsHistoryRecord = {
+        type: type,
+        points: amount > 0 ? `+${amount}` : `${amount}`,
+        description: description,
+        time: new Date(),
+        balance: points,
+        amount: Math.abs(amount)
+      }
+      
+      // 保存到云数据库
+      db.collection('pointsHistory')
+        .add({
+          data: pointsHistoryRecord
+        })
+        .catch(err => {
+          console.error('保存积分历史到云数据库失败:', err)
+        })
+      
+      // 同时保存到本地存储（用于离线访问）
+      let pointsHistory = wx.getStorageSync('pointsHistory') || []
+      pointsHistory.unshift({
+        ...pointsHistoryRecord,
+        id: Date.now(),
+        time: new Date().toISOString()
+      })
+      if (pointsHistory.length > 200) {
+        pointsHistory = pointsHistory.slice(0, 200)
+      }
+      wx.setStorageSync('pointsHistory', pointsHistory)
     }
+    
+    // 更新页面显示
+    this.setData({
+      points: points,
+      userInfo: userInfo
+    })
   },
 
   // 初始化地块（初始14块，显示2x7布局）
@@ -658,10 +755,10 @@ Page({
       category: 'fruits'
     })
     
-    // 更新积分
+    // 更新积分（同步到云数据库）
     const userInfo = wx.getStorageSync('userInfo') || {}
-    userInfo.points = (userInfo.points || 0) + reward
-    wx.setStorageSync('userInfo', userInfo)
+    const newPoints = (userInfo.points || 0) + reward
+    this.updatePointsToCloud(newPoints, 'harvest', `收获${plot.seedName}`, reward)
     
     // 显示收获动画
     this.setData({
@@ -685,8 +782,7 @@ Page({
     }
     
     this.setData({
-      plots,
-      points: userInfo.points
+      plots
     })
     this.saveGameData()
     
@@ -694,20 +790,6 @@ Page({
     setTimeout(() => {
       this.setData({ showHarvestAnim: false })
     }, 2000)
-    
-    // 记录积分历史
-    let pointsHistory = wx.getStorageSync('pointsHistory') || []
-    pointsHistory.unshift({
-      type: 'harvest',
-      points: `+${reward}`,
-      description: `收获${plot.seedName}`,
-      time: new Date().toISOString(),
-      balance: userInfo.points
-    })
-    if (pointsHistory.length > 200) {
-      pointsHistory = pointsHistory.slice(0, 200)
-    }
-    wx.setStorageSync('pointsHistory', pointsHistory)
   },
 
   // 添加物品到仓库
@@ -791,12 +873,13 @@ Page({
     // 发放奖励
     const userInfo = wx.getStorageSync('userInfo') || {}
     let rewardDesc = ''
+    let pointsGained = 0
     
     if (rewardConfig.reward.type === 'premium') {
       // 全勤奖
       rewardConfig.reward.items.forEach(item => {
         if (item.type === 'points') {
-          userInfo.points = (userInfo.points || 0) + item.amount
+          pointsGained += item.amount
           rewardDesc += `${item.amount}积分、`
         } else if (item.type === 'water') {
           this.setData({ water: this.data.water + item.amount })
@@ -817,7 +900,7 @@ Page({
     } else {
       // 普通奖励
       if (rewardConfig.reward.type === 'points') {
-        userInfo.points = (userInfo.points || 0) + rewardConfig.reward.amount
+        pointsGained = rewardConfig.reward.amount
         rewardDesc = `${rewardConfig.reward.amount}积分`
       } else if (rewardConfig.reward.type === 'water') {
         this.setData({ water: this.data.water + rewardConfig.reward.amount })
@@ -838,7 +921,14 @@ Page({
       }
     }
     
-    wx.setStorageSync('userInfo', userInfo)
+    // 如果有积分奖励，更新积分到云数据库
+    if (pointsGained > 0) {
+      const newPoints = (userInfo.points || 0) + pointsGained
+      this.updatePointsToCloud(newPoints, 'checkin', `七日签到第${day}天`, pointsGained)
+    } else {
+      // 如果没有积分奖励，只更新本地存储
+      wx.setStorageSync('userInfo', userInfo)
+    }
     
     // 更新签到数据
     const claimedDays = checkinData.claimedDays || []
@@ -846,7 +936,6 @@ Page({
     const consecutiveDays = claimedDays.length
     
     this.setData({
-      points: userInfo.points,
       'checkinData.lastCheckinDate': new Date().toISOString(),
       'checkinData.consecutiveDays': consecutiveDays,
       'checkinData.claimedDays': claimedDays,
@@ -870,32 +959,6 @@ Page({
       icon: 'success',
       duration: 2000
     })
-    
-    // 记录积分历史
-    if (rewardConfig.reward.type === 'points' || rewardConfig.reward.type === 'premium') {
-      let pointsGained = 0
-      if (rewardConfig.reward.type === 'points') {
-        pointsGained = rewardConfig.reward.amount
-      } else {
-        const pointsItem = rewardConfig.reward.items.find(i => i.type === 'points')
-        if (pointsItem) pointsGained = pointsItem.amount
-      }
-      
-      if (pointsGained > 0) {
-        let pointsHistory = wx.getStorageSync('pointsHistory') || []
-        pointsHistory.unshift({
-          type: 'checkin',
-          points: `+${pointsGained}`,
-          description: `七日签到第${day}天`,
-          time: new Date().toISOString(),
-          balance: userInfo.points
-        })
-        if (pointsHistory.length > 200) {
-          pointsHistory = pointsHistory.slice(0, 200)
-        }
-        wx.setStorageSync('pointsHistory', pointsHistory)
-      }
-    }
   },
 
   // 判断是否是新的一周
@@ -954,8 +1017,9 @@ Page({
   // 执行购买
   doBuyItem(item) {
     const userInfo = wx.getStorageSync('userInfo') || {}
-    userInfo.points = (userInfo.points || 0) - item.cost
-    wx.setStorageSync('userInfo', userInfo)
+    const newPoints = (userInfo.points || 0) - item.cost
+    // 更新积分（同步到云数据库）
+    this.updatePointsToCloud(newPoints, 'purchase', `购买${item.name}`, -item.cost)
     
     if (item.type === 'seed') {
       // 解锁种子
@@ -1002,7 +1066,6 @@ Page({
       }
     }
     
-    this.setData({ points: userInfo.points })
     this.saveGameData()
     
     wx.showToast({

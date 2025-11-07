@@ -1,0 +1,424 @@
+<!--pages/aftersale/aftersale.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container">
+  <!-- 服务入口 -->
+  <view class="service-entrance">
+    <view class="entrance-item" bindtap="showOrderSelect" data-type="refund">
+      <view class="entrance-icon refund">
+        <van-icon name="refund-o" size="40rpx" color="#ff6b6b" />
+      </view>
+      <text class="entrance-text">退款/退货</text>
+    </view>
+    <view class="entrance-item" bindtap="showOrderSelect" data-type="exchange">
+      <view class="entrance-icon exchange">
+        <van-icon name="exchange" size="40rpx" color="#4CAF50" />
+      </view>
+      <text class="entrance-text">换货</text>
+    </view>
+    <view class="entrance-item" bindtap="contactService">
+      <view class="entrance-icon service">
+        <van-icon name="service-o" size="40rpx" color="#ff9800" />
+      </view>
+      <text class="entrance-text">联系客服</text>
+    </view>
+  </view>
+
+  <!-- 我的售后服务 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">我的售后服务</text>
+      <text class="section-more" wx:if="{{serviceList.length > 3}}" bindtap="showAllServices">查看全部</text>
+    </view>
+    
+    <view class="service-list" wx:if="{{serviceList.length > 0}}">
+      <view 
+        class="service-item"
+        wx:for="{{displayServiceList}}"
+        wx:key="_id"
+        bindtap="viewServiceDetail"
+        data-id="{{item._id}}"
+      >
+        <view class="service-header">
+          <text class="service-order">订单号：{{item.orderNo}}</text>
+          <van-tag type="{{item.status === 'pending' ? 'warning' : item.status === 'processing' ? 'primary' : item.status === 'completed' ? 'success' : 'default'}}">
+            {{item.statusText}}
+          </van-tag>
+        </view>
+        <view class="service-content">
+          <text class="service-type">{{item.typeText}}</text>
+          <text class="service-time">申请时间：{{item.createTime}}</text>
+        </view>
+        <view class="service-actions">
+          <button class="action-btn" wx:if="{{item.status === 'pending'}}" bindtap="cancelService" data-id="{{item._id}}" catchtap="stopPropagation">取消申请</button>
+          <button class="action-btn primary" bindtap="viewServiceDetail" data-id="{{item._id}}" catchtap="stopPropagation">查看详情</button>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:else class="empty-state">
+      <van-empty 
+        description="暂无售后服务记录"
+        image-size="200"
+      />
+    </view>
+  </view>
+
+  <!-- 常见问题 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">常见问题</text>
+    </view>
+    <view class="faq-list">
+      <view 
+        class="faq-item"
+        wx:for="{{faqList}}"
+        wx:key="id"
+        bindtap="toggleFaq"
+        data-id="{{item.id}}"
+      >
+        <view class="faq-question">
+          <text>{{item.question}}</text>
+          <van-icon name="{{item.expanded ? 'arrow-up' : 'arrow-down'}}" size="16px" color="#999" />
+        </view>
+        <view class="faq-answer" wx:if="{{item.expanded}}">
+          <text>{{item.answer}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 联系方式 -->
+  <view class="contact-section">
+    <view class="contact-item" bindtap="makePhoneCall">
+      <van-icon name="phone-o" size="20px" color="#2D5B27" />
+      <text>客服电话：400-123-4567</text>
+      <van-icon name="arrow" size="14px" color="#999" />
+    </view>
+    <view class="contact-item" bindtap="openCustomerService">
+      <van-icon name="chat-o" size="20px" color="#2D5B27" />
+      <text>在线客服</text>
+      <van-icon name="arrow" size="14px" color="#999" />
+    </view>
+  </view>
+</view>
+
+<!-- 订单选择弹窗 -->
+<van-popup 
+  show="{{showOrderPopup}}" 
+  position="bottom" 
+  bind:close="closeOrderPopup"
+  closeable
+  round
+>
+  <view class="popup-content">
+    <view class="popup-title">选择订单</view>
+    <scroll-view class="order-scroll" scroll-y="true">
+      <view class="order-list">
+        <view 
+          class="order-option"
+          wx:for="{{availableOrders}}"
+          wx:key="_id"
+          bindtap="selectOrder"
+          data-order="{{item}}"
+        >
+          <view class="order-info">
+            <text class="order-no">订单号：{{item.orderNo}}</text>
+            <text class="order-time">{{item.createTime}}</text>
+          </view>
+          <view class="order-products">
+            <text class="product-name" wx:for="{{item.products}}" wx:key="index" wx:for-item="product">
+              {{product.name}}{{product.quantity > 1 ? ' x' + product.quantity : ''}}
+            </text>
+          </view>
+          <view class="order-amount">
+            <text>订单金额：¥{{item.totalAmount}}</text>
+          </view>
+        </view>
+        <view wx:if="{{availableOrders.length === 0}}" class="empty-orders">
+          <van-empty description="暂无可用订单" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</van-popup>
+
+<!-- 申请表单弹窗 -->
+<van-popup 
+  show="{{showApplyPopup}}" 
+  position="bottom" 
+  bind:close="closeApplyPopup"
+  closeable
+  round
+>
+  <view class="popup-content apply-form">
+    <view class="popup-title">{{applyFormTitle}}</view>
+    <scroll-view class="form-scroll" scroll-y="true">
+      <view class="form-content">
+        <!-- 订单信息 -->
+        <view class="form-section" wx:if="{{selectedOrder}}">
+          <view class="form-label">订单信息</view>
+          <view class="order-info-card">
+            <text class="order-no">订单号：{{selectedOrder.orderNo}}</text>
+            <view class="order-products">
+              <text class="product-item" wx:for="{{selectedOrder.products}}" wx:key="index">
+                {{item.name}} x{{item.quantity}}
+              </text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 申请类型 -->
+        <view class="form-section">
+          <view class="form-label">申请类型</view>
+          <view class="type-selector">
+            <view 
+              class="type-option {{applyForm.type === 'refund' ? 'active' : ''}}"
+              bindtap="selectApplyType"
+              data-type="refund"
+            >
+              仅退款
+            </view>
+            <view 
+              class="type-option {{applyForm.type === 'return' ? 'active' : ''}}"
+              bindtap="selectApplyType"
+              data-type="return"
+            >
+              退款退货
+            </view>
+          </view>
+        </view>
+
+        <!-- 申请原因 -->
+        <view class="form-section">
+          <view class="form-label">申请原因 <text class="required">*</text></view>
+          <view class="reason-list">
+            <view 
+              class="reason-item {{applyForm.reason === item ? 'active' : ''}}"
+              wx:for="{{reasonList}}"
+              wx:key="index"
+              bindtap="selectReason"
+              data-reason="{{item}}"
+            >
+              {{item}}
+            </view>
+          </view>
+          <view class="custom-reason" wx:if="{{applyForm.reason === '其他'}}">
+            <van-field
+              value="{{applyForm.customReason}}"
+              placeholder="请详细说明原因"
+              type="textarea"
+              rows="3"
+              bind:change="onCustomReasonChange"
+              bind:input="onCustomReasonChange"
+            />
+          </view>
+        </view>
+
+        <!-- 问题描述 -->
+        <view class="form-section">
+          <view class="form-label">问题描述 <text class="required">*</text></view>
+          <van-field
+            value="{{applyForm.description}}"
+            placeholder="请详细描述遇到的问题"
+            type="textarea"
+            rows="4"
+            bind:change="onDescriptionChange"
+            bind:input="onDescriptionChange"
+          />
+        </view>
+
+        <!-- 上传凭证 -->
+        <view class="form-section">
+          <view class="form-label">上传凭证（选填）</view>
+          <view class="upload-section">
+            <view class="image-list">
+              <view 
+                class="image-item"
+                wx:for="{{applyForm.images}}"
+                wx:key="index"
+              >
+                <image src="{{item}}" mode="aspectFill" class="upload-image" />
+                <view class="image-delete" bindtap="deleteImage" data-index="{{index}}">
+                  <van-icon name="cross" size="16px" color="#fff" />
+                </view>
+              </view>
+              <view 
+                class="upload-btn"
+                wx:if="{{applyForm.images.length < 6}}"
+                bindtap="uploadImage"
+              >
+                <van-icon name="plus" size="32rpx" color="#999" />
+                <text class="upload-text">上传图片</text>
+              </view>
+            </view>
+            <text class="upload-tip">最多上传6张图片</text>
+          </view>
+        </view>
+
+        <!-- 联系方式 -->
+        <view class="form-section">
+          <view class="form-label">联系电话 <text class="required">*</text></view>
+          <van-field
+            value="{{applyForm.phone}}"
+            placeholder="请输入联系电话"
+            type="number"
+            bind:change="onPhoneChange"
+            bind:input="onPhoneChange"
+          />
+        </view>
+      </view>
+    </scroll-view>
+    <view class="form-footer">
+      <button class="submit-btn" bindtap="submitApply">
+        提交申请
+      </button>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 服务详情弹窗 -->
+<van-popup 
+  show="{{showDetailPopup}}" 
+  position="bottom" 
+  bind:close="closeDetailPopup"
+  closeable
+  round
+>
+  <view class="popup-content detail-content">
+    <view class="popup-title">服务详情</view>
+    <scroll-view class="detail-scroll" scroll-y="true" wx:if="{{serviceDetail}}">
+      <view class="detail-section">
+        <view class="detail-item">
+          <text class="detail-label">服务类型</text>
+          <text class="detail-value">{{serviceDetail.typeText}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">订单号</text>
+          <text class="detail-value">{{serviceDetail.orderNo}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">申请时间</text>
+          <text class="detail-value">{{serviceDetail.createTime}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">服务状态</text>
+          <van-tag type="{{serviceDetail.status === 'pending' ? 'warning' : serviceDetail.status === 'processing' ? 'primary' : serviceDetail.status === 'completed' ? 'success' : 'default'}}">
+            {{serviceDetail.statusText}}
+          </van-tag>
+        </view>
+        <view class="detail-item" wx:if="{{serviceDetail.reason}}">
+          <text class="detail-label">申请原因</text>
+          <text class="detail-value">{{serviceDetail.reason}}</text>
+        </view>
+        <view class="detail-item" wx:if="{{serviceDetail.description}}">
+          <text class="detail-label">问题描述</text>
+          <text class="detail-value">{{serviceDetail.description}}</text>
+        </view>
+        <view class="detail-item" wx:if="{{serviceDetail.phone}}">
+          <text class="detail-label">联系电话</text>
+          <text class="detail-value">{{serviceDetail.phone}}</text>
+        </view>
+        <view class="detail-item" wx:if="{{serviceDetail.images && serviceDetail.images.length > 0}}">
+          <text class="detail-label">凭证图片</text>
+          <view class="detail-images">
+            <image 
+              wx:for="{{serviceDetail.images}}"
+              wx:key="index"
+              src="{{item}}"
+              mode="aspectFill"
+              class="detail-image"
+              bindtap="previewImage"
+              data-url="{{item}}"
+            />
+          </view>
+        </view>
+        <view class="detail-item" wx:if="{{serviceDetail.processTime}}">
+          <text class="detail-label">处理时间</text>
+          <text class="detail-value">{{serviceDetail.processTime}}</text>
+        </view>
+        <view class="detail-item" wx:if="{{serviceDetail.remark}}">
+          <text class="detail-label">处理备注</text>
+          <text class="detail-value">{{serviceDetail.remark}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</van-popup>
+
+<!-- 维修表单弹窗 -->
+<van-popup 
+  show="{{showRepairPopup}}" 
+  position="bottom" 
+  bind:close="closeRepairPopup"
+  closeable
+  round
+>
+  <view class="popup-content apply-form">
+    <view class="popup-title">维修申请</view>
+    <scroll-view class="form-scroll" scroll-y="true">
+      <view class="form-content">
+        <view class="form-section">
+          <view class="form-label">产品名称 <text class="required">*</text></view>
+          <van-field
+            value="{{repairForm.productName}}"
+            placeholder="请输入需要维修的产品名称"
+            bind:change="onRepairFieldChange"
+            data-field="productName"
+          />
+        </view>
+        <view class="form-section">
+          <view class="form-label">问题描述 <text class="required">*</text></view>
+          <van-field
+            value="{{repairForm.description}}"
+            placeholder="请详细描述产品出现的问题"
+            type="textarea"
+            rows="4"
+            bind:change="onRepairFieldChange"
+            data-field="description"
+          />
+        </view>
+        <view class="form-section">
+          <view class="form-label">上传凭证（选填）</view>
+          <view class="upload-section">
+            <view class="image-list">
+              <view 
+                class="image-item"
+                wx:for="{{repairForm.images}}"
+                wx:key="index"
+              >
+                <image src="{{item}}" mode="aspectFill" class="upload-image" />
+                <view class="image-delete" bindtap="deleteRepairImage" data-index="{{index}}">
+                  <van-icon name="cross" size="16px" color="#fff" />
+                </view>
+              </view>
+              <view 
+                class="upload-btn"
+                wx:if="{{repairForm.images.length < 6}}"
+                bindtap="uploadRepairImage"
+              >
+                <van-icon name="plus" size="32rpx" color="#999" />
+                <text class="upload-text">上传图片</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="form-section">
+          <view class="form-label">联系电话 <text class="required">*</text></view>
+          <van-field
+            value="{{repairForm.phone}}"
+            placeholder="请输入联系电话"
+            type="number"
+            bind:change="onRepairFieldChange"
+            data-field="phone"
+          />
+        </view>
+      </view>
+    </scroll-view>
+    <view class="form-footer">
+      <button class="submit-btn" bindtap="submitRepair">
+        提交申请
+      </button>
+    </view>
+  </view>
+</van-popup>

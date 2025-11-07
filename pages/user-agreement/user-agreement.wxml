@@ -1,0 +1,240 @@
+<!--pages/user-agreement/user-agreement.wxml-->
+<ai-float-button show="{{showAIFloat}}" />
+
+<scroll-view class="container" scroll-y="true">
+  <view class="content">
+    <view class="header">
+      <text class="title">南溪水乡文旅用户协议</text>
+      <text class="update-time">更新日期：2025年1月</text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">一、协议的接受与修改</text>
+      <text class="section-content">
+        1.1 欢迎使用南溪水乡文旅小程序（以下简称"本服务"）。本服务由南溪水乡文旅（以下简称"我们"）提供。当您访问、使用本服务时，即表示您已阅读、理解并同意接受本协议的全部内容。
+      </text>
+      <text class="section-content">
+        1.2 我们有权在必要时修改本协议条款。协议条款一旦发生变动，我们将在相关页面上公布修改内容。修改后的协议一旦公布即有效代替原来的协议。
+      </text>
+      <text class="section-content">
+        1.3 如果您不同意本协议的任何内容，或者无法准确理解相关条款的含义，请不要使用本服务。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">二、服务说明</text>
+      <text class="section-content">
+        2.1 本服务为南溪水乡文旅提供的小程序服务平台，主要提供以下服务：
+      </text>
+      <text class="section-content list-item">
+        （1）景点导览和信息查询服务；
+      </text>
+      <text class="section-content list-item">
+        （2）农产品和特色商品购买服务；
+      </text>
+      <text class="section-content list-item">
+        （3）活动预约和酒店预订服务；
+      </text>
+      <text class="section-content list-item">
+        （4）积分系统和会员服务；
+      </text>
+      <text class="section-content list-item">
+        （5）其他与文旅相关的服务。
+      </text>
+      <text class="section-content">
+        2.2 我们保留随时修改或中断服务而不需知照用户的权利。我们行使修改或中断服务的权利，不需对用户或第三方负责。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">三、用户账号</text>
+      <text class="section-content">
+        3.1 您可以通过微信授权登录使用本服务。您应当妥善保管您的账号信息，对您账号下的所有行为负责。
+      </text>
+      <text class="section-content">
+        3.2 您承诺注册账号时提供的资料是真实、准确、完整和最新的。如您的资料有任何变更，应当及时更新。
+      </text>
+      <text class="section-content">
+        3.3 您不得将账号转让、出售或以其他方式提供给他人使用。
+      </text>
+      <text class="section-content">
+        3.4 如发现您的账号存在安全漏洞或异常情况，请立即通知我们。我们不对因您保管不善导致的损失承担责任。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">四、用户行为规范</text>
+      <text class="section-content">
+        4.1 您在使用本服务时，应当遵守法律法规，尊重社会公德，不得利用本服务从事以下活动：
+      </text>
+      <text class="section-content list-item">
+        （1）发布、传播、存储违反国家法律法规的内容；
+      </text>
+      <text class="section-content list-item">
+        （2）发布、传播、存储侵害他人知识产权、商业秘密等合法权益的内容；
+      </text>
+      <text class="section-content list-item">
+        （3）发布、传播、存储涉及他人隐私、个人信息等的内容；
+      </text>
+      <text class="section-content list-item">
+        （4）发布虚假、误导性信息；
+      </text>
+      <text class="section-content list-item">
+        （5）从事其他违反法律法规、社会公德的行为。
+      </text>
+      <text class="section-content">
+        4.2 您不得干扰或破坏本服务的正常运行，不得使用任何技术手段干扰本服务的正常运行。
+      </text>
+      <text class="section-content">
+        4.3 如您违反上述规定，我们有权立即终止向您提供服务，并保留追究您法律责任的权利。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">五、商品和服务</text>
+      <text class="section-content">
+        5.1 我们努力确保商品信息的准确性，但由于商品信息量庞大，可能存在信息滞后、不准确的情况，我们对此不承担责任。
+      </text>
+      <text class="section-content">
+        5.2 商品的价格、规格、图片等信息仅供参考，实际商品以您收到的实物为准。
+      </text>
+      <text class="section-content">
+        5.3 我们有权在发现商品信息错误或其他合理情况下，对已发布的商品信息进行更正或删除，无需事先通知。
+      </text>
+      <text class="section-content">
+        5.4 活动预约、酒店预订等服务需遵守相应的预订规则和取消政策，请您在下单前仔细阅读相关说明。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">六、订单和支付</text>
+      <text class="section-content">
+        6.1 您在本服务中提交订单时，请仔细核对商品信息、价格、数量等订单详情。
+      </text>
+      <text class="section-content">
+        6.2 订单提交成功后，您应当及时完成支付。未在规定时间内完成支付的订单，我们将自动取消。
+      </text>
+      <text class="section-content">
+        6.3 支付完成后，订单即视为确认，我们将按照订单信息为您提供相应服务。
+      </text>
+      <text class="section-content">
+        6.4 我们支持微信支付等支付方式，支付过程中的安全由相应的支付平台负责。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">七、退款和退货</text>
+      <text class="section-content">
+        7.1 如因我们的原因导致订单无法履行，我们将全额退款。
+      </text>
+      <text class="section-content">
+        7.2 如因您的原因需要退款或退货，请按照我们的退款退货政策操作。具体政策请查看售后服务页面。
+      </text>
+      <text class="section-content">
+        7.3 退款将原路退回您的支付账户，具体到账时间以支付平台为准。
+      </text>
+      <text class="section-content">
+        7.4 特殊商品（如活动门票、酒店预订等）可能不适用无理由退货，具体情况请查看商品说明。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">八、积分系统</text>
+      <text class="section-content">
+        8.1 我们提供积分系统，您可以通过购买商品、参与活动等方式获得积分。
+      </text>
+      <text class="section-content">
+        8.2 积分可用于兑换商品或优惠券，具体规则请查看积分商城页面。
+      </text>
+      <text class="section-content">
+        8.3 积分有效期根据活动规则而定，过期积分将自动失效。
+      </text>
+      <text class="section-content">
+        8.4 我们保留对积分系统规则进行调整的权利。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">九、知识产权</text>
+      <text class="section-content">
+        9.1 本服务中的所有内容，包括但不限于文字、图片、音频、视频、软件、程序、版面设计等，均受知识产权法律法规保护。
+      </text>
+      <text class="section-content">
+        9.2 未经我们书面许可，您不得以任何形式复制、传播、展示、镜像、上传、下载本服务中的内容。
+      </text>
+      <text class="section-content">
+        9.3 您在使用本服务过程中产生的用户内容，您保留对该内容的知识产权，但您授权我们在本服务范围内使用该内容。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">十、免责声明</text>
+      <text class="section-content">
+        10.1 本服务基于现有技术和条件提供，我们不保证服务的绝对安全性、及时性、准确性、完整性。
+      </text>
+      <text class="section-content">
+        10.2 因不可抗力（包括但不限于自然灾害、战争、罢工、政府行为、网络故障等）导致的服务中断或损失，我们不承担责任。
+      </text>
+      <text class="section-content">
+        10.3 因您违反本协议或其他相关规则导致的一切后果，由您自行承担。
+      </text>
+      <text class="section-content">
+        10.4 我们不对因使用本服务而产生的任何间接、偶然、特殊或后果性损失承担责任。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">十一、隐私保护</text>
+      <text class="section-content">
+        11.1 我们非常重视您的隐私保护，我们将按照隐私政策的规定收集、使用和保护您的个人信息。
+      </text>
+      <text class="section-content">
+        11.2 详细内容请查看我们的隐私政策。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">十二、协议终止</text>
+      <text class="section-content">
+        12.1 您有权随时终止使用本服务。
+      </text>
+      <text class="section-content">
+        12.2 如您违反本协议的任何规定，我们有权立即终止向您提供服务。
+      </text>
+      <text class="section-content">
+        12.3 协议终止后，您使用本服务的权利立即终止，我们不再对您承担任何义务。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">十三、法律适用和争议解决</text>
+      <text class="section-content">
+        13.1 本协议的订立、执行和解释及争议的解决均应适用中华人民共和国法律。
+      </text>
+      <text class="section-content">
+        13.2 如双方就本协议内容或其执行发生任何争议，双方应尽量友好协商解决；协商不成时，任何一方均可向我们所在地的人民法院提起诉讼。
+      </text>
+    </view>
+
+    <view class="section">
+      <text class="section-title">十四、其他</text>
+      <text class="section-content">
+        14.1 如本协议中的任何条款无论因何种原因完全或部分无效或不具有执行力，本协议的其余条款仍应有效并且有约束力。
+      </text>
+      <text class="section-content">
+        14.2 本协议的解释权归南溪水乡文旅所有。
+      </text>
+      <text class="section-content">
+        14.3 如有疑问，您可以通过客服电话或在线客服联系我们。
+      </text>
+    </view>
+
+    <view class="footer">
+      <text class="footer-text">南溪水乡文旅</text>
+      <text class="footer-text">2025年1月</text>
+    </view>
+  </view>
+</scroll-view>
+
+
+

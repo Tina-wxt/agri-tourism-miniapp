@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "设置",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "usingComponents": {
+    "ai-float-button": "/components/ai-float-button/ai-float-button",
+    "van-switch": "@vant/weapp/switch/index"
+  }
+}
+

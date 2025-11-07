@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "未来十五天",
+  "navigationBarBackgroundColor": "#87CEEB",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light"
+}
+

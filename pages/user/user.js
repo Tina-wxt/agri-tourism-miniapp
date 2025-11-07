@@ -23,42 +23,34 @@ Page({
       activities: 0
     },
     interactiveCounts: {
-      want: 7,
-      have: 2,
-      footprint: 5,
-      brands: 0
+      want: 0, // 购物车数量
+      have: 0, // 拥有的物品数量
+      footprint: 0, // 打卡足迹数量
+      brands: 0 // 收藏数量
     },
     menuList: [
-      {
-        title: '快捷服务',
-        items: [
-          { icon: 'scan', name: '扫一扫', action: 'scan' },
-          { icon: 'location-o', name: '打卡进度', url: '/pages/checkin-progress/checkin-progress' },
-          { icon: 'fire-o', name: '虚拟种植', url: '/pages/planting-game/planting-game' },
-          { icon: 'qr', name: '二维码生成', url: '/pages/qrcode-generator/qrcode-generator' },
-          { icon: 'passed', name: '门票验证', url: '/pages/ticket-verify/ticket-verify', staffOnly: true }
-        ]
-      },
-      {
-        title: '我的服务',
-        items: [
-          { icon: 'shopping-cart-o', name: '我的购物车', url: '/pages/cart/cart', showBadge: true },
-          { icon: 'calendar-o', name: '我的预约', url: '/pages/my-activities/my-activities' },
-          { icon: 'coupon-o', name: '我的优惠券', url: '/pages/coupon/coupon', showCouponBadge: true },
-          { icon: 'location-o', name: '收货地址', url: '/pages/address-list/address-list' },
-          { icon: 'gold-coin-o', name: '积分明细', url: '/pages/points-history/points-history' },
-          { icon: 'star-o', name: '我的收藏', url: '/pages/favorites/favorites' },
-          { icon: 'service-o', name: '售后服务', url: '/pages/aftersale/aftersale' },
-          { icon: 'question-o', name: '帮助中心', url: '/pages/help/help' },
-          { icon: 'setting-o', name: '设置', url: '/pages/setting/setting' }
-        ]
-      },
       {
         title: '本地便民服务',
         items: [
           { icon: 'guide-o', name: '交通指南', url: '/pages/traffic/traffic' },
           { icon: 'friends-o', name: '天气预报', url: '/pages/weather/weather' },
-          { icon: 'phone-o', name: '景区电话', phone: '0663-2831234' }
+          { icon: 'phone-o', name: '景区电话', phone: '0663-2831234' },
+          { icon: 'chat-o', name: '百事通', url: '/pages/ai-assistant/ai-assistant' }
+        ]
+      },
+      {
+        title: '我的服务',
+        items: [
+          { icon: 'location-o', name: '收货地址', url: '/pages/address-list/address-list' },
+          { icon: 'service-o', name: '售后服务', url: '/pages/aftersale/aftersale' },
+          { icon: 'question-o', name: '帮助中心', url: '/pages/help/help' }
+        ]
+      },
+      {
+        title: '快捷服务',
+        items: [
+          { icon: 'qr', name: '二维码生成', url: '/pages/qrcode-generator/qrcode-generator' },
+          { icon: 'passed', name: '门票验证', url: '/pages/ticket-verify/ticket-verify', staffOnly: true }
         ]
       }
     ],
@@ -68,12 +60,13 @@ Page({
   onLoad() {
     this.getUserInfo()
     this.loadOrderCounts()
+    this.updateAllCounts() // 更新所有数量
   },
   
   onShow() {
     this.getUserInfo()
     this.loadOrderCounts()
-    this.updateCartCount() // 更新购物车数量
+    this.updateAllCounts() // 更新所有数量
     // 设置自定义tabBar选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
@@ -360,12 +353,204 @@ Page({
     })
   },
 
+  // 更新所有数量
+  updateAllCounts() {
+    this.updateCartCount() // 更新购物车数量
+    this.updateOwnedCount() // 更新"我有"数量
+    this.updateCheckinCount() // 更新打卡足迹数量
+    this.updateFavoritesCount() // 更新收藏数量
+    this.updateCouponCount() // 更新优惠券数量
+    this.updatePointsCount() // 更新积分数量
+    this.updateAppointmentsCount() // 更新我的预约数量
+    this.updateStats() // 更新统计数据
+  },
+
   // 更新购物车数量
   updateCartCount() {
     const cart = wx.getStorageSync('cart') || []
-    const count = cart.reduce((total, item) => total + item.quantity, 0)
+    const count = cart.reduce((total, item) => total + (item.quantity || 1), 0)
     this.setData({
-      cartCount: count
+      cartCount: count,
+      'interactiveCounts.want': count
+    })
+  },
+
+  // 更新"我有"数量（已付款购买的南溪特产总数）
+  updateOwnedCount() {
+    // 从云数据库获取已付款和已完成的商品订单
+    const db = wx.cloud.database()
+    const _ = db.command
+    
+    // 查询所有已付款订单，然后在代码中过滤出商品订单
+    db.collection('orders')
+      .where({
+        status: _.in(['paid', 'shipped', 'completed'])
+      })
+      .get()
+      .then(res => {
+        // 过滤出商品订单（排除酒店订单）
+        const productOrders = res.data.filter(order => {
+          // 排除酒店订单，如果orderType不存在或为空，则认为是商品订单（兼容旧数据）
+          return !order.orderType || order.orderType !== 'hotel'
+        })
+        
+        // 计算所有订单中的商品总数量（考虑quantity）
+        let totalCount = 0
+        productOrders.forEach(order => {
+          if (order.products && order.products.length > 0) {
+            order.products.forEach(product => {
+              // 累加每个商品的数量
+              totalCount += (product.quantity && product.quantity > 0) ? product.quantity : 1
+            })
+          }
+        })
+        
+        this.setData({
+          'interactiveCounts.have': totalCount
+        })
+      })
+      .catch(err => {
+        console.error('获取拥有的物品数量失败:', err)
+        // 降级：从本地存储获取
+        const ownedItems = wx.getStorageSync('ownedItems') || []
+        this.setData({
+          'interactiveCounts.have': ownedItems.length
+        })
+      })
+  },
+
+  // 更新打卡足迹数量
+  updateCheckinCount() {
+    // 优先从云数据库获取
+    const db = wx.cloud.database()
+    db.collection('checkins')
+      .count()
+      .then(res => {
+        this.setData({
+          'interactiveCounts.footprint': res.total || 0
+        })
+      })
+      .catch(err => {
+        console.error('获取打卡记录数量失败:', err)
+        // 降级：从本地存储获取
+        const checkinList = wx.getStorageSync('checkinList') || []
+        this.setData({
+          'interactiveCounts.footprint': checkinList.length
+        })
+      })
+  },
+
+  // 更新收藏数量
+  updateFavoritesCount() {
+    // 从云数据库获取收藏数量
+    wx.cloud.callFunction({
+      name: 'getFavorites',
+      data: {}
+    })
+    .then(res => {
+      if (res.result && res.result.success) {
+        const favorites = res.result.data || []
+        const count = favorites.length
+        this.setData({
+          'interactiveCounts.brands': count,
+          'stats.following': count // 同时更新统计数据
+        })
+      }
+    })
+    .catch(err => {
+      console.error('获取收藏数量失败:', err)
+      // 降级：从本地存储获取
+      const favorites = wx.getStorageSync('favorites') || []
+      const count = favorites.length
+      this.setData({
+        'interactiveCounts.brands': count,
+        'stats.following': count // 同时更新统计数据
+      })
+    })
+  },
+
+  // 更新我的预约数量
+  updateAppointmentsCount() {
+    // 从云数据库获取活动报名和酒店预订订单数量
+    const db = wx.cloud.database()
+    const _ = db.command
+    
+    db.collection('orders')
+      .where({
+        orderType: _.in(['activity', 'hotel'])
+      })
+      .count()
+      .then(res => {
+        const count = res.total || 0
+        this.setData({
+          'stats.likes': count // 更新统计数据
+        })
+      })
+      .catch(err => {
+        console.error('获取预约数量失败:', err)
+        // 降级：从本地存储获取
+        const activities = wx.getStorageSync('myActivities') || []
+        const hotels = wx.getStorageSync('myHotels') || []
+        const count = activities.length + hotels.length
+        this.setData({
+          'stats.likes': count
+        })
+      })
+  },
+
+  // 更新优惠券数量
+  updateCouponCount() {
+    // 从本地存储获取优惠券数量
+    const coupons = wx.getStorageSync('userCoupons') || []
+    // 统计所有已领取且可使用的优惠券（状态为 'available'）
+    // 领取的优惠券就是可使用的，所以统计所有状态为 'available' 的优惠券
+    const availableCoupons = coupons.filter(coupon => {
+      // 统计可使用状态的优惠券
+      if (coupon.status === 'available') {
+        // 检查是否过期
+        if (coupon.expireDate) {
+          const expireDate = new Date(coupon.expireDate)
+          const now = new Date()
+          // 如果未过期，则计入可使用数量
+          return expireDate >= now
+        }
+        return true
+      }
+      return false
+    })
+    const count = availableCoupons.length
+    
+    this.setData({
+      couponCount: count,
+      'stats.followers': count // 同时更新统计数据
+    })
+  },
+
+  // 更新积分数量
+  updatePointsCount() {
+    // 从用户信息中获取积分
+    const userInfo = this.data.userInfo
+    let points = 0
+    if (userInfo && userInfo.points !== undefined) {
+      points = userInfo.points
+    } else {
+      // 从本地存储获取
+      const localUserInfo = wx.getStorageSync('userInfo') || {}
+      points = localUserInfo.points || 0
+    }
+    
+    this.setData({
+      points: points,
+      'stats.activities': points // 同时更新统计数据
+    })
+  },
+
+  // 更新统计数据（用于显示在统计行）
+  updateStats() {
+    // 这个方法现在主要用于更新收藏数量到统计数据
+    // 优惠券和积分已经在各自的更新方法中更新了
+    this.setData({
+      'stats.following': this.data.interactiveCounts.brands || 0 // 收藏数量
     })
   },
 
@@ -492,9 +677,16 @@ Page({
 
   // 礼盒点击
   onGiftClick() {
-    wx.showToast({
-      title: '领取成功 +50积分',
-      icon: 'success'
+    // 跳转到种植游戏页面
+    wx.navigateTo({
+      url: '/pages/planting-game/planting-game',
+      fail: (err) => {
+        console.error('跳转种植游戏页面失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
@@ -505,35 +697,59 @@ Page({
     })
   },
 
-  // 跳转到获赞与收藏
+  // 跳转到我的预约
   goToLikes() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/my-activities/my-activities',
+      fail: (err) => {
+        console.error('跳转我的预约页面失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
-  // 跳转到粉丝
+  // 跳转到优惠券
   goToFollowers() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/coupon/coupon',
+      fail: (err) => {
+        console.error('跳转优惠券页面失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
-  // 跳转到关注
+  // 跳转到收藏
   goToFollowing() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/favorites/favorites',
+      fail: (err) => {
+        console.error('跳转收藏页面失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
-  // 跳转到动态
+  // 跳转到积分明细
   goToActivities() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/points-history/points-history',
+      fail: (err) => {
+        console.error('跳转积分明细页面失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
@@ -577,35 +793,59 @@ Page({
     })
   },
 
-  // 跳转到想要
+  // 跳转到购物车
   goToWant() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/cart/cart',
+      fail: (err) => {
+        console.error('跳转购物车失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
   // 跳转到我有
   goToHave() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/my-owned/my-owned',
+      fail: (err) => {
+        console.error('跳转我拥有的页面失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
-  // 跳转到足迹
+  // 跳转到打卡足迹
   goToFootprint() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/checkin-progress/checkin-progress',
+      fail: (err) => {
+        console.error('跳转打卡进度失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   },
 
-  // 跳转到关注品牌
+  // 跳转到我的收藏
   goToFollowedBrands() {
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/favorites/favorites',
+      fail: (err) => {
+        console.error('跳转我的收藏失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
     })
   }
 })

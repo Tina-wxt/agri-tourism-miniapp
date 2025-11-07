@@ -35,7 +35,18 @@
     "pages/qrcode-generator/qrcode-generator",
     "pages/ticket-verify/ticket-verify",
     "pages/culture-knowledge/culture-knowledge",
-    "pages/culture-knowledge-detail/culture-knowledge-detail"
+    "pages/culture-knowledge-detail/culture-knowledge-detail",
+    "pages/my-owned/my-owned",
+    "pages/owned-item-detail/owned-item-detail",
+    "pages/aftersale/aftersale",
+    "pages/help/help",
+    "pages/setting/setting",
+    "pages/security/security",
+    "pages/user-agreement/user-agreement",
+    "pages/privacy-policy/privacy-policy",
+    "pages/traffic/traffic",
+    "pages/weather/weather",
+    "pages/weather-15day/weather-15day"
   ],
   "window": {
     "backgroundTextStyle": "light",

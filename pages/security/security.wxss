@@ -1,0 +1,152 @@
+/* pages/security/security.wxss */
+.container {
+  min-height: 100vh;
+  background-color: #fff;
+  padding-bottom: 40rpx;
+}
+
+/* 列表项 */
+.cell-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background-color: #fff;
+  min-height: 100rpx;
+  box-sizing: border-box;
+}
+
+.cell-item:last-child {
+  border-bottom: none;
+}
+
+.cell-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.cell-title {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 400;
+}
+
+.cell-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 4rpx;
+}
+
+.cell-desc {
+  font-size: 24rpx;
+  color: #999;
+  line-height: 1.6;
+  margin-top: 8rpx;
+  padding-right: 40rpx;
+}
+
+.cell-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.cell-value {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.cell-value.gray {
+  color: #999;
+}
+
+/* 分区标题 */
+.section-title {
+  font-size: 26rpx;
+  color: #999;
+  padding: 24rpx 30rpx 20rpx;
+  background-color: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+  margin-top: 20rpx;
+}
+
+/* 社交账号绑定 */
+.social-item {
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.social-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 16rpx;
+  border-radius: 4rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qq-icon,
+.weibo-icon {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.social-item .cell-left {
+  flex-direction: row;
+  align-items: center;
+}
+
+.bind-btn {
+  padding: 0 20rpx;
+  font-size: 24rpx;
+  color: #fff;
+  background-color: #2D5B27;
+  border: none;
+  border-radius: 8rpx;
+  line-height: 52rpx;
+  min-width: 80rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.bind-btn::after {
+  border: none;
+}
+
+.bind-btn.bound {
+  background-color: #e0e0e0;
+  color: #999;
+}
+
+.bind-btn[disabled] {
+  opacity: 1;
+  background-color: #e0e0e0;
+  color: #999;
+}
+
+.bind-phone-btn {
+  padding: 0 20rpx;
+  font-size: 24rpx;
+  color: #fff;
+  background-color: #2D5B27;
+  border: none;
+  border-radius: 8rpx;
+  line-height: 52rpx;
+  height: 52rpx;
+  margin: 0;
+  margin-left: 12rpx;
+}
+
+.bind-phone-btn::after {
+  border: none;
+}
+

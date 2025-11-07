@@ -1,0 +1,551 @@
+/* pages/aftersale/aftersale.wxss */
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 40rpx;
+}
+
+/* 服务入口 */
+.service-entrance {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+  padding: 30rpx;
+  background-color: #fff;
+  margin-bottom: 20rpx;
+}
+
+.entrance-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.entrance-icon {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f5f5f5;
+}
+
+.entrance-icon.refund {
+  background-color: #fff5f5;
+}
+
+.entrance-icon.exchange {
+  background-color: #f0f9f0;
+}
+
+.entrance-icon.repair {
+  background-color: #f0f7ff;
+}
+
+.entrance-icon.service {
+  background-color: #fff8f0;
+}
+
+.entrance-text {
+  font-size: 24rpx;
+  color: #333;
+}
+
+/* 分区 */
+.section {
+  background-color: #fff;
+  margin: 0 30rpx 20rpx;
+  padding: 30rpx;
+  border-radius: 16rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 售后服务列表 */
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.service-item {
+  padding: 24rpx;
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+  border: 1rpx solid #f0f0f0;
+}
+
+.service-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.service-order {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.service-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.service-type {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.service-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.service-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+  color: #666;
+  background-color: #fff;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 20rpx;
+}
+
+.action-btn.primary {
+  color: #2D5B27;
+  border-color: #2D5B27;
+}
+
+.action-btn::after {
+  border: none;
+}
+
+/* 空状态 */
+.empty-state {
+  padding: 20rpx 0;
+  min-height: auto;
+}
+
+.empty-state .van-empty {
+  padding: 0;
+}
+
+.empty-state .van-empty__image {
+  width: 200rpx;
+  height: 200rpx;
+}
+
+.empty-state .van-empty__description {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 常见问题 */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.faq-item {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+.faq-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.faq-answer {
+  margin-top: 16rpx;
+  padding: 20rpx;
+  background-color: #f9f9f9;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.8;
+}
+
+/* 联系方式 */
+.contact-section {
+  background-color: #fff;
+  margin: 0 30rpx;
+  padding: 0 30rpx;
+  border-radius: 16rpx;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.contact-item:last-child {
+  border-bottom: none;
+}
+
+.contact-item text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 弹窗内容 */
+.popup-content {
+  max-height: 80vh;
+  padding: 40rpx 30rpx;
+  background-color: #fff;
+}
+
+.popup-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+/* 订单选择弹窗 */
+.order-scroll {
+  max-height: 60vh;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.order-option {
+  padding: 24rpx;
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+  border: 1rpx solid #f0f0f0;
+}
+
+.order-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.order-no {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.order-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.order-products {
+  margin-bottom: 12rpx;
+}
+
+.product-name {
+  font-size: 26rpx;
+  color: #666;
+  margin-right: 16rpx;
+}
+
+.order-amount {
+  font-size: 28rpx;
+  color: #2D5B27;
+  font-weight: 500;
+}
+
+.empty-orders {
+  padding: 60rpx 0;
+}
+
+/* 申请表单 */
+.apply-form {
+  padding-bottom: 0;
+}
+
+.form-scroll {
+  max-height: 60vh;
+}
+
+.form-content {
+  padding-bottom: 20rpx;
+}
+
+.form-section {
+  margin-bottom: 30rpx;
+}
+
+.form-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.required {
+  color: #ff4444;
+}
+
+/* 订单信息卡片 */
+.order-info-card {
+  padding: 20rpx;
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.order-products {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-top: 12rpx;
+}
+
+.product-item {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 类型选择器 */
+.type-selector {
+  display: flex;
+  gap: 20rpx;
+}
+
+.type-option {
+  flex: 1;
+  padding: 20rpx;
+  text-align: center;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #666;
+  background-color: #fff;
+}
+
+.type-option.active {
+  border-color: #2D5B27;
+  background-color: #f0f9f2;
+  color: #2D5B27;
+  font-weight: 500;
+}
+
+/* 原因列表 */
+.reason-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.reason-item {
+  padding: 20rpx;
+  text-align: center;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #666;
+  background-color: #fff;
+}
+
+.reason-item.active {
+  border-color: #2D5B27;
+  background-color: #f0f9f2;
+  color: #2D5B27;
+  font-weight: 500;
+}
+
+.custom-reason {
+  margin-top: 20rpx;
+}
+
+/* 上传图片 */
+.upload-section {
+  margin-top: 16rpx;
+}
+
+.image-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.image-item {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.upload-image {
+  width: 100%;
+  height: 100%;
+}
+
+.image-delete {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background-color: #ff4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-btn {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2rpx dashed #e0e0e0;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  background-color: #fafafa;
+}
+
+.upload-text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.upload-tip {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 表单底部 */
+.form-footer {
+  padding: 30rpx 0;
+  border-top: 1rpx solid #f0f0f0;
+  position: sticky;
+  bottom: 0;
+  background-color: #fff;
+}
+
+.submit-btn {
+  width: 100%;
+  height: 88rpx;
+  background-color: #2D5B27;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 500;
+  border-radius: 16rpx;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+}
+
+.submit-btn::after {
+  border: none;
+}
+
+.submit-btn[disabled] {
+  background-color: #e0e0e0;
+  color: #999;
+}
+
+/* 服务详情 */
+.detail-content {
+  padding-bottom: 40rpx;
+}
+
+.detail-scroll {
+  max-height: 70vh;
+}
+
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.detail-label {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.detail-value {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}
+
+.detail-images {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+
+.detail-image {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12rpx;
+}

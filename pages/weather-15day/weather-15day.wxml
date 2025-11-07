@@ -1,0 +1,42 @@
+<!--pages/weather-15day/weather-15day.wxml-->
+<view class="container">
+  <!-- 背景图片层 -->
+  <image 
+    class="background-image" 
+    src="/images/天气背景图.jpg" 
+    mode="aspectFill"
+  />
+  
+  <!-- 页面内容 -->
+  <view class="content-wrapper">
+    <!-- 顶部信息 -->
+    <view class="header-info">
+      <text class="location-name">{{cityName || '普宁'}}</text>
+      <text class="forecast-summary" wx:if="{{forecastSummary}}">{{forecastSummary}}</text>
+    </view>
+
+    <!-- 列表视图 -->
+    <view class="forecast-list">
+      <view class="forecast-item" wx:for="{{forecast15Days}}" wx:key="date">
+        <view class="item-left">
+          <view class="date-row">
+            <text class="date-text">{{item.date}}</text>
+            <text class="day-label">{{item.label}}</text>
+            <text class="solar-term" wx:if="{{item.solarTerm}}">{{item.solarTerm}}</text>
+          </view>
+        </view>
+        <view class="item-center">
+          <text class="weather-icon">{{item.icon}}</text>
+          <text class="weather-desc">{{item.weather}}</text>
+          <text class="precipitation" wx:if="{{item.precipitation}}">{{item.precipitation}}</text>
+          <text class="air-quality" wx:if="{{item.airQuality}}">{{item.airQuality}}</text>
+        </view>
+        <view class="item-right">
+          <text class="temp-high">{{item.tempMax}}°</text>
+          <text class="temp-low">/{{item.tempMin}}°</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+

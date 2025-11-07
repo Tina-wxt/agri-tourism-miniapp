@@ -5,11 +5,95 @@
     "miniprogram": {
       "list": [
         {
-          "name": "pages/planting-game/planting-game",
-          "pathName": "pages/planting-game/planting-game",
+          "name": "pages/favorites/favorites",
+          "pathName": "pages/favorites/favorites",
           "query": "",
           "scene": null,
           "launchMode": "default"
+        },
+        {
+          "name": "pages/checkin-progress/checkin-progress",
+          "pathName": "pages/checkin-progress/checkin-progress",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/search/search",
+          "pathName": "pages/search/search",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/qrcode-generator/qrcode-generator",
+          "pathName": "pages/qrcode-generator/qrcode-generator",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/coupon/coupon",
+          "pathName": "pages/coupon/coupon",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/forum/forum",
+          "pathName": "pages/forum/forum",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/order-confirm/order-confirm",
+          "pathName": "pages/order-confirm/order-confirm",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/spot-detail/spot-detail",
+          "pathName": "pages/spot-detail/spot-detail",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/activity-detail/activity-detail",
+          "pathName": "pages/activity-detail/activity-detail",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/address-edit/address-edit",
+          "pathName": "pages/address-edit/address-edit",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/scenic/scenic",
+          "pathName": "pages/scenic/scenic",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/cart/cart",
+          "pathName": "pages/cart/cart",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/planting-game/planting-game",
+          "pathName": "pages/planting-game/planting-game",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
         },
         {
           "name": "pages/user/user",

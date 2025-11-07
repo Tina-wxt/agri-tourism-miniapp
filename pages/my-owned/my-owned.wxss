@@ -1,0 +1,136 @@
+/* pages/my-owned/my-owned.wxss */
+.container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #E8F5E9 0%, #F1F8F4 50%, #FFFFFF 100%);
+  padding-bottom: 40rpx;
+}
+
+/* 统计区域 */
+.summary-section {
+  padding: 40rpx 30rpx;
+  background: transparent;
+}
+
+.summary-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.summary-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  line-height: 1.4;
+  margin-bottom: 10rpx;
+}
+
+.summary-subtitle {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.summary-icon {
+  width: 120rpx;
+  height: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box-icon-wrapper {
+  width: 100rpx;
+  height: 100rpx;
+  background: rgba(45, 91, 39, 0.1);
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 物品列表 */
+.items-section {
+  padding: 0 30rpx 40rpx;
+}
+
+.items-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-content: flex-start;
+}
+
+.item-card {
+  position: relative;
+  width: 48%;
+  background: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  margin-bottom: 20rpx;
+}
+
+.item-badge {
+  position: absolute;
+  top: 10rpx;
+  left: 10rpx;
+  background: #2D5B27;
+  color: #fff;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 4rpx;
+  z-index: 10;
+}
+
+.item-image-wrapper {
+  width: 100%;
+  height: 0;
+  padding-bottom: 100%;
+  background: #f5f5f5;
+  position: relative;
+  overflow: hidden;
+}
+
+.item-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.item-info {
+  padding: 20rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.item-rank {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.rank-text {
+  font-size: 20rpx;
+  color: #4CAF50;
+  margin-left: 4rpx;
+}
+
+.item-spec {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.item-date {
+  font-size: 24rpx;
+  color: #999;
+}
+
