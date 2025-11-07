@@ -7,24 +7,56 @@ Page({
     // AI悬浮按钮
     showAIFloat: false,
     
-    // 当前选中的专栏
-    activeColumn: 'chaoshan', // chaoshan-潮汕文化, dragonboat-龙舟文化
+    // 当前选中的分类
+    activeColumn: 'all', // all-全部, official-官方文件, history-历史沿革, custom-民俗文化, heritage-古迹遗产, celebrity-名人故事
     
-    // 专栏列表
+    // 搜索相关
+    showSearchPopup: false,
+    searchKeyword: '',
+    
+    // 分类列表
     columns: [
       {
-        id: 'chaoshan',
-        name: '潮汕文化',
-        icon: '🏮',
-        desc: '探索潮汕地区深厚的文化底蕴',
+        id: 'all',
+        name: '全部',
+        icon: '📚',
+        desc: '所有内容',
+        color: '#2D5B27'
+      },
+      {
+        id: 'official',
+        name: '官方文件',
+        icon: '📁',
+        desc: '政策、规划、公告',
         color: '#DC143C'
       },
       {
-        id: 'dragonboat',
-        name: '龙舟文化',
-        icon: '🐉',
-        desc: '了解龙舟竞渡的历史传承',
+        id: 'history',
+        name: '历史沿革',
+        icon: '🏯',
+        desc: '镇史、村落起源',
         color: '#2D5B27'
+      },
+      {
+        id: 'custom',
+        name: '民俗文化',
+        icon: '🏮',
+        desc: '节庆、传统技艺',
+        color: '#FF6347'
+      },
+      {
+        id: 'heritage',
+        name: '古迹遗产',
+        icon: '🏛️',
+        desc: '古村落、历史建筑',
+        color: '#8B4513'
+      },
+      {
+        id: 'celebrity',
+        name: '名人故事',
+        icon: '👤',
+        desc: '历史人物、代表人物',
+        color: '#4169E1'
       }
     ],
     
@@ -40,7 +72,7 @@ Page({
   },
   
   onLoad(options) {
-    const column = options.column || 'chaoshan';
+    const column = options.column || 'all';
     this.setData({ activeColumn: column });
     this.loadKnowledge(column);
   },
@@ -60,13 +92,98 @@ Page({
     }
   },
   
-  // 切换专栏
+  // 切换分类
   switchColumn(e) {
     const column = e.currentTarget.dataset.column;
     this.setData({ activeColumn: column });
     this.loadKnowledge(column);
     // 停止当前播放的音频
     this.stopAudio();
+  },
+  
+  // 显示搜索弹窗
+  showSearch() {
+    this.setData({ showSearchPopup: true });
+  },
+  
+  // 关闭搜索弹窗
+  closeSearchPopup() {
+    this.setData({ showSearchPopup: false });
+  },
+  
+  // 搜索输入
+  onSearchInput(e) {
+    this.setData({ searchKeyword: e.detail });
+  },
+  
+  // 执行搜索
+  onSearch() {
+    const keyword = this.data.searchKeyword.trim();
+    if (!keyword) {
+      wx.showToast({
+        title: '请输入搜索关键词',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    this.setData({ showSearchPopup: false });
+    this.searchKnowledge(keyword);
+  },
+  
+  // 清除搜索
+  onClearSearch() {
+    this.setData({ searchKeyword: '' });
+    this.loadKnowledge(this.data.activeColumn);
+  },
+  
+  // 搜索文化知识
+  searchKnowledge(keyword) {
+    this.setData({ isLoading: true });
+    
+    wx.cloud.callFunction({
+      name: 'getCultureKnowledge',
+      data: {
+        category: this.data.activeColumn,
+        keyword: keyword
+      },
+      success: (res) => {
+        if (res.result && res.result.success) {
+          this.setData({
+            knowledgeList: res.result.data.list || [],
+            isLoading: false
+          });
+        } else {
+          // 本地搜索
+          this.localSearch(keyword);
+        }
+      },
+      fail: (err) => {
+        console.error('搜索失败:', err);
+        this.localSearch(keyword);
+      }
+    });
+  },
+  
+  // 本地搜索（降级方案）
+  localSearch(keyword) {
+    const allList = this.getAllKnowledgeList();
+    const filtered = allList.filter(item => {
+      return item.title.includes(keyword) || 
+             item.summary.includes(keyword) ||
+             (item.tags && item.tags.some(tag => tag.includes(keyword)));
+    });
+    
+    this.setData({
+      knowledgeList: filtered,
+      isLoading: false
+    });
+  },
+  
+  // 获取所有知识列表（用于搜索）
+  getAllKnowledgeList() {
+    // 这里应该从云数据库获取，暂时返回空数组
+    return [];
   },
   
   // 加载文化知识数据
@@ -77,7 +194,7 @@ Page({
     wx.cloud.callFunction({
       name: 'getCultureKnowledge',
       data: {
-        column: column
+        category: column
       },
       success: (res) => {
         if (res.result && res.result.success) {
@@ -222,7 +339,7 @@ Page({
   viewDetail(e) {
     const { id } = e.currentTarget.dataset;
     wx.navigateTo({
-      url: `/pages/culture-knowledge-detail/culture-knowledge-detail?id=${id}&column=${this.data.activeColumn}`
+      url: `/pages/culture-knowledge-detail/culture-knowledge-detail?id=${id}&category=${this.data.activeColumn}`
     });
   },
   
@@ -324,11 +441,16 @@ Page({
     }
   },
   
+  // 返回上一页
+  navBack() {
+    wx.navigateBack();
+  },
+  
   // 分享
   onShareAppMessage() {
     const column = this.data.columns.find(c => c.id === this.data.activeColumn);
     return {
-      title: `探索${column.name}的奥秘`,
+      title: `探索${column ? column.name : '南溪镇'}文化知识库`,
       path: `/pages/culture-knowledge/culture-knowledge?column=${this.data.activeColumn}`,
       imageUrl: ''
     };

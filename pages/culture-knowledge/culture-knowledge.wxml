@@ -3,20 +3,58 @@
 <ai-float-button show="{{showAIFloat}}" />
 
 <view class="container">
-  <!-- 专栏切换 -->
-  <view class="column-tabs">
-    <view 
-      wx:for="{{columns}}" 
-      wx:key="id"
-      class="column-tab {{activeColumn === item.id ? 'active' : ''}}"
-      style="border-color: {{activeColumn === item.id ? item.color : '#e0e0e0'}}; color: {{activeColumn === item.id ? item.color : '#666'}}"
-      bindtap="switchColumn"
-      data-column="{{item.id}}"
-    >
-      <text class="column-icon">{{item.icon}}</text>
-      <text class="column-name">{{item.name}}</text>
-      <text class="column-desc">{{item.desc}}</text>
+  <!-- 顶部导航栏 -->
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="navBack">
+      <van-icon name="arrow-left" size="20px" color="#fff" />
     </view>
+    <view class="nav-title">文化知识库</view>
+    <view class="nav-right">
+      <view class="nav-search-btn" bindtap="showSearch">
+        <van-icon name="search" size="20px" color="#fff" />
+      </view>
+      <view class="nav-more-btn">
+        <van-icon name="ellipsis" size="20px" color="#fff" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <van-popup show="{{showSearchPopup}}" position="top" custom-style="padding-top: 100rpx;" bind:close="closeSearchPopup">
+    <view class="search-popup">
+      <van-search
+        value="{{searchKeyword}}"
+        placeholder="搜索文化知识内容"
+        bind:change="onSearchInput"
+        bind:search="onSearch"
+        bind:clear="onClearSearch"
+        use-action-slot
+        shape="round"
+        focus="{{showSearchPopup}}"
+      >
+        <view slot="action" bindtap="onSearch">搜索</view>
+      </van-search>
+    </view>
+  </van-popup>
+
+  <!-- 分类导航区 -->
+  <view class="category-container">
+    <scroll-view scroll-x class="category-scroll">
+      <view class="category-tabs">
+        <view 
+          wx:for="{{columns}}" 
+          wx:key="id"
+          class="category-card {{activeColumn === item.id ? 'active' : ''}}"
+          style="border-color: {{activeColumn === item.id ? item.color : '#e0e0e0'}};"
+          bindtap="switchColumn"
+          data-column="{{item.id}}"
+        >
+          <view class="category-icon">{{item.icon}}</view>
+          <view class="category-name">{{item.name}}</view>
+          <view class="category-desc">{{item.desc}}</view>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 
   <!-- 加载状态 -->
@@ -35,23 +73,38 @@
         bindtap="viewDetail"
         data-id="{{item.id}}"
       >
-        <!-- 封面图 -->
+        <!-- 封面图/文件图标 -->
         <view class="card-cover">
-          <image src="{{item.cover}}" mode="aspectFill" />
-          <!-- 音频播放按钮 -->
-          <view 
-            wx:if="{{item.audioUrl}}"
-            class="audio-play-btn {{currentAudioId === item.id && isPlaying ? 'playing' : ''}}"
-            catchtap="toggleAudio"
-            data-id="{{item.id}}"
-            data-url="{{item.audioUrl}}"
-          >
-            <van-icon name="{{currentAudioId === item.id && isPlaying ? 'pause' : 'play'}}" size="24px" color="#fff" />
-          </view>
-          <!-- 音频时长 -->
-          <view wx:if="{{item.audioUrl && item.audioDuration}}" class="audio-duration">
-            {{item.audioDuration}}''
-          </view>
+          <!-- 官方文件类型显示文件图标 -->
+          <block wx:if="{{item.type === 'official' && item.fileType}}">
+            <view class="file-cover">
+              <view class="file-icon">
+                <text class="file-type-icon">{{item.fileType === 'PDF' ? '📄' : item.fileType === 'Word' ? '📝' : '📋'}}</text>
+              </view>
+              <view class="file-info">
+                <text class="file-type">{{item.fileType}}</text>
+                <text wx:if="{{item.fileSize}}" class="file-size">{{item.fileSize}}</text>
+              </view>
+            </view>
+          </block>
+          <!-- 普通内容显示封面图 -->
+          <block wx:else>
+            <image src="{{item.cover}}" mode="aspectFill" />
+            <!-- 音频播放按钮 -->
+            <view 
+              wx:if="{{item.audioUrl}}"
+              class="audio-play-btn {{currentAudioId === item.id && isPlaying ? 'playing' : ''}}"
+              catchtap="toggleAudio"
+              data-id="{{item.id}}"
+              data-url="{{item.audioUrl}}"
+            >
+              <van-icon name="{{currentAudioId === item.id && isPlaying ? 'pause' : 'play'}}" size="24px" color="#fff" />
+            </view>
+            <!-- 音频时长 -->
+            <view wx:if="{{item.audioUrl && item.audioDuration}}" class="audio-duration">
+              {{item.audioDuration}}''
+            </view>
+          </block>
         </view>
 
         <!-- 内容区域 -->

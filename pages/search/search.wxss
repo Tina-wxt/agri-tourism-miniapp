@@ -200,6 +200,21 @@
   -webkit-box-orient: vertical;
 }
 
+.product-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.product-tags .tag {
+  padding: 4rpx 12rpx;
+  font-size: 20rpx;
+  background-color: #e8f5e9;
+  color: #4CAF50;
+  border-radius: 4rpx;
+  white-space: nowrap;
+}
+
 .product-desc {
   font-size: 24rpx;
   color: #999;
@@ -231,8 +246,9 @@
 }
 
 .price-unit {
-  font-size: 24rpx;
-  margin-left: 4rpx;
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 8rpx;
 }
 
 .product-sales {

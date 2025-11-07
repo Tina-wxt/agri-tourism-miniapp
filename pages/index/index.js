@@ -109,7 +109,7 @@ Page({
         link: "/pages/leaderboard/leaderboard"
       },
       { 
-        icon: "/images/zsyd.svg",
+        icon: "/images/知识库.png",
         iconType: "image",
         text: "文化知识库", 
         color: "#2D5B27",

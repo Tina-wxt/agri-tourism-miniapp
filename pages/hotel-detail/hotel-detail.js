@@ -374,7 +374,7 @@ Page({
           area: '32',
           description: '32平方米，传统风格',
           features: ['传统装饰', '文化体验'],
-          price: 28,
+          price: 428,
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xtyscf.png',
           available: 3
         },

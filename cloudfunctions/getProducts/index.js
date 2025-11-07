@@ -12,27 +12,35 @@ exports.main = async (event, context) => {
   const { page = 1, pageSize = 10, category = 'all', keyword = '' } = event
   
   try {
-    // 构建查询条件
-    let query = db.collection('products').where({
-      status: 'active'
-    })
+    const _ = db.command
+    
+    // 构建查询条件数组
+    const conditions = [{ status: 'active' }]
     
     // 分类筛选
     if (category && category !== 'all') {
-      query = query.where({
-        category: category
-      })
+      conditions.push({ category: category })
     }
     
-    // 关键词搜索
+    // 关键词搜索（支持多字段模糊搜索）
     if (keyword) {
-      query = query.where({
-        name: db.RegExp({
-          regexp: keyword,
-          options: 'i'
-        })
+      const searchRegExp = db.RegExp({
+        regexp: keyword,
+        options: 'i'
       })
+      
+      conditions.push(
+        _.or([
+          { name: searchRegExp },
+          { description: searchRegExp },
+          { origin: searchRegExp },
+          { tags: searchRegExp }
+        ])
+      )
     }
+    
+    // 合并所有查询条件
+    let query = db.collection('products').where(_.and(conditions))
     
     // 获取总数
     const countResult = await query.count()
@@ -41,7 +49,6 @@ exports.main = async (event, context) => {
     // 分页查询
     const skip = (page - 1) * pageSize
     const result = await query
-      .orderBy('sort', 'asc')
       .orderBy('sales', 'desc')
       .skip(skip)
       .limit(pageSize)
