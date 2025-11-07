@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "酒店订单",
   "usingComponents": {
+    "ai-float-button": "/components/ai-float-button/ai-float-button",
     "van-icon": "@vant/weapp/icon/index",
     "van-loading": "@vant/weapp/loading/index",
     "van-empty": "@vant/weapp/empty/index"

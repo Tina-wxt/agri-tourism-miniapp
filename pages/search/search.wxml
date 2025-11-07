@@ -109,13 +109,15 @@
         
         <view class="product-info">
           <view class="product-name">{{item.name}}</view>
-          <view class="product-desc">{{item.description}}</view>
+          <view class="product-tags" wx:if="{{item.tags && item.tags.length > 0}}">
+            <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="index">{{tag}}</text>
+          </view>
           
           <view class="product-footer">
             <view class="product-price">
               <text class="price-symbol">¥</text>
               <text class="price-value">{{item.price}}</text>
-              <text class="price-unit">/{{item.unit}}</text>
+              <text class="price-unit" wx:if="{{item.specs && item.specs[0]}}">{{item.specs[0]}}</text>
             </view>
             
             <view class="product-sales">已售{{item.sales || 0}}</view>

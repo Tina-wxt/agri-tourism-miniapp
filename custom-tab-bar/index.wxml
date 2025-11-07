@@ -7,7 +7,7 @@
     data-index="{{index}}"
     bindtap="switchTab"
   >
-    <text class="tab-icon-text" style="color: {{selected === index ? selectedColor : color}}">{{item.icon}}</text>
+    <image class="tab-icon" src="{{item.icon}}" mode="aspectFit"></image>
     <text class="tab-text" style="color: {{selected === index ? selectedColor : color}}">{{item.text}}</text>
   </view>
 </view>

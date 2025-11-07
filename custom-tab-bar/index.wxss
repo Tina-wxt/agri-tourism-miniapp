@@ -26,14 +26,18 @@
   transform: translateY(-4rpx);
 }
 
-.tab-icon-text {
-  font-size: 48rpx;
+.tab-icon {
+  width: 48rpx;
+  height: 48rpx;
   margin-bottom: 4rpx;
   transition: all 0.3s;
+  opacity: 0.6;
 }
 
-.tab-bar-item.active .tab-icon-text {
+.tab-bar-item.active .tab-icon {
   transform: scale(1.1);
+  opacity: 1;
+  filter: brightness(0) saturate(100%) invert(28%) sepia(95%) saturate(1000%) hue-rotate(90deg) brightness(0.9);
 }
 
 .tab-text {

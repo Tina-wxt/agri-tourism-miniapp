@@ -21,21 +21,22 @@ Page({
     hotSearches: [
       '水果',
       '蔬菜',
+      '菌菇',
+      '礼盒',
       '西瓜',
-      '苹果',
-      '有机',
-      '新鲜'
+      '淮山'
     ],
     
-    // 类别映射（中文→英文）
+    // 类别映射（热门搜索词→数据库category字段）
     categoryMap: {
       '水果': 'fruit',
       '蔬菜': 'vegetable', 
-      '肉类': 'meat',
-      '海鲜': 'seafood',
-      '粮油': 'grain',
-      '乳品': 'dairy'
+      '菌菇': 'fungus',
+      '礼盒': 'gift'
     },
+    
+    // 当前筛选类别（用于类别筛选模式）
+    currentCategory: '',
     
     // 搜索结果
     products: [],
@@ -132,11 +133,14 @@ Page({
   },
 
   // 执行搜索
-  doSearch() {
+  doSearch(category = '') {
     const { searchValue } = this.data
     
-    // 保存到历史
-    this.saveSearchHistory(searchValue)
+    // 如果是类别筛选模式，不保存到历史（因为这是分类浏览，不是搜索）
+    if (!category) {
+      // 保存到历史
+      this.saveSearchHistory(searchValue)
+    }
     
     // 重置数据
     this.setData({
@@ -144,7 +148,8 @@ Page({
       page: 1,
       finished: false,
       showResults: true,
-      isSearching: true
+      isSearching: true,
+      currentCategory: category || ''
     })
     
     // 加载商品
@@ -155,12 +160,9 @@ Page({
   smartKeyword(keyword) {
     const { categoryMap } = this.data
     
-    // 检查是否包含类别关键词
-    for (let category in categoryMap) {
-      if (keyword.includes(category)) {
-        // 如果包含类别词，添加英文类别
-        return keyword + '|' + categoryMap[category]
-      }
+    // 只有完全匹配类别关键词时才转换
+    if (categoryMap[keyword]) {
+      return keyword + '|' + categoryMap[keyword]
     }
     
     return keyword
@@ -172,27 +174,47 @@ Page({
 
     this.setData({ loading: true })
 
-    const { page, pageSize, searchValue } = this.data
+    const { page, pageSize, searchValue, currentCategory } = this.data
     
-    // 智能转换搜索关键词
-    const smartKeyword = this.smartKeyword(searchValue)
-    
-    productApi.getProducts({
+    // 构建请求参数
+    const params = {
       page: page,
-      pageSize: pageSize,
-      keyword: smartKeyword
-    }).then(res => {
-      const products = res.data || []
+      pageSize: pageSize
+    }
+    
+    // 如果是类别筛选模式，使用category参数
+    if (currentCategory) {
+      params.category = currentCategory
+    } else {
+      // 否则使用关键词搜索
+      const smartKeyword = this.smartKeyword(searchValue)
+      if (smartKeyword) {
+        params.keyword = smartKeyword
+      }
+    }
+    
+    productApi.getProducts(params).then(res => {
+      // 处理返回的数据结构
+      let products = []
+      if (res.data && res.data.list) {
+        products = res.data.list
+      } else if (Array.isArray(res.data)) {
+        products = res.data
+      }
       
       this.setData({
         products: this.data.products.concat(products),
         loading: false,
         finished: products.length < pageSize,
-        page: page + 1
+        page: page + 1,
+        isSearching: false
       })
     }).catch(err => {
       console.error('搜索失败', err)
-      this.setData({ loading: false })
+      this.setData({ 
+        loading: false,
+        isSearching: false
+      })
       
       wx.showToast({
         title: '搜索失败，请重试',
@@ -204,19 +226,43 @@ Page({
   // 点击历史搜索
   clickHistory(e) {
     const keyword = e.currentTarget.dataset.keyword
-    this.setData({
-      searchValue: keyword
-    })
-    this.doSearch()
+    const { categoryMap } = this.data
+    
+    // 检查是否是类别关键词
+    if (categoryMap[keyword]) {
+      // 如果是类别关键词（如"水果"），使用类别筛选
+      this.setData({
+        searchValue: keyword
+      })
+      this.doSearch(categoryMap[keyword])
+    } else {
+      // 否则使用关键词搜索
+      this.setData({
+        searchValue: keyword
+      })
+      this.doSearch()
+    }
   },
 
   // 点击热门搜索
   clickHotSearch(e) {
     const keyword = e.currentTarget.dataset.keyword
-    this.setData({
-      searchValue: keyword
-    })
-    this.doSearch()
+    const { categoryMap } = this.data
+    
+    // 检查是否是类别关键词
+    if (categoryMap[keyword]) {
+      // 如果是类别关键词（如"水果"），使用类别筛选
+      this.setData({
+        searchValue: keyword
+      })
+      this.doSearch(categoryMap[keyword])
+    } else {
+      // 否则使用关键词搜索
+      this.setData({
+        searchValue: keyword
+      })
+      this.doSearch()
+    }
   },
 
   // 切换显示全部历史记录
@@ -281,7 +327,8 @@ Page({
       searchValue: '',
       showResults: false,
       products: [],
-      showAllHistory: false
+      showAllHistory: false,
+      currentCategory: ''
     })
   },
 
