@@ -10,20 +10,48 @@
   <!-- 知识详情 -->
   <scroll-view wx:else scroll-y class="detail-content">
     <view wx:if="{{knowledge}}" class="detail-wrapper">
-      <!-- 封面图 -->
-      <view class="detail-cover">
-        <image src="{{knowledge.cover}}" mode="aspectFill" />
+      <!-- 顶部轮播图 -->
+      <view wx:if="{{coverImages && coverImages.length > 0}}" class="detail-cover">
+        <swiper 
+          class="cover-swiper" 
+          indicator-dots="{{true}}" 
+          indicator-color="rgba(255, 255, 255, 0.5)"
+          indicator-active-color="#ffffff"
+          autoplay="{{true}}"
+          interval="{{3000}}"
+          duration="{{500}}"
+          circular="{{true}}"
+        >
+          <swiper-item wx:for="{{coverImages}}" wx:key="*this">
+            <image src="{{item}}" mode="aspectFill" class="cover-image" bindtap="previewCoverImage" data-url="{{item}}" />
+          </swiper-item>
+        </swiper>
+        <view class="cover-overlay"></view>
       </view>
 
       <!-- 标题和标签 -->
-      <view class="detail-header">
-        <text class="detail-title">{{knowledge.title}}</text>
-        <!-- 发布单位（官方文件） -->
-        <view wx:if="{{knowledge.type === 'official' && knowledge.publisher}}" class="detail-publisher">
-          <text class="publisher-text">{{knowledge.publisher}} 发布</text>
+      <view class="detail-header" wx:if="{{knowledgeId !== 'hs-history'}}">
+        <view class="title-wrapper">
+          <text class="detail-title">{{knowledge.title}}</text>
+          <!-- 发布单位（官方文件） -->
+          <view wx:if="{{knowledge.type === 'official' && knowledge.publisher}}" class="detail-publisher">
+            <van-icon name="certificate" size="14px" color="#999" />
+            <text class="publisher-text">{{knowledge.publisher}} 发布</text>
+          </view>
         </view>
         <view class="detail-tags">
           <text wx:for="{{knowledge.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+        </view>
+        <!-- 基础信息 -->
+        <view class="detail-meta">
+          <view class="meta-item">
+            <van-icon name="eye-o" size="14px" color="#999" />
+            <text class="meta-text">{{knowledge.readCount}} 阅读</text>
+          </view>
+          <view class="meta-item">
+            <van-icon name="calendar-o" size="14px" color="#999" />
+            <text class="meta-text">{{knowledge.publishDate}}</text>
+          </view>
         </view>
       </view>
       
@@ -50,53 +78,35 @@
       </view>
 
       <!-- 内容正文 -->
-      <view class="detail-body">
+      <view class="detail-body {{category === 'celebrity' ? 'celebrity-theme' : ''}} {{category === 'custom' ? 'custom-theme' : ''}} {{category === 'official' ? 'official-theme' : ''}} {{category === 'heritage' ? 'heritage-theme' : ''}}">
         <!-- 富文本内容 -->
-        <rich-text wx:if="{{knowledge.richContent}}" nodes="{{knowledge.richContent}}" class="detail-rich-text"></rich-text>
+        <rich-text wx:if="{{knowledge.richContent}}" nodes="{{knowledge.richContent}}" class="detail-rich-text {{category === 'celebrity' ? 'celebrity-theme' : ''}} {{category === 'custom' ? 'custom-theme' : ''}} {{category === 'official' ? 'official-theme' : ''}} {{category === 'heritage' ? 'heritage-theme' : ''}}"></rich-text>
         <!-- 普通文本内容 -->
-        <text wx:else class="detail-text">{{knowledge.content}}</text>
-      </view>
-
-      <!-- 图片展示 -->
-      <view wx:if="{{knowledge.images && knowledge.images.length > 0}}" class="detail-images">
-        <image
-          wx:for="{{knowledge.images}}"
-          wx:for-item="img"
-          wx:key="*this"
-          src="{{img}}"
-          mode="widthFix"
-          class="detail-image"
-          bindtap="previewImage"
-          data-url="{{img}}"
-        />
-      </view>
-
-      <!-- 底部信息 -->
-      <view class="detail-footer">
-        <view class="footer-info">
-          <view class="info-item">
-            <van-icon name="eye-o" size="16px" color="#999" />
-            <text class="info-text">{{knowledge.readCount}} 阅读</text>
-          </view>
-          <view class="info-item">
-            <van-icon name="calendar-o" size="16px" color="#999" />
-            <text class="info-text">{{knowledge.publishDate}}</text>
-          </view>
+        <view wx:else class="detail-text-wrapper">
+          <text class="detail-text">{{knowledge.content}}</text>
         </view>
+      </view>
+
+      <!-- 底部操作栏 -->
+      <view class="detail-footer">
         <view class="footer-actions">
           <view 
             class="action-btn like-btn {{knowledge.isLiked ? 'liked' : ''}}"
             bindtap="toggleLike"
           >
-            <van-icon name="{{knowledge.isLiked ? 'good-job' : 'good-job-o'}}" size="20px" color="{{knowledge.isLiked ? '#DC143C' : '#999'}}" />
+            <van-icon name="{{knowledge.isLiked ? 'good-job' : 'good-job-o'}}" size="22px" color="{{knowledge.isLiked ? '#DC143C' : '#666'}}" />
             <text class="action-count">{{knowledge.likeCount}}</text>
           </view>
           <view 
-            class="action-btn collect-btn {{isCollected ? 'collected' : ''}}"
+            class="action-btn collect-btn {{isCollected ? 'collected' : ''}} {{category === 'celebrity' ? 'celebrity-collect' : ''}} {{category === 'custom' ? 'custom-collect' : ''}} {{category === 'official' ? 'official-collect' : ''}} {{category === 'heritage' ? 'heritage-collect' : ''}}"
             bindtap="toggleCollect"
           >
-            <van-icon name="{{isCollected ? 'star' : 'star-o'}}" size="20px" color="{{isCollected ? '#FFD700' : '#999'}}" />
-            <text class="action-text">{{isCollected ? '已收藏' : '收藏'}}</text>
+            <van-icon name="{{isCollected ? 'star' : 'star-o'}}" size="22px" color="{{category === 'celebrity' ? (isCollected ? '#DC143C' : '#666') : category === 'custom' ? (isCollected ? '#FFD700' : '#666') : category === 'official' ? (isCollected ? '#4169E1' : '#666') : category === 'heritage' ? (isCollected ? '#8B4513' : '#666') : (isCollected ? '#2D5B27' : '#666')}}" />
+            <text class="action-text {{isCollected ? 'collected-text' : ''}} {{category === 'celebrity' ? 'celebrity-text' : ''}} {{category === 'custom' ? 'custom-text' : ''}} {{category === 'official' ? 'official-text' : ''}} {{category === 'heritage' ? 'heritage-text' : ''}}">{{isCollected ? '已收藏' : '收藏'}}</text>
+          </view>
+          <view class="action-btn share-btn" bindtap="onShare">
+            <van-icon name="share-o" size="22px" color="#666" />
+            <text class="action-text">分享</text>
           </view>
         </view>
       </view>
