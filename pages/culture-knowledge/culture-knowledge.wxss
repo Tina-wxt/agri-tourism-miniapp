@@ -5,47 +5,107 @@
   background-color: #f5f5f5;
 }
 
-/* 专栏切换 */
-.column-tabs {
+/* 顶部导航栏 */
+.nav-bar {
   display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 30rpx;
+  background-color: #2D5B27;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-back {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  width: 60rpx;
+}
+
+.nav-search-btn,
+.nav-more-btn {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 搜索弹窗 */
+.search-popup {
   padding: 20rpx;
+  background-color: #fff;
+}
+
+/* 分类导航区 */
+.category-container {
   background-color: #fff;
   border-bottom: 1rpx solid #e0e0e0;
 }
 
-.column-tab {
-  flex: 1;
+.category-scroll {
+  white-space: nowrap;
+  padding: 20rpx 0;
+}
+
+.category-tabs {
+  display: inline-flex;
+  padding: 0 20rpx;
+  gap: 15rpx;
+}
+
+.category-card {
+  min-width: 180rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20rpx;
-  margin: 0 10rpx;
+  padding: 20rpx 15rpx;
   border: 2rpx solid #e0e0e0;
-  border-radius: 16rpx;
+  border-radius: 15rpx;
   background-color: #fff;
   transition: all 0.3s;
 }
 
-.column-tab.active {
-  background: linear-gradient(135deg, rgba(45, 91, 39, 0.1), rgba(220, 20, 60, 0.1));
+.category-card.active {
+  border-width: 2rpx;
   transform: translateY(-4rpx);
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
 }
 
-.column-icon {
+.category-icon {
   font-size: 48rpx;
   margin-bottom: 8rpx;
 }
 
-.column-name {
+.category-name {
   font-size: 28rpx;
   font-weight: bold;
   margin-bottom: 4rpx;
+  color: #333;
 }
 
-.column-desc {
+.category-desc {
   font-size: 22rpx;
   color: #999;
+  text-align: center;
 }
 
 /* 加载状态 */
@@ -86,11 +146,49 @@
   width: 100%;
   height: 400rpx;
   overflow: hidden;
+  background-color: #f5f5f5;
 }
 
 .card-cover image {
   width: 100%;
   height: 100%;
+}
+
+/* 官方文件封面 */
+.file-cover {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+}
+
+.file-icon {
+  margin-bottom: 20rpx;
+}
+
+.file-type-icon {
+  font-size: 120rpx;
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.file-type {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.file-size {
+  font-size: 24rpx;
+  color: #999;
 }
 
 .audio-play-btn {

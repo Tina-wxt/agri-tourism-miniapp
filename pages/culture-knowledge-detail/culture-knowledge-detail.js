@@ -4,9 +4,9 @@
 
 Page({
   data: {
-    // 知识ID和专栏
+    // 知识ID和分类
     knowledgeId: '',
-    column: '',
+    category: '',
     
     // 知识详情
     knowledge: null,
@@ -16,16 +16,25 @@ Page({
     audioContext: null,
     isPlaying: false,
     currentTime: 0,
-    duration: 0
+    duration: 0,
+    
+    // 相关推荐
+    relatedList: [],
+    
+    // 收藏状态
+    isCollected: false
   },
   
   onLoad(options) {
-    const { id, column } = options;
+    const { id, category, column } = options; // 兼容 column 参数
+    const cat = category || column || 'all';
     this.setData({
       knowledgeId: id,
-      column: column || 'chaoshan'
+      category: cat
     });
     this.loadDetail(id);
+    this.loadRelated(id, cat);
+    this.checkCollected(id);
   },
   
   onUnload() {
@@ -46,10 +55,13 @@ Page({
       data: { id },
       success: (res) => {
         if (res.result && res.result.success) {
+          const knowledge = res.result.data;
           this.setData({
-            knowledge: res.result.data,
+            knowledge: knowledge,
             isLoading: false
           });
+          // 加载相关推荐
+          this.loadRelated(id, knowledge.category);
         } else {
           this.loadLocalDetail(id);
         }
@@ -170,12 +182,128 @@ Page({
     // 这里可以调用云函数保存点赞状态
   },
   
+  // 加载相关推荐
+  loadRelated(id, category) {
+    if (!category || category === 'all') return;
+    
+    wx.cloud.callFunction({
+      name: 'getCultureKnowledge',
+      data: {
+        category: category,
+        page: 1,
+        pageSize: 3
+      },
+      success: (res) => {
+        if (res.result && res.result.success) {
+          // 过滤掉当前文章
+          const related = (res.result.data.list || []).filter(item => item.id !== id).slice(0, 3);
+          this.setData({ relatedList: related });
+        }
+      }
+    });
+  },
+  
+  // 检查收藏状态
+  checkCollected(id) {
+    const favorites = wx.getStorageSync('favorites') || [];
+    const isCollected = favorites.some(item => item.id === id && item.type === 'culture');
+    this.setData({ isCollected });
+  },
+  
+  // 收藏/取消收藏
+  toggleCollect() {
+    const { knowledge, isCollected, knowledgeId } = this.data;
+    if (!knowledge) return;
+    
+    let favorites = wx.getStorageSync('favorites') || [];
+    
+    if (isCollected) {
+      // 取消收藏
+      favorites = favorites.filter(item => !(item.id === knowledgeId && item.type === 'culture'));
+      wx.showToast({
+        title: '已取消收藏',
+        icon: 'success'
+      });
+    } else {
+      // 添加收藏
+      favorites.push({
+        id: knowledgeId,
+        type: 'culture',
+        title: knowledge.title,
+        cover: knowledge.cover,
+        summary: knowledge.summary,
+        createTime: new Date().toISOString()
+      });
+      wx.showToast({
+        title: '已收藏',
+        icon: 'success'
+      });
+    }
+    
+    wx.setStorageSync('favorites', favorites);
+    this.setData({ isCollected: !isCollected });
+  },
+  
+  // 查看相关推荐详情
+  viewRelated(e) {
+    const { id } = e.currentTarget.dataset;
+    wx.redirectTo({
+      url: `/pages/culture-knowledge-detail/culture-knowledge-detail?id=${id}&category=${this.data.category}`
+    });
+  },
+  
+  // 下载/预览官方文件
+  downloadFile() {
+    const { knowledge } = this.data;
+    if (!knowledge || !knowledge.fileUrl) {
+      wx.showToast({
+        title: '文件不存在',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    wx.showLoading({ title: '下载中...' });
+    
+    // 下载文件
+    wx.downloadFile({
+      url: knowledge.fileUrl,
+      success: (res) => {
+        wx.hideLoading();
+        if (res.statusCode === 200) {
+          // 打开文件
+          wx.openDocument({
+            filePath: res.tempFilePath,
+            success: () => {
+              console.log('打开文件成功');
+            },
+            fail: (err) => {
+              console.error('打开文件失败:', err);
+              wx.showToast({
+                title: '无法打开此文件',
+                icon: 'none'
+              });
+            }
+          });
+        }
+      },
+      fail: (err) => {
+        wx.hideLoading();
+        console.error('下载失败:', err);
+        wx.showToast({
+          title: '下载失败',
+          icon: 'none'
+        });
+      }
+    });
+  },
+  
   // 分享
   onShareAppMessage() {
     const { knowledge } = this.data;
     return {
       title: knowledge ? knowledge.title : '文化知识',
-      path: `/pages/culture-knowledge-detail/culture-knowledge-detail?id=${this.data.knowledgeId}&column=${this.data.column}`,
+      path: `/pages/culture-knowledge-detail/culture-knowledge-detail?id=${this.data.knowledgeId}&category=${this.data.category}`,
       imageUrl: knowledge ? knowledge.cover : ''
     };
   }
