@@ -5,16 +5,13 @@
 <view class="container">
   <!-- 顶部导航栏 -->
   <view class="nav-bar">
-    <view class="nav-back" bindtap="navBack">
-      <van-icon name="arrow-left" size="20px" color="#fff" />
+    <view class="nav-left">
+      <text class="app-name">南溪知识库</text>
     </view>
-    <view class="nav-title">文化知识库</view>
-    <view class="nav-right">
-      <view class="nav-search-btn" bindtap="showSearch">
-        <van-icon name="search" size="20px" color="#fff" />
-      </view>
-      <view class="nav-more-btn">
-        <van-icon name="ellipsis" size="20px" color="#fff" />
+    <view class="nav-center">
+      <view class="search-box" bindtap="showSearch">
+        <van-icon name="search" size="16px" color="#2D5B27" />
+        <text class="search-placeholder">搜索历史、文化、故事</text>
       </view>
     </view>
   </view>
@@ -24,7 +21,7 @@
     <view class="search-popup">
       <van-search
         value="{{searchKeyword}}"
-        placeholder="搜索文化知识内容"
+        placeholder="搜索历史、文化、故事"
         bind:change="onSearchInput"
         bind:search="onSearch"
         bind:clear="onClearSearch"
@@ -117,18 +114,6 @@
           </view>
           
           <text class="knowledge-summary">{{item.summary}}</text>
-          
-          <!-- 图片预览 -->
-          <view wx:if="{{item.images && item.images.length > 0}}" class="knowledge-images">
-            <image 
-              wx:for="{{item.images}}" 
-              wx:for-item="img" 
-              wx:key="*this"
-              src="{{img}}" 
-              mode="aspectFill" 
-              class="preview-image"
-            />
-          </view>
           
           <!-- 底部信息 -->
           <view class="card-footer">
