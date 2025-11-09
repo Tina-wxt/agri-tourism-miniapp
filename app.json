@@ -46,7 +46,8 @@
     "pages/privacy-policy/privacy-policy",
     "pages/traffic/traffic",
     "pages/weather/weather",
-    "pages/weather-15day/weather-15day"
+    "pages/weather-15day/weather-15day",
+    "pages/image-viewer/image-viewer"
   ],
   "window": {
     "backgroundTextStyle": "light",

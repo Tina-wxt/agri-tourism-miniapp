@@ -36,10 +36,6 @@ Page({
       }
     },
     
-    // AR入口配置
-    showARButton: true, // 显示AR按钮
-    showAIFloat: false, // AI悬浮按钮
-    
     // 内容列表数据（默认全部）
     contentList: [],
     isLoading: false,
@@ -389,14 +385,7 @@ Page({
       }
     });
   },
-  
-  // AR功能启动事件
-  arClick() {
-    wx.showToast({
-      title: 'AR功能开发中',
-      icon: 'none'
-    });
-  },
+
   
   // 搜索框点击事件
   onSearchClick() {

@@ -7,7 +7,7 @@ const app = getApp()
 Page({
   data: {
     // AI悬浮按钮显示状态
-    showAIFloat: false,
+    showAIFloat: true,
     
     // 搜索关键词
     searchValue: '',
@@ -22,129 +22,137 @@ Page({
     swiperList: [
       { 
         id: 1, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/1.png", 
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/乡村振兴.jpg", 
         link: "/pages/spot-detail/spot-detail?id=1",
-        title: "南溪水乡全景"
+        title: "农文旅",
+        desc: "探索南溪乡村振兴新风貌"
       },
       { 
         id: 2, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/2.png", 
-        link: "/pages/activity-detail/activity-detail?id=1",
-        title: "龙舟节盛况"
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/农产品(1).jpg", 
+        link: "/pages/spot-detail/spot-detail?id=2",
+        title: "农产品商城",
+        desc: "新鲜农产品，产地直供"
       },
       { 
         id: 3, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/3.png", 
-        link: "/pages/product-detail/product-detail?id=1",
-        title: "红松茸种植基地"
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/南溪导览地图.jpg", 
+        link: "/pages/product-detail/product-detail?id=3",
+        title: "南溪导览地图",
+        desc: "点击查看完整导览地图"
       },
       { 
         id: 4, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/4.png", 
-        link: "/pages/spot-detail/spot-detail?id=2",
-        title: "南岩古寺玉佛"
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/旅游_图片清晰化 (1).png", 
+        link: "/pages/spot-detail/spot-detail?id=4",
+        title: "南溪水乡全景",
+        desc: "领略水乡独特魅力"
+      },
+      { 
+        id: 5, 
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/2.png", 
+        link: "/pages/activity-detail/activity-detail?id=5",
+        title: "龙舟节盛况",
+        desc: "体验传统节庆文化"
       }
     ],
     swiperAutoplay: true,
     swiperInterval: 3000,
-    swiperIndicatorColor: "#FFFFFF",
-    swiperIndicatorActiveColor: "#2D5B27",
+    swiperIndicatorColor: "rgba(255, 255, 255, 0.5)",
+    swiperIndicatorActiveColor: "#3d9e40",
     
     // 功能入口矩阵（8个）
     funcList: [
       { 
-        icon: "/images/sys.svg",
-        iconType: "image",
-        text: "扫一扫", 
-        color: "#2D5B27",
-        action: "scan"  // 扫码中心
-      },
-      { 
         icon: "/images/jsdl.svg",
         iconType: "image",
         text: "景点导览", 
-        color: "#2D5B27",
+        color: "#3d9e40",
         link: "/pages/guide/guide?type=spot" 
       },
       { 
         icon: "/images/hdrl.svg",
         iconType: "image",
         text: "活动日历", 
-        color: "#2D5B27",
+        color: "#3d9e40",
         link: "/pages/guide/guide?type=activity" 
       },
       { 
         icon: "/images/store.svg",
         iconType: "image",
         text: "农产商城", 
-        color: "#2D5B27",
+        color: "#3d9e40",
         link: "/pages/category/category" 
       },
       { 
         icon: "/images/zsyd.svg",
         iconType: "image",
         text: "住宿预订", 
-        color: "#2D5B27",
+        color: "#3d9e40",
         link: "/pages/hotel-list/hotel-list" 
-      },
-      { 
-        icon: "/images/ARhd.svg",
-        iconType: "image",
-        text: "AR互动", 
-        color: "#2D5B27",
-        action: "ar"  // 使用action而不是link
-      },
-      { 
-        icon: "/images/yjdh.svg",
-        iconType: "image",
-        text: "一键导航", 
-        color: "#2D5B27",
-        action: "navigation"
-      },
-      { 
-        icon: "/images/phb.svg",
-        iconType: "image",
-        text: "排行榜", 
-        color: "#2D5B27",
-        link: "/pages/leaderboard/leaderboard"
       },
       { 
         icon: "/images/知识库.png",
         iconType: "image",
         text: "文化知识库", 
-        color: "#2D5B27",
+        color: "#3d9e40",
         link: "/pages/culture-knowledge/culture-knowledge"
-      }
+      },
+      { 
+        icon: "/images/ARhd.svg",
+        iconType: "image",
+        text: "AR互动", 
+        color: "#3d9e40",
+        action: "ar"  // 使用action而不是link
+      },
+      { 
+        icon: "/images/phb.svg",
+        iconType: "image",
+        text: "排行榜", 
+        color: "#3d9e40",
+        link: "/pages/leaderboard/leaderboard"
+      },
+      { 
+        icon: "/images/yjdh.svg",
+        iconType: "image",
+        text: "一键导航", 
+        color: "#3d9e40",
+        action: "navigation"
+      },
     ],
     
-    // 近期活动数据
+    // 近期活动数据（使用与导览页面相同的图片路径）
     activityList: [
       { 
         id: 1, 
         name: "中秋乌篷船巡游", 
         time: "9月15日", 
-        place: "大港码头", 
+        place: "大港码头",
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lzj.png",
         link: "/pages/activity-detail/activity-detail?id=1" 
       },
       { 
         id: 2, 
         name: "红松茸采摘节", 
         time: "10月20日", 
-        place: "登峰村基地", 
+        place: "登峰村基地",
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr.png",
         link: "/pages/activity-detail/activity-detail?id=2" 
       },
       { 
         id: 3, 
         name: "潮剧表演", 
         time: "每周六", 
-        place: "南溪文化广场", 
+        place: "南溪文化广场",
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/cj1.png",
         link: "/pages/activity-detail/activity-detail?id=3" 
       },
       { 
         id: 4, 
         name: "龙舟竞渡", 
         time: "端午节", 
-        place: "南溪水道", 
+        place: "南溪水道",
+        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/jd1.png",
         link: "/pages/activity-detail/activity-detail?id=4" 
       }
     ],
@@ -219,6 +227,104 @@ Page({
     console.log('首页加载')
     // 初始化显示的功能列表（默认显示前5个）
     this.updateDisplayFuncList()
+    // 转换云存储图片路径为临时URL
+    this.convertCloudImages()
+  },
+
+  // 转换云存储图片路径为临时URL
+  convertCloudImages() {
+    // 收集所有云存储路径
+    const cloudPaths = []
+    
+    // 轮播图路径
+    this.data.swiperList.forEach(item => {
+      if (item.url && item.url.startsWith('cloud://')) {
+        cloudPaths.push(item.url)
+      }
+    })
+    
+    // 活动图片路径 - 不转换，直接使用 cloud:// 路径（与导览页面一致）
+    // this.data.activityList.forEach(item => {
+    //   if (item.img && item.img.startsWith('cloud://')) {
+    //     cloudPaths.push(item.img)
+    //   }
+    // })
+    
+    // 景点推荐图片路径
+    this.data.spotRecommend.forEach(item => {
+      if (item.img && item.img.startsWith('cloud://')) {
+        cloudPaths.push(item.img)
+      }
+    })
+    
+    // 商品推荐图片路径
+    this.data.goodsRecommend.forEach(item => {
+      if (item.img && item.img.startsWith('cloud://')) {
+        cloudPaths.push(item.img)
+      }
+    })
+    
+    if (cloudPaths.length === 0) {
+      return
+    }
+    
+    // 获取临时文件URL
+    wx.cloud.getTempFileURL({
+      fileList: cloudPaths,
+      success: (res) => {
+        const urlMap = {}
+        if (res.fileList && Array.isArray(res.fileList)) {
+          res.fileList.forEach(file => {
+            if (file.status === 0 && file.tempFileURL) {
+              urlMap[file.fileID] = file.tempFileURL
+            }
+          })
+        }
+        
+        // 更新轮播图路径
+        const swiperList = this.data.swiperList.map(item => {
+          if (item.url && item.url.startsWith('cloud://') && urlMap[item.url]) {
+            return { ...item, url: urlMap[item.url] }
+          }
+          return item
+        })
+        
+        // 更新活动图片路径
+        const activityList = this.data.activityList.map(item => {
+          if (item.img && item.img.startsWith('cloud://') && urlMap[item.img]) {
+            return { ...item, img: urlMap[item.img] }
+          }
+          return item
+        })
+        
+        // 更新景点推荐路径
+        const spotRecommend = this.data.spotRecommend.map(item => {
+          if (item.img && item.img.startsWith('cloud://') && urlMap[item.img]) {
+            return { ...item, img: urlMap[item.img] }
+          }
+          return item
+        })
+        
+        // 更新商品推荐路径
+        const goodsRecommend = this.data.goodsRecommend.map(item => {
+          if (item.img && item.img.startsWith('cloud://') && urlMap[item.img]) {
+            return { ...item, img: urlMap[item.img] }
+          }
+          return item
+        })
+        
+        // 更新数据
+        this.setData({
+          swiperList,
+          activityList,
+          spotRecommend,
+          goodsRecommend
+        })
+      },
+      fail: (err) => {
+        console.error('转换云存储路径失败:', err)
+      }
+    })
   },
 
   onShow() {
@@ -296,7 +402,21 @@ Page({
   
   // 轮播图点击
   swiperClick(e) {
-    const { link } = e.currentTarget.dataset
+    const { link, id, url } = e.currentTarget.dataset
+    console.log('轮播图点击，id:', id, 'url:', url)
+    // 第3张图片（id为3）跳转到全屏查看页面
+    if (id === 3) {
+      // 优先使用转换后的URL，如果没有则使用原始URL
+      const currentItem = this.data.swiperList.find(item => item.id === 3)
+      const imageUrl = currentItem?.url || url || ''
+      console.log('准备跳转，图片URL:', imageUrl)
+      const encodedUrl = encodeURIComponent(imageUrl)
+      wx.navigateTo({
+        url: `/pages/image-viewer/image-viewer?url=${encodedUrl}`
+      })
+      return
+    }
+    // 其他图片保持原有点击行为
     if (link) {
       wx.navigateTo({ url: link })
     }
@@ -416,13 +536,10 @@ Page({
     this.updateDisplayFuncList()
   },
 
-  // 更新显示的功能列表
+  // 更新显示的功能列表（已改为滑动，显示全部功能）
   updateDisplayFuncList() {
-    const { funcExpanded, funcList } = this.data
-    const displayList = funcExpanded ? funcList : funcList.slice(0, 5)
-    this.setData({
-      displayFuncList: displayList
-    })
+    // 横向滑动显示所有功能，不需要限制数量
+    // 此函数保留用于兼容性，实际不再需要
   },
 
   // 扫码功能

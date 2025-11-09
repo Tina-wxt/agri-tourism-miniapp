@@ -3,17 +3,6 @@
 <ai-float-button show="{{showAIFloat}}" />
 
 <view class="container">
-  <!-- 顶部导航栏 -->
-  <view class="nav-bar">
-    <view class="nav-title">南溪全景导览</view>
-    <view class="nav-search">
-      <view class="search-box" bindtap="onSearchClick">
-        <van-icon name="search" size="16px" color="#2D5B27" />
-        <text class="search-placeholder">搜索景点、活动</text>
-      </view>
-    </view>
-  </view>
-  
   <!-- 搜索弹窗 -->
   <van-popup show="{{ showSearchPopup }}" position="top" custom-style="padding-top: 100rpx;" bind:close="closeSearchPopup">
     <view class="search-popup">
@@ -34,20 +23,26 @@
 
   <!-- 分类标签栏 -->
   <view class="tabs-container">
-    <scroll-view scroll-x class="tabs-scroll">
-      <view class="tabs">
-        <view 
-          wx:for="{{tabs}}" 
-          wx:key="type"
-          class="tab-item {{activeTab === item.type ? 'active' : ''}}"
-          bindtap="tabChange"
-          data-type="{{item.type}}"
-        >
-          <text class="tab-text">{{item.name}}</text>
-          <view wx:if="{{activeTab === item.type}}" class="tab-line"></view>
+    <view class="tabs-wrapper">
+      <scroll-view scroll-x class="tabs-scroll">
+        <view class="tabs">
+          <view 
+            wx:for="{{tabs}}" 
+            wx:key="type"
+            class="tab-item {{activeTab === item.type ? 'active' : ''}}"
+            bindtap="tabChange"
+            data-type="{{item.type}}"
+          >
+            <text class="tab-text">{{item.name}}</text>
+            <view wx:if="{{activeTab === item.type}}" class="tab-line"></view>
+          </view>
         </view>
+      </scroll-view>
+      <!-- 搜索图标 -->
+      <view class="search-icon-btn" bindtap="onSearchClick">
+        <van-icon name="search" size="18px" color="#2D5B27" />
       </view>
-    </scroll-view>
+    </view>
   </view>
 
   <!-- 内容展示区 -->

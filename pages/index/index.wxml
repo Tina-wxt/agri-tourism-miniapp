@@ -6,17 +6,17 @@
   <!-- 顶部导航栏 -->
   <view class="nav-bar">
     <view class="nav-left">
-      <text class="app-name">南溪水乡文旅</text>
+      <text class="app-name">南溪水乡农文旅</text>
     </view>
     <view class="nav-center">
       <view class="search-box" bindtap="onSearchClick">
-        <van-icon name="search" size="16px" color="#2D5B27" />
+        <van-icon name="search" size="10px" color="#3d9e40" />
         <text class="search-placeholder">搜索景点、农产、活动</text>
       </view>
     </view>
     <view class="nav-right">
       <view class="map-icon" bindtap="mapClick">
-        <van-icon name="location-o" size="20px" color="#2D5B27" />
+        <van-icon name="location-o" size="20px" color="#3d9e40" />
       </view>
     </view>
   </view>
@@ -38,38 +38,44 @@
           wx:key="id"
           bindtap="swiperClick"
           data-link="{{item.link}}"
+          data-id="{{item.id}}"
+          data-url="{{item.url}}"
+          class="swiper-item-wrapper"
         >
           <image src="{{item.url}}" mode="aspectFill" class="swiper-image" />
+          <view class="swiper-caption">
+            <text class="swiper-title">{{item.title}}</text>
+            <text class="swiper-desc">{{item.desc || '点击了解更多'}}</text>
+          </view>
+          <!-- 第3张图片显示查看提示 -->
+          <view wx:if="{{item.id === 3}}" class="view-hint">
+            <text class="hint-icon">👆</text>
+            <text class="hint-text">查看图片</text>
+          </view>
         </swiper-item>
       </swiper>
     </view>
 
     <!-- 功能入口矩阵 -->
     <view class="func-section">
-      <view class="func-grid">
-        <view 
-          wx:for="{{displayFuncList}}" 
-          wx:key="text"
-          class="func-item"
-          bindtap="funcClick"
-          data-link="{{item.link}}"
-          data-action="{{item.action}}"
-        >
-          <view class="func-icon-wrapper">
-            <image wx:if="{{item.iconType === 'image'}}" class="func-icon-image" src="{{item.icon}}" mode="aspectFit" />
-            <text wx:else class="func-icon">{{item.icon}}</text>
+      <scroll-view scroll-x class="func-scroll" show-scrollbar="{{false}}">
+        <view class="func-list">
+          <view 
+            wx:for="{{funcList}}" 
+            wx:key="text"
+            class="func-item"
+            bindtap="funcClick"
+            data-link="{{item.link}}"
+            data-action="{{item.action}}"
+          >
+            <view class="func-icon-wrapper">
+              <image wx:if="{{item.iconType === 'image'}}" class="func-icon-image" src="{{item.icon}}" mode="aspectFit" />
+              <text wx:else class="func-icon">{{item.icon}}</text>
+            </view>
+            <text class="func-text" style="color: {{item.color}}">{{item.text}}</text>
           </view>
-          <text class="func-text" style="color: {{item.color}}">{{item.text}}</text>
         </view>
-        
-        <!-- 更多/收起按钮 -->
-        <view class="func-item func-more" bindtap="toggleFuncExpand">
-          <view class="func-icon-wrapper more-icon">
-            <image class="func-icon-image" src="{{funcExpanded ? collapseIcon : moreIcon}}" mode="aspectFit" />
-          </view>
-          <text class="func-text" style="color: #2D5B27">{{funcExpanded ? '收起' : '更多'}}</text>
-        </view>
-      </view>
+      </scroll-view>
     </view>
 
     <!-- 动态资讯栏 -->
@@ -87,11 +93,16 @@
             bindtap="activityClick"
             data-link="{{item.link}}"
           >
-            <view class="activity-name">{{item.name}}</view>
-            <view class="activity-info">
-              <text class="activity-time">{{item.time}}</text>
-              <text class="activity-divider">|</text>
-              <text class="activity-place">{{item.place}}</text>
+            <view class="activity-image">
+              <image wx:if="{{item.img}}" src="{{item.img}}" mode="aspectFill" />
+            </view>
+            <view class="activity-content">
+              <view class="activity-name">{{item.name}}</view>
+              <view class="activity-info">
+                <text class="activity-time">{{item.time}}</text>
+                <text class="activity-divider">|</text>
+                <text class="activity-place">{{item.place}}</text>
+              </view>
             </view>
           </view>
         </view>

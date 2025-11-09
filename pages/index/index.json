@@ -1,6 +1,6 @@
 {
-  "navigationBarTitleText": "南溪百事通",
-  "enablePullDownRefresh": false,
+  "navigationBarTitleText": "南溪",
+  "enablePullDownRefresh": true,
   "backgroundColor": "#f5f5f5",
   "backgroundTextStyle": "dark",
   "usingComponents": {

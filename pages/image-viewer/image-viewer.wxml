@@ -1,0 +1,28 @@
+<!--pages/image-viewer/image-viewer.wxml-->
+<view class="container" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
+  <view class="image-wrapper" style="transform: translate({{translateX}}px, {{translateY}}px) scale({{scale}}); transition: {{transition}};">
+    <image 
+      wx:if="{{imageUrl}}"
+      class="image-content"
+      src="{{imageUrl}}"
+      mode="aspectFit"
+      bindload="onImageLoad"
+      binderror="onImageError"
+      lazy-load="{{false}}"
+    />
+    <view wx:else class="loading-placeholder">
+      <text>加载中...</text>
+    </view>
+  </view>
+  
+  <!-- 关闭按钮 -->
+  <view class="close-btn" bindtap="onClose">
+    <text class="close-icon">×</text>
+  </view>
+  
+  <!-- 缩放提示 -->
+  <view class="hint" wx:if="{{showHint}}">
+    <text>双指捏合缩放，单指拖动平移</text>
+  </view>
+</view>
+
