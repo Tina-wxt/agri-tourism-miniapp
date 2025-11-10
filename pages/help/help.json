@@ -1,8 +1,4 @@
 {
-<<<<<<< Updated upstream
-  "usingComponents": {}
-}
-=======
   "navigationBarTitleText": "帮助中心",
   "navigationBarBackgroundColor": "#2D5B27",
   "navigationBarTextStyle": "white",
@@ -15,5 +11,3 @@
     "van-loading": "@vant/weapp/loading/index"
   }
 }
-
->>>>>>> Stashed changes
