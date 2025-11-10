@@ -1,0 +1,87 @@
+<!--pages/customer-service/customer-service.wxml-->
+<view class="container">
+  <!-- 客服状态栏 -->
+  <view class="status-bar">
+    <view class="status-info">
+      <view class="status-dot {{serviceStatus}}"></view>
+      <text class="status-text">{{serviceName}}</text>
+      <text class="status-desc" wx:if="{{serviceStatus === 'online'}}">在线</text>
+      <text class="status-desc" wx:if="{{serviceStatus === 'offline'}}">离线</text>
+      <text class="status-desc" wx:if="{{serviceStatus === 'busy'}}">忙碌</text>
+    </view>
+    <view class="phone-btn" bindtap="makePhoneCall">
+      <van-icon name="phone-o" size="18px" color="#2D5B27" />
+    </view>
+  </view>
+
+  <!-- 消息列表 -->
+  <scroll-view 
+    class="message-list" 
+    scroll-y="true"
+    scroll-into-view="{{scrollIntoView}}"
+    scroll-with-animation="true"
+  >
+    <view 
+      class="message-item {{item.type}}"
+      wx:for="{{messages}}"
+      wx:key="id"
+      id="message-{{item.id}}"
+    >
+      <view class="avatar" wx:if="{{item.type === 'service'}}">
+        <van-icon name="service-o" size="32rpx" color="#fff" wx:if="{{!item.avatar}}" />
+        <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+      </view>
+      <view class="avatar user-avatar" wx:if="{{item.type === 'user'}}">
+        <van-icon name="user-o" size="32rpx" color="#fff" />
+      </view>
+      <view class="message-content">
+        <view class="message-bubble">
+          <text class="message-text">{{item.content}}</text>
+        </view>
+        <text class="message-time">{{item.time}}</text>
+      </view>
+    </view>
+    <view class="loading-indicator" wx:if="{{loading}}">
+      <van-loading type="spinner" size="20px" color="#999" />
+      <text class="loading-text">客服正在输入...</text>
+    </view>
+  </scroll-view>
+
+  <!-- 快捷回复 -->
+  <view class="quick-replies">
+    <text class="quick-title">快捷问题：</text>
+    <view class="quick-tags">
+      <view 
+        class="quick-tag"
+        wx:for="{{quickReplies}}"
+        wx:key="index"
+        bindtap="onQuickReply"
+        data-content="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 输入区域 -->
+  <view class="input-area">
+    <view class="input-wrapper">
+      <input 
+        class="input-field"
+        type="text"
+        value="{{inputValue}}"
+        placeholder="请输入您的问题..."
+        bindinput="onInputChange"
+        bindconfirm="sendMessage"
+        confirm-type="send"
+      />
+      <view 
+        class="send-btn {{canSend ? 'active' : 'disabled'}}"
+        bindtap="sendMessage"
+      >
+        <text class="send-text">发送</text>
+      </view>
+    </view>
+  </view>
+</view>
+

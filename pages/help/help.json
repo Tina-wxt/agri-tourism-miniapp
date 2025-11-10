@@ -1,3 +1,19 @@
 {
+<<<<<<< Updated upstream
   "usingComponents": {}
 }
+=======
+  "navigationBarTitleText": "帮助中心",
+  "navigationBarBackgroundColor": "#2D5B27",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "van-search": "@vant/weapp/search/index",
+    "van-icon": "@vant/weapp/icon/index",
+    "van-empty": "@vant/weapp/empty/index",
+    "van-button": "@vant/weapp/button/index",
+    "van-loading": "@vant/weapp/loading/index"
+  }
+}
+
+>>>>>>> Stashed changes

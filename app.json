@@ -41,6 +41,7 @@
     "pages/owned-item-detail/owned-item-detail",
     "pages/aftersale/aftersale",
     "pages/help/help",
+    "pages/customer-service/customer-service",
     "pages/setting/setting",
     "pages/security/security",
     "pages/user-agreement/user-agreement",
