@@ -9,11 +9,11 @@ Page({
     
     // 分类导航配置
     categoryList: [
-      { type: "all", name: "全部农产", icon: "🛒" },
-      { type: "fungus", name: "菌菇类", icon: "🍄" },
-      { type: "fruit", name: "瓜果类", icon: "🍉" },
-      { type: "vegetable", name: "蔬菜类", icon: "🥬" },
-      { type: "gift", name: "礼盒类", icon: "🎁" }
+      { type: "all", name: "全部农产", icon: "../../images/全部农产.svg" },
+      { type: "fungus", name: "菌菇类", icon: "../../images/菌菇类.svg" },
+      { type: "fruit", name: "瓜果类", icon: "../../images/瓜果.svg" },
+      { type: "vegetable", name: "蔬菜类", icon: "../../images/蔬菜.svg" },
+      { type: "gift", name: "礼盒类", icon: "../../images/礼盒.svg" }
     ],
     activeCategory: "all", // 默认选中全部
     isLoading: false,

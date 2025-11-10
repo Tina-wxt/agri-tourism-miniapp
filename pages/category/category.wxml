@@ -35,7 +35,7 @@
         bindtap="categoryChange"
         data-type="{{item.type}}"
       >
-        <text class="category-icon">{{item.icon}}</text>
+        <image class="category-icon" src="{{item.icon}}" mode="aspectFit" />
         <text class="category-name">{{item.name}}</text>
       </view>
     </view>

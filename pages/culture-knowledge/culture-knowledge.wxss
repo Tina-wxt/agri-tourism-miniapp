@@ -117,8 +117,10 @@
 }
 
 .category-icon {
-  font-size: 48rpx;
+  width: 56rpx;
+  height: 56rpx;
   margin-bottom: 8rpx;
+  display: block;
 }
 
 .category-name {

@@ -19,42 +19,42 @@ Page({
       {
         id: 'all',
         name: '全部',
-        icon: '📚',
+        icon: '../../images/全部.svg',
         desc: '所有内容',
         color: '#2D5B27'
       },
       {
         id: 'official',
         name: '官方文件',
-        icon: '📁',
+        icon: '../../images/官方文件.svg',
         desc: '政策、规划、公告',
         color: '#DC143C'
       },
       {
         id: 'history',
         name: '历史沿革',
-        icon: '🏯',
+        icon: '../../images/历史.svg',
         desc: '镇史、村落起源',
         color: '#2D5B27'
       },
       {
         id: 'custom',
         name: '民俗文化',
-        icon: '🏮',
+        icon: '../../images/民俗.svg',
         desc: '节庆、传统技艺',
         color: '#FF6347'
       },
       {
         id: 'heritage',
         name: '古迹遗产',
-        icon: '🏛️',
+        icon: '../../images/古迹.svg',
         desc: '古村落、历史建筑',
         color: '#8B4513'
       },
       {
         id: 'celebrity',
         name: '名人故事',
-        icon: '👤',
+        icon: '../../images/名人故事.svg',
         desc: '历史人物、代表人物',
         color: '#4169E1'
       }
