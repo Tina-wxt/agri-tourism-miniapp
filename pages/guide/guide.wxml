@@ -46,7 +46,110 @@
   </view>
 
   <!-- 内容展示区 -->
-  <scroll-view scroll-y class="content-area">
+  <!-- 地图模式 -->
+  <view wx:if="{{activeTab === 'map'}}" class="map-container">
+    <map
+      id="guide-map"
+      class="map"
+      latitude="{{latitude}}"
+      longitude="{{longitude}}"
+      scale="{{scale}}"
+      min-scale="{{minScale}}"
+      max-scale="{{maxScale}}"
+      markers="{{markers}}"
+      polyline="{{polyline}}"
+      show-location="{{showLocation}}"
+      enable-3D="{{enable3D}}"
+      enable-overlooking="{{enableOverlooking}}"
+      enable-zoom="{{enableZoom}}"
+      enable-scroll="{{enableScroll}}"
+      enable-rotate="{{enableRotate}}"
+      show-scale="{{showScale}}"
+      show-compass="{{showCompass}}"
+      map-type="{{mapType}}"
+      bindmarkertap="onMarkerTap"
+      bindregionchange="onRegionChange"
+      bindtap="onMapTap"
+    ></map>
+    <!-- 地图类型切换按钮 -->
+    <view class="map-type-switch">
+      <view class="map-type-btn {{mapType === 'normal' ? 'active' : ''}}" bindtap="switchMapType" data-type="normal">
+        <text>标准</text>
+      </view>
+      <view class="map-type-btn {{mapType === 'satellite' ? 'active' : ''}}" bindtap="switchMapType" data-type="satellite">
+        <text>卫星</text>
+      </view>
+    </view>
+    <!-- 右上角控制按钮组 -->
+    <view class="map-controls-right">
+      <!-- 定位按钮 -->
+      <view class="map-location-btn" bindtap="moveToCenter">
+        <van-icon name="location" size="20px" color="#2D5B27" />
+      </view>
+      <!-- 路线规划按钮 -->
+      <view class="map-route-btn" bindtap="showRoutePanel">
+        <text class="route-btn-icon">🗺️</text>
+        <text class="route-btn-text">路线</text>
+      </view>
+    </view>
+    <!-- 底部说明 -->
+    <view class="map-bottom-info">
+      <view class="info-text">点击地图标注查看详情{{showRoute ? ' | 路线已规划' : ''}}</view>
+      <!-- 路线图例 -->
+      <view class="route-legend">
+        <view class="legend-item">
+          <view class="legend-dot" style="background-color: #2D5B27;"></view>
+          <text class="legend-text">主要景点</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-dot" style="background-color: #4CAF50;"></view>
+          <text class="legend-text">游览路线</text>
+        </view>
+      </view>
+    </view>
+    <!-- 路线规划面板 -->
+    <view class="route-panel" wx:if="{{showRoutePanel}}">
+      <view class="route-panel-header">
+        <text class="route-panel-title">路线规划</text>
+        <view class="route-panel-close" bindtap="hideRoutePanel">
+          <van-icon name="cross" size="18px" color="#999" />
+        </view>
+      </view>
+      <view class="route-panel-content">
+        <view class="route-input-group">
+          <view class="route-input-item">
+            <text class="route-label">起点</text>
+            <input class="route-input" placeholder="点击选择起点" value="{{routeStartText}}" bindtap="selectRouteStart" />
+          </view>
+          <view class="route-input-item">
+            <text class="route-label">终点</text>
+            <input class="route-input" placeholder="点击选择终点" value="{{routeEndText}}" bindtap="selectRouteEnd" />
+          </view>
+        </view>
+        <view class="route-type-group">
+          <view class="route-type-btn {{routeType === 'walking' ? 'active' : ''}}" bindtap="setRouteType" data-type="walking">
+            <text class="route-type-icon">🚶</text>
+            <text>步行</text>
+          </view>
+          <view class="route-type-btn {{routeType === 'driving' ? 'active' : ''}}" bindtap="setRouteType" data-type="driving">
+            <text class="route-type-icon">🚗</text>
+            <text>驾车</text>
+          </view>
+          <view class="route-type-btn {{routeType === 'transit' ? 'active' : ''}}" bindtap="setRouteType" data-type="transit">
+            <text class="route-type-icon">🚌</text>
+            <text>公交</text>
+          </view>
+        </view>
+        <view class="route-action-group">
+          <button class="route-btn-cancel" bindtap="clearRoute">清除路线</button>
+          <button class="route-btn-confirm" bindtap="planRoute">开始导航</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 列表模式 -->
+  <scroll-view wx:else scroll-y class="content-area">
     <view wx:if="{{isLoading}}" class="loading-container">
       <van-loading type="spinner" color="#2D5B27" />
       <text class="loading-text">加载中...</text>

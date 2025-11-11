@@ -1,0 +1,983 @@
+[
+  {
+    "_id": "spot_009",
+    "id": "9",
+    "name": "大港码头",
+    "category": "码头",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz3.jpg"
+    ],
+    "address": "广东省普宁市南溪镇大港码头",
+    "lat": 23.3015,
+    "lng": 116.0975,
+    "phone": "0766-7591234",
+    "openTime": "8:00-19:00",
+    "description": "始建于清代，是南溪水乡核心游客集散枢纽，建筑风格融合潮汕水乡民居与现代服务功能，占地面积约5000平方米。设日游、夜游两条游船航道，日游线串联水乡主要生态景观，夜游线主打"水韵灯光秀"，乘船可赏两岸灯光与古建筑交辉的夜景。",
+    "highlights": [
+      "游客服务中心提供智能导览",
+      "非遗手作体验（如潮绣小物制作）",
+      "生态停车场配备充电桩",
+      "候船区设水乡文化展示长廊，展示南溪航运历史老照片"
+    ],
+    "tips": [
+      "建议游览时间：1-2小时",
+      "夜游灯光秀最佳观赏时间：19:00-20:30",
+      "可提前预约游船服务",
+      "展示长廊展示南溪航运历史老照片"
+    ],
+    "facilities": [
+      "停车场",
+      "充电桩",
+      "游客服务中心",
+      "候船区",
+      "文化展示长廊"
+    ],
+    "checkIns": 1520,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_010",
+    "id": "10",
+    "name": "水上舞台",
+    "category": "文化设施",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2998,
+    "lng": 116.0955,
+    "phone": "0766-7591234",
+    "openTime": "9:00-21:00",
+    "description": "南溪水乡特色水上表演舞台，定期举办各类文化演出和节庆活动，是体验水乡文化的重要场所。",
+    "highlights": [
+      "水上特色表演",
+      "节庆活动举办地",
+      "水乡文化展示",
+      "定期文化演出"
+    ],
+    "tips": [
+      "建议提前了解演出时间",
+      "注意安全，遵守现场秩序",
+      "可提前预约观看演出"
+    ],
+    "facilities": [
+      "观众席",
+      "舞台",
+      "音响设备",
+      "休息区"
+    ],
+    "checkIns": 856,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_011",
+    "id": "11",
+    "name": "节庆广场",
+    "category": "广场",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.3002,
+    "lng": 116.0988,
+    "phone": "0766-7591234",
+    "openTime": "全天开放",
+    "description": "南溪水乡主要节庆活动举办地，可容纳大型集会和庆典活动，是水乡文化展示的重要空间。",
+    "highlights": [
+      "大型节庆活动举办地",
+      "开阔的广场空间",
+      "文化展示区域",
+      "适合大型集会"
+    ],
+    "tips": [
+      "节庆期间人流量较大",
+      "注意保管好个人物品",
+      "可参与各类节庆活动"
+    ],
+    "facilities": [
+      "广场",
+      "休息区",
+      "文化展示区"
+    ],
+    "checkIns": 634,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_012",
+    "id": "12",
+    "name": "桃溪渡码头",
+    "category": "码头",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇桃溪渡",
+    "lat": 23.3020,
+    "lng": 116.0968,
+    "phone": "0766-7591234",
+    "openTime": "8:00-18:00",
+    "description": "桃溪渡是南溪水乡重要的渡口码头，连接水乡各主要景点，是水乡交通的重要节点。",
+    "highlights": [
+      "水乡交通枢纽",
+      "传统渡口风貌",
+      "连接主要景点",
+      "游船服务"
+    ],
+    "tips": [
+      "可在此乘船游览",
+      "注意乘船安全",
+      "提前了解船班时间"
+    ],
+    "facilities": [
+      "码头",
+      "候船区"
+    ],
+    "checkIns": 523,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_013",
+    "id": "13",
+    "name": "茶艺馆",
+    "category": "餐饮",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2995,
+    "lng": 116.0978,
+    "phone": "0766-7591234",
+    "openTime": "9:00-21:00",
+    "description": "传统茶艺馆，提供潮汕功夫茶体验和茶文化展示，每日有潮汕功夫茶表演，讲解"凤凰单丛"冲泡技艺与茶道文化。",
+    "highlights": [
+      "潮汕功夫茶体验",
+      "茶文化展示",
+      "传统茶艺表演",
+      "讲解"凤凰单丛"冲泡技艺"
+    ],
+    "tips": [
+      "可参与茶艺体验",
+      "了解潮汕茶文化",
+      "观看茶艺表演",
+      "品尝正宗功夫茶"
+    ],
+    "facilities": [
+      "茶室",
+      "展示区",
+      "体验区"
+    ],
+    "checkIns": 412,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_014",
+    "id": "14",
+    "name": "文艺夜市",
+    "category": "夜市",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.3010,
+    "lng": 116.0950,
+    "phone": "0766-7591234",
+    "openTime": "18:00-23:00",
+    "description": "南溪水乡特色文艺夜市，汇聚各类文创产品和特色小吃，是体验水乡夜生活的好去处。",
+    "highlights": [
+      "文创产品展示",
+      "特色小吃",
+      "文艺氛围",
+      "夜生活体验"
+    ],
+    "tips": [
+      "夜市开放时间：18:00-23:00",
+      "可购买特色文创产品",
+      "品尝各类特色小吃",
+      "注意保管好个人物品"
+    ],
+    "facilities": [
+      "摊位",
+      "休息区"
+    ],
+    "checkIns": 789,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_015",
+    "id": "15",
+    "name": "德溪园农庄",
+    "category": "农庄",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2985,
+    "lng": 116.0945,
+    "phone": "0766-7591234",
+    "openTime": "9:00-21:00",
+    "description": "依托南溪水乡田园生态打造的沉浸式农庄，占地约50亩，以"农耕文化 + 美食体验"为核心。阿龙豆干传承三代工艺，采用本地山泉水与非转基因大豆制作，是普宁非遗美食代表；特色美食水街汇聚"乌篷船小吃""水乡擂茶"等20余种潮汕特色餐点。",
+    "highlights": [
+      "豆干古法制作体验（磨豆、点卤、压制全流程）",
+      "茶艺馆每日有潮汕功夫茶表演",
+      "讲解"凤凰单丛"冲泡技艺与茶道文化",
+      "特色美食水街20余种潮汕特色餐点",
+      "阿龙豆干非遗美食"
+    ],
+    "tips": [
+      "建议游览时间：2-3小时",
+      "可参与豆干制作体验",
+      "品尝阿龙豆干等非遗美食",
+      "观看潮汕功夫茶表演",
+      "体验农耕文化"
+    ],
+    "facilities": [
+      "停车场",
+      "餐厅",
+      "体验区",
+      "茶艺馆",
+      "美食水街"
+    ],
+    "checkIns": 945,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_016",
+    "id": "16",
+    "name": "特色美食水街",
+    "category": "美食街",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2980,
+    "lng": 116.0955,
+    "phone": "0766-7591234",
+    "openTime": "10:00-22:00",
+    "description": "汇聚20余种潮汕特色餐点的美食水街，是体验南溪水乡美食文化的绝佳去处，包括"乌篷船小吃""水乡擂茶"等特色美食。",
+    "highlights": [
+      "乌篷船小吃",
+      "水乡擂茶",
+      "20余种潮汕特色餐点",
+      "传统美食体验",
+      "水乡美食文化"
+    ],
+    "tips": [
+      "建议品尝多种特色小吃",
+      "注意食品卫生",
+      "可体验传统制作工艺",
+      "推荐品尝水乡擂茶"
+    ],
+    "facilities": [
+      "美食摊位",
+      "休息区",
+      "用餐区"
+    ],
+    "checkIns": 1234,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_017",
+    "id": "17",
+    "name": "水边戏台",
+    "category": "文化设施",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2960,
+    "lng": 116.0995,
+    "phone": "0766-7591234",
+    "openTime": "9:00-17:00（表演时间：15:00-16:30）",
+    "description": "始建于清乾隆年间，木质结构，飞檐翘角，台柱雕刻"水袖舞尽千年韵，潮音唱彻万家情"楹联，是粤东地区保存最完整的水乡戏台之一。",
+    "highlights": [
+      "每周三、六上演传统潮剧《荔镜记》《八宝与狄青》选段",
+      "节假日加演创新剧目《水乡潮韵》",
+      "游客可登台体验潮剧身段教学（水袖、台步）",
+      "粤东地区保存最完整的水乡戏台",
+      "清乾隆年间古建筑"
+    ],
+    "tips": [
+      "表演时间：每周三、六 15:00-16:30",
+      "节假日有加演",
+      "可参与潮剧身段体验",
+      "建议提前了解演出安排",
+      "尊重传统文化"
+    ],
+    "facilities": [
+      "戏台",
+      "观众席",
+      "体验区"
+    ],
+    "checkIns": 678,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_018",
+    "id": "18",
+    "name": "水上杉林",
+    "category": "自然景观",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2950,
+    "lng": 116.0980,
+    "phone": "0766-7591234",
+    "openTime": "7:00-18:00",
+    "description": "占地约200亩，以落羽杉为主，树木根系生于浅水环境，形成"水杉共生"的独特生态景观。春季新叶嫩绿，夏季浓荫蔽日，秋季叶色转红，冬季枝干苍劲，四季皆有景致。",
+    "highlights": [
+      "林间设2公里木质栈道",
+      "沿途设3处观景台（"杉林听风""水杉映月""鸟栖杉梢"）",
+      "可租赁汉服拍摄古风写真",
+      "景区提供"水乡仕女""渔樵耕读"主题服装",
+      "四季皆有景致",
+      "水杉共生生态景观"
+    ],
+    "tips": [
+      "建议游览时间：1-2小时",
+      "可租赁汉服拍照",
+      "注意栈道安全",
+      "不同季节景色各异",
+      "春季和秋季最适合拍照"
+    ],
+    "facilities": [
+      "栈道",
+      "观景台",
+      "汉服租赁",
+      "休息区"
+    ],
+    "checkIns": 1123,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_019",
+    "id": "19",
+    "name": "篮兜水上集市",
+    "category": "集市",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇篮兜溪",
+    "lat": 23.2945,
+    "lng": 116.0975,
+    "phone": "0766-7591234",
+    "openTime": "日常 6:00-12:00（墟日延长至 18:00）",
+    "description": "起源于明代的水乡集市，沿"篮兜溪"两岸布局，因早年商贩多以竹篮载货交易得名。现存建筑多为清末民初风格，骑楼商铺保留"前店后坊"格局。",
+    "highlights": [
+      "每月农历初二、十六为"墟日"",
+      "集市推出"水乡三宝"（手工竹篮、潮汕剪纸、草编鱼篓）展销",
+      "可参与"水乡咸茶"制作体验",
+      "品尝由芝麻、花生、萝卜干等配料冲泡的特色茶饮",
+      "清末民初风格骑楼商铺",
+      "前店后坊传统格局"
+    ],
+    "tips": [
+      "墟日（农历初二、十六）集市更热闹",
+      "可购买"水乡三宝"等特色手工艺品",
+      "体验水乡咸茶制作",
+      "注意墟日人流量较大",
+      "建议在墟日前往体验更丰富"
+    ],
+    "facilities": [
+      "集市",
+      "商铺",
+      "体验区"
+    ],
+    "checkIns": 567,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_020",
+    "id": "20",
+    "name": "双忠古庙",
+    "category": "古建筑",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2940,
+    "lng": 116.0990,
+    "phone": "0766-7591234",
+    "openTime": "6:00-18:00（文化节期间全天候开放）",
+    "description": "始建于南宋，供奉唐代名将张巡、许远，庙宇为三进式结构，山门嵌"双忠正气"石匾，大殿壁画描绘"睢阳保卫战"场景，是潮汕地区双忠信仰的重要场所。",
+    "highlights": [
+      "每年农历二月初九举办"双忠文化节"",
+      "开展抬神像巡游、潮剧表演、民俗祭祀等活动",
+      "游客可请"平安符"",
+      "参与"掷筊"问卜体验潮汕民俗",
+      "三进式古建筑结构",
+      "南宋古建筑"
+    ],
+    "tips": [
+      "文化节期间（农历二月初九）活动丰富",
+      "可体验潮汕民俗活动",
+      "尊重宗教信仰",
+      "注意庙内秩序",
+      "可请平安符祈福"
+    ],
+    "facilities": [
+      "庙宇",
+      "文化展示区",
+      "休息区"
+    ],
+    "checkIns": 890,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_021",
+    "id": "21",
+    "name": "乌篷水上美食",
+    "category": "餐饮",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2975,
+    "lng": 116.0965,
+    "phone": "0766-7591234",
+    "openTime": "10:00-20:00",
+    "description": "水乡特色餐饮IP，船只采用传统乌篷船形制，船身绘有潮汕"鱼跃龙门""荷花祥瑞"等非遗彩绘，每船可容纳4-6人。",
+    "highlights": [
+      "主打"一船一宴"",
+      "菜单含"水乡蚬粥"（选用本地淡水蚬，现捞现煮）",
+      ""南溪炸虾枣"（虾泥混合马蹄丁，外酥里嫩）等限定菜品",
+      "用餐时可欣赏船工现场表演水乡民歌《撑船谣》",
+      "传统乌篷船形制",
+      "非遗彩绘船身"
+    ],
+    "tips": [
+      "建议提前预约",
+      "每船可容纳4-6人",
+      "可欣赏水乡民歌表演",
+      "品尝限定特色菜品",
+      "注意乘船安全"
+    ],
+    "facilities": [
+      "乌篷船",
+      "用餐区"
+    ],
+    "checkIns": 756,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_022",
+    "id": "22",
+    "name": "浅湾戏水（儿童）",
+    "category": "儿童乐园",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2935,
+    "lng": 116.0960,
+    "phone": "0766-7591234",
+    "openTime": "9:00-17:00",
+    "description": "专为儿童打造的安全戏水区域，水深0.5-1米，采用生态净水系统，周边设卡通造型的防护栏与防滑地面。",
+    "highlights": [
+      "配备"水上小滑梯""充气闯关城堡""喷水蘑菇"等设施",
+      "提供亲子手工活动（如彩绘贝壳、制作鱼形风筝）",
+      "家长可在岸边休闲区休憩，享用免费茶水",
+      "生态净水系统",
+      "安全防护设施"
+    ],
+    "tips": [
+      "适合3-12岁儿童",
+      "家长需陪同",
+      "注意儿童安全",
+      "可参与亲子手工活动",
+      "建议携带换洗衣物"
+    ],
+    "facilities": [
+      "戏水区",
+      "滑梯",
+      "充气城堡",
+      "休闲区",
+      "手工体验区"
+    ],
+    "checkIns": 445,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_023",
+    "id": "23",
+    "name": "生态农庄",
+    "category": "农庄",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2925,
+    "lng": 116.0950,
+    "phone": "0766-7591234",
+    "openTime": "8:30-17:30",
+    "description": "占地约100亩，采用"有机种植 + 生态养殖"模式，种植草莓、葡萄、圣女果等果蔬，散养土鸡、水鸭，池塘养殖草鱼、鲫鱼。",
+    "highlights": [
+      "可预约"果蔬采摘套餐"（含草莓/葡萄采摘、农家菜烹饪体验）",
+      "农庄推出"土鸡觅食"互动活动",
+      "游客可参与投喂并学习辨别土鸡特征",
+      "有机种植 + 生态养殖",
+      "多种果蔬采摘"
+    ],
+    "tips": [
+      "建议提前预约采摘套餐",
+      "可参与农家菜烹饪体验",
+      "体验土鸡投喂活动",
+      "注意农庄环境卫生",
+      "适合亲子游"
+    ],
+    "facilities": [
+      "采摘区",
+      "养殖区",
+      "体验区",
+      "餐厅"
+    ],
+    "checkIns": 623,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_024",
+    "id": "24",
+    "name": "清潭垂钓",
+    "category": "垂钓",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2918,
+    "lng": 116.0945,
+    "phone": "0766-7591234",
+    "openTime": "6:00-22:00",
+    "description": "水域面积约50亩，水质达到二类标准，鱼类以草鱼、鲫鱼、罗非鱼为主，其中"清潭鲫鱼"因肉质细嫩闻名。",
+    "highlights": [
+      "提供钓具租赁（含环保饵料）",
+      "设"垂钓达人榜"，每月评选钓重冠军",
+      "周边配套"垂钓茶寮"",
+      "供应现泡功夫茶与潮汕小吃"朥饼"",
+      "清潭鲫鱼肉质细嫩",
+      "水质达到二类标准"
+    ],
+    "tips": [
+      "可租赁钓具",
+      "参与垂钓达人榜评选",
+      "在茶寮休息品茶",
+      "注意垂钓安全",
+      "保护水域环境"
+    ],
+    "facilities": [
+      "垂钓区",
+      "钓具租赁",
+      "茶寮",
+      "休息区"
+    ],
+    "checkIns": 334,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_025",
+    "id": "25",
+    "name": "十里桃花",
+    "category": "自然景观",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.3025,
+    "lng": 116.0925,
+    "phone": "0766-7591234",
+    "openTime": "7:00-18:00（桃花节期间延长至 20:00）",
+    "description": "种植品种为"南国红桃"，占地约300亩，形成绵延十里的桃花景观带。每年3月举办"南溪桃花节"，是粤东春季热门赏花地。",
+    "highlights": [
+      "桃花节期间开展"桃花仙子评选""古风市集""摄影大赛"等活动",
+      "景区设"桃花邮局"",
+      "可邮寄桃花主题明信片，加盖专属纪念邮戳",
+      "绵延十里桃花景观",
+      "每年3月桃花节"
+    ],
+    "tips": [
+      "最佳观赏时间：每年3月",
+      "桃花节期间活动丰富",
+      "可邮寄桃花主题明信片",
+      "适合拍照打卡",
+      "注意保护花木"
+    ],
+    "facilities": [
+      "观景台",
+      "桃花邮局",
+      "休息区",
+      "停车场"
+    ],
+    "checkIns": 1456,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_026",
+    "id": "26",
+    "name": "红头船花园",
+    "category": "文化主题园",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.3028,
+    "lng": 116.0915,
+    "phone": "0766-7591234",
+    "openTime": "9:00-17:00",
+    "description": "以潮汕"红头船"文化为主题，复刻清代红头船（长约30米，宽约8米）一艘，花园内设"潮侨出海"雕塑群、红头船历史展览馆。",
+    "highlights": [
+      "展览馆通过VR技术还原"潮人下南洋"场景",
+      "游客可参与"船模制作"体验",
+      "亲手组装迷你红头船模型",
+      "复刻清代红头船",
+      "潮侨出海雕塑群"
+    ],
+    "tips": [
+      "可体验VR"潮人下南洋"场景",
+      "参与船模制作体验",
+      "了解红头船历史文化",
+      "适合文化学习"
+    ],
+    "facilities": [
+      "展览馆",
+      "体验区",
+      "雕塑群",
+      "休息区"
+    ],
+    "checkIns": 567,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_027",
+    "id": "27",
+    "name": "杨石魂生态公园",
+    "category": "公园",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2935,
+    "lng": 116.0895,
+    "phone": "0766-7591234",
+    "openTime": "8:00-18:00",
+    "description": "为纪念无产阶级革命家杨石魂而建，占地约150亩，分为"红色文化区""生态休闲区"两大板块。红色文化区设杨石魂事迹陈列馆，生态区打造湿地景观与绿植迷宫。",
+    "highlights": [
+      "陈列馆通过"沉浸式剧场"展现杨石魂革命历程",
+      "绿植迷宫设"红色知识问答"互动装置",
+      "答对可获纪念徽章",
+      "公园定期开展"红色研学"活动",
+      "含重走革命路线、红色剧本杀等项目",
+      "湿地景观与绿植迷宫"
+    ],
+    "tips": [
+      "可参与红色研学活动",
+      "体验沉浸式剧场",
+      "参与红色知识问答",
+      "适合爱国主义教育",
+      "注意保护环境"
+    ],
+    "facilities": [
+      "陈列馆",
+      "绿植迷宫",
+      "湿地景观",
+      "休息区",
+      "停车场"
+    ],
+    "checkIns": 789,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_028",
+    "id": "28",
+    "name": "杨石魂故居",
+    "category": "故居",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2930,
+    "lng": 116.0885,
+    "phone": "0766-7591234",
+    "openTime": "9:00-16:30（周一闭馆）",
+    "description": "始建于清代，为典型潮汕"四点金"民居，杨石魂在此出生并度过青少年时期，故居内保留其生前使用的书桌、油灯等文物。",
+    "highlights": [
+      "配备专业讲解员",
+      "每日开展"杨石魂故事"主题讲解",
+      "游客可参与"红色家书"书写活动",
+      "模仿革命年代书信格式给亲人写一封信",
+      "典型潮汕"四点金"民居",
+      "保留历史文物"
+    ],
+    "tips": [
+      "周一闭馆，注意开放时间",
+      "可参与红色家书书写活动",
+      "听专业讲解了解历史",
+      "尊重历史文物",
+      "适合爱国主义教育"
+    ],
+    "facilities": [
+      "故居",
+      "展示区",
+      "体验区"
+    ],
+    "checkIns": 456,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_029",
+    "id": "29",
+    "name": "红歌剧台",
+    "category": "文化设施",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2925,
+    "lng": 116.0890,
+    "phone": "0766-7591234",
+    "openTime": "9:00-17:00（表演时间：10:00-11:00、15:00-16:00）",
+    "description": "以红色文化为主题的特色戏台，舞台背景采用LED屏，可动态展示革命历史场景，台下设"红色文化长廊"，陈列潮汕地区革命史料。",
+    "highlights": [
+      "定期上演红色歌剧《杜鹃山》选段、原创剧目《潮声颂党》",
+      "游客可参与"红色唱腔"体验课",
+      "学习红色歌曲《没有共产党就没有新中国》的潮语版演唱",
+      "LED屏动态展示革命历史场景",
+      "红色文化长廊"
+    ],
+    "tips": [
+      "表演时间：10:00-11:00、15:00-16:00",
+      "可参与红色唱腔体验",
+      "了解革命历史",
+      "适合红色文化学习"
+    ],
+    "facilities": [
+      "戏台",
+      "LED屏",
+      "文化长廊",
+      "体验区"
+    ],
+    "checkIns": 345,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_030",
+    "id": "30",
+    "name": "励志园",
+    "category": "主题园",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2920,
+    "lng": 116.0880,
+    "phone": "0766-7591234",
+    "openTime": "8:00-18:00",
+    "description": "以"励志成才"为主题的红色文化园区，设"名人励志雕塑群"（杨石魂、彭湃等潮汕革命先辈）、"励志语录墙"（收录古今中外励志名言）。",
+    "highlights": [
+      "开展"红色研学闯关"活动",
+      "游客需完成"革命知识问答""红色歌曲传唱""团队协作任务"等关卡",
+      "通关可获"励志先锋"证书",
+      "园内设"梦想邮箱"",
+      "可投递写给未来自己的信件",
+      "名人励志雕塑群"
+    ],
+    "tips": [
+      "可参与红色研学闯关活动",
+      "完成关卡获得证书",
+      "可投递梦想信件",
+      "适合团队活动",
+      "适合青少年教育"
+    ],
+    "facilities": [
+      "雕塑群",
+      "语录墙",
+      "梦想邮箱",
+      "体验区"
+    ],
+    "checkIns": 234,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  },
+  {
+    "_id": "spot_031",
+    "id": "31",
+    "name": "党建文化中心",
+    "category": "文化中心",
+    "price": 0,
+    "originalPrice": 0,
+    "images": [
+      "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png"
+    ],
+    "address": "广东省普宁市南溪镇",
+    "lat": 23.2915,
+    "lng": 116.0875,
+    "phone": "0766-7591234",
+    "openTime": "9:00-17:00（周末及法定节假日需提前预约）",
+    "description": "集党建展览、学习、活动于一体的综合性场馆，设"党史长廊""党建成果展厅""多媒体学习室"三大功能区。",
+    "highlights": [
+      "提供"VR党史馆"体验",
+      "可虚拟参观全国重点红色场馆",
+      "开展"微党课"定制服务",
+      "企业、团体可预约主题党课，配备专业讲师",
+      "党史长廊",
+      "党建成果展厅"
+    ],
+    "tips": [
+      "周末及法定节假日需提前预约",
+      "可体验VR党史馆",
+      "可预约微党课",
+      "适合团体学习",
+      "适合党建活动"
+    ],
+    "facilities": [
+      "党史长廊",
+      "成果展厅",
+      "多媒体学习室",
+      "VR体验区"
+    ],
+    "checkIns": 123,
+    "panoramaImages": [],
+    "panoramaHotspots": [],
+    "status": "active",
+    "createTime": "2024-01-01T00:00:00.000Z",
+    "updateTime": "2024-01-20T00:00:00.000Z"
+  }
+]

@@ -352,3 +352,307 @@
   padding: 100rpx 0;
 }
 
+/* 地图容器 */
+.map-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 88rpx);
+  background-color: #f5f5f5;
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+/* 地图类型切换按钮 */
+.map-type-switch {
+  position: absolute;
+  left: 30rpx;
+  top: 30rpx;
+  display: flex;
+  flex-direction: row;
+  background-color: #fff;
+  border-radius: 8rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+  z-index: 100;
+}
+
+.map-type-btn {
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+  color: #666;
+  background-color: #fff;
+  transition: all 0.3s;
+  border-right: 1rpx solid #f0f0f0;
+}
+
+.map-type-btn:last-child {
+  border-right: none;
+}
+
+.map-type-btn.active {
+  color: #2D5B27;
+  background-color: #F0F9F2;
+  font-weight: 600;
+}
+
+.map-type-btn:active {
+  background-color: #f5f5f5;
+}
+
+/* 右上角按钮容器 - 统一管理按钮间距 */
+.map-controls-right {
+  position: absolute;
+  right: 30rpx;
+  top: 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  z-index: 101;
+}
+
+/* 地图定位按钮 */
+.map-location-btn {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.map-location-btn:active {
+  transform: scale(0.9);
+  background-color: #f5f5f5;
+}
+
+/* 路线规划按钮 */
+.map-route-btn {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.map-route-btn:active {
+  transform: scale(0.9);
+  background-color: #f5f5f5;
+}
+
+.route-btn-icon {
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.route-btn-text {
+  font-size: 20rpx;
+  color: #2D5B27;
+  margin-top: 4rpx;
+  font-weight: 500;
+}
+
+/* 地图底部说明 */
+.map-bottom-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
+  padding: 20rpx 30rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  backdrop-filter: blur(10rpx);
+  min-height: 120rpx;
+}
+
+.map-bottom-info .info-text {
+  font-size: 24rpx;
+  color: #666;
+  text-align: center;
+  margin-bottom: 12rpx;
+}
+
+/* 路线图例 */
+.route-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20rpx;
+  margin-top: 12rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.legend-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+}
+
+.legend-text {
+  font-size: 22rpx;
+  color: #666;
+}
+
+/* 路线规划面板 */
+.route-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.1);
+  z-index: 200;
+  max-height: 60vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.route-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.route-panel-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.route-panel-close {
+  width: 50rpx;
+  height: 50rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #f5f5f5;
+  transition: all 0.3s;
+}
+
+.route-panel-close:active {
+  background-color: #e0e0e0;
+}
+
+.route-panel-content {
+  padding: 30rpx;
+}
+
+.route-input-group {
+  margin-bottom: 30rpx;
+}
+
+.route-input-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  border-radius: 12rpx;
+}
+
+.route-label {
+  width: 80rpx;
+  font-size: 28rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+.route-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.route-type-group {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.route-type-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+  font-size: 24rpx;
+  color: #666;
+  gap: 8rpx;
+}
+
+.route-type-icon {
+  font-size: 32rpx;
+  line-height: 1;
+}
+
+.route-type-btn.active {
+  background-color: #F0F9F2;
+  color: #2D5B27;
+  font-weight: 600;
+}
+
+.route-type-btn:active {
+  background-color: #e0e0e0;
+}
+
+.route-action-group {
+  display: flex;
+  gap: 20rpx;
+}
+
+.route-btn-cancel,
+.route-btn-confirm {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.route-btn-cancel {
+  background-color: #f5f5f5;
+  color: #666;
+}
+
+.route-btn-confirm {
+  background-color: #2D5B27;
+  color: #fff;
+}
+
+.route-btn-cancel:active {
+  background-color: #e0e0e0;
+}
+
+.route-btn-confirm:active {
+  background-color: #1e4a1f;
+}
+

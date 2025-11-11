@@ -74,7 +74,10 @@ Page({
     showPanorama: false,
     panoramaImages: [],
     panoramaHotspots: [], // 全景热点标注
-    currentPanoramaIndex: 0
+    currentPanoramaIndex: 0,
+    
+    // 推荐景点
+    recommendSpots: []
   },
 
   onLoad(options) {
@@ -158,28 +161,452 @@ Page({
             panoramaImages: spot.panoramaImages || [],
             panoramaHotspots: spot.panoramaHotspots || []
           })
+          
+          // 加载推荐景点
+          this.loadRecommendSpots(id)
         } else {
-          this.setData({ 
-            loading: false,
-            spot: null
-          })
-          wx.showToast({
-            title: '景点不存在',
-            icon: 'none',
-            duration: 2000
-          })
+          // 如果数据库中没有数据，尝试使用默认数据（针对新增景点）
+          const defaultSpot = this.getDefaultSpotData(String(id))
+          if (defaultSpot) {
+            this.setData({
+              spot: defaultSpot,
+              loading: false,
+              bookingDate: this.formatDate(new Date()),
+              panoramaImages: defaultSpot.panoramaImages || [],
+              panoramaHotspots: defaultSpot.panoramaHotspots || []
+            })
+            // 加载推荐景点
+            this.loadRecommendSpots(id)
+          } else {
+            this.setData({ 
+              loading: false,
+              spot: null
+            })
+            wx.showToast({
+              title: '景点不存在',
+              icon: 'none',
+              duration: 2000
+            })
+          }
         }
       })
       .catch(err => {
         wx.hideLoading()
         console.error('加载景点详情失败:', err)
-        this.setData({ loading: false })
-        wx.showToast({
-          title: '加载失败，请重试',
-          icon: 'none',
-          duration: 2000
-        })
+        // 如果数据库查询失败，尝试使用默认数据
+        const defaultSpot = this.getDefaultSpotData(String(id))
+        if (defaultSpot) {
+          this.setData({
+            spot: defaultSpot,
+            loading: false,
+            bookingDate: this.formatDate(new Date()),
+            panoramaImages: defaultSpot.panoramaImages || [],
+            panoramaHotspots: defaultSpot.panoramaHotspots || []
+          })
+          this.loadRecommendSpots(id)
+        } else {
+          this.setData({ loading: false })
+          wx.showToast({
+            title: '加载失败，请重试',
+            icon: 'none',
+            duration: 2000
+          })
+        }
       })
+  },
+  
+  // 获取默认景点数据（用于新增景点，当数据库中没有数据时）
+  getDefaultSpotData(id) {
+    const defaultSpots = {
+      '9': {
+        id: '9',
+        name: '大港码头',
+        category: '码头',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/大港码头1.jpg',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/大港码头2.jpg',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/大港码头3.jpg'
+        ],
+        address: '广东省普宁市南溪镇大港码头',
+        lat: 23.3015,
+        lng: 116.0975,
+        phone: '0766-7591234',
+        openTime: '全天开放',
+        description: '大港码头是南溪古镇重要的水运码头，连接水乡交通枢纽。这里曾是南溪水运的重要节点，见证了南溪水乡的繁荣发展。码头周边保留着传统的水乡建筑风貌，是体验南溪水运文化的重要场所。',
+        highlights: ['水运文化', '传统建筑', '水乡风情'],
+        tips: ['建议游览时间：30分钟', '可体验传统渡船', '注意安全，遵守码头秩序'],
+        facilities: ['停车场', '卫生间'],
+        checkIns: 420,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '10': {
+        id: '10',
+        name: '水上舞台',
+        category: '文化场所',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上舞台1.jpg',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上舞台2.jpg',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上舞台3.jpg'
+        ],
+        address: '广东省普宁市南溪镇水上舞台',
+        lat: 23.2998,
+        lng: 116.0955,
+        phone: '0766-7591234',
+        openTime: '全天开放',
+        description: '水上舞台是南溪水乡特色文化表演场地，展现南溪民俗风情。舞台建在水面上，与周围的水乡环境完美融合，是欣赏传统戏曲、民俗表演的理想场所。',
+        highlights: ['水乡特色', '文化表演', '民俗风情'],
+        tips: ['建议游览时间：1小时', '可观看定期文化演出', '注意演出时间安排'],
+        facilities: ['观众席', '卫生间'],
+        checkIns: 380,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '11': {
+        id: '11',
+        name: '节庆广场',
+        category: '广场',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇节庆广场',
+        lat: 23.3002,
+        lng: 116.0988,
+        phone: '0766-7591234',
+        openTime: '全天开放',
+        description: '节庆广场是南溪传统节庆活动举办地，体验浓郁地方文化。广场宽敞开阔，是南溪镇举办各类节庆活动、民俗庆典的重要场所，承载着南溪深厚的文化传统。',
+        highlights: ['节庆活动', '文化庆典', '民俗体验'],
+        tips: ['建议游览时间：1-2小时', '可参与节庆活动', '注意活动时间安排'],
+        facilities: ['广场', '卫生间', '休息区'],
+        checkIns: 560,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '12': {
+        id: '12',
+        name: '桃溪渡码头',
+        category: '码头',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇桃溪渡码头',
+        lat: 23.3020,
+        lng: 116.0968,
+        phone: '0766-7591234',
+        openTime: '全天开放',
+        description: '桃溪渡码头古韵悠长，是感受水乡渡船文化的重要场所。这里保留着传统的渡船文化，是体验南溪水乡交通方式、了解水运历史的好去处。',
+        highlights: ['渡船文化', '水运历史', '古韵风情'],
+        tips: ['建议游览时间：30分钟', '可体验传统渡船', '注意安全'],
+        facilities: ['码头', '卫生间'],
+        checkIns: 320,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '13': {
+        id: '13',
+        name: '茶艺馆',
+        category: '文化场所',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇茶艺馆',
+        lat: 23.2995,
+        lng: 116.0978,
+        phone: '0766-7591234',
+        openTime: '9:00-21:00',
+        description: '茶艺馆是品味南溪特色茶文化，体验传统茶艺表演的理想场所。这里不仅提供优质的茶叶，还有专业的茶艺师进行茶艺表演，让游客深入了解南溪的茶文化传统。',
+        highlights: ['茶文化', '茶艺表演', '传统体验'],
+        tips: ['建议游览时间：1小时', '可品茶体验', '注意茶艺表演时间'],
+        facilities: ['茶室', '卫生间', '休息区'],
+        checkIns: 280,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '14': {
+        id: '14',
+        name: '文艺夜市',
+        category: '商业街',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇文艺夜市',
+        lat: 23.3010,
+        lng: 116.0950,
+        phone: '0766-7591234',
+        openTime: '18:00-23:00',
+        description: '文艺夜市是南溪水乡夜生活聚集地，品尝地道美食与手工艺品。夜市汇聚了南溪各种特色小吃、传统手工艺品，是体验南溪夜生活、感受水乡文化的重要场所。',
+        highlights: ['夜市文化', '特色美食', '手工艺品'],
+        tips: ['建议游览时间：2小时', '可品尝各种小吃', '注意营业时间'],
+        facilities: ['餐饮', '购物', '卫生间'],
+        checkIns: 680,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '15': {
+        id: '15',
+        name: '德溪园农庄',
+        category: '农庄',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇德溪园农庄',
+        lat: 23.2985,
+        lng: 116.0945,
+        phone: '0766-7591234',
+        openTime: '8:00-18:00',
+        description: '德溪园农庄是体验田园生活，品尝新鲜农家菜，感受乡村慢生活的理想场所。农庄提供农家乐服务，游客可以体验农耕活动，品尝地道的农家菜，感受乡村的宁静与美好。',
+        highlights: ['田园生活', '农家乐', '乡村体验'],
+        tips: ['建议游览时间：半天', '可体验农耕活动', '可品尝农家菜'],
+        facilities: ['餐饮', '住宿', '停车场', '卫生间'],
+        checkIns: 350,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '16': {
+        id: '16',
+        name: '特色美食水街',
+        category: '商业街',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇特色美食水街',
+        lat: 23.2980,
+        lng: 116.0955,
+        phone: '0766-7591234',
+        openTime: '10:00-22:00',
+        description: '特色美食水街是南溪传统美食一条街，汇聚地方特色小吃与特产。这里汇集了南溪各种传统美食，是品尝地道南溪味道、了解南溪饮食文化的最佳去处。',
+        highlights: ['特色美食', '传统小吃', '地方特产'],
+        tips: ['建议游览时间：1-2小时', '可品尝各种美食', '注意营业时间'],
+        facilities: ['餐饮', '购物', '卫生间'],
+        checkIns: 890,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '17': {
+        id: '17',
+        name: '水边戏台',
+        category: '文化场所',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇水边戏台',
+        lat: 23.2960,
+        lng: 116.0995,
+        phone: '0766-7591234',
+        openTime: '全天开放',
+        description: '水边戏台是传统戏曲表演场所，欣赏潮剧等地方戏曲艺术。戏台建在水边，与周围环境相得益彰，是欣赏传统戏曲、了解南溪戏曲文化的重要场所。',
+        highlights: ['传统戏曲', '潮剧表演', '文化体验'],
+        tips: ['建议游览时间：1小时', '可观看戏曲表演', '注意演出时间'],
+        facilities: ['观众席', '卫生间'],
+        checkIns: 450,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '18': {
+        id: '18',
+        name: '水上杉林',
+        category: '自然景观',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇水上杉林',
+        lat: 23.2950,
+        lng: 116.0980,
+        phone: '0766-7591234',
+        openTime: '全天开放',
+        description: '水上杉林是水杉林生态景观，感受自然与人文的和谐之美。这里的水杉林与水面相映成趣，形成了独特的生态景观，是摄影、休闲、亲近自然的好去处。',
+        highlights: ['生态景观', '水杉林', '自然风光'],
+        tips: ['建议游览时间：1小时', '适合摄影', '注意保护环境'],
+        facilities: ['步道', '休息区', '卫生间'],
+        checkIns: 520,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '19': {
+        id: '19',
+        name: '篮兜水上集市',
+        category: '集市',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇篮兜水上集市',
+        lat: 23.2945,
+        lng: 116.0975,
+        phone: '0766-7591234',
+        openTime: '6:00-18:00',
+        description: '篮兜水上集市是传统水上集市，体验水乡独特的交易文化。这里保留了传统的水上交易方式，是了解南溪水乡商业文化、体验传统集市氛围的重要场所。',
+        highlights: ['水上集市', '传统交易', '水乡文化'],
+        tips: ['建议游览时间：1小时', '可体验传统交易', '注意集市时间'],
+        facilities: ['集市', '卫生间'],
+        checkIns: 410,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      },
+      '20': {
+        id: '20',
+        name: '双忠古庙',
+        category: '古建筑',
+        price: 0,
+        originalPrice: 0,
+        images: [
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
+        ],
+        address: '广东省普宁市南溪镇双忠古庙',
+        lat: 23.2940,
+        lng: 116.0990,
+        phone: '0766-7591234',
+        openTime: '8:00-18:00',
+        description: '双忠古庙是历史悠久的古庙，承载南溪深厚的文化底蕴。古庙建筑精美，是南溪重要的历史文化遗产，见证了南溪的历史变迁，是了解南溪历史文化的重要场所。',
+        highlights: ['古建筑', '历史文化', '宗教文化'],
+        tips: ['建议游览时间：1小时', '注意文物保护', '尊重宗教文化'],
+        facilities: ['停车场', '卫生间'],
+        checkIns: 380,
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      }
+    }
+    
+    return defaultSpots[id] || null
+  },
+
+  // 加载推荐景点
+  loadRecommendSpots(currentSpotId) {
+    const db = wx.cloud.database()
+    
+    // 查询所有活跃景点，按打卡人数排序，取前10个
+    db.collection('spots')
+      .where({
+        status: 'active'
+      })
+      .orderBy('checkIns', 'desc')
+      .limit(10)
+      .get()
+      .then(res => {
+        if (res.data && res.data.length > 0) {
+          // 过滤掉当前景点，然后格式化推荐景点数据
+          const filteredSpots = res.data.filter(spot => String(spot.id) !== String(currentSpotId))
+          const recommendSpots = filteredSpots.slice(0, 6).map(spot => {
+            // 处理图片
+            let images = spot.images || []
+            if (images.length === 0) {
+              images = ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png']
+            }
+            
+            // 处理描述 - 提取简短描述
+            let desc = spot.description || ''
+            // 如果描述太长，截取前25个字符
+            if (desc.length > 25) {
+              desc = desc.substring(0, 25) + '...'
+            }
+            // 如果没有描述，使用默认描述
+            if (!desc) {
+              desc = spot.category || '景点'
+            }
+            
+            return {
+              id: spot.id,
+              name: spot.name,
+              desc: desc,
+              img: images[0],
+              category: spot.category || '景点',
+              checkIns: spot.checkIns || 0
+            }
+          })
+          
+          this.setData({
+            recommendSpots: recommendSpots
+          })
+        } else {
+          // 如果数据库没有数据，使用默认推荐列表
+          this.setDefaultRecommendSpots(currentSpotId)
+        }
+      })
+      .catch(err => {
+        console.error('加载推荐景点失败:', err)
+        // 失败时使用默认推荐列表
+        this.setDefaultRecommendSpots(currentSpotId)
+      })
+  },
+  
+  // 设置默认推荐景点（当数据库查询失败时使用）
+  setDefaultRecommendSpots(currentSpotId) {
+    const defaultSpots = [
+      { id: '1', name: '南溪古镇', desc: '岭南乌镇, 80公里水道环绕', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png', category: '古镇', checkIns: 1520 },
+      { id: '2', name: '兰寨南江文化创意基地', desc: '南江文脉・艺创新生地', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png', category: '文创园', checkIns: 856 },
+      { id: '3', name: '大湾古村', desc: '千年古村落', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png', category: '古村落', checkIns: 634 },
+      { id: '4', name: '洪山洞自然保护区', desc: '自然生态宝地', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png', category: '自然景观', checkIns: 892 }
+    ]
+    
+    // 过滤掉当前景点
+    const filteredSpots = defaultSpots.filter(spot => spot.id !== String(currentSpotId))
+    
+    this.setData({
+      recommendSpots: filteredSpots.slice(0, 6)
+    })
+  },
+  
+  // 跳转到推荐景点详情
+  navigateToRecommendSpot(e) {
+    const { id } = e.currentTarget.dataset
+    if (id) {
+      wx.navigateTo({
+        url: `/pages/spot-detail/spot-detail?id=${id}`
+      })
+    }
   },
 
   // 加载评价

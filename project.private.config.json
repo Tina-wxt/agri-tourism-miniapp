@@ -5,11 +5,18 @@
     "miniprogram": {
       "list": [
         {
-          "name": "pages/favorites/favorites",
-          "pathName": "pages/favorites/favorites",
+          "name": "pages/ai-assistant/ai-assistant",
+          "pathName": "pages/ai-assistant/ai-assistant",
           "query": "",
           "scene": null,
           "launchMode": "default"
+        },
+        {
+          "name": "pages/favorites/favorites",
+          "pathName": "pages/favorites/favorites",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
         },
         {
           "name": "pages/checkin-progress/checkin-progress",

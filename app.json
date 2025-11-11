@@ -3,6 +3,7 @@
     "pages/ai-assistant/ai-assistant",
     "pages/index/index",
     "pages/guide/guide",
+    "pages/map-guide/map-guide",
     "pages/category/category",
     "pages/cart/cart",
     "pages/user/user",

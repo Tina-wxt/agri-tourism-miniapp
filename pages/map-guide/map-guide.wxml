@@ -1,0 +1,32 @@
+<!--pages/map-guide/map-guide.wxml-->
+<view class="container">
+  <!-- 地图组件 -->
+  <map
+    id="map-guide"
+    class="map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    markers="{{markers}}"
+    show-location
+    bindmarkertap="onMarkerTap"
+    bindregionchange="onRegionChange"
+  ></map>
+
+  <!-- 顶部导航栏 -->
+  <view class="top-bar">
+    <view class="back-btn" bindtap="goBack">
+      <van-icon name="arrow-left" size="20px" color="#fff" />
+    </view>
+    <view class="title">地图导览</view>
+    <view class="location-btn" bindtap="moveToCenter">
+      <van-icon name="location" size="20px" color="#fff" />
+    </view>
+  </view>
+
+  <!-- 底部说明 -->
+  <view class="bottom-info">
+    <view class="info-text">点击地图标注查看详情</view>
+  </view>
+</view>
+

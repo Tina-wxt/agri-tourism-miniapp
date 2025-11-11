@@ -135,6 +135,38 @@
       </view>
     </view>
 
+    <!-- 推荐景点 -->
+    <view class="detail-section" wx:if="{{recommendSpots.length > 0}}">
+      <view class="section-title">
+        <van-icon name="like-o" size="18px" color="#2D5B27" />
+        <text>推荐景点</text>
+      </view>
+      <scroll-view scroll-x class="recommend-scroll" show-scrollbar="false">
+        <view class="recommend-list">
+          <view 
+            class="recommend-card" 
+            wx:for="{{recommendSpots}}" 
+            wx:key="id"
+            bindtap="navigateToRecommendSpot"
+            data-id="{{item.id}}"
+          >
+            <view class="recommend-card-image">
+              <image src="{{item.img}}" mode="aspectFill" />
+              <view class="recommend-card-tag">{{item.category}}</view>
+            </view>
+            <view class="recommend-card-info">
+              <text class="recommend-card-name">{{item.name}}</text>
+              <text class="recommend-card-desc">{{item.desc}}</text>
+              <view class="recommend-card-footer">
+                <van-icon name="location-o" size="12px" color="#999" />
+                <text class="recommend-card-checkins">{{item.checkIns}}人打卡</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
     <!-- 讨论区域 -->
     <view class="detail-section" id="discussion-section">
       <view class="section-header">
