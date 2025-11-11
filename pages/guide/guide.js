@@ -334,29 +334,6 @@ Page({
         } 
       },
       { 
-        id: 12, 
-        type: 'spot',
-        isMain: false,
-        route: 'ancient',
-        latitude: 23.3020, 
-        longitude: 116.0968,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '桃溪渡码头', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
         id: 13, 
         type: 'spot',
         isMain: false,
@@ -426,53 +403,7 @@ Page({
           textAlign: 'center'
         } 
       },
-      { 
-        id: 16, 
-        type: 'spot',
-        isMain: false,
-        route: 'waterstreet',
-        latitude: 23.2980, 
-        longitude: 116.0955,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '特色美食水街', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
       // 曲艺探索段
-      { 
-        id: 17, 
-        type: 'spot',
-        isMain: false,
-        route: 'cultural',
-        latitude: 23.2960, 
-        longitude: 116.0995,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '水边戏台', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
       { 
         id: 18, 
         type: 'spot',
@@ -485,29 +416,6 @@ Page({
         height: 18, // 统一小尺寸
         callout: { 
           content: '水上杉林', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 19, 
-        type: 'spot',
-        isMain: false,
-        route: 'cultural',
-        latitude: 23.2945, 
-        longitude: 116.0975,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '篮兜水上集市', 
           color: '#000000', // 纯黑色文字
           fontSize: 8, 
           borderRadius: 4, 
@@ -973,25 +881,16 @@ Page({
               id: 11, 
               name: "节庆广场", 
               desc: "南溪传统节庆活动举办地，体验浓郁地方文化", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/节庆广场2.jpg", 
               distance: "151km",
               checkIns: 560,
               link: "/pages/spot-detail/spot-detail?id=11" 
             },
             { 
-              id: 12, 
-              name: "桃溪渡码头", 
-              desc: "古韵悠长的渡口码头，感受水乡渡船文化", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              distance: "152km",
-              checkIns: 320,
-              link: "/pages/spot-detail/spot-detail?id=12" 
-            },
-            { 
               id: 13, 
               name: "茶艺馆", 
               desc: "品味南溪特色茶文化，体验传统茶艺表演", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/茶艺馆1.jpg", 
               distance: "151km",
               checkIns: 280,
               link: "/pages/spot-detail/spot-detail?id=13" 
@@ -1000,7 +899,7 @@ Page({
               id: 14, 
               name: "文艺夜市", 
               desc: "南溪水乡夜生活聚集地，品尝地道美食与手工艺品", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/文化集市1.jpg", 
               distance: "151km",
               checkIns: 680,
               link: "/pages/spot-detail/spot-detail?id=14" 
@@ -1010,53 +909,26 @@ Page({
               id: 15, 
               name: "德溪园农庄", 
               desc: "体验田园生活，品尝新鲜农家菜，感受乡村慢生活", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg", 
               distance: "150km",
               checkIns: 350,
               link: "/pages/spot-detail/spot-detail?id=15" 
             },
-            { 
-              id: 16, 
-              name: "特色美食水街", 
-              desc: "南溪传统美食一条街，汇聚地方特色小吃与特产", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              distance: "150km",
-              checkIns: 890,
-              link: "/pages/spot-detail/spot-detail?id=16" 
-            },
             // 曲艺探索段
-            { 
-              id: 17, 
-              name: "水边戏台", 
-              desc: "传统戏曲表演场所，欣赏潮剧等地方戏曲艺术", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              distance: "152km",
-              checkIns: 450,
-              link: "/pages/spot-detail/spot-detail?id=17" 
-            },
             { 
               id: 18, 
               name: "水上杉林", 
               desc: "水杉林生态景观，感受自然与人文的和谐之美", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg", 
               distance: "152km",
               checkIns: 520,
               link: "/pages/spot-detail/spot-detail?id=18" 
             },
             { 
-              id: 19, 
-              name: "篮兜水上集市", 
-              desc: "传统水上集市，体验水乡独特的交易文化", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              distance: "152km",
-              checkIns: 410,
-              link: "/pages/spot-detail/spot-detail?id=19" 
-            },
-            { 
               id: 20, 
               name: "双忠古庙", 
               desc: "历史悠久的古庙，承载南溪深厚的文化底蕴", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/双忠古庙1.jpg", 
               distance: "152km",
               checkIns: 380,
               link: "/pages/spot-detail/spot-detail?id=20" 
@@ -1236,7 +1108,7 @@ Page({
               type: "spot", 
               id: "spot-11", 
               name: "节庆广场", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/节庆广场2.jpg", 
               desc: "南溪传统节庆活动举办地，体验浓郁地方文化",
               distance: "151km",
               checkIns: 560,
@@ -1244,19 +1116,9 @@ Page({
             },
             { 
               type: "spot", 
-              id: "spot-12", 
-              name: "桃溪渡码头", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              desc: "古韵悠长的渡口码头，感受水乡渡船文化",
-              distance: "152km",
-              checkIns: 320,
-              link: "/pages/spot-detail/spot-detail?id=12" 
-            },
-            { 
-              type: "spot", 
               id: "spot-13", 
               name: "茶艺馆", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/茶艺馆1.jpg", 
               desc: "品味南溪特色茶文化，体验传统茶艺表演",
               distance: "151km",
               checkIns: 280,
@@ -1266,7 +1128,7 @@ Page({
               type: "spot", 
               id: "spot-14", 
               name: "文艺夜市", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/文化集市1.jpg", 
               desc: "南溪水乡夜生活聚集地，品尝地道美食与手工艺品",
               distance: "151km",
               checkIns: 680,
@@ -1277,38 +1139,18 @@ Page({
               type: "spot", 
               id: "spot-15", 
               name: "德溪园农庄", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg", 
               desc: "体验田园生活，品尝新鲜农家菜，感受乡村慢生活",
               distance: "150km",
               checkIns: 350,
               link: "/pages/spot-detail/spot-detail?id=15" 
             },
-            { 
-              type: "spot", 
-              id: "spot-16", 
-              name: "特色美食水街", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              desc: "南溪传统美食一条街，汇聚地方特色小吃与特产",
-              distance: "150km",
-              checkIns: 890,
-              link: "/pages/spot-detail/spot-detail?id=16" 
-            },
             // 曲艺探索段
-            { 
-              type: "spot", 
-              id: "spot-17", 
-              name: "水边戏台", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              desc: "传统戏曲表演场所，欣赏潮剧等地方戏曲艺术",
-              distance: "152km",
-              checkIns: 450,
-              link: "/pages/spot-detail/spot-detail?id=17" 
-            },
             { 
               type: "spot", 
               id: "spot-18", 
               name: "水上杉林", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg", 
               desc: "水杉林生态景观，感受自然与人文的和谐之美",
               distance: "152km",
               checkIns: 520,
@@ -1316,19 +1158,9 @@ Page({
             },
             { 
               type: "spot", 
-              id: "spot-19", 
-              name: "篮兜水上集市", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              desc: "传统水上集市，体验水乡独特的交易文化",
-              distance: "152km",
-              checkIns: 410,
-              link: "/pages/spot-detail/spot-detail?id=19" 
-            },
-            { 
-              type: "spot", 
               id: "spot-20", 
               name: "双忠古庙", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
+              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/双忠古庙1.jpg", 
               desc: "历史悠久的古庙，承载南溪深厚的文化底蕴",
               distance: "152km",
               checkIns: 380,
