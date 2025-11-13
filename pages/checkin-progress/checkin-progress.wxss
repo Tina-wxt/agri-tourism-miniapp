@@ -1,4 +1,93 @@
 /* pages/checkin-progress/checkin-progress.wxss */
+
+/* ========== 打卡成功弹窗 ========== */
+.checkin-success-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1;
+}
+
+.popup-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: popupBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes popupBounce {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.xi-xiaoyou-celebrate {
+  width: 70%;
+  height: 70%;
+  max-width: 600rpx;
+  max-height: 600rpx;
+  object-fit: contain;
+  animation: celebrateSpin 0.8s ease-out;
+}
+
+@keyframes celebrateSpin {
+  0% {
+    transform: scale(0) rotate(-180deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+/* 水花特效 */
+.water-splash {
+  position: absolute;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(45, 91, 39, 0.6) 0%, rgba(45, 91, 39, 0) 70%);
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: waterSplashEffect 1s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes waterSplashEffect {
+  0% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(3);
+    opacity: 0;
+  }
+}
+
 .container {
   min-height: 100vh;
   background: linear-gradient(135deg, #f0f9f2 0%, #e8f5e9 100%);

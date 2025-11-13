@@ -66,10 +66,13 @@
       enable-rotate="{{enableRotate}}"
       show-scale="{{showScale}}"
       show-compass="{{showCompass}}"
-      map-type="{{mapType}}"
+      enable-satellite="{{enableSatellite}}"
+      enable-traffic="{{false}}"
       bindmarkertap="onMarkerTap"
       bindregionchange="onRegionChange"
       bindtap="onMapTap"
+      bindupdated="onMapUpdated"
+      bindpoitap="onPoiTap"
     ></map>
     <!-- 地图类型切换按钮 -->
     <view class="map-type-switch">
@@ -167,7 +170,7 @@
         <view class="card-image">
           <image src="{{item.img}}" mode="aspectFill" />
           <view wx:if="{{item.type}}" class="type-badge type-{{item.type}}">
-            {{item.type === 'spot' ? '景点' : item.type === 'goods' ? '农产' : '活动'}}
+            {{item.type === 'spot' ? '景点' : item.type === 'goods' ? '农产' : item.type === 'activity' ? '活动' : '知识库'}}
           </view>
         </view>
         <view class="card-content">
@@ -202,6 +205,17 @@
               <view class="meta-item">
                 <van-icon name="friends-o" size="14px" color="#999" />
                 <text class="meta-text">{{item.enrollCount}}人报名</text>
+              </view>
+            </block>
+            <!-- 知识库元信息 -->
+            <block wx:if="{{item.type === 'knowledge'}}">
+              <view class="meta-item">
+                <van-icon name="eye-o" size="14px" color="#999" />
+                <text class="meta-text">{{item.readCount}}次阅读</text>
+              </view>
+              <view class="meta-item">
+                <van-icon name="like-o" size="14px" color="#999" />
+                <text class="meta-text">{{item.likeCount}}人赞</text>
               </view>
             </block>
           </view>

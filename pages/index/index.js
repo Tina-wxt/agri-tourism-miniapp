@@ -3,6 +3,7 @@
 // 页面定位：南溪农文旅资源核心展示入口，实现"一眼读懂南溪、一键直达服务"
 
 const app = getApp()
+const appData = require('../../utils/appData')
 
 Page({
   data: {
@@ -36,7 +37,7 @@ Page({
       },
       { 
         id: 3, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/南溪导览地图.jpg", 
+        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/南溪导览地图_8K.jpg", 
         link: "/pages/product-detail/product-detail?id=3",
         title: "南溪导览地图",
         desc: "点击查看完整导览地图"
@@ -121,105 +122,14 @@ Page({
       },
     ],
     
-    // 近期活动数据（使用与导览页面相同的图片路径）
-    activityList: [
-      { 
-        id: 1, 
-        name: "中秋乌篷船巡游", 
-        time: "9月15日", 
-        place: "大港码头",
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lzj.png",
-        link: "/pages/activity-detail/activity-detail?id=1" 
-      },
-      { 
-        id: 2, 
-        name: "红松茸采摘节", 
-        time: "10月20日", 
-        place: "登峰村基地",
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr.png",
-        link: "/pages/activity-detail/activity-detail?id=2" 
-      },
-      { 
-        id: 3, 
-        name: "潮剧表演", 
-        time: "每周六", 
-        place: "南溪文化广场",
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/cj1.png",
-        link: "/pages/activity-detail/activity-detail?id=3" 
-      },
-      { 
-        id: 4, 
-        name: "龙舟竞渡", 
-        time: "端午节", 
-        place: "南溪水道",
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/jd1.png",
-        link: "/pages/activity-detail/activity-detail?id=4" 
-      }
-    ],
+    // 近期活动数据（从统一数据源获取）
+    activityList: appData.activities,
     
-    // 必游景点推荐
-    spotRecommend: [
-      { 
-        id: 1, 
-        name: "南溪古镇", 
-        desc: "南溪水乡", 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-        link: "/pages/spot-detail/spot-detail?id=1" 
-      },
-      { 
-        id: 2, 
-        name: "兰寨江南文化创意基地", 
-        desc: "南江文脉・艺创新生地", 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
-        link: "/pages/spot-detail/spot-detail?id=2" 
-      },
-      { 
-        id: 3, 
-        name: "大湾古村", 
-        desc: "千年古村落", 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
-        link: "/pages/spot-detail/spot-detail?id=3" 
-      },
-      { 
-        id: 4, 
-        name: "洪山洞自然保护区", 
-        desc: "自然生态宝地", 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
-        link: "/pages/spot-detail/spot-detail?id=4" 
-      }
-    ],
+    // 必游景点推荐（从统一数据源获取）
+    spotRecommend: appData.scenic.slice(0, 4),
     
-    // 当季农产推荐
-    goodsRecommend: [
-      { 
-        id: 1, 
-        name: "登峰村红松茸", 
-        price: 39.9, 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png", 
-        link: "/pages/product-detail/product-detail?id=1" 
-      },
-      { 
-        id: 2, 
-        name: "水培樱桃番茄", 
-        price: 29.9, 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt1.png", 
-        link: "/pages/product-detail/product-detail?id=2" 
-      },
-      { 
-        id: 3, 
-        name: "大陇淮山", 
-        price: 19.9, 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs1.jpg", 
-        link: "/pages/product-detail/product-detail?id=3" 
-      },
-      { 
-        id: 4, 
-        name: "南溪土蜂蜜", 
-        price: 68, 
-        img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/fm1.png", 
-        link: "/pages/product-detail/product-detail?id=4" 
-      }
-    ]
+    // 当季农产推荐（从统一数据源获取）
+    goodsRecommend: appData.products.slice(0, 4)
   },
   
   // 页面加载时执行

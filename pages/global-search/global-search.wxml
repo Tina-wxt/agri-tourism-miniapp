@@ -64,6 +64,34 @@
         </view>
       </view>
     </view>
+
+    <!-- 推荐农产品 -->
+    <view class="recommend-section" wx:if="{{recommendProducts.length > 0}}">
+      <view class="section-header">
+        <view class="section-title">
+          <van-icon name="star-o" size="16px" color="#FFD700" />
+          <text>推荐农产品</text>
+        </view>
+      </view>
+      
+      <view class="recommend-list">
+        <view 
+          class="recommend-item"
+          wx:for="{{recommendProducts}}"
+          wx:key="id"
+          bindtap="goToDetail"
+          data-type="{{item.type}}"
+          data-id="{{item.id}}"
+          data-link="{{item.link}}"
+        >
+          <image src="{{item.img}}" class="recommend-image" mode="aspectFill" />
+          <view class="recommend-info">
+            <view class="recommend-name">{{item.name}}</view>
+            <view class="recommend-price">¥{{item.price}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 
   <!-- 搜索结果 -->
@@ -90,12 +118,13 @@
               bindtap="goToDetail"
               data-type="{{item.type}}"
               data-id="{{item.id}}"
+              data-link="{{item.link}}"
             >
-              <image src="{{item.image}}" class="result-image" mode="aspectFill" />
+              <image src="{{item.img}}" class="result-image" mode="aspectFill" />
               
               <view class="result-info">
                 <view class="result-name">{{item.name}}</view>
-                <view class="result-desc" wx:if="{{item.description}}">{{item.description}}</view>
+                <view class="result-desc" wx:if="{{item.description || item.desc}}">{{item.description || item.desc}}</view>
                 
                 <!-- 不同类型显示不同信息 -->
                 <view class="result-meta">
@@ -114,6 +143,10 @@
                   
                   <!-- 店铺 -->
                   <text class="shop" wx:if="{{item.shop}}">{{item.shop}}</text>
+                  
+                  <!-- 知识库阅读和点赞 -->
+                  <text class="readcount" wx:if="{{item.readCount}}">{{item.readCount}}次阅读</text>
+                  <text class="likecount" wx:if="{{item.likeCount}}">{{item.likeCount}}人赞</text>
                 </view>
               </view>
               

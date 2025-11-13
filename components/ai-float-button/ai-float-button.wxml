@@ -17,15 +17,12 @@
       animation="{{animation}}"
     >
       <view class="float-button">
-        <!-- AI图标 -->
-        <view class="ai-icon">🤖</view>
-        
-        <!-- 脉动效果 -->
-        <view class="pulse-ring"></view>
-        <view class="pulse-ring pulse-ring-delay"></view>
-        
-        <!-- 提示文字 -->
-        <view class="ai-text">百事通</view>
+        <!-- 溪小柚卡通形象 - 透明背景 -->
+        <image 
+          class="xi-xiaoyou-character" 
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚-2维.png" 
+          mode="aspectFit" 
+        />
       </view>
     </movable-view>
   </movable-area>

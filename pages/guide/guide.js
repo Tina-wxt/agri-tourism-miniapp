@@ -2,17 +2,24 @@
 // 页面名称：导览（guide）
 // 页面定位：南溪农文旅资源全景导览中心，提供分类查询与详细展示
 
-// 引入高德地图服务（可选，如果配置了API Key）
-// const amapService = require('../../utils/amapService');
+// 引入高德地图服务
+const amapService = require('../../utils/amapService');
+// 引入统一数据源
+const appData = require('../../utils/appData');
 
 Page({
   data: {
+    // 调试模式
+    debugMode: false,
+    lastMapLogTime: 0,
+    
     // 分类标签配置
     tabs: [
       { type: "map", name: "地图" },
       { type: "all", name: "全部" },
       { type: "spot", name: "景点" },
-      { type: "activity", name: "活动" }
+      { type: "activity", name: "活动" },
+      { type: "knowledge", name: "知识库" }
     ],
     activeTab: "map", // 默认选中地图
     
@@ -49,20 +56,24 @@ Page({
     originalContentList: [], // 原始内容列表（用于搜索）
     showSearchPopup: false, // 是否显示搜索弹窗
     
+    // AR 相关
+    showARButton: true, // 显示 AR 按钮
+    
     // 地图相关数据
     latitude: 23.298, // 地图中心点（将在初始化时计算为所有景点的中心）
     longitude: 116.093, // 地图中心点（将在初始化时计算为所有景点的中心）
-    scale: 15, // 地图缩放级别（提高默认缩放级别，显示更多细节）
-    minScale: 10, // 最小缩放级别（限制最小缩放，确保路线和标记清晰可见）
-    maxScale: 20, // 最大缩放级别（提高最大缩放，允许查看更详细的地图）
+    scale: 16, // 地图缩放级别（卫星图建议使用16-18）
+    minScale: 10, // 最小缩放级别
+    maxScale: 20, // 最大缩放级别
     enable3D: true, // 启用3D楼块显示
     enableOverlooking: true, // 启用俯视
-    enableZoom: true, // 启用缩放（允许用户手动缩放）
-    enableScroll: true, // 启用拖动
-    enableRotate: true, // 启用旋转
+    enableZoom: true, // 启用缩放（手指双击或双指缩放）
+    enableScroll: true, // 启用拖动（手指拖动）
+    enableRotate: true, // 启用旋转（双指旋转）
     showScale: true, // 显示比例尺
-    showCompass: false, // 不显示指南针（避免与按钮重叠，如需指南针可改为true）
-    mapType: 'normal', // 地图类型：normal-标准（显示道路、建筑等），satellite-卫星图（显示卫星影像）
+    showCompass: false, // 不显示指南针（避免与按钮重叠）
+    enableSatellite: true, // 启用卫星图（默认）
+    mapType: 'satellite', // 地图类型标记：用于UI显示
     includePoints: [], // 不自动包含所有标记点，避免自动调整视野（已禁用）
     showLocation: true, // 显示当前位置
     polyline: [], // 路线规划路径
@@ -995,6 +1006,12 @@ Page({
             }
           ];
           break;
+        case "knowledge":
+          // 知识库数据（文化知识库内容）
+          // 从文化知识库页面获取数据
+          const cultureKnowledge = this.getCultureKnowledgeList();
+          list = cultureKnowledge;
+          break;
         default:
           // 全部内容（混合展示，按类型区分，包含所有景点和活动）
           list = [
@@ -1406,7 +1423,13 @@ Page({
           latitude: centerLocation.latitude,
           longitude: centerLocation.longitude
         });
-        console.log('地图中心点已更新（用户拖动）:', centerLocation.latitude, centerLocation.longitude);
+        
+        // 使用节流减少日志输出（每秒最多一条）
+        const now = Date.now()
+        if (now - this.data.lastMapLogTime > 1000) {
+          console.log('地图中心点已更新（用户拖动）:', centerLocation.latitude, centerLocation.longitude);
+          this.setData({ lastMapLogTime: now })
+        }
       }
     } else if (e.type === 'begin') {
       // 用户开始操作（拖动、缩放等），标记为用户主动操作
@@ -1417,7 +1440,9 @@ Page({
   // 地图点击事件
   onMapTap(e) {
     // 可以在这里添加地图点击的处理逻辑
-    console.log('地图点击', e);
+    if (this.data.debugMode) {
+      console.log('地图点击', e);
+    }
   },
   
   // 定位到中心点（仅移动中心点，不改变缩放级别）
@@ -1477,31 +1502,37 @@ Page({
   // 切换地图类型
   switchMapType(e) {
     const type = e.currentTarget.dataset.type;
-    // 切换地图类型时，根据类型调整显示效果
-    // 设置自动调整标志，避免触发缩放更新
-    this.setData({ 
-      mapType: type,
-      isAutoAdjusting: true
-    });
     
-    // 根据地图类型调整3D和俯视效果，使区别更明显
+    // 防止重复切换
+    if (this.data.mapType === type) {
+      return;
+    }
+    
     if (type === 'satellite') {
-      // 卫星图模式：启用3D和俯视，效果更明显
-      this.setData({
+      // 卫星图模式：高清卫星影像
+      this.setData({ 
+        enableSatellite: true, // 关键：启用卫星图
+        mapType: 'satellite',
         enable3D: true,
-        enableOverlooking: true
+        enableOverlooking: true,
+        isAutoAdjusting: true
       });
+      console.log('已切换到卫星图模式');
       wx.showToast({
         title: '已切换到卫星图',
         icon: 'success',
         duration: 1500
       });
     } else {
-      // 标准地图模式：保持3D但调整俯视角度，显示更多道路细节
-      this.setData({
+      // 标准地图模式：道路、建筑清晰标注
+      this.setData({ 
+        enableSatellite: false, // 关键：关闭卫星图
+        mapType: 'normal',
         enable3D: true,
-        enableOverlooking: false // 标准地图关闭俯视，显示更多平面细节
+        enableOverlooking: false, // 标准地图建议关闭俯视
+        isAutoAdjusting: true
       });
+      console.log('已切换到标准地图模式');
       wx.showToast({
         title: '已切换到标准地图',
         icon: 'success',
@@ -1602,50 +1633,100 @@ Page({
       mask: true
     });
     
-    // 注意：这里使用腾讯地图的路线规划（因为微信小程序map组件使用腾讯地图）
-    // 如果需要使用高德地图，需要先配置API Key并启用amapService
+    // 使用高德地图进行路线规划
     this.planRouteWithTencent(routeStart, routeEnd, routeType);
   },
   
-  // 使用腾讯地图规划路线（微信小程序原生支持）
-  planRouteWithTencent(start, end, type) {
-    // 腾讯地图路线规划API
-    // 注意：微信小程序的map组件使用的是腾讯地图服务
-    // 可以通过腾讯位置服务API进行路线规划
-    
-    // 这里使用简化的路线规划，直接绘制直线路径
-    // 实际项目中可以调用腾讯位置服务API或高德地图API
-    
-    // 用户规划的路线（使用更粗的线条和不同的颜色以区分）
-    const userRoute = [{
-      points: [
-        { longitude: start.lng, latitude: start.lat },
-        { longitude: end.lng, latitude: end.lat }
-      ],
-      color: '#FF5722', // 橙色，更突出
-      width: 8,
-      borderColor: '#FFFFFF',
-      borderWidth: 3,
-      arrowLine: true
-    }];
-    
-    // 合并基础路线和用户规划的路线
-    const baseRoutes = this.data.routeLines || [];
-    this.setData({
-      polyline: [...baseRoutes, ...userRoute],
-      showRoute: true,
-      showRoutePanel: false
-    });
-    
-    wx.hideLoading();
-    wx.showToast({
-      title: '路线规划完成',
-      icon: 'success'
-    });
-    
-    // 禁用自动调整视野，保持用户当前的缩放级别
-    // 路线会显示在地图上，但不会自动缩放
-    console.log('路线已规划，地图缩放级别保持用户设置');
+  // 使用高德地图规划路线
+  async planRouteWithTencent(start, end, type) {
+    try {
+      let routeResult;
+      
+      // 根据路线类型调用不同的高德地图API
+      switch (type) {
+        case 'walking':
+          routeResult = await amapService.planWalkingRoute(
+            start.lng, start.lat, 
+            end.lng, end.lat
+          );
+          break;
+        case 'driving':
+          routeResult = await amapService.planDrivingRoute(
+            start.lng, start.lat, 
+            end.lng, end.lat
+          );
+          break;
+        case 'transit':
+          routeResult = await amapService.planTransitRoute(
+            start.lng, start.lat, 
+            end.lng, end.lat
+          );
+          break;
+        default:
+          routeResult = await amapService.planWalkingRoute(
+            start.lng, start.lat, 
+            end.lng, end.lat
+          );
+      }
+      
+      // 将高德地图的路径点转换为小程序map组件需要的格式
+      const userRoute = [{
+        points: routeResult.polyline.map(point => ({
+          longitude: point.longitude,
+          latitude: point.latitude
+        })),
+        color: '#FF5722', // 橙色，更突出
+        width: 8,
+        borderColor: '#FFFFFF',
+        borderWidth: 3,
+        arrowLine: true
+      }];
+      
+      // 合并基础路线和用户规划的路线
+      const baseRoutes = this.data.routeLines || [];
+      this.setData({
+        polyline: [...baseRoutes, ...userRoute],
+        showRoute: true,
+        showRoutePanel: false
+      });
+      
+      wx.hideLoading();
+      wx.showToast({
+        title: `路线规划完成，距离${(routeResult.distance / 1000).toFixed(1)}km`,
+        icon: 'success',
+        duration: 2000
+      });
+      
+      console.log('高德地图路线规划完成，距离:', routeResult.distance, '米');
+    } catch (error) {
+      console.error('高德地图路线规划失败:', error);
+      wx.hideLoading();
+      
+      // 如果高德地图API失败，使用简化的直线路径作为备用方案
+      const userRoute = [{
+        points: [
+          { longitude: start.lng, latitude: start.lat },
+          { longitude: end.lng, latitude: end.lat }
+        ],
+        color: '#FF5722',
+        width: 8,
+        borderColor: '#FFFFFF',
+        borderWidth: 3,
+        arrowLine: true
+      }];
+      
+      const baseRoutes = this.data.routeLines || [];
+      this.setData({
+        polyline: [...baseRoutes, ...userRoute],
+        showRoute: true,
+        showRoutePanel: false
+      });
+      
+      wx.showToast({
+        title: '路线规划完成（简化路径）',
+        icon: 'success'
+      });
+    }
   },
   
   // 清除路线
@@ -1663,6 +1744,198 @@ Page({
       title: '已清除路线',
       icon: 'success'
     });
+  },
+  
+  // 地图渲染完成事件
+  onMapUpdated(e) {
+    // 仅在调试模式下输出日志
+    if (this.data.debugMode) {
+      console.log('地图渲染完成', e);
+    }
+    // 地图更新完成后可以执行一些操作
+    // 例如：标记点加载完成提示
+  },
+  
+  // POI点击事件
+  onPoiTap(e) {
+    // 仅在调试模式下输出日志
+    if (this.data.debugMode) {
+      console.log('点击POI', e);
+    }
+    // 可以在这里处理POI点击事件，显示详情等
+  },
+
+  // ========== 文化知识库数据 ==========
+
+  // 获取文化知识库列表
+  getCultureKnowledgeList() {
+    // 合并所有文化知识库内容
+    const customList = [
+      {
+        id: 'custom1',
+        type: 'knowledge',
+        name: '龙舟竞渡',
+        desc: '南溪赛龙舟有近300年历史，主要分布在南溪、北溪、下尾张、新溪4个村...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/龙舟1.png',
+        readCount: 2100,
+        likeCount: 180,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=custom1&category=custom'
+      },
+      {
+        id: 'custom2',
+        type: 'knowledge',
+        name: '英歌舞',
+        desc: '普宁英歌是国家级非物质文化遗产，源于水浒故事，有300余年历史...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/英歌舞1.png',
+        readCount: 2300,
+        likeCount: 195,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=custom2&category=custom'
+      },
+      {
+        id: 'custom3',
+        type: 'knowledge',
+        name: '锣鼓文化',
+        desc: '锣鼓文化响彻海内外，是南溪地方特色表达，常与英歌舞、龙舟竞渡等活动配合...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/锣鼓文化1 .png',
+        readCount: 1890,
+        likeCount: 156,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=custom3&category=custom'
+      },
+      {
+        id: 'custom4',
+        type: 'knowledge',
+        name: '武术文化',
+        desc: '普宁市南溪镇张钊权家族四代习武，行医练习李家教拳术，传承南拳文化...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/武术1.png',
+        readCount: 1650,
+        likeCount: 142,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=custom4&category=custom'
+      },
+      {
+        id: 'custom5',
+        type: 'knowledge',
+        name: '孝德文化',
+        desc: '节孝坊位于南溪镇下尾王村，为清康熙45年颁旨建造，记载并传承着感人的孝德故事...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/孝德文化.png',
+        readCount: 1780,
+        likeCount: 158,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=custom5&category=custom'
+      },
+      {
+        id: 'custom6',
+        type: 'knowledge',
+        name: '祠堂文化',
+        desc: '新溪村祠宇建筑是村最大的特色文化之一，张氏家庙是粤东最大的"四厅抱印五子登科"祠堂...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/祠堂1.png',
+        readCount: 1920,
+        likeCount: 168,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=custom6&category=custom'
+      }
+    ];
+
+    const heritageList = [
+      {
+        id: 'ht4',
+        type: 'knowledge',
+        name: '张氏家庙',
+        desc: '粤东地区最大 "四厅抱印五子登科" 祠堂，有潮汕特色古寨建筑...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/张氏家庙1.png',
+        readCount: 1568,
+        likeCount: 125,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=ht4&category=heritage'
+      },
+      {
+        id: 'ht5',
+        type: 'knowledge',
+        name: '德安里',
+        desc: '位于广东省普宁市洪阳镇，是国内现存规模最大、保存最完好的府第式巨型建筑群之一...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/德安里1.png',
+        readCount: 1423,
+        likeCount: 118,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=ht5&category=heritage'
+      },
+      {
+        id: 'ht6',
+        type: 'knowledge',
+        name: '城隍庙遗址',
+        desc: '洪阳的城隍庙是一座保存完好、仍在使用的省级文物保护单位，是洪阳古镇的文化地标之一...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/城隍庙遗址1.png',
+        readCount: 1389,
+        likeCount: 112,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=ht6&category=heritage'
+      },
+      {
+        id: 'ht7',
+        type: 'knowledge',
+        name: '南岩古寺',
+        desc: '座落于南溪镇登峰村飞凤岭，历史悠久，有 "东方玉佛国" 美誉...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/南岩古寺.jpg',
+        readCount: 1654,
+        likeCount: 135,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=ht7&category=heritage'
+      },
+      {
+        id: 'ht8',
+        type: 'knowledge',
+        name: '陈氏宗祠',
+        desc: '陈氏宗祠，堂号"思源堂"，"思源"二字源自成语"饮水思源"...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/陈氏宗祠1.jpg',
+        readCount: 1321,
+        likeCount: 98,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=ht8&category=heritage'
+      },
+      {
+        id: 'ht9',
+        type: 'knowledge',
+        name: '南溪水乡',
+        desc: '有 "普宁乌镇""岭南水乡" 美誉，内河 80 多公里，41 个村庄沿溪河分布...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/南溪水乡1.png',
+        readCount: 1890,
+        likeCount: 156,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=ht9&category=heritage'
+      }
+    ];
+
+    const celebrityList = [
+      {
+        id: 'cb1',
+        type: 'knowledge',
+        name: '杨石魂',
+        desc: '潮汕革命的旗帜，中国共产党早期革命家，参与建立"潮汕七日红"革命政权...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/gonggao/杨石魂.png',
+        readCount: 1456,
+        likeCount: 112,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=cb1&category=celebrity'
+      },
+      {
+        id: 'cb0',
+        type: 'knowledge',
+        name: '张文江',
+        desc: '广东省佛山市南海区南溪村著名的民间龙舟漆画师，金鑑龙舟技艺的传承者...',
+        img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/张文江1.png',
+        readCount: 1234,
+        likeCount: 98,
+        link: '/pages/culture-knowledge-detail/culture-knowledge-detail?id=cb0&category=celebrity'
+      }
+    ];
+
+    // 返回合并后的列表
+    return [...customList, ...heritageList, ...celebrityList];
+  },
+
+  // ========== AR 功能 ==========
+
+  // AR 按钮点击事件
+  arClick() {
+    wx.navigateTo({
+      url: '/pages/ar-view/ar-view',
+      fail: () => {
+        wx.showToast({
+          title: '打开 AR 失败',
+          icon: 'none'
+        })
+      }
+    })
   }
 });
 

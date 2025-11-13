@@ -162,17 +162,19 @@ Page({
         // 支付成功后，同步订单到"我拥有的"列表
         this.syncOrderToOwned(orderId)
         
-        // 显示支付成功动画
-        wx.showToast({
-          title: '支付成功！',
-          icon: 'success',
-          duration: 2000
-        })
-
         // 清除倒计时
         if (this.timer) {
           clearInterval(this.timer)
         }
+
+        // 显示支付成功弹窗
+        const popup = this.selectComponent('#paymentSuccessPopup')
+        popup.show({
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_打卡成功庆祝.png',
+          title: '支付成功',
+          subtitle: `订单号：${orderId}`,
+          autoCloseDuration: 2000
+        })
 
         // 2秒后跳转到订单详情
         setTimeout(() => {
@@ -456,6 +458,11 @@ Page({
     const day = String(d.getDate()).padStart(2, '0')
     
     return `${year}.${month}.${day}`
+  },
+
+  // 支付成功弹窗关闭回调
+  onPaymentPopupClose() {
+    // 弹窗关闭时的处理（如需要）
   }
 })
 

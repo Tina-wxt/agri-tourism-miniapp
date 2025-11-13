@@ -3,6 +3,7 @@
 // 功能：景点详情、预约购票、用户评价、收藏、地图导航
 
 const app = getApp()
+const appData = require('../../utils/appData')
 
 Page({
   data: {
@@ -110,62 +111,130 @@ Page({
   loadSpotDetail(id) {
     wx.showLoading({ title: '加载中...' })
     
-    // 调用云数据库查询景点（使用 id 字段而不是 _id）
-    const db = wx.cloud.database()
-    db.collection('spots')
-      .where({ id: String(id) })  // 使用 id 字段查询
-      .get()
-      .then(res => {
-        wx.hideLoading()
-        
-        if (res.data && res.data.length > 0) {
-          const spot = res.data[0]
+    // 首先从统一数据源获取景点数据
+    const spotFromAppData = appData.scenic.find(item => item.id === parseInt(id))
+    
+    if (spotFromAppData) {
+      // 从 appData 获取景点数据
+      const spot = {
+        id: spotFromAppData.id,
+        name: spotFromAppData.name,
+        description: spotFromAppData.description,
+        rating: spotFromAppData.rating,
+        checkIns: spotFromAppData.checkIns,
+        img: spotFromAppData.img,
+        images: [spotFromAppData.img], // 使用景点图片作为详情页图片
+        price: 0,
+        originalPrice: 0,
+        address: '广东省云浮市郁南县南溪镇',
+        lat: 23.1475,
+        lng: 111.5631,
+        phone: '0766-7591234',
+        openTime: '全天开放',
+        highlights: ['水乡风情', '文化底蕴', '生态旅游'],
+        tips: ['建议游览时间：2小时', '最佳游览季节：春秋季', '注意防晒和防蚊'],
+        facilities: ['停车场', '卫生间', '餐饮服务'],
+        panoramaImages: [],
+        panoramaHotspots: [],
+        status: 'active'
+      }
+      
+      wx.hideLoading()
+      this.setData({
+        spot: spot,
+        loading: false,
+        bookingDate: this.formatDate(new Date()),
+        panoramaImages: spot.panoramaImages || [],
+        panoramaHotspots: spot.panoramaHotspots || []
+      })
+      
+      // 加载推荐景点
+      this.loadRecommendSpots(id)
+    } else {
+      // 如果 appData 中没有，调用云数据库查询景点（使用 id 字段而不是 _id）
+      const db = wx.cloud.database()
+      db.collection('spots')
+        .where({ id: String(id) })  // 使用 id 字段查询
+        .get()
+        .then(res => {
+          wx.hideLoading()
           
-          // 如果是南溪水乡（id=1），使用指定的图片
-          if (String(id) === '1') {
-            spot.images = [
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz3.jpg'
-            ]
+          if (res.data && res.data.length > 0) {
+            const spot = res.data[0]
+            
+            // 如果是南溪水乡（id=1），使用指定的图片
+            if (String(id) === '1') {
+              spot.images = [
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz3.jpg'
+              ]
+            }
+            // 如果是南岩古寺（id=2），使用指定的图片
+            if (String(id) === '2') {
+              spot.images = [
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz2.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz3.png'
+              ]
+            }
+            // 如果是杨石魂故居（id=3），使用指定的图片
+            if (String(id) === '3') {
+              spot.images = [
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw2.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw3.png'
+              ]
+            }
+            // 如果是洪山洞风景区（id=4），使用指定的图片
+            if (String(id) === '4') {
+              spot.images = [
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd2.png',
+                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd3.png'
+              ]
+            }
+            
+            this.setData({
+              spot: spot,
+              loading: false,
+              bookingDate: this.formatDate(new Date()),
+              panoramaImages: spot.panoramaImages || [],
+              panoramaHotspots: spot.panoramaHotspots || []
+            })
+            
+            // 加载推荐景点
+            this.loadRecommendSpots(id)
+          } else {
+            // 如果数据库中没有数据，尝试使用默认数据（针对新增景点）
+            const defaultSpot = this.getDefaultSpotData(String(id))
+            if (defaultSpot) {
+              this.setData({
+                spot: defaultSpot,
+                loading: false,
+                bookingDate: this.formatDate(new Date()),
+                panoramaImages: defaultSpot.panoramaImages || [],
+                panoramaHotspots: defaultSpot.panoramaHotspots || []
+              })
+              // 加载推荐景点
+              this.loadRecommendSpots(id)
+            } else {
+              this.setData({ 
+                loading: false,
+                spot: null
+              })
+              wx.showToast({
+                title: '景点不存在',
+                icon: 'none',
+                duration: 2000
+              })
+            }
           }
-          // 如果是南岩古寺（id=2），使用指定的图片
-          if (String(id) === '2') {
-            spot.images = [
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz2.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz3.png'
-            ]
-          }
-          // 如果是杨石魂故居（id=3），使用指定的图片
-          if (String(id) === '3') {
-            spot.images = [
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw2.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw3.png'
-            ]
-          }
-          // 如果是洪山洞风景区（id=4），使用指定的图片
-          if (String(id) === '4') {
-            spot.images = [
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd2.png',
-              'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd3.png'
-            ]
-          }
-          
-          this.setData({
-            spot: spot,
-            loading: false,
-            bookingDate: this.formatDate(new Date()),
-            panoramaImages: spot.panoramaImages || [],
-            panoramaHotspots: spot.panoramaHotspots || []
-          })
-          
-          // 加载推荐景点
-          this.loadRecommendSpots(id)
-        } else {
-          // 如果数据库中没有数据，尝试使用默认数据（针对新增景点）
+        })
+        .catch(err => {
+          wx.hideLoading()
+          console.error('加载景点详情失败:', err)
+          // 如果数据库查询失败，尝试使用默认数据
           const defaultSpot = this.getDefaultSpotData(String(id))
           if (defaultSpot) {
             this.setData({
@@ -175,44 +244,17 @@ Page({
               panoramaImages: defaultSpot.panoramaImages || [],
               panoramaHotspots: defaultSpot.panoramaHotspots || []
             })
-            // 加载推荐景点
             this.loadRecommendSpots(id)
           } else {
-            this.setData({ 
-              loading: false,
-              spot: null
-            })
+            this.setData({ loading: false })
             wx.showToast({
-              title: '景点不存在',
+              title: '加载失败，请重试',
               icon: 'none',
               duration: 2000
             })
           }
-        }
-      })
-      .catch(err => {
-        wx.hideLoading()
-        console.error('加载景点详情失败:', err)
-        // 如果数据库查询失败，尝试使用默认数据
-        const defaultSpot = this.getDefaultSpotData(String(id))
-        if (defaultSpot) {
-          this.setData({
-            spot: defaultSpot,
-            loading: false,
-            bookingDate: this.formatDate(new Date()),
-            panoramaImages: defaultSpot.panoramaImages || [],
-            panoramaHotspots: defaultSpot.panoramaHotspots || []
-          })
-          this.loadRecommendSpots(id)
-        } else {
-          this.setData({ loading: false })
-          wx.showToast({
-            title: '加载失败，请重试',
-            icon: 'none',
-            duration: 2000
-          })
-        }
-      })
+        })
+    }
   },
   
   // 获取默认景点数据（用于新增景点，当数据库中没有数据时）
@@ -930,36 +972,29 @@ Page({
         hasBooked: true
       })
 
+      // 显示预约成功弹窗
+      const popup = this.selectComponent('#spotBookingPopup')
+      popup.show({
+        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_期待.png',
+        title: '预约成功',
+        subtitle: `${bookingDate} ${bookingTime}`,
+        autoCloseDuration: 2000
+      })
+
       // 如果需要支付，跳转到支付页面
       if (totalAmount > 0) {
-        wx.showModal({
-          title: '确认预订',
-          content: `总金额：¥${totalAmount}\n是否前往支付？`,
-          success: (modalRes) => {
-            if (modalRes.confirm) {
-              wx.navigateTo({
-                url: `/pages/payment/payment?orderId=${orderId}&amount=${totalAmount}`
-              })
-            } else {
-              wx.showToast({
-                title: '订单已创建，可稍后支付',
-                icon: 'none',
-                duration: 2000
-              })
-              setTimeout(() => {
-                wx.navigateTo({
-                  url: `/pages/order-detail/order-detail?id=${orderId}`
-                })
-              }, 2000)
-            }
-          }
-        })
+        setTimeout(() => {
+          wx.navigateTo({
+            url: `/pages/payment/payment?orderId=${orderId}&amount=${totalAmount}`
+          })
+        }, 2000)
       } else {
-        // 免费预约，不需要支付
-        wx.showToast({
-          title: '预约成功',
-          icon: 'success'
-        })
+        // 免费预约，2秒后跳转到订单详情
+        setTimeout(() => {
+          wx.navigateTo({
+            url: `/pages/order-detail/order-detail?id=${orderId}`
+          })
+        }, 2000)
       }
     }).catch(err => {
       wx.hideLoading()
@@ -1004,10 +1039,13 @@ Page({
         // 更新状态
         this.setData({ hasCheckedIn: true })
 
-        wx.showToast({
-          title: res.result.message || '打卡成功，获得10积分',
-          icon: 'success',
-          duration: 2000
+        // 显示打卡成功弹窗
+        const popup = this.selectComponent('#spotCheckinPopup')
+        popup.show({
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_打卡成功庆祝.png',
+          title: '打卡成功',
+          subtitle: '+10积分',
+          autoCloseDuration: 2000
         })
         
         // 震动反馈
@@ -1141,9 +1179,13 @@ Page({
       wx.hideLoading()
       
       if (res.result && res.result.success) {
-        wx.showToast({
-          title: '发表成功',
-          icon: 'success'
+        // 显示评价发布成功弹窗
+        const popup = this.selectComponent('#reviewSuccessPopup')
+        popup.show({
+          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_开心.png',
+          title: '评价发布成功',
+          subtitle: '感谢您的评价',
+          autoCloseDuration: 2000
         })
         
         // 重新加载评价列表
@@ -1158,7 +1200,10 @@ Page({
           }
         })
         
-        this.closeReviewModal()
+        // 2秒后关闭弹窗
+        setTimeout(() => {
+          this.closeReviewModal()
+        }, 2000)
       } else {
         wx.showToast({
           title: res.result?.message || '发布失败',
@@ -1450,5 +1495,101 @@ Page({
         })
       }
     })
+  },
+
+  // 景点打卡弹窗关闭回调
+  onSpotCheckinPopupClose() {
+    // 弹窗关闭时的处理（如需要）
+  },
+
+  // 景点预约弹窗关闭回调
+  onSpotBookingPopupClose() {
+    // 弹窗关闭时的处理（如需要）
+  },
+
+  // 评价发布弹窗关闭回调
+  onReviewSuccessPopupClose() {
+    // 弹窗关闭时的处理（如需要）
+  },
+
+  // ========== 360全景浏览功能 ==========
+
+  // 打开全景浏览
+  openPanorama() {
+    const { spot } = this.data
+    
+    if (!spot) {
+      wx.showToast({
+        title: '景点信息加载中',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 获取全景图片（从景点图片中获取或使用默认）
+    const panoramaImages = spot.panoramaImages || spot.images || []
+    
+    if (panoramaImages.length === 0) {
+      wx.showToast({
+        title: '暂无全景图片',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 获取全景热点标注
+    const panoramaHotspots = spot.panoramaHotspots || this.getDefaultHotspots(spot)
+
+    this.setData({
+      showPanorama: true,
+      panoramaImages: panoramaImages,
+      panoramaHotspots: panoramaHotspots,
+      currentPanoramaIndex: 0
+    })
+  },
+
+  // 关闭全景浏览
+  closePanorama() {
+    this.setData({
+      showPanorama: false
+    })
+  },
+
+  // 获取默认的热点标注
+  getDefaultHotspots(spot) {
+    return [
+      {
+        id: 1,
+        name: '景点入口',
+        icon: '🚪',
+        position: { x: 20, y: 30 },
+        description: '景点主入口，游客从这里进入',
+        url: ''
+      },
+      {
+        id: 2,
+        name: '游客中心',
+        icon: '🏢',
+        position: { x: 50, y: 40 },
+        description: '提供景点信息咨询和服务',
+        url: ''
+      },
+      {
+        id: 3,
+        name: '休息区',
+        icon: '🪑',
+        position: { x: 80, y: 50 },
+        description: '游客休息和用餐区域',
+        url: ''
+      },
+      {
+        id: 4,
+        name: '摄影点',
+        icon: '📷',
+        position: { x: 60, y: 70 },
+        description: '最佳拍照位置，景色优美',
+        url: ''
+      }
+    ]
   }
 })

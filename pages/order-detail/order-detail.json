@@ -3,6 +3,7 @@
   "navigationBarBackgroundColor": "#2D5B27",
   "navigationBarTextStyle": "white",
   "usingComponents": {
-    "ai-float-button": "/components/ai-float-button/ai-float-button"
+    "ai-float-button": "/components/ai-float-button/ai-float-button",
+    "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup"
   }
 }

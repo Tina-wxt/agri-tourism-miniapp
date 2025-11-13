@@ -836,6 +836,29 @@ Page({
         spec: selectedSpec // 保存选中的规格
       }
       app.addToCart(cartProduct, quantity)
+      
+      // 显示加入购物车成功弹窗
+      const popup = this.selectComponent('#addToCartPopup')
+      popup.show({
+        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_开心.png',
+        title: '已加入购物车',
+        subtitle: '继续购物或查看购物车',
+        buttons: [
+          {
+            text: '继续购物',
+            type: 'secondary',
+            autoClose: true
+          },
+          {
+            text: '查看购物车',
+            type: 'primary',
+            autoClose: true,
+            callback: () => {
+              wx.switchTab({ url: '/pages/cart/cart' })
+            }
+          }
+        ]
+      })
       return
     }
     
@@ -847,10 +870,21 @@ Page({
       return
     }
     
-    // 普通购买，跳转订单确认页
-    wx.navigateTo({
-      url: `/pages/order-confirm/order-confirm?productId=${product._id}&quantity=${quantity}&type=buy&spec=${selectedSpec}`
+    // 普通购买，显示订单创建成功弹窗
+    const buyPopup = this.selectComponent('#buySuccessPopup')
+    buyPopup.show({
+      image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_期待.png',
+      title: '订单已创建',
+      subtitle: '跳转支付中...',
+      autoCloseDuration: 1000
     })
+    
+    // 1秒后跳转订单确认页
+    setTimeout(() => {
+      wx.navigateTo({
+        url: `/pages/order-confirm/order-confirm?productId=${product._id}&quantity=${quantity}&type=buy&spec=${selectedSpec}`
+      })
+    }, 1000)
   },
 
   // 分享
@@ -861,6 +895,16 @@ Page({
       path: `/pages/product-detail/product-detail?id=${product._id}`,
       imageUrl: product.images[0]
     }
+  },
+
+  // 加入购物车弹窗关闭回调
+  onAddToCartPopupClose() {
+    // 弹窗关闭时的处理（如需要）
+  },
+
+  // 立即购买弹窗关闭回调
+  onBuySuccessPopupClose() {
+    // 弹窗关闭时的处理（如需要）
   }
 })
 

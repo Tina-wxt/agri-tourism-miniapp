@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "AR 景点导览",
+  "navigationBarBackgroundColor": "#000000",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "van-icon": "@vant/weapp/icon/index",
+    "van-popup": "@vant/weapp/popup/index",
+    "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup"
+  }
+}

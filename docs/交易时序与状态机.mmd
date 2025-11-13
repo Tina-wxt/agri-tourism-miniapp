@@ -1,0 +1,79 @@
+%% 下单与支付时序图
+sequenceDiagram
+  participant U as 用户(前端)
+  participant F as 小程序前端
+  participant O as 云函数(createOrder)
+  participant P as 支付(mockPay/微信)
+  participant S as 云函数(updateOrderStatus)
+
+  U->>F: 在确认页提交订单
+  F->>O: createOrder(购物项, address, clientRequestId)
+  O-->>O: 校验库存/价格/券幂等
+  O-->>DB: 写入订单(待支付, 快照)
+  O-->>F: 返回订单号/应付金额
+
+  F->>P: 拉起支付(订单号, 金额)
+  P-->>F: 支付成功(交易号)
+  F->>S: updateOrderStatus(订单号, 已支付, trxId)
+  S-->>DB: 变更状态/扣减库存/发积分
+  S-->>F: 返回成功
+
+  F-->>U: 展示支付成功/跳转订单详情
+
+%% 订单状态机
+stateDiagram-v2
+  [*] --> 待支付
+  待支付 --> 已取消: 超时/用户取消
+  待支付 --> 已支付: 支付成功
+  已支付 --> 待发货: 结算完成
+  待发货 --> 已发货: 生成物流单
+  已发货 --> 已完成: 签收/自动完成
+  已支付 --> 售后: 申请售后
+  已发货 --> 售后: 申请售后
+  售后 --> 已完成: 售后完结
+
+%% 收藏/点赞 时序图
+sequenceDiagram
+  participant U as 用户(前端)
+  participant F as 小程序前端
+  participant AF as 云函数(addFavorite/removeFavorite)
+  participant LR as 云函数(likeReview)
+
+  U->>F: 点击收藏
+  F->>AF: addFavorite({targetId,type})
+  AF-->>DB: 写 favorites 组合唯一(userId,targetType,targetId)
+  AF-->>F: { ok: true }
+  F-->>U: 收藏状态已更新
+
+  U->>F: 点击点赞
+  F->>LR: likeReview({reviewId,type})
+  LR-->>DB: 写/删 reviews_like，并更新 likeCount
+  LR-->>F: { liked, likeCount }
+  F-->>U: 点赞计数已更新
+
+%% 打卡与积分 时序图
+sequenceDiagram
+  participant U as 用户(前端)
+  participant F as 小程序前端
+  participant C as 云函数(createCheckin)
+
+  U->>F: 到点扫码/定位触发
+  F->>C: createCheckin({pointId, geo})
+  C-->>C: 去重校验(用户+点位+时间窗)
+  C-->>DB: 写入 checkins，增加用户积分
+  C-->>F: { score, totalPoints }
+  F-->>U: 展示积分与进度
+
+%% 溯源查询 时序图
+sequenceDiagram
+  participant U as 用户(前端)
+  participant F as 小程序前端
+  participant GP as 云函数(getProductDetail)
+
+  U->>F: 扫描包装二维码
+  F->>GP: getProductDetail({id})
+  GP-->>DB: 读取产品与 traceability
+  GP-->>F: { product }
+  F-->>U: 展示批次/种植/检测等信息
+
+

@@ -134,6 +134,21 @@ Page({
           }, 300)
         }
       }
+      
+      // 如果订单已完成，显示完成弹窗
+      if (order.status === 'completed') {
+        setTimeout(() => {
+          const popup = this.selectComponent('#orderCompletePopup')
+          if (popup) {
+            popup.show({
+              image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_满意.png',
+              title: '订单完成',
+              subtitle: '感谢购买，期待下次光临',
+              autoCloseDuration: 0  // 不自动关闭，用户点击关闭
+            })
+          }
+        }, 500)
+      }
     }).catch(err => {
       wx.hideLoading()
       console.error('加载订单详情失败:', err)
@@ -489,5 +504,10 @@ Page({
       // 静默处理，不影响页面显示
       // 订单数据已经设置，可以正常显示其他信息
     })
+  },
+
+  // 订单完成弹窗关闭回调
+  onOrderCompletePopupClose() {
+    // 弹窗关闭时的处理（如需要）
   }
 })

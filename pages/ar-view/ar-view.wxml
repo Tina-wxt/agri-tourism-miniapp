@@ -1,0 +1,129 @@
+<!--pages/ar-view/ar-view.wxml-->
+<view class="ar-container">
+  <!-- AR 摄像头视图 -->
+  <camera 
+    class="ar-camera"
+    device-position="back"
+    flash="off"
+    binderror="onCameraError"
+    style="width: 100%; height: 100%;">
+  </camera>
+
+  <!-- 顶部导航栏 -->
+  <view class="ar-header">
+    <view class="header-left">
+      <view class="back-btn" bindtap="goBack">
+        <van-icon name="arrow-left" size="24px" color="#fff" />
+      </view>
+      <text class="header-title">AR 景点导览</text>
+    </view>
+    <view class="header-right">
+      <view class="info-btn" bindtap="showARInfo">
+        <van-icon name="info-o" size="24px" color="#fff" />
+      </view>
+    </view>
+  </view>
+
+  <!-- AR 识别结果展示 -->
+  <view class="ar-content" wx:if="{{arDetected}}">
+    <!-- 识别框 -->
+    <view class="detection-box">
+      <view class="detection-border"></view>
+      <text class="detection-label">{{detectedSpot.name}}</text>
+    </view>
+
+    <!-- 景点信息卡片 -->
+    <view class="spot-info-card">
+      <view class="card-header">
+        <text class="card-title">{{detectedSpot.name}}</text>
+        <view class="distance-badge">{{detectedSpot.distance}}</view>
+      </view>
+      <view class="card-content">
+        <text class="card-description">{{detectedSpot.description}}</text>
+        <view class="card-stats">
+          <view class="stat-item">
+            <van-icon name="location-o" size="14px" color="#2D5B27" />
+            <text>{{detectedSpot.address}}</text>
+          </view>
+          <view class="stat-item">
+            <van-icon name="star-o" size="14px" color="#FFB400" />
+            <text>{{detectedSpot.rating}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="card-footer">
+        <button class="card-btn primary" bindtap="viewSpotDetail">查看详情</button>
+        <button class="card-btn secondary" bindtap="navigateToSpot">导航</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 未识别提示 -->
+  <view class="ar-tip" wx:else>
+    <view class="tip-icon">📍</view>
+    <text class="tip-text">对准景点或建筑物</text>
+    <text class="tip-subtitle">系统将自动识别周边景点</text>
+  </view>
+
+  <!-- 底部控制栏 -->
+  <view class="ar-footer">
+    <view class="control-group">
+      <view class="control-btn" bindtap="toggleFlash">
+        <van-icon name="{{flashOn ? 'lightning-fill' : 'lightning'}}" size="28px" color="#fff" />
+      </view>
+      <view class="control-btn capture-btn" bindtap="captureAR">
+        <view class="capture-circle"></view>
+      </view>
+      <view class="control-btn" bindtap="switchCamera">
+        <van-icon name="replay" size="28px" color="#fff" />
+      </view>
+    </view>
+    <text class="control-tip">点击圆形按钮拍照</text>
+  </view>
+
+  <!-- AR 信息弹窗 -->
+  <van-popup show="{{showARInfoPopup}}" position="bottom" round bind:close="closeARInfo">
+    <view class="ar-info-popup">
+      <view class="popup-header">
+        <text class="popup-title">AR 导览说明</text>
+        <van-icon name="cross" size="20px" bindtap="closeARInfo" />
+      </view>
+      <view class="popup-content">
+        <view class="info-item">
+          <view class="info-icon">📱</view>
+          <view class="info-text">
+            <text class="info-title">摄像头识别</text>
+            <text class="info-desc">对准景点或建筑物，系统自动识别</text>
+          </view>
+        </view>
+        <view class="info-item">
+          <view class="info-icon">🎯</view>
+          <view class="info-text">
+            <text class="info-title">实时信息</text>
+            <text class="info-desc">获取景点距离、评分、介绍等信息</text>
+          </view>
+        </view>
+        <view class="info-item">
+          <view class="info-icon">📸</view>
+          <view class="info-text">
+            <text class="info-title">拍照保存</text>
+            <text class="info-desc">拍照保存 AR 识别结果到相册</text>
+          </view>
+        </view>
+        <view class="info-item">
+          <view class="info-icon">🗺️</view>
+          <view class="info-text">
+            <text class="info-title">导航功能</text>
+            <text class="info-desc">一键导航到识别的景点</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+
+  <!-- 拍照成功提示 -->
+  <xi-xiaoyou-popup 
+    id="arCapturePopup"
+    bind:close="onARCaptureClose"
+  />
+</view>

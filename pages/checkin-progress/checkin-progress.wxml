@@ -15,6 +15,18 @@
 
 <ai-float-button show="{{showAIFloat}}" />
 
+<!-- 打卡成功庆祝弹窗 - 只显示图片，点击关闭 -->
+<view class="checkin-success-popup" wx:if="{{showSuccessPopup}}" bindtap="closeSuccessPopup">
+  <view class="popup-overlay"></view>
+  <view class="popup-content">
+    <image class="xi-xiaoyou-celebrate" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_打卡成功庆祝.png" mode="aspectFit" />
+  </view>
+  <!-- 水花特效 -->
+  <view class="water-splash"></view>
+  <view class="water-splash" style="animation-delay: 0.2s;"></view>
+  <view class="water-splash" style="animation-delay: 0.4s;"></view>
+</view>
+
 <view class="container">
   <!-- 进度卡片 -->
   <view class="progress-card">

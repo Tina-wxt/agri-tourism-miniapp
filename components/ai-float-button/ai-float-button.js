@@ -124,9 +124,9 @@ Component({
       // 触发父组件事件
       this.triggerEvent('click')
       
-      // 导航到AI助手页面
+      // 导航到AI助手页面，传递参数表示从悬浮按钮进入（不显示欢迎动画）
       wx.navigateTo({
-        url: '/pages/ai-assistant/ai-assistant'
+        url: '/pages/ai-assistant/ai-assistant?fromFloat=1'
       })
     }
   },

@@ -72,6 +72,16 @@
   font-size: 24rpx;
 }
 
+/* 语音通话按钮 */
+.toolbar-btn.voice-call-toolbar-btn {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  color: #fff;
+}
+
+.toolbar-btn.voice-call-toolbar-btn:active {
+  background: linear-gradient(135deg, #45a049 0%, #388e3c 100%);
+}
+
 /* 背景图片 */
 .background-image {
   position: absolute;
@@ -583,41 +593,129 @@
 
 /* 输入框容器 */
 .input-container {
-  background-color: rgba(255, 255, 255, 0.95);
-  padding: 16rpx 0 20rpx;
-  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(10rpx);
+  background-color: #fff;
+  padding: 20rpx;
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.08);
 }
 
 .input-wrapper {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  padding: 12rpx 20rpx;
-  margin: 0 20rpx;
-  background-color: #f5f5f5;
-  border-radius: 50rpx;
+  gap: 12rpx;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 20rpx;
 }
 
 .message-input {
   flex: 1;
   font-size: 28rpx;
-  background-color: transparent;
+  background-color: #f5f5f5;
+  color: #333;
+  padding: 16rpx 20rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #e0e0e0;
+  min-height: 50rpx;
+  line-height: 50rpx;
+  min-width: 0;
+  box-sizing: border-box;
+  width: 0; /* 配合flex:1使用 */
+  flex-grow: 1;
 }
 
+.message-input::placeholder {
+  color: #999;
+}
+
+.input-wrapper .send-btn,
 .send-btn {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-  color: #fff;
-  border: none;
-  padding: 12rpx 32rpx;
-  border-radius: 50rpx;
-  font-size: 26rpx;
-  line-height: 1;
+  background: #4CAF50 !important;
+  color: #fff !important;
+  border: none !important;
+  padding: 0 24rpx !important;
+  margin: 0 !important;
+  border-radius: 8rpx !important;
+  font-size: 28rpx !important;
+  font-weight: 500 !important;
+  height: 50rpx !important;
+  min-height: 50rpx !important;
+  max-height: 50rpx !important;
+  line-height: 50rpx !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 80rpx !important;
+  flex-shrink: 0 !important;
+  flex-grow: 0 !important;
+  flex-basis: auto !important;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.send-btn:active:not([disabled]) {
+  background: #45a049;
+  transform: scale(0.98);
 }
 
 .send-btn[disabled] {
-  background: #ccc;
+  background: #ccc !important;
   opacity: 0.6;
+}
+
+/* 语音通话部分 */
+.voice-call-section {
+  padding: 20rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.voice-call-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  color: #fff;
+  font-size: 24rpx;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(76, 175, 80, 0.3);
+  transition: all 0.3s;
+}
+
+.voice-call-btn:active:not([disabled]) {
+  transform: scale(0.95);
+}
+
+/* 通话中状态 */
+.voice-call-btn.calling {
+  animation: voiceCallPulse 1s infinite;
+}
+
+@keyframes voiceCallPulse {
+  0%, 100% {
+    box-shadow: 0 4rpx 12rpx rgba(76, 175, 80, 0.3);
+  }
+  50% {
+    box-shadow: 0 4rpx 24rpx rgba(76, 175, 80, 0.6);
+  }
+}
+
+.voice-icon {
+  font-size: 48rpx;
+  line-height: 48rpx;
+}
+
+.voice-call-btn[disabled] {
+  background: #ccc;
+  opacity: 0.5;
+  box-shadow: none;
 }
 
 /* 清空按钮 */
@@ -639,5 +737,185 @@
 
 .clear-btn:active {
   transform: scale(0.95);
+}
+
+/* ========== 溪小柚相关样式 ========== */
+
+/* 欢迎动画 - 全屏覆盖，点击关闭 */
+.welcome-animation {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(45, 91, 39, 0.98) 0%, rgba(74, 124, 71, 0.98) 100%);
+  animation: welcomeFadeIn 0.5s ease-out;
+}
+
+.welcome-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.welcome-image {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  animation: welcomeScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes welcomeFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes welcomeScale {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 加载中 - 溪小柚思考状态 */
+.xi-xiaoyou-loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 20rpx;
+  gap: 20rpx;
+}
+
+.xi-xiaoyou-thinking {
+  width: 150rpx;
+  height: 150rpx;
+  object-fit: contain;
+  animation: thinkingBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes thinkingBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10rpx);
+  }
+}
+
+.loading-text {
+  font-size: 26rpx;
+  color: #2D5B27;
+  font-weight: 500;
+}
+
+/* 空状态 - 溪小柚摊手表情 */
+.menu-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 30rpx;
+  gap: 20rpx;
+}
+
+.empty-xi-xiaoyou {
+  width: 120rpx;
+  height: 120rpx;
+  object-fit: contain;
+}
+
+.empty-text {
+  font-size: 26rpx;
+  color: #999;
+  text-align: center;
+}
+
+/* 历史记录菜单 - 溪小柚头像优化 */
+.item-icon {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F0F9F2 0%, #E8F5E9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #2D5B27;
+  overflow: hidden;
+}
+
+.item-icon-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* AI消息头像优化 */
+.avatar-ai {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F0F9F2 0%, #E8F5E9 100%);
+  border: 2rpx solid #2D5B27;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 消息气泡优化 */
+.message-bubble.bubble-ai {
+  background: linear-gradient(135deg, #F0F9F2 0%, #E8F5E9 100%);
+  border: 1rpx solid #2D5B27;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  max-width: 500rpx;
+  word-break: break-all;
+  line-height: 1.6;
+  box-shadow: 0 2rpx 8rpx rgba(45, 91, 39, 0.1);
+}
+
+.message-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* 欢迎消息特殊样式 */
+.welcome-message {
+  color: #333;
+}
+
+.welcome-item {
+  display: flex;
+  align-items: center;
+  margin: 12rpx 0;
+  gap: 8rpx;
+}
+
+.welcome-icon {
+  width: 24rpx;
+  height: 24rpx;
+  object-fit: contain;
 }
 

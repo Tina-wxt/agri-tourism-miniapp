@@ -1,4 +1,6 @@
 // pages/ai-assistant/ai-assistant.js
+const { XI_XIAOYOU_IMAGES, getRandomDialog, getImageByScene, getDialogByScene } = require('../../utils/xiXiaoyouConfig');
+
 Page({
   data: {
     messages: [],
@@ -9,14 +11,36 @@ Page({
     currentChatId: null,   // 当前对话ID
     chatTitle: '',         // 当前对话标题
     showHistoryMenu: false, // 是否显示历史记录菜单
-    chatHistory: []        // 历史记录列表
+    chatHistory: [],        // 历史记录列表
+    showWelcomeAnimation: true, // 显示欢迎动画
+    xiXiaoyouImage: XI_XIAOYOU_IMAGES.avatar, // 溪小柚头像
+    isVoiceCalling: false,  // 是否正在语音通话
+    recorderManager: null,  // 录音管理器
+    audioContext: null      // 音频播放器
   },
 
   onLoad(options) {
+    // 检查是否是首次进入AI助手（从悬浮按钮进入则不显示欢迎动画）
+    const isFirstTime = !options.fromFloat;
+    
     // 创建新对话
     this.startNewChat()
     // 加载历史记录列表
     this.loadHistoryList()
+    
+    // 初始化录音管理器
+    this.initRecorder()
+    
+    // 只在首次进入时显示欢迎动画，不自动关闭，用户点击关闭
+    if (!isFirstTime) {
+      // 从悬浮按钮进入，直接隐藏欢迎动画
+      this.setData({ showWelcomeAnimation: false });
+    }
+  },
+
+  // 关闭欢迎动画
+  closeWelcomeAnimation() {
+    this.setData({ showWelcomeAnimation: false });
   },
 
   onShow() {
@@ -259,35 +283,45 @@ Page({
       loading: true
     })
 
-    // 调用 Coze API
+    // 先添加一个空的 AI 消息（用于流式更新）
+    const aiMessageIndex = this.data.messages.length
+    this.addMessage({
+      type: 'ai',
+      content: '',
+      originalUserQuery: content,
+      liked: false,
+      isStreaming: true  // 标记为流式消息
+    })
+
+    // 调用 Coze API（流式模式）
     try {
-      const response = await this.callCozeAPI(content)
+      const response = await this.callCozeAPIStream(content)
       
-      // 更新会话 ID（用于保持对话上下文）
+      // 更新会话 ID
       if (response.conversationId) {
         this.setData({
           conversationId: response.conversationId
         })
       }
       
-      // 添加 AI 回复
-      this.addMessage({
-        type: 'ai',
-        content: response.content,
-        originalUserQuery: content,  // 保存原始用户查询
-        liked: false  // 初始化点赞状态
-      })
+      // 更新 AI 消息为完整内容
+      const messages = this.data.messages
+      if (messages[aiMessageIndex]) {
+        messages[aiMessageIndex].content = response.content
+        messages[aiMessageIndex].isStreaming = false
+        this.setData({ messages })
+      }
       
       // 保存到历史记录
       this.saveToHistory()
     } catch (error) {
       console.error('调用 Coze API 失败', error)
-      this.addMessage({
-        type: 'ai',
-        content: '抱歉，我遇到了一些问题，请稍后再试。😔',
-        originalUserQuery: content,
-        liked: false
-      })
+      const messages = this.data.messages
+      if (messages[aiMessageIndex]) {
+        messages[aiMessageIndex].content = '抱歉，我遇到了一些问题，请稍后再试。😔'
+        messages[aiMessageIndex].isStreaming = false
+        this.setData({ messages })
+      }
     } finally {
       this.setData({
         loading: false
@@ -317,6 +351,85 @@ Page({
         reject(err)
       })
     })
+  },
+
+  // 调用 Coze API（流式模式 - 分块返回）
+  async callCozeAPIStream(userMessage) {
+    return new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: 'callCozeBot',
+        data: {
+          message: userMessage,
+          conversationId: this.data.conversationId,
+          isStream: true  // 标记为流式模式
+        }
+      }).then(res => {
+        if (res.result.success) {
+          // 获取分块数据
+          const chunks = res.result.chunks || []
+          
+          // 如果有分块数据，逐个显示
+          if (chunks.length > 0) {
+            this.displayChunksStreaming(chunks)
+          }
+          
+          resolve({
+            content: res.result.data,
+            conversationId: res.result.conversationId
+          })
+        } else {
+          reject(new Error(res.result.message || '调用失败'))
+        }
+      }).catch(err => {
+        reject(err)
+      })
+    })
+  },
+
+  // 流式显示分块数据
+  displayChunksStreaming(chunks) {
+    const messages = this.data.messages
+    const aiMessageIndex = messages.length - 1
+    
+    if (aiMessageIndex < 0 || messages[aiMessageIndex].type !== 'ai') {
+      return
+    }
+    
+    let displayedContent = ''
+    let chunkIndex = 0
+    
+    const displayNextChunk = () => {
+      if (chunkIndex >= chunks.length) {
+        return
+      }
+      
+      const chunk = chunks[chunkIndex]
+      displayedContent += chunk.content
+      
+      // 更新消息内容
+      messages[aiMessageIndex].content = displayedContent
+      this.setData({ messages })
+      
+      // 自动滚动到底部
+      this.scrollToBottom()
+      
+      chunkIndex++
+      
+      // 间隔显示下一个分块（模拟打字效果）
+      setTimeout(displayNextChunk, 50)
+    }
+    
+    displayNextChunk()
+  },
+
+  // 滚动到底部
+  scrollToBottom() {
+    setTimeout(() => {
+      wx.pageScrollTo({
+        selector: '.messages-container',
+        duration: 0
+      })
+    }, 0)
   },
 
   // 快捷问题
@@ -592,6 +705,179 @@ Page({
       
       // 保存到历史记录
       this.saveToHistory()
+    }
+  },
+
+  // ========== 语音通话功能 ==========
+
+  // 进入语音通话页面
+  enterVoiceCall() {
+    wx.navigateTo({
+      url: '/pages/voice-call/voice-call'
+    })
+  },
+
+  // 初始化录音管理器
+  initRecorder() {
+    const recorderManager = wx.getRecorderManager()
+    
+    recorderManager.onStart(() => {
+      console.log('开始录音')
+    })
+    
+    recorderManager.onStop((res) => {
+      console.log('录音完成', res)
+      this.sendAudioToCoze(res.tempFilePath)
+    })
+    
+    recorderManager.onError((err) => {
+      console.error('录音错误', err)
+      wx.showToast({
+        title: '录音失败',
+        icon: 'none'
+      })
+      this.setData({ isVoiceCalling: false })
+    })
+    
+    this.setData({ recorderManager })
+  },
+
+  // 切换语音通话
+  toggleVoiceCall() {
+    if (this.data.isVoiceCalling) {
+      this.stopVoiceCall()
+    } else {
+      this.startVoiceCall()
+    }
+  },
+
+  // 开始语音通话
+  startVoiceCall() {
+    // 请求录音权限
+    wx.getSetting({
+      success: (res) => {
+        if (!res.authSetting['scope.record']) {
+          wx.authorize({
+            scope: 'scope.record',
+            success: () => {
+              this.beginRecording()
+            },
+            fail: () => {
+              wx.showToast({
+                title: '需要录音权限',
+                icon: 'none'
+              })
+            }
+          })
+        } else {
+          this.beginRecording()
+        }
+      }
+    })
+  },
+
+  // 开始录音
+  beginRecording() {
+    this.setData({ isVoiceCalling: true })
+    
+    const recorderManager = this.data.recorderManager
+    recorderManager.start({
+      duration: 60000,  // 最长60秒
+      sampleRate: 16000,
+      numberOfChannels: 1,
+      encodeBitRate: 96000,
+      format: 'wav'
+    })
+  },
+
+  // 停止语音通话
+  stopVoiceCall() {
+    const recorderManager = this.data.recorderManager
+    recorderManager.stop()
+  },
+
+  // 发送音频到 Coze
+  async sendAudioToCoze(audioPath) {
+    wx.showLoading({
+      title: '处理中...'
+    })
+    
+    try {
+      // 读取音频文件
+      const fs = wx.getFileSystemManager()
+      const audioData = fs.readFileSync(audioPath)
+      
+      // 调用云函数
+      const res = await wx.cloud.callFunction({
+        name: 'callCozeVoice',
+        data: {
+          audioBuffer: Array.from(new Uint8Array(audioData)),
+          conversationId: this.data.conversationId
+        }
+      })
+      
+      wx.hideLoading()
+      
+      if (res.result.success) {
+        // 播放音频响应
+        this.playAudioResponse(res.result.audioData)
+        
+        // 更新会话 ID
+        if (res.result.conversationId) {
+          this.setData({
+            conversationId: res.result.conversationId
+          })
+        }
+      } else {
+        wx.showToast({
+          title: '处理失败',
+          icon: 'none'
+        })
+      }
+    } catch (error) {
+      wx.hideLoading()
+      console.error('语音通话失败', error)
+      wx.showToast({
+        title: '通话失败',
+        icon: 'none'
+      })
+    } finally {
+      this.setData({ isVoiceCalling: false })
+    }
+  },
+
+  // 播放音频响应
+  playAudioResponse(audioBase64) {
+    try {
+      // 将 Base64 转换为本地文件
+      const fs = wx.getFileSystemManager()
+      const audioBuffer = Buffer.from(audioBase64, 'base64')
+      const audioPath = `${wx.env.USER_DATA_PATH}/response_audio.wav`
+      
+      fs.writeFile({
+        filePath: audioPath,
+        data: audioBuffer,
+        encoding: 'binary',
+        success: () => {
+          // 播放音频
+          const audioContext = wx.createInnerAudioContext()
+          audioContext.src = audioPath
+          audioContext.play()
+          
+          audioContext.onEnded(() => {
+            console.log('播放完成')
+          })
+          
+          audioContext.onError(() => {
+            console.error('播放失败')
+          })
+        },
+        fail: (err) => {
+          console.error('写入文件失败', err)
+        }
+      })
+    } catch (error) {
+      console.error('播放音频失败', error)
     }
   }
 })

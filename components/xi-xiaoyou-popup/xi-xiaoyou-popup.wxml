@@ -1,0 +1,43 @@
+<!-- components/xi-xiaoyou-popup/xi-xiaoyou-popup.wxml -->
+<!-- 溪小柚通用弹窗 - 简洁交互设计 -->
+
+<view class="xi-popup-overlay" wx:if="{{show}}" bindtap="handleClose">
+  <view class="xi-popup-container" catchtap>
+    <!-- 背景动画 -->
+    <view class="xi-popup-bg"></view>
+    
+    <!-- 弹窗内容 -->
+    <view class="xi-popup-content">
+      <!-- 溪小柚图片 -->
+      <image 
+        class="xi-popup-image" 
+        src="{{image}}" 
+        mode="aspectFit" 
+      />
+      
+      <!-- 标题 -->
+      <view class="xi-popup-title" wx:if="{{title}}">{{title}}</view>
+      
+      <!-- 副标题/说明 -->
+      <view class="xi-popup-subtitle" wx:if="{{subtitle}}">{{subtitle}}</view>
+      
+      <!-- 操作按钮 -->
+      <view class="xi-popup-buttons" wx:if="{{buttons && buttons.length > 0}}">
+        <button 
+          wx:for="{{buttons}}" 
+          wx:key="index"
+          class="xi-popup-btn {{item.type === 'primary' ? 'primary' : 'secondary'}}"
+          bindtap="handleButtonClick"
+          data-index="{{index}}"
+        >
+          {{item.text}}
+        </button>
+      </view>
+      
+      <!-- 关闭提示 -->
+      <view class="xi-popup-close-hint" wx:if="{{showCloseHint && !buttons}}">
+        点击任意地方关闭
+      </view>
+    </view>
+  </view>
+</view>

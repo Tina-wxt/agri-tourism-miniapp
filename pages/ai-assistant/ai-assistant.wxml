@@ -47,6 +47,12 @@
       </view>
     </view>
     <view class="toolbar-buttons">
+      <!-- 语音通话按钮 -->
+      <view class="toolbar-btn voice-call-toolbar-btn" bindtap="enterVoiceCall">
+        <text class="icon">📞</text>
+        <text class="btn-text">语音通话</text>
+      </view>
+      
       <view class="toolbar-btn" bindtap="newChat">
         <image class="toolbar-icon" src="/images/新对话.png" mode="aspectFit" />
         <text class="btn-text">新对话</text>
@@ -68,8 +74,8 @@
       
       <!-- 空状态 -->
       <view class="menu-empty" wx:if="{{chatHistory.length === 0}}">
-        <view class="empty-icon">💬</view>
-        <view class="empty-text">暂无历史记录</view>
+        <image class="empty-xi-xiaoyou" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_空内容页面（摊手表情）.png" mode="aspectFit" />
+        <view class="empty-text">暂无历史记录呢~</view>
       </view>
       
       <!-- 历史记录列表 -->
@@ -84,7 +90,7 @@
           <view class="item-main">
             <view class="item-header">
               <view class="item-icon">
-                <image class="item-icon-image" src="/pages/ai-assistant/AI机器人.png" mode="aspectFit" />
+                <image class="item-icon-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png" mode="aspectFit" />
               </view>
               <view class="item-info">
                 <view class="item-title">{{item.title}}</view>
@@ -107,6 +113,17 @@
     </view>
   </view>
   
+  <!-- 欢迎动画 - 只显示图片，点击关闭 -->
+  <view class="welcome-animation" wx:if="{{showWelcomeAnimation}}" bindtap="closeWelcomeAnimation">
+    <view class="welcome-content">
+      <image 
+        class="welcome-image" 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/你好呀~我是溪小柚.png" 
+        mode="aspectFit" 
+      />
+    </view>
+  </view>
+
   <!-- 聊天消息列表 -->
   <scroll-view 
     class="messages-container"
@@ -123,12 +140,12 @@
       <!-- AI 消息 -->
       <view class="message-ai" wx:if="{{item.type === 'ai'}}">
         <view class="avatar avatar-ai">
-          <image class="avatar-image" src="/pages/ai-assistant/AI机器人.png" mode="aspectFit" />
+          <image class="avatar-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png" mode="aspectFit" />
         </view>
         <view class="message-content">
           <view class="message-bubble bubble-ai">
             <view wx:if="{{item.isRichText}}" class="message-text welcome-message">
-              <text>您好！我是南溪百事通🏮\n\n我能够精准回答关于广东省南溪镇的各类问题：\n</text>
+              <text>您好！我是溪小柚🏮\n我能够精准回答关于广东省南溪镇的各类问题：\n</text>
               <view class="welcome-item">
                 <image class="welcome-icon" src="/images/景点.png" mode="aspectFit" />
                 <text> 景点推荐与历史故事</text>
@@ -145,7 +162,7 @@
                 <image class="welcome-icon" src="/images/导航.png" mode="aspectFit" />
                 <text> 文旅导航指引</text>
               </view>
-              <text>\n\n有什么想了解的吗？</text>
+              <text>\n有什么想了解的吗？</text>
             </view>
             <text wx:else class="message-text">{{item.content}}</text>
           </view>
@@ -186,14 +203,12 @@
       </view>
     </view>
 
-    <!-- 加载中 -->
+    <!-- 加载中 - 使用溪小柚思考状态 -->
     <view class="loading-message" wx:if="{{loading}}">
-      <view class="typing-indicator">
-        <span></span>
-        <span></span>
-        <span></span>
+      <view class="xi-xiaoyou-loading-wrapper">
+        <image class="xi-xiaoyou-thinking" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_正在思考（歪头托腮）.png" mode="aspectFit" />
+        <text class="loading-text">溪小柚正在思考中...</text>
       </view>
-      <text class="loading-text">AI 正在思考中...</text>
     </view>
   </scroll-view>
 

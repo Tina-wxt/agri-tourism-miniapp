@@ -1,7 +1,10 @@
 {
-  "navigationBarTitleText": "南溪百事通",
-  "navigationBarBackgroundColor": "#4CAF50",
+  "navigationBarTitleText": "南溪百事通 - 溪小柚",
+  "navigationBarBackgroundColor": "#2D5B27",
   "navigationBarTextStyle": "white",
-  "backgroundColor": "#f5f5f5"
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "xi-xiaoyou": "/components/xi-xiaoyou/xi-xiaoyou"
+  }
 }
 

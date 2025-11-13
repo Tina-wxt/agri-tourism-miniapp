@@ -38,13 +38,9 @@
 }
 
 .float-button {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-  box-shadow: 
-    0 8rpx 24rpx rgba(76, 175, 80, 0.4),
-    0 4rpx 12rpx rgba(76, 175, 80, 0.3);
+  width: 180rpx;
+  height: 180rpx;
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,38 +54,14 @@
 
 .float-button:active {
   transform: scale(0.9);
-  box-shadow: 
-    0 4rpx 16rpx rgba(76, 175, 80, 0.3),
-    0 2rpx 8rpx rgba(76, 175, 80, 0.2);
 }
 
-/* AI图标 */
-.ai-icon {
-  font-size: 56rpx;
-  filter: drop-shadow(0 2rpx 4rpx rgba(0, 0, 0, 0.2));
-}
-
-/* 提示文字 */
-.ai-text {
-  font-size: 20rpx;
-  color: #fff;
-  margin-top: 4rpx;
-  font-weight: 500;
-  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.2);
-}
-
-/* 脉动效果 */
-.pulse-ring {
-  position: absolute;
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  border: 3rpx solid rgba(76, 175, 80, 0.6);
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.pulse-ring-delay {
-  animation-delay: 1s;
+/* 溪小柚卡通形象 - 完全透明背景 */
+.xi-xiaoyou-character {
+  width: 180rpx;
+  height: 180rpx;
+  object-fit: contain;
+  filter: drop-shadow(0 4rpx 12rpx rgba(0, 0, 0, 0.15));
 }
 
 @keyframes pulse {

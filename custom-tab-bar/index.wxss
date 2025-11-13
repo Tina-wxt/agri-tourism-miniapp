@@ -35,9 +35,9 @@
 }
 
 .tab-bar-item.active .tab-icon {
-  transform: scale(1.1);
+  transform: translateY(-6rpx) scale(2.2);
   opacity: 1;
-  filter: brightness(0) saturate(100%) invert(28%) sepia(95%) saturate(1000%) hue-rotate(90deg) brightness(0.9);
+  filter: none;
 }
 
 .tab-text {
@@ -48,8 +48,8 @@
 }
 
 .tab-bar-item.active .tab-text {
-  font-weight: 600;
-  font-size: 24rpx;
-  color: #2D5B27;
+  opacity: 0;
+  height: 0;
+  margin-top: 0;
 }
 

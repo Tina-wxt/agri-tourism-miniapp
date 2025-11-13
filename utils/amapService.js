@@ -8,8 +8,8 @@
  * 3. 在小程序后台配置request合法域名
  */
 
-// 高德地图API Key（需要在app.js或配置文件中设置）
-const AMAP_KEY = 'YOUR_AMAP_API_KEY'; // 请替换为你的高德地图API Key
+// 高德地图小程序ID
+const AMAP_KEY = 'b753ea97fdf5956651fddfe39e382558';
 
 /**
  * 高德地图服务类

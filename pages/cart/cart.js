@@ -25,6 +25,31 @@ Page({
     this.setData({
       showAIFloat: app.globalData.showAIFloat
     })
+    
+    // 检查购物车是否为空，显示空状态弹窗
+    const cart = wx.getStorageSync('cart') || []
+    if (cart.length === 0) {
+      setTimeout(() => {
+        const popup = this.selectComponent('#emptyStatePopup')
+        if (popup) {
+          popup.show({
+            image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_等待.png',
+            title: '购物车是空的',
+            subtitle: '去逛逛，发现更多好物',
+            buttons: [
+              {
+                text: '去逛逛',
+                type: 'primary',
+                autoClose: true,
+                callback: () => {
+                  wx.switchTab({ url: '/pages/index/index' })
+                }
+              }
+            ]
+          })
+        }
+      }, 300)
+    }
   },
 
   // 加载购物车
@@ -352,6 +377,11 @@ Page({
         cart: cart
       })
     }
+  },
+
+  // 空状态弹窗关闭回调
+  onEmptyStatePopupClose() {
+    // 弹窗关闭时的处理（如需要）
   }
 })
 

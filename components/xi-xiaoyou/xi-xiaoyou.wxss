@@ -1,0 +1,286 @@
+/* 溪小柚通用组件样式 */
+
+.xi-xiaoyou-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.xi-xiaoyou-wrapper.hide {
+  display: none;
+}
+
+.xi-xiaoyou-wrapper.show {
+  display: flex;
+}
+
+/* 大小规格 */
+.xi-xiaoyou-wrapper.size-small {
+  width: 120rpx;
+  height: 120rpx;
+}
+
+.xi-xiaoyou-wrapper.size-medium {
+  width: 200rpx;
+  height: 200rpx;
+}
+
+.xi-xiaoyou-wrapper.size-large {
+  width: 300rpx;
+  height: 300rpx;
+}
+
+/* 主体容器 */
+.xi-xiaoyou-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xi-xiaoyou-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ========== 动画效果 ========== */
+
+/* 淡入淡出 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.xi-xiaoyou-fade {
+  animation: fadeIn 0.6s ease-out;
+}
+
+/* 弹跳 */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-20rpx);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-10rpx);
+  }
+}
+
+.xi-xiaoyou-bounce {
+  animation: bounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* 滑入 */
+@keyframes slideIn {
+  from {
+    transform: translateX(-100rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.xi-xiaoyou-slide {
+  animation: slideIn 0.6s ease-out;
+}
+
+/* 缩放 */
+@keyframes scaleUp {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.xi-xiaoyou-scale {
+  animation: scaleUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 呼吸动画（循环） */
+@keyframes breathing {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.xi-xiaoyou-breathing {
+  animation: breathing 2s ease-in-out infinite;
+}
+
+/* 眼镜扫描特效（加载状态） */
+@keyframes glassesScanning {
+  0% {
+    box-shadow: 0 0 0 0 rgba(45, 91, 39, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 15rpx rgba(45, 91, 39, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 0 30rpx rgba(45, 91, 39, 0);
+  }
+}
+
+.xi-xiaoyou-container.xi-xiaoyou-loading {
+  animation: glassesScanning 1.5s ease-out infinite;
+}
+
+/* 水花特效 */
+@keyframes waterSplash {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* ========== 话术气泡 ========== */
+
+.xi-xiaoyou-dialog {
+  position: absolute;
+  top: -120rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: dialogSlideDown 0.5s ease-out;
+  z-index: 10;
+}
+
+@keyframes dialogSlideDown {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.dialog-bubble {
+  background: linear-gradient(135deg, #F0F9F2 0%, #E8F5E9 100%);
+  border: 2rpx solid #2D5B27;
+  border-radius: 20rpx;
+  padding: 16rpx 24rpx;
+  max-width: 300rpx;
+  box-shadow: 0 4rpx 12rpx rgba(45, 91, 39, 0.15);
+  position: relative;
+}
+
+.dialog-text {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.4;
+  word-break: break-all;
+  font-weight: 500;
+}
+
+.dialog-arrow {
+  position: absolute;
+  bottom: -12rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 12rpx solid transparent;
+  border-right: 12rpx solid transparent;
+  border-top: 12rpx solid #2D5B27;
+}
+
+/* ========== 加载指示器 ========== */
+
+.loading-indicator {
+  position: absolute;
+  bottom: 20rpx;
+  display: flex;
+  gap: 8rpx;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background-color: #2D5B27;
+  animation: dotBounce 1.4s infinite;
+}
+
+.loading-dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.loading-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ========== 响应式设计 ========== */
+
+@media (max-width: 375px) {
+  .xi-xiaoyou-wrapper.size-large {
+    width: 250rpx;
+    height: 250rpx;
+  }
+
+  .xi-xiaoyou-dialog {
+    top: -100rpx;
+  }
+
+  .dialog-bubble {
+    max-width: 250rpx;
+    padding: 12rpx 20rpx;
+  }
+
+  .dialog-text {
+    font-size: 24rpx;
+  }
+}

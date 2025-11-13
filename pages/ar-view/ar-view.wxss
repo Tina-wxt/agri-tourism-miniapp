@@ -1,0 +1,403 @@
+/* pages/ar-view/ar-view.wxss */
+
+.ar-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background-color: #000;
+  overflow: hidden;
+}
+
+/* AR 摄像头 */
+.ar-camera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* 顶部导航栏 */
+.ar-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100rpx;
+  padding-top: env(safe-area-inset-top);
+  background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  z-index: 10;
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.back-btn {
+  width: 50rpx;
+  height: 50rpx;
+  border-radius: 50%;
+  background-color: rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10rpx);
+}
+
+.header-title {
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.5);
+}
+
+.info-btn {
+  width: 50rpx;
+  height: 50rpx;
+  border-radius: 50%;
+  background-color: rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10rpx);
+}
+
+/* AR 内容区域 */
+.ar-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 识别框 */
+.detection-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300rpx;
+  height: 300rpx;
+  border: 4rpx solid #2D5B27;
+  border-radius: 20rpx;
+  background-color: rgba(45, 91, 39, 0.1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20rpx;
+  animation: detectionPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes detectionPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(45, 91, 39, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 20rpx rgba(45, 91, 39, 0);
+  }
+}
+
+.detection-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 2rpx solid #4A7C47;
+  border-radius: 20rpx;
+  animation: borderScan 3s linear infinite;
+}
+
+@keyframes borderScan {
+  0% {
+    clip-path: inset(100% 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.detection-label {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: bold;
+  background-color: rgba(45, 91, 39, 0.9);
+  padding: 12rpx 24rpx;
+  border-radius: 20rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.5);
+  z-index: 1;
+}
+
+/* 景点信息卡片 */
+.spot-info-card {
+  position: absolute;
+  bottom: 180rpx;
+  left: 20rpx;
+  right: 20rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.3);
+  overflow: hidden;
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.card-header {
+  padding: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.distance-badge {
+  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
+  color: #fff;
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.card-content {
+  padding: 20rpx;
+  gap: 16rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-description {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+.card-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.card-footer {
+  padding: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+  display: flex;
+  gap: 12rpx;
+}
+
+.card-btn {
+  flex: 1;
+  height: 60rpx;
+  border-radius: 30rpx;
+  border: none;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.card-btn.primary {
+  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
+  color: #fff;
+}
+
+.card-btn.secondary {
+  background: #f5f5f5;
+  color: #2D5B27;
+  border: 2rpx solid #2D5B27;
+}
+
+.card-btn::after {
+  border: none;
+}
+
+/* 未识别提示 */
+.ar-tip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  z-index: 5;
+}
+
+.tip-icon {
+  font-size: 80rpx;
+  animation: tipBounce 2s ease-in-out infinite;
+}
+
+@keyframes tipBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20rpx);
+  }
+}
+
+.tip-text {
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.5);
+}
+
+.tip-subtitle {
+  color: rgba(255,255,255,0.7);
+  font-size: 26rpx;
+  text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.5);
+}
+
+/* 底部控制栏 */
+.ar-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 30rpx;
+  padding-bottom: calc(30rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  z-index: 10;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 60rpx;
+}
+
+.control-btn {
+  width: 70rpx;
+  height: 70rpx;
+  border-radius: 50%;
+  background-color: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(10rpx);
+  transition: all 0.2s;
+}
+
+.control-btn:active {
+  transform: scale(0.9);
+  background-color: rgba(0,0,0,0.6);
+}
+
+.capture-btn {
+  width: 100rpx;
+  height: 100rpx;
+  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
+  box-shadow: 0 8rpx 24rpx rgba(45, 91, 39, 0.4);
+}
+
+.capture-circle {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: rgba(255,255,255,0.3);
+  border: 4rpx solid #fff;
+}
+
+.control-tip {
+  color: rgba(255,255,255,0.7);
+  font-size: 24rpx;
+}
+
+/* AR 信息弹窗 */
+.ar-info-popup {
+  background-color: #fff;
+  border-radius: 20rpx 20rpx 0 0;
+  max-height: 80vh;
+}
+
+.popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.popup-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.popup-content {
+  padding: 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.info-item {
+  display: flex;
+  gap: 16rpx;
+}
+
+.info-icon {
+  font-size: 40rpx;
+  flex-shrink: 0;
+}
+
+.info-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.info-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.info-desc {
+  font-size: 24rpx;
+  color: #999;
+  line-height: 1.5;
+}

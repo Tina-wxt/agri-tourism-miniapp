@@ -199,3 +199,9 @@
 
 <van-toast id="van-toast" />
 
+<!-- 空状态弹窗 -->
+<xi-xiaoyou-popup 
+  id="emptyStatePopup"
+  bind:close="onEmptyStatePopupClose"
+/>
+

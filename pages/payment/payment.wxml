@@ -79,3 +79,9 @@
   </view>
 </view>
 
+<!-- 支付成功弹窗 -->
+<xi-xiaoyou-popup 
+  id="paymentSuccessPopup"
+  bind:close="onPaymentPopupClose"
+/>
+

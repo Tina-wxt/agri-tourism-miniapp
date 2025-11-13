@@ -1,0 +1,65 @@
+<!--pages/voice-call/voice-call.wxml-->
+<view class="container">
+  <image 
+    class="background-image" 
+    src="/images/nanxi-background.jpg" 
+    mode="aspectFill"
+  />
+  <!-- 白色半透明遮罩层 -->
+  <view class="background-overlay"></view>
+
+  <!-- 通话内容区域 -->
+  <view class="call-content">
+    <!-- 溪小柚头像 -->
+    <view class="avatar-section">
+      <image 
+        class="avatar {{isPlaying ? 'playing' : ''}}"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png"
+        mode="aspectFit"
+      />
+      <view class="status-text">{{statusText}}</view>
+    </view>
+
+    <!-- 通话状态显示 -->
+    <view class="call-status">
+      <view class="status-info">
+        <text class="status-label">{{callStatus}}</text>
+      </view>
+    </view>
+
+    <!-- 对话内容 -->
+    <view class="conversation-area">
+      <scroll-view class="messages-scroll" scroll-y>
+        <view class="message {{item.type}}" wx:for="{{messages}}" wx:key="index">
+          <view class="message-content">{{item.content}}</view>
+          <view class="message-time">{{item.time}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 控制按钮区域 -->
+    <view class="control-area">
+      <!-- 录音按钮 -->
+      <button 
+        class="record-btn {{isRecording ? 'recording' : ''}}"
+        bindtouchstart="startRecording"
+        bindtouchend="stopRecording"
+      >
+        按住说话
+      </button>
+
+      <!-- 挂断按钮 -->
+      <button class="hang-up-btn" bindtap="hangUp">
+        挂断
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载提示 -->
+  <view class="loading-overlay" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="spinner"></view>
+      <text>处理中...</text>
+    </view>
+  </view>
+</view>

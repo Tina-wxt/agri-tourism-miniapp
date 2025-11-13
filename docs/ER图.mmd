@@ -1,0 +1,39 @@
+erDiagram
+  users ||--o{ addresses : has
+  users ||--|| carts : owns
+  users ||--o{ orders : places
+  users ||--o{ product_reviews : writes
+  users ||--o{ spot_reviews : writes
+  users ||--o{ favorites : marks
+  users ||--o{ user_coupons : holds
+  users ||--o{ checkins : performs
+
+  products ||--o{ product_reviews : receives
+  products ||--o{ orders : contains
+  products ||--o{ carts : added_to
+  products ||--o{ favorites : collectible
+
+  spots ||--o{ spot_reviews : receives
+  spots ||--o{ favorites : collectible
+  checkin_points ||--o{ checkins : has
+
+  coupons ||--o{ user_coupons : distributed
+
+  activities {
+    string _id
+    string title
+    date startTime
+    date endTime
+    string type
+  }
+  hotels {
+    string _id
+    string name
+    string address
+  }
+
+  %% 备注：
+  %% - orders 内含订单项快照，不在图中单独建表
+  %% - 点赞明细(reviews_like)与收藏(favorites)均以组合唯一约束去重
+
+

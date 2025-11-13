@@ -4,14 +4,84 @@ Component({
     color: "#999999",
     selectedColor: "#2D5B27",
     list: [
-      { pagePath: "/pages/index/index", text: "首页", icon: "/images/shouye.svg" },
-      { pagePath: "/pages/guide/guide", text: "导览", icon: "/images/dl.svg" },
-      { pagePath: "/pages/category/category", text: "商城", icon: "/images/sc.svg" },
-      { pagePath: "/pages/user/user", text: "我的", icon: "/images/me.svg" }
+      { 
+        pagePath: "/pages/index/index", 
+        text: "首页", 
+        icon: "/images/shouye.svg",
+        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_首页.png"
+      },
+      { 
+        pagePath: "/pages/guide/guide", 
+        text: "导览", 
+        icon: "/images/dl.svg",
+        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_导览.png"
+      },
+      { 
+        pagePath: "/pages/category/category", 
+        text: "商城", 
+        icon: "/images/store.svg",
+        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_商城.png"
+      },
+      { 
+        pagePath: "/pages/user/user", 
+        text: "我的", 
+        icon: "/images/me.svg",
+        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_我的.png"
+      }
     ]
   },
-  attached() {},
+  attached() {
+    // 预加载所有选中图标，提前转换为临时URL
+    this.preloadSelectedIcons()
+  },
   methods: {
+    // 预加载选中图标
+    preloadSelectedIcons() {
+      const list = this.data.list
+      const cloudPaths = []
+      
+      // 收集所有云存储路径
+      list.forEach(item => {
+        if (item.selectedIcon && item.selectedIcon.startsWith('cloud://')) {
+          cloudPaths.push(item.selectedIcon)
+        }
+      })
+      
+      if (cloudPaths.length === 0) {
+        return
+      }
+      
+      // 批量转换为临时URL
+      wx.cloud.getTempFileURL({
+        fileList: cloudPaths,
+        success: (res) => {
+          if (res.fileList && res.fileList.length > 0) {
+            const urlMap = {}
+            res.fileList.forEach(file => {
+              if (file.status === 0 && file.tempFileURL) {
+                urlMap[file.fileID] = file.tempFileURL
+              }
+            })
+            
+            // 更新list中的selectedIcon为临时URL
+            const updatedList = list.map(item => {
+              if (item.selectedIcon && item.selectedIcon.startsWith('cloud://') && urlMap[item.selectedIcon]) {
+                return {
+                  ...item,
+                  selectedIcon: urlMap[item.selectedIcon]
+                }
+              }
+              return item
+            })
+            
+            this.setData({ list: updatedList })
+          }
+        },
+        fail: (err) => {
+          console.error('预加载选中图标失败:', err)
+        }
+      })
+    },
     switchTab(e) {
       const data = e.currentTarget.dataset
       const url = data.path

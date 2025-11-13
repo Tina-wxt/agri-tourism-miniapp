@@ -350,3 +350,9 @@
     </view>
   </view>
 </van-popup>
+
+<!-- 订单完成弹窗 -->
+<xi-xiaoyou-popup 
+  id="orderCompletePopup"
+  bind:close="onOrderCompletePopupClose"
+/>

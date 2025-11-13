@@ -9,8 +9,9 @@ const COZE_CONFIG = {
   apiUrl: 'https://api.coze.cn/v3/chat'  // Coze API v3 地址
 }
 
+// 设置云函数超时时间为 120 秒（最大值）
 exports.main = async (event, context) => {
-  const { message, conversationId } = event
+  const { message, conversationId, isStream } = event
   const wxContext = cloud.getWXContext()
   
   if (!message) {
@@ -21,12 +22,22 @@ exports.main = async (event, context) => {
   }
   
   try {
-    const response = await callCozeAPI(message, wxContext.OPENID, conversationId)
-    
-    return {
-      success: true,
-      data: response.content,
-      conversationId: response.conversationId
+    // 如果请求流式响应，返回分块数据
+    if (isStream) {
+      const response = await callCozeAPIWithChunks(message, wxContext.OPENID, conversationId)
+      return {
+        success: true,
+        data: response.content,
+        conversationId: response.conversationId,
+        chunks: response.chunks  // 返回分块数据
+      }
+    } else {
+      const response = await callCozeAPI(message, wxContext.OPENID, conversationId)
+      return {
+        success: true,
+        data: response.content,
+        conversationId: response.conversationId
+      }
     }
   } catch (err) {
     console.error('调用 Coze API 失败', err)
@@ -143,6 +154,121 @@ function callCozeAPI(userMessage, userId, conversationId) {
           resolve({
             content: aiResponse,
             conversationId: currentConversationId
+          })
+        } else {
+          reject(new Error('未收到有效的 AI 回复'))
+        }
+      })
+    })
+    
+    req.on('error', (e) => {
+      reject(e)
+    })
+    
+    req.write(postData)
+    req.end()
+  })
+}
+
+// 调用 Coze API v3（分块返回，用于流式显示）
+function callCozeAPIWithChunks(userMessage, userId, conversationId) {
+  return new Promise((resolve, reject) => {
+    const https = require('https')
+    
+    // 构建请求数据
+    const postData = JSON.stringify({
+      bot_id: COZE_CONFIG.botId,
+      user_id: userId || 'user_' + Date.now(),
+      stream: true,
+      auto_save_history: true,
+      additional_messages: [{
+        role: 'user',
+        content: userMessage,
+        content_type: 'text'
+      }]
+    })
+    
+    let path = '/v3/chat'
+    if (conversationId) {
+      path += `?conversation_id=${conversationId}`
+    }
+    
+    const options = {
+      hostname: 'api.coze.cn',
+      port: 443,
+      path: path,
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${COZE_CONFIG.apiKey}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(postData)
+      }
+    }
+    
+    const req = https.request(options, (res) => {
+      let rawData = ''
+      let aiResponse = ''
+      let currentConversationId = conversationId
+      const chunks = []  // 存储分块数据
+      
+      res.on('data', (chunk) => {
+        rawData += chunk.toString()
+        
+        // 解析流式数据（SSE 格式）
+        const lines = rawData.split('\n')
+        rawData = lines.pop() || ''
+        
+        for (const line of lines) {
+          if (line.startsWith('data:')) {
+            const dataStr = line.substring(5).trim()
+            
+            if (dataStr === '"[DONE]"' || dataStr === '[DONE]') {
+              continue
+            }
+            
+            try {
+              const data = JSON.parse(dataStr)
+              
+              if (data.conversation_id) {
+                currentConversationId = data.conversation_id
+              }
+              
+              // 收集每个内容块
+              if (data.type === 'answer' && data.content) {
+                aiResponse += data.content
+                // 每收到一个内容块就保存
+                chunks.push({
+                  content: data.content,
+                  timestamp: Date.now()
+                })
+              }
+            } catch (e) {
+              // 忽略解析错误
+            }
+          } else if (line.startsWith('event:')) {
+            const event = line.substring(6).trim()
+            
+            if (event === 'conversation.chat.completed' || event === 'done') {
+              if (aiResponse) {
+                resolve({
+                  content: aiResponse,
+                  conversationId: currentConversationId,
+                  chunks: chunks  // 返回分块数据
+                })
+              }
+            } else if (event === 'conversation.chat.failed' || event === 'error') {
+              reject(new Error('对话处理失败'))
+            }
+          }
+        }
+      })
+      
+      res.on('end', () => {
+        if (aiResponse) {
+          resolve({
+            content: aiResponse,
+            conversationId: currentConversationId,
+            chunks: chunks
           })
         } else {
           reject(new Error('未收到有效的 AI 回复'))

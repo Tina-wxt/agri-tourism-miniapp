@@ -226,3 +226,15 @@
   </view>
 </van-popup>
 
+<!-- 加入购物车成功弹窗 -->
+<xi-xiaoyou-popup 
+  id="addToCartPopup"
+  bind:close="onAddToCartPopupClose"
+/>
+
+<!-- 立即购买成功弹窗 -->
+<xi-xiaoyou-popup 
+  id="buySuccessPopup"
+  bind:close="onBuySuccessPopupClose"
+/>
+

@@ -426,5 +426,22 @@
     hotspots="{{panoramaHotspots}}"
     bind:close="closePanorama" />
 
+  <!-- 景点打卡成功弹窗 -->
+  <xi-xiaoyou-popup 
+    id="spotCheckinPopup"
+    bind:close="onSpotCheckinPopupClose"
+  />
+
+  <!-- 景点预约成功弹窗 -->
+  <xi-xiaoyou-popup 
+    id="spotBookingPopup"
+    bind:close="onSpotBookingPopupClose"
+  />
+
+  <!-- 评价发布成功弹窗 -->
+  <xi-xiaoyou-popup 
+    id="reviewSuccessPopup"
+    bind:close="onReviewSuccessPopupClose"
+  />
 
 </view>
