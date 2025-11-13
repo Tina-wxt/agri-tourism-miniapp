@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1761757417746, function(require, module, exports) {
+__DEFINE__(1763015558860, function(require, module, exports) {
 // Copyright 2011 Mark Cavage <mcavage@gmail.com> All rights reserved.
 
 // If you have no idea what ASN.1 or BER is, see this:
@@ -26,8 +26,8 @@ module.exports = {
 
 };
 
-}, function(modId) {var map = {"./ber/index":1761757417747}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417747, function(require, module, exports) {
+}, function(modId) {var map = {"./ber/index":1763015558861}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558861, function(require, module, exports) {
 // Copyright 2011 Mark Cavage <mcavage@gmail.com> All rights reserved.
 
 var errors = require('./errors');
@@ -56,8 +56,8 @@ for (var e in errors) {
     module.exports[e] = errors[e];
 }
 
-}, function(modId) { var map = {"./errors":1761757417748,"./types":1761757417749,"./reader":1761757417750,"./writer":1761757417751}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417748, function(require, module, exports) {
+}, function(modId) { var map = {"./errors":1763015558862,"./types":1763015558863,"./reader":1763015558864,"./writer":1763015558865}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558862, function(require, module, exports) {
 // Copyright 2011 Mark Cavage <mcavage@gmail.com> All rights reserved.
 
 
@@ -73,7 +73,7 @@ module.exports = {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417749, function(require, module, exports) {
+__DEFINE__(1763015558863, function(require, module, exports) {
 // Copyright 2011 Mark Cavage <mcavage@gmail.com> All rights reserved.
 
 
@@ -112,7 +112,7 @@ module.exports = {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417750, function(require, module, exports) {
+__DEFINE__(1763015558864, function(require, module, exports) {
 // Copyright 2011 Mark Cavage <mcavage@gmail.com> All rights reserved.
 
 var assert = require('assert');
@@ -376,8 +376,8 @@ Reader.prototype._readTag = function (tag) {
 
 module.exports = Reader;
 
-}, function(modId) { var map = {"./types":1761757417749,"./errors":1761757417748}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417751, function(require, module, exports) {
+}, function(modId) { var map = {"./types":1763015558863,"./errors":1763015558862}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558865, function(require, module, exports) {
 // Copyright 2011 Mark Cavage <mcavage@gmail.com> All rights reserved.
 
 var assert = require('assert');
@@ -696,8 +696,8 @@ Writer.prototype._ensure = function (len) {
 
 module.exports = Writer;
 
-}, function(modId) { var map = {"./types":1761757417749,"./errors":1761757417748}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1761757417746);
+}, function(modId) { var map = {"./types":1763015558863,"./errors":1763015558862}; return __REQUIRE__(map[modId], modId); })
+return __REQUIRE__(1763015558860);
 })()
 //miniprogram-npm-outsideDeps=["assert","safer-buffer"]
 //# sourceMappingURL=index.js.map

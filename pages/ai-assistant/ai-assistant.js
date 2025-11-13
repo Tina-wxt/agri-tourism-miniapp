@@ -293,133 +293,90 @@ Page({
       isStreaming: true  // 标记为流式消息
     })
 
-    // 调用 Coze API（流式模式）
+    // 调用 Coze API - 极简逻辑
     try {
-      const response = await this.callCozeAPIStream(content)
-      
-      // 更新会话 ID
-      if (response.conversationId) {
-        this.setData({
-          conversationId: response.conversationId
-        })
-      }
-      
-      // 更新 AI 消息为完整内容
+      const res = await wx.cloud.callFunction({
+        name: 'callCozeBot',
+        data: {
+          message: content,
+          conversationId: this.data.conversationId
+        }
+      })
+
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
-        messages[aiMessageIndex].content = response.content
+        // 直接设置返回的内容
+        messages[aiMessageIndex].content = res.result.data || ''
         messages[aiMessageIndex].isStreaming = false
-        this.setData({ messages })
+
+        // 添加推荐
+        const userQuery = messages[aiMessageIndex].originalUserQuery || ''
+        const recommendations = this.getRecommendations(userQuery)
+        if (recommendations.length > 0) {
+          messages[aiMessageIndex].recommendations = recommendations
+          messages[aiMessageIndex].recommendType = this.getRecommendType(userQuery)
+        }
+
+        this.setData({ 
+          messages, 
+          loading: false,
+          conversationId: res.result.conversationId || this.data.conversationId
+        })
       }
-      
-      // 保存到历史记录
+
       this.saveToHistory()
     } catch (error) {
-      console.error('调用 Coze API 失败', error)
+      console.error('调用失败', error)
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
         messages[aiMessageIndex].content = '抱歉，我遇到了一些问题，请稍后再试。😔'
         messages[aiMessageIndex].isStreaming = false
-        this.setData({ messages })
+        this.setData({ messages, loading: false })
       }
-    } finally {
-      this.setData({
-        loading: false
-      })
+      this.saveToHistory()
     }
   },
 
-  // 调用 Coze API（通过云函数）
-  async callCozeAPI(userMessage) {
-    return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'callCozeBot',
-        data: {
-          message: userMessage,
-          conversationId: this.data.conversationId  // 传递会话 ID 以保持上下文
-        }
-      }).then(res => {
-        if (res.result.success) {
-          resolve({
-            content: res.result.data,
-            conversationId: res.result.conversationId
-          })
-        } else {
-          reject(new Error(res.result.message || '调用失败'))
-        }
-      }).catch(err => {
-        reject(err)
-      })
-    })
+  // 获取推荐类型
+  getRecommendType(userQuery) {
+    const query = userQuery.toLowerCase()
+    if (query.includes('农产品') || query.includes('特色') || query.includes('产品')) {
+      return 'product'
+    } else if (query.includes('景点') || query.includes('景区') || query.includes('旅游')) {
+      return 'scenic'
+    } else if (query.includes('活动') || query.includes('非遗') || query.includes('文化')) {
+      return 'heritage'
+    }
+    return 'product'
   },
 
-  // 调用 Coze API（流式模式 - 分块返回）
-  async callCozeAPIStream(userMessage) {
-    return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'callCozeBot',
-        data: {
-          message: userMessage,
-          conversationId: this.data.conversationId,
-          isStream: true  // 标记为流式模式
-        }
-      }).then(res => {
-        if (res.result.success) {
-          // 获取分块数据
-          const chunks = res.result.chunks || []
-          
-          // 如果有分块数据，逐个显示
-          if (chunks.length > 0) {
-            this.displayChunksStreaming(chunks)
-          }
-          
-          resolve({
-            content: res.result.data,
-            conversationId: res.result.conversationId
-          })
-        } else {
-          reject(new Error(res.result.message || '调用失败'))
-        }
-      }).catch(err => {
-        reject(err)
-      })
-    })
-  },
+  // 获取推荐内容
+  getRecommendations(userQuery) {
+    const appData = require('../../utils/appData')
+    const recommendType = this.getRecommendType(userQuery)
+    let recommendations = []
 
-  // 流式显示分块数据
-  displayChunksStreaming(chunks) {
-    const messages = this.data.messages
-    const aiMessageIndex = messages.length - 1
-    
-    if (aiMessageIndex < 0 || messages[aiMessageIndex].type !== 'ai') {
-      return
+    if (recommendType === 'product') {
+      // 推荐农产品
+      recommendations = appData.products.slice(0, 2).map(item => ({
+        ...item,
+        recommendType: 'product'
+      }))
+    } else if (recommendType === 'scenic') {
+      // 推荐景点
+      recommendations = appData.scenic.slice(0, 2).map(item => ({
+        ...item,
+        recommendType: 'scenic'
+      }))
+    } else if (recommendType === 'heritage') {
+      // 推荐非遗活动
+      recommendations = appData.heritage.slice(0, 2).map(item => ({
+        ...item,
+        recommendType: 'heritage'
+      }))
     }
-    
-    let displayedContent = ''
-    let chunkIndex = 0
-    
-    const displayNextChunk = () => {
-      if (chunkIndex >= chunks.length) {
-        return
-      }
-      
-      const chunk = chunks[chunkIndex]
-      displayedContent += chunk.content
-      
-      // 更新消息内容
-      messages[aiMessageIndex].content = displayedContent
-      this.setData({ messages })
-      
-      // 自动滚动到底部
-      this.scrollToBottom()
-      
-      chunkIndex++
-      
-      // 间隔显示下一个分块（模拟打字效果）
-      setTimeout(displayNextChunk, 50)
-    }
-    
-    displayNextChunk()
+
+    return recommendations
   },
 
   // 滚动到底部
@@ -430,6 +387,34 @@ Page({
         duration: 0
       })
     }, 0)
+  },
+
+  // 跳转详情页
+  goToDetail(e) {
+    const { type, id, link } = e.currentTarget.dataset
+    let url = ''
+    
+    switch (type) {
+      case 'product':
+        url = `/pages/product-detail/product-detail?id=${id}`
+        break
+      case 'scenic':
+        url = `/pages/spot-detail/spot-detail?id=${id}`
+        break
+      case 'food':
+        url = `/pages/spot-detail/spot-detail?id=${id}`
+        break
+      case 'heritage':
+        url = `/pages/heritage/heritage?id=${id}`
+        break
+      case 'knowledge':
+        url = link  // 使用知识库项目的 link 字段
+        break
+    }
+    
+    if (url) {
+      wx.navigateTo({ url })
+    }
   },
 
   // 快捷问题

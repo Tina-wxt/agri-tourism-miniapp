@@ -2,7 +2,7 @@
 <view class="container">
   <image 
     class="background-image" 
-    src="/images/nanxi-background.jpg" 
+    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/智能体背景.jpg" 
     mode="aspectFill"
   />
   <!-- 白色半透明遮罩层 -->

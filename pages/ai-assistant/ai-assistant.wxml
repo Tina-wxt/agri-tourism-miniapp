@@ -32,7 +32,7 @@
 <view class="container">
   <image 
     class="background-image" 
-    src="/images/nanxi-background.jpg" 
+    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/AI背景图/AI背景图11.jpg" 
     mode="aspectFill"
   />
   <!-- 白色半透明遮罩层 -->
@@ -184,6 +184,32 @@
             <view class="action-btn {{item.liked ? 'action-btn-liked' : ''}}" bindtap="toggleLike" data-index="{{index}}">
               <image class="action-icon" src="/images/点赞.png" mode="aspectFit" />
               <text class="action-text">点赞</text>
+            </view>
+          </view>
+          
+          <!-- 推荐板块 -->
+          <view class="recommend-section" wx:if="{{item.recommendations && item.recommendations.length > 0}}">
+            <view class="recommend-title">✨ 推荐</view>
+            <view class="recommend-cards">
+              <view 
+                class="recommend-card" 
+                wx:for="{{item.recommendations}}" 
+                wx:key="id"
+                bindtap="goToDetail"
+                data-type="{{item.recommendType}}"
+                data-id="{{item.id}}"
+                data-link="{{item.link}}"
+              >
+                <image class="card-image" src="{{item.img}}" mode="aspectFill" />
+                <view class="card-info">
+                  <view class="card-name">{{item.name}}</view>
+                  <view class="card-meta">
+                    <text wx:if="{{item.recommendType === 'product'}}">¥{{item.price}}</text>
+                    <text wx:if="{{item.recommendType === 'scenic'}}">⭐ {{item.rating}}</text>
+                    <text wx:if="{{item.recommendType === 'heritage'}}">{{item.category}}</text>
+                  </view>
+                </view>
+              </view>
             </view>
           </view>
         </view>

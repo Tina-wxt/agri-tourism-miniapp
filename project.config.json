@@ -7,11 +7,11 @@
         "type": "file"
       },
       {
-        "value": "cloudfunctions",
-        "type": "folder"
+        "value": ".txt",
+        "type": "file"
       },
       {
-        "value": "database",
+        "value": "cloudfunctions",
         "type": "folder"
       },
       {
@@ -19,15 +19,11 @@
         "type": "folder"
       },
       {
-        "value": ".backup",
-        "type": "file"
+        "value": ".git",
+        "type": "folder"
       },
       {
         "value": "package-lock.json",
-        "type": "file"
-      },
-      {
-        "value": "ShuLu_API_Collection.json",
         "type": "file"
       }
     ],

@@ -38,8 +38,8 @@ Page({
       return
     }
 
-    // 获取屏幕尺寸
-    const systemInfo = wx.getSystemInfoSync()
+    // 获取屏幕尺寸（使用新的 API）
+    const windowInfo = wx.getWindowInfo()
     
     // 如果是云存储路径，需要转换为临时URL
     if (imageUrl.startsWith('cloud://')) {
@@ -51,8 +51,8 @@ Page({
       const encodedUrl = imageUrl.includes('?') ? imageUrl : imageUrl
       this.setData({
         imageUrl: encodedUrl,
-        screenWidth: systemInfo.windowWidth,
-        screenHeight: systemInfo.windowHeight
+        screenWidth: windowInfo.windowWidth,
+        screenHeight: windowInfo.windowHeight
       })
       console.log('图片URL已设置，等待加载...')
     }
@@ -83,11 +83,11 @@ Page({
           console.log('文件信息:', file)
           if (file.status === 0 && file.tempFileURL) {
             console.log('转换成功，临时URL:', file.tempFileURL)
-            const systemInfo = wx.getSystemInfoSync()
+            const windowInfo = wx.getWindowInfo()
             this.setData({
               imageUrl: file.tempFileURL,
-              screenWidth: systemInfo.windowWidth,
-              screenHeight: systemInfo.windowHeight
+              screenWidth: windowInfo.windowWidth,
+              screenHeight: windowInfo.windowHeight
             })
           } else {
             console.error('文件状态异常:', file)

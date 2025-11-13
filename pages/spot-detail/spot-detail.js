@@ -4,6 +4,7 @@
 
 const app = getApp()
 const appData = require('../../utils/appData')
+const { XI_XIAOYOU_IMAGES } = require('../../utils/xiXiaoyouConfig')
 
 Page({
   data: {
@@ -1011,58 +1012,63 @@ Page({
     const { spot, hasCheckedIn } = this.data
     
     if (hasCheckedIn) {
-      wx.showToast({
-        title: '您已打卡过了',
-        icon: 'none'
+      // 已打卡，显示取消打卡确认
+      wx.showModal({
+        title: '取消打卡',
+        content: '确定要取消打卡吗？',
+        confirmText: '确定',
+        cancelText: '取消',
+        success: (res) => {
+          if (res.confirm) {
+            this.cancelCheckin()
+          }
+        }
       })
       return
     }
 
-    wx.showLoading({ title: '打卡中...' })
-    
-    // 调用云函数打卡
-    wx.cloud.callFunction({
-      name: 'checkin',
-      data: {
-        pointId: spot.id || spot._id,
-        pointName: spot.name,
-        pointType: 'spot',
-        location: spot.address,
-        image: spot.images[0],
-        lat: spot.lat,
-        lng: spot.lng
-      }
-    }).then(res => {
-      wx.hideLoading()
-      
-      if (res.result && res.result.success) {
-        // 更新状态
-        this.setData({ hasCheckedIn: true })
+    // 未打卡，执行打卡
+    this.performCheckin()
+  },
 
-        // 显示打卡成功弹窗
-        const popup = this.selectComponent('#spotCheckinPopup')
-        popup.show({
-          image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_打卡成功庆祝.png',
-          title: '打卡成功',
-          subtitle: '+10积分',
-          autoCloseDuration: 2000
-        })
-        
-        // 震动反馈
-        wx.vibrateShort()
-      } else {
-        wx.showToast({
-          title: res.result?.message || '打卡失败',
-          icon: 'none'
-        })
-      }
-    }).catch(err => {
-      wx.hideLoading()
-      console.error('打卡失败:', err)
-      wx.showToast({
-        title: '打卡失败，请重试',
-        icon: 'none'
-      })
+  // 执行打卡
+  performCheckin() {
+    const { spot } = this.data
+    
+    // 直接更新状态为已打卡
+    this.setData({ hasCheckedIn: true })
+
+    // 显示打卡成功弹窗
+    const popup = this.selectComponent('#spotCheckinPopup')
+    popup.show({
+      image: XI_XIAOYOU_IMAGES.celebrate,
+      title: '打卡成功',
+      subtitle: '+10积分',
+      autoCloseDuration: 4000
+    })
+    
+    // 震动反馈
+    wx.vibrateShort()
+  },
+
+  // 取消打卡
+  cancelCheckin() {
+    const { spot } = this.data
+    
+    wx.showLoading({ title: '取消中...' })
+    
+    // 从本地存储中移除打卡记录
+    const checkinList = wx.getStorageSync('checkinList') || []
+    const newCheckinList = checkinList.filter(item => item.pointId !== (spot.id || spot._id))
+    wx.setStorageSync('checkinList', newCheckinList)
+    
+    // 更新状态
+    this.setData({ hasCheckedIn: false })
+    
+    wx.hideLoading()
+    wx.showToast({
+      title: '已取消打卡',
+      icon: 'success'
     })
   },
 

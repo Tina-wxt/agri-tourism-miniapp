@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1761757417835, function(require, module, exports) {
+__DEFINE__(1763015558949, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BSONRegExp = exports.MaxKey = exports.MinKey = exports.Int32 = exports.Double = exports.Timestamp = exports.Long = exports.UUID = exports.ObjectId = exports.Binary = exports.DBRef = exports.BSONSymbol = exports.Map = exports.Code = exports.LongWithoutOverridesClass = exports.EJSON = exports.BSON_INT64_MIN = exports.BSON_INT64_MAX = exports.BSON_INT32_MIN = exports.BSON_INT32_MAX = exports.BSON_DATA_UNDEFINED = exports.BSON_DATA_TIMESTAMP = exports.BSON_DATA_SYMBOL = exports.BSON_DATA_STRING = exports.BSON_DATA_REGEXP = exports.BSON_DATA_OID = exports.BSON_DATA_OBJECT = exports.BSON_DATA_NUMBER = exports.BSON_DATA_NULL = exports.BSON_DATA_MIN_KEY = exports.BSON_DATA_MAX_KEY = exports.BSON_DATA_LONG = exports.BSON_DATA_INT = exports.BSON_DATA_DECIMAL128 = exports.BSON_DATA_DBPOINTER = exports.BSON_DATA_DATE = exports.BSON_DATA_CODE_W_SCOPE = exports.BSON_DATA_CODE = exports.BSON_DATA_BOOLEAN = exports.BSON_DATA_BINARY = exports.BSON_DATA_ARRAY = exports.BSON_BINARY_SUBTYPE_COLUMN = exports.BSON_BINARY_SUBTYPE_ENCRYPTED = exports.BSON_BINARY_SUBTYPE_UUID_NEW = exports.BSON_BINARY_SUBTYPE_UUID = exports.BSON_BINARY_SUBTYPE_USER_DEFINED = exports.BSON_BINARY_SUBTYPE_MD5 = exports.BSON_BINARY_SUBTYPE_FUNCTION = exports.BSON_BINARY_SUBTYPE_DEFAULT = exports.BSON_BINARY_SUBTYPE_BYTE_ARRAY = void 0;
@@ -256,8 +256,8 @@ var BSON = {
 };
 exports.default = BSON;
 //# sourceMappingURL=bson.js.map
-}, function(modId) {var map = {"./binary":1761757417836,"./code":1761757417843,"./db_ref":1761757417844,"./decimal128":1761757417845,"./double":1761757417847,"./ensure_buffer":1761757417837,"./extended_json":1761757417848,"./int_32":1761757417849,"./long":1761757417846,"./map":1761757417856,"./max_key":1761757417850,"./min_key":1761757417851,"./objectid":1761757417852,"./error":1761757417838,"./parser/calculate_size":1761757417857,"./parser/deserializer":1761757417858,"./parser/serializer":1761757417860,"./regexp":1761757417853,"./symbol":1761757417854,"./timestamp":1761757417855,"./constants":1761757417842}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417836, function(require, module, exports) {
+}, function(modId) {var map = {"./binary":1763015558950,"./code":1763015558957,"./db_ref":1763015558958,"./decimal128":1763015558959,"./double":1763015558961,"./ensure_buffer":1763015558951,"./extended_json":1763015558962,"./int_32":1763015558963,"./long":1763015558960,"./map":1763015558970,"./max_key":1763015558964,"./min_key":1763015558965,"./objectid":1763015558966,"./error":1763015558952,"./parser/calculate_size":1763015558971,"./parser/deserializer":1763015558972,"./parser/serializer":1763015558974,"./regexp":1763015558967,"./symbol":1763015558968,"./timestamp":1763015558969,"./constants":1763015558956}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558950, function(require, module, exports) {
 
 var __extends = (this && this.__extends) || (function () {
     var extendStatics = function (d, b) {
@@ -684,8 +684,8 @@ var UUID = /** @class */ (function (_super) {
 }(Binary));
 exports.UUID = UUID;
 //# sourceMappingURL=binary.js.map
-}, function(modId) { var map = {"./ensure_buffer":1761757417837,"./uuid_utils":1761757417841,"./parser/utils":1761757417839,"./error":1761757417838,"./constants":1761757417842}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417837, function(require, module, exports) {
+}, function(modId) { var map = {"./ensure_buffer":1763015558951,"./uuid_utils":1763015558955,"./parser/utils":1763015558953,"./error":1763015558952,"./constants":1763015558956}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558951, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ensureBuffer = void 0;
@@ -711,8 +711,8 @@ function ensureBuffer(potentialBuffer) {
 }
 exports.ensureBuffer = ensureBuffer;
 //# sourceMappingURL=ensure_buffer.js.map
-}, function(modId) { var map = {"./error":1761757417838,"./parser/utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417838, function(require, module, exports) {
+}, function(modId) { var map = {"./error":1763015558952,"./parser/utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558952, function(require, module, exports) {
 
 var __extends = (this && this.__extends) || (function () {
     var extendStatics = function (d, b) {
@@ -769,7 +769,7 @@ var BSONTypeError = /** @class */ (function (_super) {
 exports.BSONTypeError = BSONTypeError;
 //# sourceMappingURL=error.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417839, function(require, module, exports) {
+__DEFINE__(1763015558953, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deprecate = exports.isObjectLike = exports.isDate = exports.haveBuffer = exports.isMap = exports.isRegExp = exports.isBigUInt64Array = exports.isBigInt64Array = exports.isUint8Array = exports.isAnyArrayBuffer = exports.randomBytes = exports.normalizedFunctionString = void 0;
@@ -885,8 +885,8 @@ function deprecate(fn, message) {
 }
 exports.deprecate = deprecate;
 //# sourceMappingURL=utils.js.map
-}, function(modId) { var map = {"../utils/global":1761757417840}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417840, function(require, module, exports) {
+}, function(modId) { var map = {"../utils/global":1763015558954}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558954, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getGlobal = void 0;
@@ -906,7 +906,7 @@ function getGlobal() {
 exports.getGlobal = getGlobal;
 //# sourceMappingURL=global.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417841, function(require, module, exports) {
+__DEFINE__(1763015558955, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.bufferToUuidHexString = exports.uuidHexStringToBuffer = exports.uuidValidateString = void 0;
@@ -942,8 +942,8 @@ var bufferToUuidHexString = function (buffer, includeDashes) {
 };
 exports.bufferToUuidHexString = bufferToUuidHexString;
 //# sourceMappingURL=uuid_utils.js.map
-}, function(modId) { var map = {"./error":1761757417838}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417842, function(require, module, exports) {
+}, function(modId) { var map = {"./error":1763015558952}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558956, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BSON_BINARY_SUBTYPE_USER_DEFINED = exports.BSON_BINARY_SUBTYPE_COLUMN = exports.BSON_BINARY_SUBTYPE_ENCRYPTED = exports.BSON_BINARY_SUBTYPE_MD5 = exports.BSON_BINARY_SUBTYPE_UUID_NEW = exports.BSON_BINARY_SUBTYPE_UUID = exports.BSON_BINARY_SUBTYPE_BYTE_ARRAY = exports.BSON_BINARY_SUBTYPE_FUNCTION = exports.BSON_BINARY_SUBTYPE_DEFAULT = exports.BSON_DATA_MAX_KEY = exports.BSON_DATA_MIN_KEY = exports.BSON_DATA_DECIMAL128 = exports.BSON_DATA_LONG = exports.BSON_DATA_TIMESTAMP = exports.BSON_DATA_INT = exports.BSON_DATA_CODE_W_SCOPE = exports.BSON_DATA_SYMBOL = exports.BSON_DATA_CODE = exports.BSON_DATA_DBPOINTER = exports.BSON_DATA_REGEXP = exports.BSON_DATA_NULL = exports.BSON_DATA_DATE = exports.BSON_DATA_BOOLEAN = exports.BSON_DATA_OID = exports.BSON_DATA_UNDEFINED = exports.BSON_DATA_BINARY = exports.BSON_DATA_ARRAY = exports.BSON_DATA_OBJECT = exports.BSON_DATA_STRING = exports.BSON_DATA_NUMBER = exports.JS_INT_MIN = exports.JS_INT_MAX = exports.BSON_INT64_MIN = exports.BSON_INT64_MAX = exports.BSON_INT32_MIN = exports.BSON_INT32_MAX = void 0;
@@ -1027,7 +1027,7 @@ exports.BSON_BINARY_SUBTYPE_COLUMN = 7;
 exports.BSON_BINARY_SUBTYPE_USER_DEFINED = 128;
 //# sourceMappingURL=constants.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417843, function(require, module, exports) {
+__DEFINE__(1763015558957, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Code = void 0;
@@ -1075,7 +1075,7 @@ exports.Code = Code;
 Object.defineProperty(Code.prototype, '_bsontype', { value: 'Code' });
 //# sourceMappingURL=code.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417844, function(require, module, exports) {
+__DEFINE__(1763015558958, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DBRef = exports.isDBRefLike = void 0;
@@ -1173,8 +1173,8 @@ var DBRef = /** @class */ (function () {
 exports.DBRef = DBRef;
 Object.defineProperty(DBRef.prototype, '_bsontype', { value: 'DBRef' });
 //# sourceMappingURL=db_ref.js.map
-}, function(modId) { var map = {"./parser/utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417845, function(require, module, exports) {
+}, function(modId) { var map = {"./parser/utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558959, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Decimal128 = void 0;
@@ -1844,8 +1844,8 @@ var Decimal128 = /** @class */ (function () {
 exports.Decimal128 = Decimal128;
 Object.defineProperty(Decimal128.prototype, '_bsontype', { value: 'Decimal128' });
 //# sourceMappingURL=decimal128.js.map
-}, function(modId) { var map = {"./error":1761757417838,"./long":1761757417846,"./parser/utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417846, function(require, module, exports) {
+}, function(modId) { var map = {"./error":1763015558952,"./long":1763015558960,"./parser/utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558960, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Long = void 0;
@@ -2746,8 +2746,8 @@ exports.Long = Long;
 Object.defineProperty(Long.prototype, '__isLong__', { value: true });
 Object.defineProperty(Long.prototype, '_bsontype', { value: 'Long' });
 //# sourceMappingURL=long.js.map
-}, function(modId) { var map = {"./parser/utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417847, function(require, module, exports) {
+}, function(modId) { var map = {"./parser/utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558961, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Double = void 0;
@@ -2817,7 +2817,7 @@ exports.Double = Double;
 Object.defineProperty(Double.prototype, '_bsontype', { value: 'Double' });
 //# sourceMappingURL=double.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417848, function(require, module, exports) {
+__DEFINE__(1763015558962, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EJSON = exports.isBSONType = void 0;
@@ -3208,8 +3208,8 @@ var EJSON;
     EJSON.deserialize = deserialize;
 })(EJSON = exports.EJSON || (exports.EJSON = {}));
 //# sourceMappingURL=extended_json.js.map
-}, function(modId) { var map = {"./binary":1761757417836,"./code":1761757417843,"./db_ref":1761757417844,"./decimal128":1761757417845,"./double":1761757417847,"./error":1761757417838,"./int_32":1761757417849,"./long":1761757417846,"./max_key":1761757417850,"./min_key":1761757417851,"./objectid":1761757417852,"./parser/utils":1761757417839,"./regexp":1761757417853,"./symbol":1761757417854,"./timestamp":1761757417855}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417849, function(require, module, exports) {
+}, function(modId) { var map = {"./binary":1763015558950,"./code":1763015558957,"./db_ref":1763015558958,"./decimal128":1763015558959,"./double":1763015558961,"./error":1763015558952,"./int_32":1763015558963,"./long":1763015558960,"./max_key":1763015558964,"./min_key":1763015558965,"./objectid":1763015558966,"./parser/utils":1763015558953,"./regexp":1763015558967,"./symbol":1763015558968,"./timestamp":1763015558969}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558963, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Int32 = void 0;
@@ -3269,7 +3269,7 @@ exports.Int32 = Int32;
 Object.defineProperty(Int32.prototype, '_bsontype', { value: 'Int32' });
 //# sourceMappingURL=int_32.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417850, function(require, module, exports) {
+__DEFINE__(1763015558964, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MaxKey = void 0;
@@ -3304,7 +3304,7 @@ exports.MaxKey = MaxKey;
 Object.defineProperty(MaxKey.prototype, '_bsontype', { value: 'MaxKey' });
 //# sourceMappingURL=max_key.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417851, function(require, module, exports) {
+__DEFINE__(1763015558965, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MinKey = void 0;
@@ -3339,7 +3339,7 @@ exports.MinKey = MinKey;
 Object.defineProperty(MinKey.prototype, '_bsontype', { value: 'MinKey' });
 //# sourceMappingURL=min_key.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417852, function(require, module, exports) {
+__DEFINE__(1763015558966, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ObjectId = void 0;
@@ -3639,8 +3639,8 @@ Object.defineProperty(ObjectId, 'get_inc', {
 });
 Object.defineProperty(ObjectId.prototype, '_bsontype', { value: 'ObjectID' });
 //# sourceMappingURL=objectid.js.map
-}, function(modId) { var map = {"./ensure_buffer":1761757417837,"./error":1761757417838,"./parser/utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417853, function(require, module, exports) {
+}, function(modId) { var map = {"./ensure_buffer":1763015558951,"./error":1763015558952,"./parser/utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558967, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BSONRegExp = void 0;
@@ -3715,8 +3715,8 @@ var BSONRegExp = /** @class */ (function () {
 exports.BSONRegExp = BSONRegExp;
 Object.defineProperty(BSONRegExp.prototype, '_bsontype', { value: 'BSONRegExp' });
 //# sourceMappingURL=regexp.js.map
-}, function(modId) { var map = {"./error":1761757417838}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417854, function(require, module, exports) {
+}, function(modId) { var map = {"./error":1763015558952}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558968, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BSONSymbol = void 0;
@@ -3766,7 +3766,7 @@ exports.BSONSymbol = BSONSymbol;
 Object.defineProperty(BSONSymbol.prototype, '_bsontype', { value: 'Symbol' });
 //# sourceMappingURL=symbol.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417855, function(require, module, exports) {
+__DEFINE__(1763015558969, function(require, module, exports) {
 
 var __extends = (this && this.__extends) || (function () {
     var extendStatics = function (d, b) {
@@ -3869,8 +3869,8 @@ var Timestamp = /** @class */ (function (_super) {
 }(exports.LongWithoutOverridesClass));
 exports.Timestamp = Timestamp;
 //# sourceMappingURL=timestamp.js.map
-}, function(modId) { var map = {"./long":1761757417846,"./parser/utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417856, function(require, module, exports) {
+}, function(modId) { var map = {"./long":1763015558960,"./parser/utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558970, function(require, module, exports) {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // We have an ES6 Map available, return the native instance
@@ -3994,8 +3994,8 @@ else {
     }());
 }
 //# sourceMappingURL=map.js.map
-}, function(modId) { var map = {"./utils/global":1761757417840}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417857, function(require, module, exports) {
+}, function(modId) { var map = {"./utils/global":1763015558954}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558971, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.calculateObjectSize = void 0;
@@ -4190,8 +4190,8 @@ value, serializeFunctions, isArray, ignoreUndefined) {
     return 0;
 }
 //# sourceMappingURL=calculate_size.js.map
-}, function(modId) { var map = {"../binary":1761757417836,"../constants":1761757417842,"./utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417858, function(require, module, exports) {
+}, function(modId) { var map = {"../binary":1763015558950,"../constants":1763015558956,"./utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558972, function(require, module, exports) {
 
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
@@ -4857,8 +4857,8 @@ function getValidatedString(buffer, start, end, shouldValidateUtf8) {
     return value;
 }
 //# sourceMappingURL=deserializer.js.map
-}, function(modId) { var map = {"../binary":1761757417836,"../code":1761757417843,"../constants":1761757417842,"../db_ref":1761757417844,"../decimal128":1761757417845,"../double":1761757417847,"../error":1761757417838,"../int_32":1761757417849,"../long":1761757417846,"../max_key":1761757417850,"../min_key":1761757417851,"../objectid":1761757417852,"../regexp":1761757417853,"../symbol":1761757417854,"../timestamp":1761757417855,"../validate_utf8":1761757417859}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417859, function(require, module, exports) {
+}, function(modId) { var map = {"../binary":1763015558950,"../code":1763015558957,"../constants":1763015558956,"../db_ref":1763015558958,"../decimal128":1763015558959,"../double":1763015558961,"../error":1763015558952,"../int_32":1763015558963,"../long":1763015558960,"../max_key":1763015558964,"../min_key":1763015558965,"../objectid":1763015558966,"../regexp":1763015558967,"../symbol":1763015558968,"../timestamp":1763015558969,"../validate_utf8":1763015558973}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558973, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.validateUtf8 = void 0;
@@ -4907,7 +4907,7 @@ function validateUtf8(bytes, start, end) {
 exports.validateUtf8 = validateUtf8;
 //# sourceMappingURL=validate_utf8.js.map
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417860, function(require, module, exports) {
+__DEFINE__(1763015558974, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.serializeInto = void 0;
@@ -5775,8 +5775,8 @@ function serializeInto(buffer, object, checkKeys, startingIndex, depth, serializ
 }
 exports.serializeInto = serializeInto;
 //# sourceMappingURL=serializer.js.map
-}, function(modId) { var map = {"../binary":1761757417836,"../constants":1761757417842,"../ensure_buffer":1761757417837,"../error":1761757417838,"../extended_json":1761757417848,"../long":1761757417846,"../map":1761757417856,"./utils":1761757417839}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1761757417835);
+}, function(modId) { var map = {"../binary":1763015558950,"../constants":1763015558956,"../ensure_buffer":1763015558951,"../error":1763015558952,"../extended_json":1763015558962,"../long":1763015558960,"../map":1763015558970,"./utils":1763015558953}; return __REQUIRE__(map[modId], modId); })
+return __REQUIRE__(1763015558949);
 })()
 //miniprogram-npm-outsideDeps=["buffer","crypto"]
 //# sourceMappingURL=index.js.map

@@ -2,6 +2,7 @@
 import { productApi } from '../../utils/api'
 
 const app = getApp()
+const { XI_XIAOYOU_IMAGES } = require('../../utils/xiXiaoyouConfig')
 
 Page({
   data: {
@@ -840,7 +841,7 @@ Page({
       // 显示加入购物车成功弹窗
       const popup = this.selectComponent('#addToCartPopup')
       popup.show({
-        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_开心.png',
+        image: XI_XIAOYOU_IMAGES.happy,
         title: '已加入购物车',
         subtitle: '继续购物或查看购物车',
         buttons: [
@@ -873,7 +874,7 @@ Page({
     // 普通购买，显示订单创建成功弹窗
     const buyPopup = this.selectComponent('#buySuccessPopup')
     buyPopup.show({
-      image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_期待.png',
+      image: XI_XIAOYOU_IMAGES.expecting,
       title: '订单已创建',
       subtitle: '跳转支付中...',
       autoCloseDuration: 1000

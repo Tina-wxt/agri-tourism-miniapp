@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1761757417703, function(require, module, exports) {
+__DEFINE__(1763015558817, function(require, module, exports) {
 
 
 var compileSchema = require('./compile')
@@ -512,8 +512,8 @@ function setLogger(self) {
 
 function noop() {}
 
-}, function(modId) {var map = {"./compile":1761757417704,"./compile/resolve":1761757417705,"./cache":1761757417711,"./compile/schema_obj":1761757417708,"./compile/formats":1761757417712,"./compile/rules":1761757417713,"./data":1761757417738,"./compile/util":1761757417706,"./compile/async":1761757417739,"./keyword":1761757417740,"./compile/error_classes":1761757417709,"./refs/data.json":1761757417744,"./refs/json-schema-draft-07.json":1761757417743}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417704, function(require, module, exports) {
+}, function(modId) {var map = {"./compile":1763015558818,"./compile/resolve":1763015558819,"./cache":1763015558825,"./compile/schema_obj":1763015558822,"./compile/formats":1763015558826,"./compile/rules":1763015558827,"./data":1763015558852,"./compile/util":1763015558820,"./compile/async":1763015558853,"./keyword":1763015558854,"./compile/error_classes":1763015558823,"./refs/data.json":1763015558858,"./refs/json-schema-draft-07.json":1763015558857}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558818, function(require, module, exports) {
 
 
 var resolve = require('./resolve')
@@ -902,8 +902,8 @@ function vars(arr, statement) {
   return code;
 }
 
-}, function(modId) { var map = {"./resolve":1761757417705,"./util":1761757417706,"./error_classes":1761757417709,"../dotjs/validate":1761757417710}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417705, function(require, module, exports) {
+}, function(modId) { var map = {"./resolve":1763015558819,"./util":1763015558820,"./error_classes":1763015558823,"../dotjs/validate":1763015558824}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558819, function(require, module, exports) {
 
 
 var URI = require('uri-js')
@@ -1175,8 +1175,8 @@ function resolveIds(schema) {
   return localRefs;
 }
 
-}, function(modId) { var map = {"./util":1761757417706,"./schema_obj":1761757417708}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417706, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1763015558820,"./schema_obj":1763015558822}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558820, function(require, module, exports) {
 
 
 
@@ -1417,8 +1417,8 @@ function unescapeJsonPointer(str) {
   return str.replace(/~1/g, '/').replace(/~0/g, '~');
 }
 
-}, function(modId) { var map = {"./ucs2length":1761757417707}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417707, function(require, module, exports) {
+}, function(modId) { var map = {"./ucs2length":1763015558821}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558821, function(require, module, exports) {
 
 
 // https://mathiasbynens.be/notes/javascript-encoding
@@ -1441,7 +1441,7 @@ module.exports = function ucs2length(str) {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417708, function(require, module, exports) {
+__DEFINE__(1763015558822, function(require, module, exports) {
 
 
 var util = require('./util');
@@ -1452,8 +1452,8 @@ function SchemaObject(obj) {
   util.copy(obj, this);
 }
 
-}, function(modId) { var map = {"./util":1761757417706}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417709, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1763015558820}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558823, function(require, module, exports) {
 
 
 var resolve = require('./resolve');
@@ -1489,8 +1489,8 @@ function errorSubclass(Subclass) {
   return Subclass;
 }
 
-}, function(modId) { var map = {"./resolve":1761757417705}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417710, function(require, module, exports) {
+}, function(modId) { var map = {"./resolve":1763015558819}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558824, function(require, module, exports) {
 
 module.exports = function generate_validate(it, $keyword, $ruleType) {
   var out = '';
@@ -1975,7 +1975,7 @@ module.exports = function generate_validate(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417711, function(require, module, exports) {
+__DEFINE__(1763015558825, function(require, module, exports) {
 
 
 
@@ -2004,7 +2004,7 @@ Cache.prototype.clear = function Cache_clear() {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417712, function(require, module, exports) {
+__DEFINE__(1763015558826, function(require, module, exports) {
 
 
 var util = require('./util');
@@ -2148,8 +2148,8 @@ function regex(str) {
   }
 }
 
-}, function(modId) { var map = {"./util":1761757417706}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417713, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1763015558820}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558827, function(require, module, exports) {
 
 
 var ruleModules = require('../dotjs')
@@ -2217,8 +2217,8 @@ module.exports = function rules() {
   return RULES;
 };
 
-}, function(modId) { var map = {"../dotjs":1761757417714,"./util":1761757417706}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417714, function(require, module, exports) {
+}, function(modId) { var map = {"../dotjs":1763015558828,"./util":1763015558820}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558828, function(require, module, exports) {
 
 
 //all requires must be explicit because browserify won't work with dynamic requires
@@ -2253,8 +2253,8 @@ module.exports = {
   validate: require('./validate')
 };
 
-}, function(modId) { var map = {"./ref":1761757417715,"./allOf":1761757417716,"./anyOf":1761757417717,"./comment":1761757417718,"./const":1761757417719,"./contains":1761757417720,"./dependencies":1761757417721,"./enum":1761757417722,"./format":1761757417723,"./if":1761757417724,"./items":1761757417725,"./_limit":1761757417726,"./_limitItems":1761757417727,"./_limitLength":1761757417728,"./_limitProperties":1761757417729,"./multipleOf":1761757417730,"./not":1761757417731,"./oneOf":1761757417732,"./pattern":1761757417733,"./properties":1761757417734,"./propertyNames":1761757417735,"./required":1761757417736,"./uniqueItems":1761757417737,"./validate":1761757417710}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417715, function(require, module, exports) {
+}, function(modId) { var map = {"./ref":1763015558829,"./allOf":1763015558830,"./anyOf":1763015558831,"./comment":1763015558832,"./const":1763015558833,"./contains":1763015558834,"./dependencies":1763015558835,"./enum":1763015558836,"./format":1763015558837,"./if":1763015558838,"./items":1763015558839,"./_limit":1763015558840,"./_limitItems":1763015558841,"./_limitLength":1763015558842,"./_limitProperties":1763015558843,"./multipleOf":1763015558844,"./not":1763015558845,"./oneOf":1763015558846,"./pattern":1763015558847,"./properties":1763015558848,"./propertyNames":1763015558849,"./required":1763015558850,"./uniqueItems":1763015558851,"./validate":1763015558824}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558829, function(require, module, exports) {
 
 module.exports = function generate_ref(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2381,7 +2381,7 @@ module.exports = function generate_ref(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417716, function(require, module, exports) {
+__DEFINE__(1763015558830, function(require, module, exports) {
 
 module.exports = function generate_allOf(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2426,7 +2426,7 @@ module.exports = function generate_allOf(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417717, function(require, module, exports) {
+__DEFINE__(1763015558831, function(require, module, exports) {
 
 module.exports = function generate_anyOf(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2502,7 +2502,7 @@ module.exports = function generate_anyOf(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417718, function(require, module, exports) {
+__DEFINE__(1763015558832, function(require, module, exports) {
 
 module.exports = function generate_comment(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2519,7 +2519,7 @@ module.exports = function generate_comment(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417719, function(require, module, exports) {
+__DEFINE__(1763015558833, function(require, module, exports) {
 
 module.exports = function generate_const(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2578,7 +2578,7 @@ module.exports = function generate_const(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417720, function(require, module, exports) {
+__DEFINE__(1763015558834, function(require, module, exports) {
 
 module.exports = function generate_contains(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2662,7 +2662,7 @@ module.exports = function generate_contains(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417721, function(require, module, exports) {
+__DEFINE__(1763015558835, function(require, module, exports) {
 
 module.exports = function generate_dependencies(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2833,7 +2833,7 @@ module.exports = function generate_dependencies(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417722, function(require, module, exports) {
+__DEFINE__(1763015558836, function(require, module, exports) {
 
 module.exports = function generate_enum(it, $keyword, $ruleType) {
   var out = ' ';
@@ -2902,7 +2902,7 @@ module.exports = function generate_enum(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417723, function(require, module, exports) {
+__DEFINE__(1763015558837, function(require, module, exports) {
 
 module.exports = function generate_format(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3055,7 +3055,7 @@ module.exports = function generate_format(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417724, function(require, module, exports) {
+__DEFINE__(1763015558838, function(require, module, exports) {
 
 module.exports = function generate_if(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3161,7 +3161,7 @@ module.exports = function generate_if(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417725, function(require, module, exports) {
+__DEFINE__(1763015558839, function(require, module, exports) {
 
 module.exports = function generate_items(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3304,7 +3304,7 @@ module.exports = function generate_items(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417726, function(require, module, exports) {
+__DEFINE__(1763015558840, function(require, module, exports) {
 
 module.exports = function generate__limit(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3470,7 +3470,7 @@ module.exports = function generate__limit(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417727, function(require, module, exports) {
+__DEFINE__(1763015558841, function(require, module, exports) {
 
 module.exports = function generate__limitItems(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3553,7 +3553,7 @@ module.exports = function generate__limitItems(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417728, function(require, module, exports) {
+__DEFINE__(1763015558842, function(require, module, exports) {
 
 module.exports = function generate__limitLength(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3641,7 +3641,7 @@ module.exports = function generate__limitLength(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417729, function(require, module, exports) {
+__DEFINE__(1763015558843, function(require, module, exports) {
 
 module.exports = function generate__limitProperties(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3724,7 +3724,7 @@ module.exports = function generate__limitProperties(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417730, function(require, module, exports) {
+__DEFINE__(1763015558844, function(require, module, exports) {
 
 module.exports = function generate_multipleOf(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3807,7 +3807,7 @@ module.exports = function generate_multipleOf(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417731, function(require, module, exports) {
+__DEFINE__(1763015558845, function(require, module, exports) {
 
 module.exports = function generate_not(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3894,7 +3894,7 @@ module.exports = function generate_not(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417732, function(require, module, exports) {
+__DEFINE__(1763015558846, function(require, module, exports) {
 
 module.exports = function generate_oneOf(it, $keyword, $ruleType) {
   var out = ' ';
@@ -3970,7 +3970,7 @@ module.exports = function generate_oneOf(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417733, function(require, module, exports) {
+__DEFINE__(1763015558847, function(require, module, exports) {
 
 module.exports = function generate_pattern(it, $keyword, $ruleType) {
   var out = ' ';
@@ -4048,7 +4048,7 @@ module.exports = function generate_pattern(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417734, function(require, module, exports) {
+__DEFINE__(1763015558848, function(require, module, exports) {
 
 module.exports = function generate_properties(it, $keyword, $ruleType) {
   var out = ' ';
@@ -4386,7 +4386,7 @@ module.exports = function generate_properties(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417735, function(require, module, exports) {
+__DEFINE__(1763015558849, function(require, module, exports) {
 
 module.exports = function generate_propertyNames(it, $keyword, $ruleType) {
   var out = ' ';
@@ -4470,7 +4470,7 @@ module.exports = function generate_propertyNames(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417736, function(require, module, exports) {
+__DEFINE__(1763015558850, function(require, module, exports) {
 
 module.exports = function generate_required(it, $keyword, $ruleType) {
   var out = ' ';
@@ -4743,7 +4743,7 @@ module.exports = function generate_required(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417737, function(require, module, exports) {
+__DEFINE__(1763015558851, function(require, module, exports) {
 
 module.exports = function generate_uniqueItems(it, $keyword, $ruleType) {
   var out = ' ';
@@ -4832,7 +4832,7 @@ module.exports = function generate_uniqueItems(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417738, function(require, module, exports) {
+__DEFINE__(1763015558852, function(require, module, exports) {
 
 
 var KEYWORDS = [
@@ -4884,7 +4884,7 @@ module.exports = function (metaSchema, keywordsJsonPointers) {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417739, function(require, module, exports) {
+__DEFINE__(1763015558853, function(require, module, exports) {
 
 
 var MissingRefError = require('./error_classes').MissingRef;
@@ -4976,8 +4976,8 @@ function compileAsync(schema, meta, callback) {
   }
 }
 
-}, function(modId) { var map = {"./error_classes":1761757417709}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417740, function(require, module, exports) {
+}, function(modId) { var map = {"./error_classes":1763015558823}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558854, function(require, module, exports) {
 
 
 var IDENTIFIER = /^[a-z_$][a-z0-9_$-]*$/i;
@@ -5125,8 +5125,8 @@ function validateKeyword(definition, throwError) {
     return false;
 }
 
-}, function(modId) { var map = {"./dotjs/custom":1761757417741,"./definition_schema":1761757417742}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417741, function(require, module, exports) {
+}, function(modId) { var map = {"./dotjs/custom":1763015558855,"./definition_schema":1763015558856}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558855, function(require, module, exports) {
 
 module.exports = function generate_custom(it, $keyword, $ruleType) {
   var out = ' ';
@@ -5357,7 +5357,7 @@ module.exports = function generate_custom(it, $keyword, $ruleType) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417742, function(require, module, exports) {
+__DEFINE__(1763015558856, function(require, module, exports) {
 
 
 var metaSchema = require('./refs/json-schema-draft-07.json');
@@ -5396,8 +5396,8 @@ module.exports = {
   }
 };
 
-}, function(modId) { var map = {"./refs/json-schema-draft-07.json":1761757417743}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417743, function(require, module, exports) {
+}, function(modId) { var map = {"./refs/json-schema-draft-07.json":1763015558857}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1763015558857, function(require, module, exports) {
 module.exports = {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "http://json-schema.org/draft-07/schema#",
@@ -5568,7 +5568,7 @@ module.exports = {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1761757417744, function(require, module, exports) {
+__DEFINE__(1763015558858, function(require, module, exports) {
 module.exports = {
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
@@ -5588,7 +5588,7 @@ module.exports = {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1761757417703);
+return __REQUIRE__(1763015558817);
 })()
 //miniprogram-npm-outsideDeps=["fast-json-stable-stringify","fast-deep-equal","uri-js","json-schema-traverse"]
 //# sourceMappingURL=index.js.map
