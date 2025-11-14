@@ -82,7 +82,7 @@
   </view>
 
   <!-- 优惠券横幅 -->
-  <view class="coupon-banner" bindtap="claimCoupon">
+  <view class="coupon-banner">
     <view class="banner-left">
       <text class="banner-title">随心省Pro</text>
     </view>
@@ -91,8 +91,8 @@
       <text class="banner-amount">125</text>
       <text class="banner-text">元通用券</text>
     </view>
-    <view class="banner-btn">
-      <text class="btn-text">立即领取</text>
+    <view class="banner-btn" bindtap="{{couponClaimed ? 'goToShop' : 'claimCoupon'}}">
+      <text class="btn-text">{{couponClaimed ? '去使用' : '立即领取'}}</text>
     </view>
   </view>
 

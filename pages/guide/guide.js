@@ -47,6 +47,35 @@ Page({
       }
     },
     
+    // 景点筛选相关
+    showSpotFilterDropdown: false, // 是否显示景点筛选下拉菜单
+    selectedSpotFilter: '全部景点', // 选中的景点筛选条件
+    spotCategoryMap: { // 景点分类映射
+      '自然生态': ['南溪水乡湿地公园', '洪山洞'],
+      '历史人文': ['南岩古寺', '南溪古桥', '南溪民俗文化园', '张氏家庙', '新溪村'],
+      '红色教育': ['杨石魂故居仁厚里']
+    },
+    
+    // 知识库筛选相关
+    showKnowledgeFilterDropdown: false, // 是否显示知识库筛选下拉菜单
+    selectedKnowledgeFilter: '全部', // 选中的知识库筛选条件
+    knowledgeCategories: [
+      { id: 'all', name: '全部' },
+      { id: 'custom', name: '民俗文化' },
+      { id: 'heritage', name: '古迹遗产' },
+      { id: 'celebrity', name: '名人故事' }
+    ],
+    
+    // 活动筛选相关
+    showActivityFilterDropdown: false, // 是否显示活动筛选下拉菜单
+    selectedActivityFilter: '全部活动', // 选中的活动筛选条件
+    activityCategories: [
+      { id: 'all', name: '全部活动' },
+      { id: 'culture', name: '文化活动' },
+      { id: 'agriculture', name: '农业活动' },
+      { id: 'watertown', name: '水乡活动' }
+    ],
+    
     // 内容列表数据（默认全部）
     contentList: [],
     isLoading: false,
@@ -521,7 +550,13 @@ Page({
     // 切换分类时，如果有搜索关键词，先清空搜索
     this.setData({ 
       activeTab: type,
-      searchKeyword: '' // 清空搜索关键词
+      searchKeyword: '', // 清空搜索关键词
+      showSpotFilterDropdown: false, // 关闭景点筛选下拉菜单
+      selectedSpotFilter: '全部景点', // 重置景点筛选条件
+      showKnowledgeFilterDropdown: false, // 关闭知识库筛选下拉菜单
+      selectedKnowledgeFilter: '全部', // 重置知识库筛选条件
+      showActivityFilterDropdown: false, // 关闭活动筛选下拉菜单
+      selectedActivityFilter: '全部活动' // 重置活动筛选条件
     });
     // 根据类型加载对应内容
     if (type === 'map') {
@@ -531,6 +566,60 @@ Page({
       // 列表模式，加载列表内容
     this.loadContent(type);
     }
+  },
+
+  // 切换景点筛选下拉菜单
+  toggleSpotFilter() {
+    this.setData({
+      showSpotFilterDropdown: !this.data.showSpotFilterDropdown
+    });
+  },
+
+  // 选择景点筛选条件
+  selectSpotFilter(e) {
+    const filter = e.currentTarget.dataset.filter;
+    this.setData({
+      selectedSpotFilter: filter,
+      showSpotFilterDropdown: false
+    });
+    // 重新加载内容（应用筛选）
+    this.loadContent('spot');
+  },
+
+  // 切换知识库筛选下拉菜单
+  toggleKnowledgeFilter() {
+    this.setData({
+      showKnowledgeFilterDropdown: !this.data.showKnowledgeFilterDropdown
+    });
+  },
+
+  // 选择知识库筛选条件
+  selectKnowledgeFilter(e) {
+    const filter = e.currentTarget.dataset.filter;
+    this.setData({
+      selectedKnowledgeFilter: filter,
+      showKnowledgeFilterDropdown: false
+    });
+    // 重新加载内容（应用筛选）
+    this.loadContent('knowledge');
+  },
+
+  // 切换活动筛选下拉菜单
+  toggleActivityFilter() {
+    this.setData({
+      showActivityFilterDropdown: !this.data.showActivityFilterDropdown
+    });
+  },
+
+  // 选择活动筛选条件
+  selectActivityFilter(e) {
+    const filter = e.currentTarget.dataset.filter;
+    this.setData({
+      selectedActivityFilter: filter,
+      showActivityFilterDropdown: false
+    });
+    // 重新加载内容（应用筛选）
+    this.loadContent('activity');
   },
   
   // 初始化地图
@@ -748,9 +837,7 @@ Page({
         routeLines.push({
           points: routePoints,
           color: routeColor,
-          width: 1.5, // 更细的线条
-          borderColor: routeColor,
-          borderWidth: 0.3,
+          width: 2, // 微信地图要求整数
           arrowLine: false,
           dottedLine: false
         });
@@ -791,9 +878,7 @@ Page({
         routeLines.push({
           points: mainRoutePoints,
           color: '#2D5B27', // 主路线颜色
-          width: 2, // 主路线也调细
-          borderColor: '#4CAF50',
-          borderWidth: 0.5,
+          width: 3, // 微信地图要求整数
           arrowLine: false,
           dottedLine: false
         });
@@ -840,6 +925,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
               distance: "150km", 
               checkIns: 1520,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=1" 
             },
             { 
@@ -849,6 +935,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
               distance: "152km",
               checkIns: 980,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=2" 
             },
             { 
@@ -858,6 +945,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
               distance: "158km",
               checkIns: 856,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=3" 
             },
             { 
@@ -867,6 +955,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
               distance: "154km",
               checkIns: 642,
+              category: "自然生态",
               link: "/pages/spot-detail/spot-detail?id=4" 
             },
             // 小景点 - 古圩盛景段
@@ -877,6 +966,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/大港码头3.jpg", 
               distance: "151km",
               checkIns: 420,
+              category: "自然生态",
               link: "/pages/spot-detail/spot-detail?id=9" 
             },
             { 
@@ -886,6 +976,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上舞台2.jpg", 
               distance: "151km",
               checkIns: 380,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=10" 
             },
             { 
@@ -895,6 +986,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/节庆广场2.jpg", 
               distance: "151km",
               checkIns: 560,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=11" 
             },
             { 
@@ -904,6 +996,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/茶艺馆1.jpg", 
               distance: "151km",
               checkIns: 280,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=13" 
             },
             { 
@@ -913,6 +1006,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/文化集市1.jpg", 
               distance: "151km",
               checkIns: 680,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=14" 
             },
             // 水街印象段
@@ -923,6 +1017,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg", 
               distance: "150km",
               checkIns: 350,
+              category: "自然生态",
               link: "/pages/spot-detail/spot-detail?id=15" 
             },
             // 曲艺探索段
@@ -933,6 +1028,7 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg", 
               distance: "152km",
               checkIns: 520,
+              category: "自然生态",
               link: "/pages/spot-detail/spot-detail?id=18" 
             },
             { 
@@ -942,9 +1038,15 @@ Page({
               img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/双忠古庙1.jpg", 
               distance: "152km",
               checkIns: 380,
+              category: "历史人文",
               link: "/pages/spot-detail/spot-detail?id=20" 
             }
           ];
+          
+          // 应用景点筛选
+          if (this.data.selectedSpotFilter && this.data.selectedSpotFilter !== '全部景点') {
+            list = list.filter(item => item.category === this.data.selectedSpotFilter);
+          }
           break;
         case "goods":
           // 农产列表数据
@@ -972,6 +1074,7 @@ Page({
               time: "9月15日 19:00", 
               place: "大港码头",
               enrollCount: 125,
+              category: "水乡活动",
               link: "/pages/activity-detail/activity-detail?id=1" 
             },
             { 
@@ -982,6 +1085,7 @@ Page({
               time: "10月20日 09:00", 
               place: "登峰村基地",
               enrollCount: 89,
+              category: "农业活动",
               link: "/pages/activity-detail/activity-detail?id=2" 
             },
             { 
@@ -992,6 +1096,7 @@ Page({
               time: "每周六 19:30", 
               place: "南溪文化广场",
               enrollCount: 120,
+              category: "文化活动",
               link: "/pages/activity-detail/activity-detail?id=3" 
             },
             { 
@@ -1002,15 +1107,44 @@ Page({
               time: "端午节 14:00", 
               place: "南溪水道",
               enrollCount: 300,
+              category: "文化活动",
               link: "/pages/activity-detail/activity-detail?id=4" 
             }
           ];
+          
+          // 应用活动筛选
+          if (this.data.selectedActivityFilter && this.data.selectedActivityFilter !== '全部活动') {
+            const categoryMap = {
+              '文化活动': '文化活动',
+              '农业活动': '农业活动',
+              '水乡活动': '水乡活动'
+            };
+            const selectedCategory = categoryMap[this.data.selectedActivityFilter];
+            list = list.filter(item => item.category === selectedCategory);
+          }
           break;
         case "knowledge":
           // 知识库数据（文化知识库内容）
           // 从文化知识库页面获取数据
           const cultureKnowledge = this.getCultureKnowledgeList();
           list = cultureKnowledge;
+          
+          // 应用知识库筛选
+          if (this.data.selectedKnowledgeFilter && this.data.selectedKnowledgeFilter !== '全部') {
+            const categoryMap = {
+              '民俗文化': 'custom',
+              '古迹遗产': 'heritage',
+              '名人故事': 'celebrity'
+            };
+            const categoryId = categoryMap[this.data.selectedKnowledgeFilter];
+            list = list.filter(item => {
+              // 根据 id 前缀判断分类
+              if (categoryId === 'custom') return item.id.startsWith('custom');
+              if (categoryId === 'heritage') return item.id.startsWith('ht');
+              if (categoryId === 'celebrity') return item.id.startsWith('cb');
+              return true;
+            });
+          }
           break;
         default:
           // 全部内容（混合展示，按类型区分，包含所有景点和活动）

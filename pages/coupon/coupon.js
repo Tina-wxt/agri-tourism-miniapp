@@ -50,6 +50,7 @@ Page({
   loadAvailableCoupons() {
     // Mock可领取优惠券
     const availableCoupons = [
+      { id: 'c_pro', name: '随心省Pro', amount: 125, condition: 0, desc: '125元通用券', source: '会员专享', icon: '🎁' },
       { id: 'c1', name: '新人专享券', amount: 10, condition: 50, desc: '满50可用', source: '新人礼包' },
       { id: 'c2', name: '农产品优惠券', amount: 20, condition: 100, desc: '满100可用', source: '商城活动' },
       { id: 'c3', name: '无门槛券', amount: 5, condition: 0, desc: '无门槛使用', source: '积分兑换' }

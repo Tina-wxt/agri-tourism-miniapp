@@ -78,6 +78,90 @@
   margin-top: 8rpx;
 }
 
+/* 景点筛选器 */
+.spot-filter-container {
+  background-color: #fff;
+  padding: 16rpx 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+  z-index: 10;
+}
+
+.filter-dropdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 16rpx;
+  background-color: #f9f9f9;
+  border: 1rpx solid #e8e8e8;
+  border-radius: 8rpx;
+  transition: all 0.3s;
+}
+
+.filter-dropdown:active {
+  background-color: #f0f0f0;
+}
+
+.filter-text {
+  font-size: 26rpx;
+  color: #2D5B27;
+  font-weight: 500;
+}
+
+/* 筛选下拉菜单 */
+.filter-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 20rpx;
+  right: 20rpx;
+  background-color: #fff;
+  border: 1rpx solid #e8e8e8;
+  border-radius: 8rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  margin-top: 8rpx;
+}
+
+.filter-option {
+  padding: 16rpx 20rpx;
+  font-size: 26rpx;
+  color: #666;
+  border-bottom: 1rpx solid #f0f0f0;
+  transition: all 0.2s;
+}
+
+.filter-option:last-child {
+  border-bottom: none;
+}
+
+.filter-option:active {
+  background-color: #f9f9f9;
+}
+
+.filter-option.active {
+  background-color: #f0f8f0;
+  color: #2D5B27;
+  font-weight: 600;
+}
+
+/* 活动筛选器 */
+.activity-filter-container {
+  background-color: #fff;
+  padding: 16rpx 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+  z-index: 10;
+}
+
+/* 知识库筛选器 */
+.knowledge-filter-container {
+  background-color: #fff;
+  padding: 16rpx 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+  z-index: 10;
+}
+
 /* 内容展示区 */
 .content-area {
   flex: 1;

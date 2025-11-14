@@ -123,6 +123,86 @@ App({
     })
     
     return cart
+  },
+
+  // 增加用户积分
+  addPoints(amount, description, type = 'other') {
+    try {
+      // 获取当前用户信息
+      let userInfo = wx.getStorageSync('userInfo') || { points: 1000 }
+      const currentPoints = userInfo.points || 1000
+      const newPoints = currentPoints + amount
+      
+      // 更新本地存储
+      userInfo.points = newPoints
+      wx.setStorageSync('userInfo', userInfo)
+      
+      // 记录积分历史（本地）
+      let pointsHistory = wx.getStorageSync('pointsHistory') || []
+      const record = {
+        id: Date.now(),
+        type: type,
+        points: `+${amount}`,
+        description: description,
+        time: new Date().toLocaleString(),
+        balance: newPoints
+      }
+      pointsHistory.unshift(record) // 新记录放在前面
+      wx.setStorageSync('pointsHistory', pointsHistory)
+      
+      // 尝试同步到云数据库（可选，如果集合存在）
+      this.syncPointsToCloud(amount, description, type, newPoints)
+      
+      return newPoints
+    } catch (err) {
+      console.error('增加积分失败:', err)
+      return null
+    }
+  },
+
+  // 同步积分到云数据库
+  syncPointsToCloud(amount, description, type, balance) {
+    try {
+      const db = wx.cloud.database()
+      const _ = db.command
+      
+      // 先更新用户的积分
+      db.collection('users')
+        .where({ _openid: wx.cloud.getOpenId || '{auto}' })
+        .update({
+          data: {
+            points: balance,
+            lastPointsUpdate: new Date()
+          }
+        })
+        .catch(err => {
+          console.warn('更新云数据库用户积分失败（可能集合不存在）:', err)
+        })
+      
+      // 记录积分历史（如果集合存在）
+      db.collection('pointsHistory')
+        .add({
+          data: {
+            amount: amount,
+            description: description,
+            type: type,
+            balance: balance,
+            time: new Date(),
+            _openid: wx.cloud.getOpenId || '{auto}'
+          }
+        })
+        .catch(err => {
+          console.warn('记录积分历史失败（可能集合不存在）:', err)
+        })
+    } catch (err) {
+      console.warn('同步积分到云数据库失败:', err)
+    }
+  },
+
+  // 获取用户积分
+  getUserPoints() {
+    const userInfo = wx.getStorageSync('userInfo') || { points: 1000 }
+    return userInfo.points || 1000
   }
 })
 

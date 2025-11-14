@@ -855,7 +855,7 @@ Page({
             type: 'primary',
             autoClose: true,
             callback: () => {
-              wx.switchTab({ url: '/pages/cart/cart' })
+              wx.navigateTo({ url: '/pages/cart/cart' })
             }
           }
         ]

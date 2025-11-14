@@ -294,14 +294,18 @@
 
 .banner-btn {
   flex-shrink: 0;
-  background-color: #666;
+  background-color: #FFD700;
   padding: 12rpx 24rpx;
   border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-text {
   font-size: 22rpx;
-  color: #fff;
+  color: #333;
+  font-weight: 600;
 }
 
 /* 交互区域 */

@@ -156,8 +156,12 @@ Page({
       wx.hideLoading()
       
       if (res.result && res.result.success) {
-        // 计算赠送积分
+        // 计算赠送积分（订单金额的10%）
         const earnedPoints = Math.ceil(amount * 0.1 * 10)
+        
+        // 增加用户积分
+        const app = getApp()
+        app.addPoints(earnedPoints, `订单 ${orderId} 购物获得`, 'shopping')
         
         // 支付成功后，同步订单到"我拥有的"列表
         this.syncOrderToOwned(orderId)
@@ -172,7 +176,7 @@ Page({
         popup.show({
           image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_打卡成功庆祝.png',
           title: '支付成功',
-          subtitle: `订单号：${orderId}`,
+          subtitle: `订单号：${orderId}，获得${earnedPoints}积分`,
           autoCloseDuration: 2000
         })
 

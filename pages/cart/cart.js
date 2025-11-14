@@ -1,6 +1,7 @@
 // pages/cart/cart.js
 const app = getApp()
 const util = require('../../utils/util')
+const { XI_XIAOYOU_IMAGES } = require('../../utils/xiXiaoyouConfig')
 
 Page({
   data: {
@@ -33,7 +34,7 @@ Page({
         const popup = this.selectComponent('#emptyStatePopup')
         if (popup) {
           popup.show({
-            image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_等待.png',
+            image: XI_XIAOYOU_IMAGES.empty,
             title: '购物车是空的',
             subtitle: '去逛逛，发现更多好物',
             buttons: [

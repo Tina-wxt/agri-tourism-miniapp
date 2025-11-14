@@ -45,6 +45,123 @@
     </view>
   </view>
 
+  <!-- 景点筛选器（仅在景点标签显示） -->
+  <view wx:if="{{activeTab === 'spot'}}" class="spot-filter-container">
+    <view class="filter-dropdown" bindtap="toggleSpotFilter">
+      <text class="filter-text">{{selectedSpotFilter || '全部景点'}}</text>
+      <van-icon name="{{showSpotFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
+    </view>
+    <!-- 筛选下拉菜单 -->
+    <view wx:if="{{showSpotFilterDropdown}}" class="filter-dropdown-menu">
+      <view 
+        class="filter-option {{selectedSpotFilter === '全部景点' ? 'active' : ''}}"
+        bindtap="selectSpotFilter"
+        data-filter="全部景点"
+      >
+        <text>全部景点</text>
+      </view>
+      <view 
+        class="filter-option {{selectedSpotFilter === '自然生态' ? 'active' : ''}}"
+        bindtap="selectSpotFilter"
+        data-filter="自然生态"
+      >
+        <text>🌿 自然生态</text>
+      </view>
+      <view 
+        class="filter-option {{selectedSpotFilter === '历史人文' ? 'active' : ''}}"
+        bindtap="selectSpotFilter"
+        data-filter="历史人文"
+      >
+        <text>🏛️ 历史人文</text>
+      </view>
+      <view 
+        class="filter-option {{selectedSpotFilter === '红色教育' ? 'active' : ''}}"
+        bindtap="selectSpotFilter"
+        data-filter="红色教育"
+      >
+        <text>🔴 红色教育</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 活动筛选器（仅在活动标签显示） -->
+  <view wx:if="{{activeTab === 'activity'}}" class="activity-filter-container">
+    <view class="filter-dropdown" bindtap="toggleActivityFilter">
+      <text class="filter-text">{{selectedActivityFilter || '全部活动'}}</text>
+      <van-icon name="{{showActivityFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
+    </view>
+    <!-- 筛选下拉菜单 -->
+    <view wx:if="{{showActivityFilterDropdown}}" class="filter-dropdown-menu">
+      <view 
+        class="filter-option {{selectedActivityFilter === '全部活动' ? 'active' : ''}}"
+        bindtap="selectActivityFilter"
+        data-filter="全部活动"
+      >
+        <text>全部活动</text>
+      </view>
+      <view 
+        class="filter-option {{selectedActivityFilter === '文化活动' ? 'active' : ''}}"
+        bindtap="selectActivityFilter"
+        data-filter="文化活动"
+      >
+        <text>🎭 文化活动</text>
+      </view>
+      <view 
+        class="filter-option {{selectedActivityFilter === '农业活动' ? 'active' : ''}}"
+        bindtap="selectActivityFilter"
+        data-filter="农业活动"
+      >
+        <text>🌾 农业活动</text>
+      </view>
+      <view 
+        class="filter-option {{selectedActivityFilter === '水乡活动' ? 'active' : ''}}"
+        bindtap="selectActivityFilter"
+        data-filter="水乡活动"
+      >
+        <text>🚣 水乡活动</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 知识库筛选器（仅在知识库标签显示） -->
+  <view wx:if="{{activeTab === 'knowledge'}}" class="knowledge-filter-container">
+    <view class="filter-dropdown" bindtap="toggleKnowledgeFilter">
+      <text class="filter-text">{{selectedKnowledgeFilter || '全部'}}</text>
+      <van-icon name="{{showKnowledgeFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
+    </view>
+    <!-- 筛选下拉菜单 -->
+    <view wx:if="{{showKnowledgeFilterDropdown}}" class="filter-dropdown-menu">
+      <view 
+        class="filter-option {{selectedKnowledgeFilter === '全部' ? 'active' : ''}}"
+        bindtap="selectKnowledgeFilter"
+        data-filter="全部"
+      >
+        <text>全部</text>
+      </view>
+      <view 
+        class="filter-option {{selectedKnowledgeFilter === '民俗文化' ? 'active' : ''}}"
+        bindtap="selectKnowledgeFilter"
+        data-filter="民俗文化"
+      >
+        <text>🎪 民俗文化</text>
+      </view>
+      <view 
+        class="filter-option {{selectedKnowledgeFilter === '古迹遗产' ? 'active' : ''}}"
+        bindtap="selectKnowledgeFilter"
+        data-filter="古迹遗产"
+      >
+        <text>🏛️ 古迹遗产</text>
+      </view>
+      <view 
+        class="filter-option {{selectedKnowledgeFilter === '名人故事' ? 'active' : ''}}"
+        bindtap="selectKnowledgeFilter"
+        data-filter="名人故事"
+      >
+        <text>👤 名人故事</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 内容展示区 -->
   <!-- 地图模式 -->
   <view wx:if="{{activeTab === 'map'}}" class="map-container">

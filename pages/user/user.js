@@ -10,6 +10,7 @@ Page({
     userInfo: null,
     hasUserInfo: false,
     points: 1000, // 默认积分
+    couponClaimed: false, // 优惠券是否已领取
     orderCounts: {
       pending: 0,
       paid: 0,
@@ -67,6 +68,7 @@ Page({
     this.getUserInfo()
     this.loadOrderCounts()
     this.updateAllCounts() // 更新所有数量
+    this.checkCouponStatus() // 检查优惠券领取状态
     // 设置自定义tabBar选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
@@ -78,6 +80,13 @@ Page({
     this.setData({
       showAIFloat: app.globalData.showAIFloat
     })
+  },
+
+  // 检查优惠券领取状态
+  checkCouponStatus() {
+    const userCoupons = wx.getStorageSync('userCoupons') || [];
+    const couponClaimed = userCoupons.some(c => c.id === 'c_pro');
+    this.setData({ couponClaimed });
   },
 
   // 获取用户信息
@@ -787,10 +796,79 @@ Page({
 
   // 领取优惠券
   claimCoupon() {
+    const couponData = {
+      id: 'c_pro',
+      name: '随心省Pro',
+      amount: 125,
+      condition: 0,
+      desc: '125元通用券',
+      source: '会员专享',
+      icon: '🎁'
+    };
+
+    // 检查是否已领取
+    let userCoupons = wx.getStorageSync('userCoupons') || [];
+    const alreadyReceived = userCoupons.some(c => c.id === couponData.id);
+
+    if (alreadyReceived) {
+      wx.showToast({
+        title: '您已领取过该优惠券',
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 保存到用户优惠券
+    const newCoupon = {
+      ...couponData,
+      couponId: 'UC' + Date.now(),
+      receiveTime: new Date().toISOString(),
+      expireDate: this.getExpireDate(30), // 30天有效期
+      status: 'available'
+    };
+
+    userCoupons.push(newCoupon);
+    wx.setStorageSync('userCoupons', userCoupons);
+
+    // 更新按钮状态
+    this.setData({ couponClaimed: true });
+
     wx.showToast({
-      title: '领取成功',
-      icon: 'success'
-    })
+      title: '领取成功！',
+      icon: 'success',
+      duration: 2000
+    });
+
+    // 1秒后跳转到优惠券页面
+    setTimeout(() => {
+      wx.navigateTo({
+        url: '/pages/coupon/coupon',
+        fail: (err) => {
+          console.error('跳转优惠券页面失败:', err);
+        }
+      });
+    }, 1000);
+  },
+
+  // 跳转到商城使用优惠券
+  goToShop() {
+    wx.switchTab({
+      url: '/pages/search/search',
+      fail: (err) => {
+        console.error('跳转商城失败:', err);
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        });
+      }
+    });
+  },
+
+  // 获取过期日期
+  getExpireDate(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return date.toISOString().split('T')[0];
   },
 
   // 跳转到购物车
