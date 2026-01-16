@@ -4,6 +4,7 @@
 
 const app = getApp()
 const appData = require('../../utils/appData')
+const DataService = require('../../utils/dataService')
 
 Page({
   data: {
@@ -19,44 +20,8 @@ Page({
     moreIcon: "/images/gd.svg", // 更多图标
     collapseIcon: "/images/sq.svg", // 收起图标
     
-    // 轮播图配置
-    swiperList: [
-      { 
-        id: 1, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/乡村振兴.jpg", 
-        link: "/pages/spot-detail/spot-detail?id=1",
-        title: "农文旅",
-        desc: "探索南溪乡村振兴新风貌"
-      },
-      { 
-        id: 2, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/农产品(1).jpg", 
-        link: "/pages/spot-detail/spot-detail?id=2",
-        title: "农产品商城",
-        desc: "新鲜农产品，产地直供"
-      },
-      { 
-        id: 3, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/南溪导览地图_8K.jpg", 
-        link: "/pages/product-detail/product-detail?id=3",
-        title: "南溪导览地图",
-        desc: "点击查看完整导览地图"
-      },
-      { 
-        id: 4, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/旅游_图片清晰化 (1).png", 
-        link: "/pages/spot-detail/spot-detail?id=4",
-        title: "南溪水乡全景",
-        desc: "领略水乡独特魅力"
-      },
-      { 
-        id: 5, 
-        url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/lbt/2.png", 
-        link: "/pages/activity-detail/activity-detail?id=5",
-        title: "龙舟节盛况",
-        desc: "体验传统节庆文化"
-      }
-    ],
+    // 轮播图配置（将从云数据库加载）
+    swiperList: [],
     swiperAutoplay: true,
     swiperInterval: 3000,
     swiperIndicatorColor: "rgba(255, 255, 255, 0.5)",
@@ -122,14 +87,17 @@ Page({
       },
     ],
     
-    // 近期活动数据（从统一数据源获取）
-    activityList: appData.activities,
+    // 数据加载状态
+    loading: true,
     
-    // 必游景点推荐（从统一数据源获取）
-    spotRecommend: appData.scenic.slice(0, 4),
+    // 近期活动数据（将从云数据库加载）
+    activityList: [],
     
-    // 当季农产推荐（从统一数据源获取）
-    goodsRecommend: appData.products.slice(0, 4)
+    // 必游景点推荐（将从云数据库加载）
+    spotRecommend: [],
+    
+    // 当季农产推荐（将从云数据库加载）
+    goodsRecommend: []
   },
   
   // 页面加载时执行
@@ -137,8 +105,93 @@ Page({
     console.log('首页加载')
     // 初始化显示的功能列表（默认显示前5个）
     this.updateDisplayFuncList()
-    // 转换云存储图片路径为临时URL
-    this.convertCloudImages()
+    // 加载首页数据
+    this.loadHomeData()
+  },
+
+  // 加载首页数据
+  async loadHomeData() {
+    try {
+      this.setData({ loading: true })
+      
+      // 并行加载所有数据
+      const [bannersResult, activitiesResult, scenicResult, productsResult] = await Promise.all([
+        DataService.getBanners(),
+        DataService.getActivities({ limit: 4 }),
+        DataService.getScenic({ limit: 4 }),
+        DataService.getProducts({ limit: 4 })
+      ])
+      
+      console.log('首页数据加载成功:', {
+        banners: bannersResult.data.length,
+        activities: activitiesResult.data.length,
+        scenic: scenicResult.data.length,
+        products: productsResult.data.length
+      })
+      
+      // 更新数据
+      this.setData({
+        swiperList: bannersResult.data || [],
+        activityList: activitiesResult.data || [],
+        spotRecommend: scenicResult.data || [],
+        goodsRecommend: productsResult.data || [],
+        loading: false
+      })
+      
+      // 转换云存储图片路径
+      this.convertCloudImages()
+      
+    } catch (error) {
+      console.error('加载首页数据失败:', error)
+      
+      // 降级：使用本地数据
+      console.log('降级使用本地 appData')
+      this.setData({
+        swiperList: [
+          { 
+            id: 1, 
+            url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/乡村振兴.jpg", 
+            link: "/pages/spot-detail/spot-detail?id=1",
+            title: "农文旅",
+            desc: "探索南溪乡村振兴新风貌"
+          },
+          { 
+            id: 2, 
+            url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/农产品(1).jpg", 
+            link: "/pages/spot-detail/spot-detail?id=2",
+            title: "农产品商城",
+            desc: "新鲜农产品，产地直供"
+          },
+          { 
+            id: 3, 
+            url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/南溪导览地图_8K.jpg", 
+            link: "/pages/product-detail/product-detail?id=3",
+            title: "南溪导览地图",
+            desc: "点击查看完整导览地图"
+          },
+          { 
+            id: 4, 
+            url: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/旅游_图片清晰化 (1).png", 
+            link: "/pages/spot-detail/spot-detail?id=4",
+            title: "南溪水乡全景",
+            desc: "领略水乡独特魅力"
+          }
+        ],
+        activityList: appData.activities || [],
+        spotRecommend: appData.scenic.slice(0, 4) || [],
+        goodsRecommend: appData.products.slice(0, 4) || [],
+        loading: false
+      })
+      
+      // 转换云存储图片路径
+      this.convertCloudImages()
+      
+      wx.showToast({
+        title: '使用本地数据',
+        icon: 'none',
+        duration: 2000
+      })
+    }
   },
 
   // 转换云存储图片路径为临时URL
@@ -160,10 +213,11 @@ Page({
     //   }
     // })
     
-    // 景点推荐图片路径
+    // 景点推荐图片路径（支持 image 和 img 字段）
     this.data.spotRecommend.forEach(item => {
-      if (item.img && item.img.startsWith('cloud://')) {
-        cloudPaths.push(item.img)
+      const imgPath = item.image || item.img
+      if (imgPath && imgPath.startsWith('cloud://')) {
+        cloudPaths.push(imgPath)
       }
     })
     
@@ -175,21 +229,30 @@ Page({
     })
     
     if (cloudPaths.length === 0) {
+      console.log('没有需要转换的云存储图片')
       return
     }
+    
+    console.log('开始转换云存储图片，数量:', cloudPaths.length)
+    console.log('云存储路径列表:', cloudPaths)
     
     // 获取临时文件URL
     wx.cloud.getTempFileURL({
       fileList: cloudPaths,
       success: (res) => {
+        console.log('getTempFileURL success:', res)
         const urlMap = {}
         if (res.fileList && Array.isArray(res.fileList)) {
           res.fileList.forEach(file => {
+            console.log('文件转换:', file.fileID, '状态:', file.status, '临时URL:', file.tempFileURL)
             if (file.status === 0 && file.tempFileURL) {
               urlMap[file.fileID] = file.tempFileURL
+            } else {
+              console.warn('文件转换失败:', file.fileID, '错误:', file.errMsg)
             }
           })
         }
+        console.log('URL映射表:', urlMap)
         
         // 更新轮播图路径
         const swiperList = this.data.swiperList.map(item => {
@@ -207,10 +270,16 @@ Page({
           return item
         })
         
-        // 更新景点推荐路径
+        // 更新景点推荐路径（支持 image 和 img 字段）
         const spotRecommend = this.data.spotRecommend.map(item => {
-          if (item.img && item.img.startsWith('cloud://') && urlMap[item.img]) {
-            return { ...item, img: urlMap[item.img] }
+          const imgPath = item.image || item.img
+          if (imgPath && imgPath.startsWith('cloud://') && urlMap[imgPath]) {
+            // 更新对应的字段
+            if (item.image) {
+              return { ...item, image: urlMap[imgPath] }
+            } else if (item.img) {
+              return { ...item, img: urlMap[imgPath] }
+            }
           }
           return item
         })
@@ -223,16 +292,36 @@ Page({
           return item
         })
         
-        // 更新数据
-        this.setData({
-          swiperList,
-          activityList,
-          spotRecommend,
-          goodsRecommend
-        })
+        // 打印转换后的数据以调试
+        console.log('转换后的轮播图数据:', swiperList)
+        console.log('转换后的景点数据:', spotRecommend)
+        
+        // 分批更新数据，减少单次setData的数据量
+        // 优先更新轮播图（用户最先看到）
+        this.setData({ swiperList })
+        console.log('轮播图已更新到页面')
+        
+        // 延迟更新其他内容
+        setTimeout(() => {
+          this.setData({ 
+            spotRecommend,
+            goodsRecommend
+          })
+          console.log('景点和商品已更新到页面')
+        }, 100)
+        
+        // 最后更新活动列表（数据量最大）
+        setTimeout(() => {
+          this.setData({ activityList })
+          console.log('活动列表已更新到页面')
+        }, 200)
       },
       fail: (err) => {
         console.error('转换云存储路径失败:', err)
+        wx.showToast({
+          title: '图片加载失败',
+          icon: 'none'
+        })
       }
     })
   },

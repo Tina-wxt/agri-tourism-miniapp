@@ -56,7 +56,37 @@ Page({
   loadActivityDetail(id) {
     wx.showLoading({ title: '加载中...' });
     
-    // 模拟接口请求
+    // 优先从云数据库查询
+    const db = wx.cloud?.database?.()
+    if (db) {
+      db.collection('activities')
+        .where({ id: Number(id) })
+        .get()
+        .then(res => {
+          wx.hideLoading()
+          
+          if (res.data && res.data.length > 0) {
+            const activity = res.data[0]
+            this.setData({ activity })
+          } else {
+            // 降级到本地数据
+            this.loadActivityFromLocal(id)
+          }
+        })
+        .catch(err => {
+          console.error('查询活动失败:', err)
+          // 降级到本地数据
+          this.loadActivityFromLocal(id)
+        })
+    } else {
+      // 降级到本地数据
+      this.loadActivityFromLocal(id)
+    }
+  },
+  
+  // 从本地数据加载活动详情
+  loadActivityFromLocal(id) {
+    wx.showLoading({ title: '加载中...' })
     setTimeout(() => {
       const mockActivities = {
         '1': {

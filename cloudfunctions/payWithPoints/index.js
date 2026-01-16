@@ -41,7 +41,7 @@ exports.main = async (event, context) => {
     const requiredPoints = Math.ceil(orderAmount * 10)
     
     // 获取用户积分
-    const userResult = await db.collection('users')
+    const userResult = await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })
@@ -65,7 +65,7 @@ exports.main = async (event, context) => {
     }
     
     // 扣除积分
-    await db.collection('users')
+    await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })

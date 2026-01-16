@@ -109,7 +109,7 @@
         </view>
 
         <!-- 结果列表 -->
-        <scroll-view scroll-y class="results-scroll" wx:else>
+        <view class="results-scroll" wx:else>
           <view class="results-list">
             <view 
               class="result-item"
@@ -120,7 +120,7 @@
               data-id="{{item.id}}"
               data-link="{{item.link}}"
             >
-              <image src="{{item.img}}" class="result-image" mode="aspectFill" />
+              <image src="{{item.img}}" class="result-image" mode="aspectFill" lazy-load="{{true}}" />
               
               <view class="result-info">
                 <view class="result-name">{{item.name}}</view>
@@ -160,7 +160,7 @@
             wx:if="{{displayResults.length === 0}}" 
             description="未找到相关内容"
           />
-        </scroll-view>
+        </view>
       </van-tab>
     </van-tabs>
   </view>

@@ -47,12 +47,12 @@ exports.main = async (event, context) => {
     })
 
     // 更新用户积分
-    const userResult = await db.collection('users')
+    const userResult = await db.collection('userProfiles')
       .where({ _openid: userId })
       .get()
 
     if (userResult.data.length > 0) {
-      await db.collection('users')
+      await db.collection('userProfiles')
         .where({ _openid: userId })
         .update({
           data: {
@@ -76,7 +76,7 @@ exports.main = async (event, context) => {
 
     // 更新景点打卡次数
     if (pointType === 'spot') {
-      await db.collection('spots')
+      await db.collection('scenic')
         .doc(pointId)
         .update({
           data: {

@@ -65,8 +65,8 @@ Page({
     // 优先读取云数据库，失败再回退本地 mock
     const db = wx.cloud?.database?.()
     if (db) {
-      db.collection('goods').doc(productId).get().then(res => {
-        const data = res.data
+      db.collection('products').where({ id: Number(productId) }).get().then(res => {
+        const data = res.data && res.data[0]
         if (!data) throw new Error('empty')
         
         const normalized = that.normalizeProductFromDB(data)
@@ -75,7 +75,7 @@ Page({
         // 优先用名称二次查询云端
         const mockForName = that.getMockProduct(productId)
         if (mockForName && mockForName.name) {
-          db.collection('goods').where({ name: mockForName.name }).limit(1).get().then(r2 => {
+          db.collection('products').where({ name: mockForName.name }).limit(1).get().then(r2 => {
             const item = (r2.data && r2.data[0]) || null
             if (item) {
               const normalized = that.normalizeProductFromDB(item)

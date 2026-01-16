@@ -20,7 +20,7 @@
     <view class="swiper-container">
       <swiper class="spot-swiper" indicator-dots indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#fff" bindchange="onSwiperChange">
         <swiper-item wx:for="{{spot.images}}" wx:key="index">
-          <image class="swiper-image" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-url="{{item}}" />
+          <image class="swiper-image" src="{{item}}" mode="aspectFill" lazy-load="{{true}}" bindtap="previewImage" data-url="{{item}}" />
         </swiper-item>
       </swiper>
       <view class="image-indicator">{{currentImageIndex + 1}} / {{spot.images.length}}</view>
@@ -151,7 +151,7 @@
             data-id="{{item.id}}"
           >
             <view class="recommend-card-image">
-              <image src="{{item.img}}" mode="aspectFill" />
+              <image src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
               <view class="recommend-card-tag">{{item.category}}</view>
             </view>
             <view class="recommend-card-info">
@@ -191,7 +191,7 @@
       <view class="reviews-list">
         <view class="review-item" wx:for="{{reviews}}" wx:key="id">
           <view class="review-header">
-            <image class="user-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            <image class="user-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}" />
             <view class="user-info">
               <text class="user-name">{{item.userName}}</text>
               <van-rate value="{{item.rating}}" size="12px" color="#FFB400" void-color="#eee" readonly />
@@ -200,7 +200,7 @@
           </view>
           <text class="review-content">{{item.content}}</text>
           <view class="review-images" wx:if="{{item.images && item.images.length > 0}}">
-            <image class="review-image" wx:for="{{item.images}}" wx:for-item="img" wx:key="index" src="{{img}}" mode="aspectFill" bindtap="previewImage" data-url="{{img}}" />
+            <image class="review-image" wx:for="{{item.images}}" wx:for-item="img" wx:key="index" src="{{img}}" mode="aspectFill" lazy-load="{{true}}" bindtap="previewImage" data-url="{{img}}" />
           </view>
           
           <!-- 回复列表 -->
@@ -258,7 +258,7 @@
       </view>
       
       <!-- 打卡按钮 -->
-      <view class="action-item" bindtap="handleCheckin">
+      <view class="action-item" bindtap="onCheckInClick">
         <van-icon name="{{hasCheckedIn ? 'success' : 'location'}}" size="24px" color="{{hasCheckedIn ? '#2D5B27' : '#666'}}" />
         <text class="action-text" style="color: {{hasCheckedIn ? '#2D5B27' : '#666'}}">{{hasCheckedIn ? '已打卡' : '打卡'}}</text>
       </view>

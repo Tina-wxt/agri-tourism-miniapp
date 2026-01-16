@@ -95,7 +95,7 @@ Page({
     
     // 先从云数据库获取
     const db = wx.cloud.database()
-    db.collection('users')
+    db.collection('userProfiles')
       .where({ _openid: wx.cloud.getOpenId || '{auto}' })
       .get()
       .then(res => {
@@ -154,7 +154,7 @@ Page({
       updateTime: new Date()
     }
     
-    db.collection('users').add({
+    db.collection('userProfiles').add({
       data: newUser
     }).then(res => {
       newUser._id = res._id
@@ -201,7 +201,7 @@ Page({
     const db = wx.cloud.database()
     const userInfo = this.data.userInfo
     
-    db.collection('users')
+    db.collection('userProfiles')
       .where({ _openid: wx.cloud.getOpenId || '{auto}' })
       .update({
         data: {
@@ -239,7 +239,7 @@ Page({
     wx.showLoading({ title: '保存中...' })
     
     const db = wx.cloud.database()
-    db.collection('users')
+    db.collection('userProfiles')
       .where({ _openid: wx.cloud.getOpenId || '{auto}' })
       .update({
         data: {

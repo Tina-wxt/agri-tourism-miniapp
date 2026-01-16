@@ -1,65 +1,62 @@
 <!--pages/voice-call/voice-call.wxml-->
 <view class="container">
-  <image 
-    class="background-image" 
-    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/智能体背景.jpg" 
-    mode="aspectFill"
-  />
-  <!-- 白色半透明遮罩层 -->
+  <image class="background-image" 
+    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/AI背景图/微信图片_20251209085746_189_22.png" 
+    mode="aspectFill"/>
   <view class="background-overlay"></view>
 
-  <!-- 通话内容区域 -->
   <view class="call-content">
-    <!-- 溪小柚头像 -->
-    <view class="avatar-section">
-      <image 
-        class="avatar {{isPlaying ? 'playing' : ''}}"
+    <!-- 顶部：头像+状态 -->
+    <view class="top-section">
+      <image class="avatar {{callState === 'speaking' ? 'playing' : ''}}"
         src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png"
-        mode="aspectFit"
-      />
-      <view class="status-text">{{statusText}}</view>
-    </view>
-
-    <!-- 通话状态显示 -->
-    <view class="call-status">
-      <view class="status-info">
-        <text class="status-label">{{callStatus}}</text>
+        mode="aspectFit"/>
+      <view class="status-badge">
+        <text class="status-text">{{statusText}}</text>
       </view>
     </view>
 
-    <!-- 对话内容 -->
-    <view class="conversation-area">
-      <scroll-view class="messages-scroll" scroll-y>
-        <view class="message {{item.type}}" wx:for="{{messages}}" wx:key="index">
-          <view class="message-content">{{item.content}}</view>
-          <view class="message-time">{{item.time}}</view>
+    <!-- 错误提示 -->
+    <view class="error-msg" wx:if="{{errorMessage}}" bindtap="clearError">
+      <text>{{errorMessage}} (点击关闭)</text>
+    </view>
+
+    <!-- 对话信息框 - 核心区域 -->
+    <view class="chat-box" bindtap="startListening">
+      <view class="chat-header">
+        <text class="chat-title">💬 对话记录</text>
+        <text class="chat-hint" wx:if="{{callState === 'ready'}}">点击说话</text>
+      </view>
+      <scroll-view class="chat-content" scroll-y scroll-into-view="msg-{{subtitles.length - 1}}">
+        <!-- 空状态提示 -->
+        <view wx:if="{{subtitles.length === 0}}" class="empty-hint">
+          <text class="empty-icon">🎙️</text>
+          <text class="empty-text">点击这里开始和溪小柚聊天</text>
+        </view>
+        <!-- 对话消息 -->
+        <view wx:for="{{subtitles}}" wx:key="timestamp" 
+          id="msg-{{index}}"
+          class="msg-item {{item.type === 'user' ? 'msg-user' : 'msg-ai'}}">
+          <view class="msg-avatar">
+            <text>{{item.type === 'user' ? '🙋' : '🍊'}}</text>
+          </view>
+          <view class="msg-bubble">
+            <text class="msg-text">{{item.content}}</text>
+          </view>
         </view>
       </scroll-view>
     </view>
 
-    <!-- 控制按钮区域 -->
-    <view class="control-area">
-      <!-- 录音按钮 -->
-      <button 
-        class="record-btn {{isRecording ? 'recording' : ''}}"
-        bindtouchstart="startRecording"
-        bindtouchend="stopRecording"
-      >
-        按住说话
+    <!-- 底部控制按钮 -->
+    <view class="control-bar">
+      <button class="action-btn mic-btn {{isMuted ? 'muted' : ''}}" bindtap="toggleMute">
+        <text class="btn-icon">{{isMuted ? '🔇' : '🎤'}}</text>
+        <text class="btn-text">{{isMuted ? '已静音' : '麦克风'}}</text>
       </button>
-
-      <!-- 挂断按钮 -->
-      <button class="hang-up-btn" bindtap="hangUp">
-        挂断
+      <button class="action-btn hangup-btn" bindtap="hangUp">
+        <text class="btn-icon">📞</text>
+        <text class="btn-text">挂断</text>
       </button>
-    </view>
-  </view>
-
-  <!-- 加载提示 -->
-  <view class="loading-overlay" wx:if="{{isLoading}}">
-    <view class="loading-content">
-      <view class="spinner"></view>
-      <text>处理中...</text>
     </view>
   </view>
 </view>

@@ -83,14 +83,44 @@ Page({
   },
 
   onLoad(options) {
-    const { id } = options
-    if (id) {
-      this.setData({ spotId: id })
-      this.loadSpotDetail(id)
-      this.loadReviews(id)
-      this.checkFavoriteStatus(id)
-      this.checkBookingStatus(id)
-      this.checkCheckinStatus(id)
+    // 解析scene参数（扫码打卡）
+    const scene = decodeURIComponent(options.scene || '')
+    let spotId = options.id
+    
+    if (scene) {
+      // 从scene中解析参数
+      const params = {}
+      scene.split('&').forEach(item => {
+        const [key, value] = item.split('=')
+        if (key && value) {
+          params[key] = value
+        }
+      })
+      
+      // 获取景点ID
+      if (params.spotId) {
+        spotId = params.spotId
+        
+        // 自动打卡
+        wx.showToast({
+          title: '正在自动打卡...',
+          icon: 'loading',
+          duration: 1500
+        })
+        
+        setTimeout(() => {
+          this.autoCheckIn(spotId)
+        }, 1500)
+      }
+    }
+    
+    if (spotId) {
+      this.setData({ spotId: spotId })
+      this.loadSpotDetail(spotId)
+      this.loadReviews(spotId)
+      this.checkFavoriteStatus(spotId)
+      this.checkBookingStatus(spotId)
+      this.checkCheckinStatus(spotId)
     }
   },
 
@@ -116,28 +146,13 @@ Page({
     const spotFromAppData = appData.scenic.find(item => item.id === parseInt(id))
     
     if (spotFromAppData) {
-      // 从 appData 获取景点数据
+      // 从 appData 获取景点完整数据（已包含所有详细信息，无需硬编码）
       const spot = {
-        id: spotFromAppData.id,
-        name: spotFromAppData.name,
-        description: spotFromAppData.description,
-        rating: spotFromAppData.rating,
-        checkIns: spotFromAppData.checkIns,
-        img: spotFromAppData.img,
-        images: [spotFromAppData.img], // 使用景点图片作为详情页图片
-        price: 0,
-        originalPrice: 0,
-        address: '广东省云浮市郁南县南溪镇',
-        lat: 23.1475,
-        lng: 111.5631,
-        phone: '0766-7591234',
-        openTime: '全天开放',
-        highlights: ['水乡风情', '文化底蕴', '生态旅游'],
-        tips: ['建议游览时间：2小时', '最佳游览季节：春秋季', '注意防晒和防蚊'],
-        facilities: ['停车场', '卫生间', '餐饮服务'],
-        panoramaImages: [],
-        panoramaHotspots: [],
-        status: 'active'
+        ...spotFromAppData,  // 使用展开运算符获取所有字段
+        // 确保 images 数组存在
+        images: spotFromAppData.images && spotFromAppData.images.length > 0 
+          ? spotFromAppData.images 
+          : [spotFromAppData.img]
       }
       
       wx.hideLoading()
@@ -152,10 +167,10 @@ Page({
       // 加载推荐景点
       this.loadRecommendSpots(id)
     } else {
-      // 如果 appData 中没有，调用云数据库查询景点（使用 id 字段而不是 _id）
+      // 如果 appData 中没有，调用云数据库查询景点（使用 legacyId 字段查询）
       const db = wx.cloud.database()
-      db.collection('spots')
-        .where({ id: String(id) })  // 使用 id 字段查询
+      db.collection('scenic')
+        .where({ legacyId: Number(id) })  // 使用 legacyId 字段查询
         .get()
         .then(res => {
           wx.hideLoading()
@@ -163,37 +178,9 @@ Page({
           if (res.data && res.data.length > 0) {
             const spot = res.data[0]
             
-            // 如果是南溪水乡（id=1），使用指定的图片
-            if (String(id) === '1') {
-              spot.images = [
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz2.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz3.jpg'
-              ]
-            }
-            // 如果是南岩古寺（id=2），使用指定的图片
-            if (String(id) === '2') {
-              spot.images = [
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz2.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz3.png'
-              ]
-            }
-            // 如果是杨石魂故居（id=3），使用指定的图片
-            if (String(id) === '3') {
-              spot.images = [
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw2.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw3.png'
-              ]
-            }
-            // 如果是洪山洞风景区（id=4），使用指定的图片
-            if (String(id) === '4') {
-              spot.images = [
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd2.png',
-                'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd3.png'
-              ]
+            // 确保 images 数组存在（移除硬编码）
+            if (!spot.images || spot.images.length === 0) {
+              spot.images = spot.img ? [spot.img] : []
             }
             
             this.setData({
@@ -474,7 +461,7 @@ Page({
     
     // 可选：如果需要从数据库获取最新的打卡数据，可以异步更新
     const db = wx.cloud.database()
-    db.collection('spots')
+    db.collection('scenic')
       .where({
         status: 'active'
       })
@@ -486,7 +473,7 @@ Page({
           // 更新推荐景点的打卡数据
           const currentSpots = this.data.recommendSpots || []
           const updatedSpots = currentSpots.map(spot => {
-            const dbSpot = res.data.find(s => String(s.id) === String(spot.id))
+            const dbSpot = res.data.find(s => s.legacyId === Number(spot.id))
             if (dbSpot) {
               return {
                 ...spot,
@@ -558,7 +545,7 @@ Page({
     // 调用云数据库查询评价
     const db = wx.cloud.database()
     
-    db.collection('spot_reviews')
+    db.collection('reviews')
       .where({ spotId: spotId })
       .orderBy('createTime', 'desc')
       .limit(50)
@@ -1597,5 +1584,176 @@ Page({
         url: ''
       }
     ]
+  },
+
+  // ========== 打卡论坛功能 ==========
+
+  // 自动打卡（扫码触发）
+  async autoCheckIn(spotId) {
+    const { spot, hasCheckedIn } = this.data
+
+    // 检查是否已打卡
+    if (hasCheckedIn) {
+      wx.showModal({
+        title: '已打卡',
+        content: '您今天已经在这里打卡过了，是否要发布动态分享？',
+        confirmText: '去分享',
+        success: (res) => {
+          if (res.confirm) {
+            this.goToPublishPost()
+          }
+        }
+      })
+      return
+    }
+
+    try {
+      // 调用打卡云函数（使用现有的checkin或createCheckin）
+      const res = await wx.cloud.callFunction({
+        name: 'createCheckin',
+        data: {
+          spotId: spotId,
+          spotName: spot ? spot.name : '未知景点',
+          type: 'spot'
+        }
+      })
+
+      if (res.result && res.result.success) {
+        const checkInId = res.result.checkInId
+        const points = res.result.points || 10
+
+        this.setData({
+          hasCheckedIn: true
+        })
+
+        // 显示成功弹窗，引导分享
+        wx.showModal({
+          title: '✅ 打卡成功！',
+          content: `恭喜您获得${points}积分！是否要发布打卡动态，分享您的旅程？`,
+          confirmText: '立即分享',
+          confirmColor: '#2D5B27',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              this.goToPublishPost(checkInId)
+            }
+          }
+        })
+      } else {
+        wx.showToast({
+          title: res.result.message || '打卡失败',
+          icon: 'none'
+        })
+      }
+    } catch (error) {
+      console.error('自动打卡失败:', error)
+      wx.showToast({
+        title: '打卡失败，请重试',
+        icon: 'error'
+      })
+    }
+  },
+
+  // 点击打卡按钮
+  onCheckInClick() {
+    const { spot, hasCheckedIn, spotId } = this.data
+
+    if (!spot) {
+      wx.showToast({
+        title: '景点信息加载中',
+        icon: 'none'
+      })
+      return
+    }
+
+    if (hasCheckedIn) {
+      // 已打卡，直接跳转发布页
+      this.goToPublishPost()
+    } else {
+      // 未打卡，执行打卡
+      this.doCheckIn()
+    }
+  },
+
+  // 执行打卡
+  async doCheckIn() {
+    const { spot, spotId } = this.data
+
+    wx.showLoading({ title: '打卡中...' })
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'createCheckin',
+        data: {
+          spotId: spotId,
+          spotName: spot.name,
+          type: 'spot'
+        }
+      })
+
+      wx.hideLoading()
+
+      if (res.result && res.result.success) {
+        const checkInId = res.result.checkInId
+        const points = res.result.points || 10
+
+        this.setData({
+          hasCheckedIn: true
+        })
+
+        // 弹窗引导分享
+        wx.showModal({
+          title: '✅ 打卡成功！',
+          content: `恭喜您获得${points}积分！是否要发布打卡动态？`,
+          confirmText: '立即分享',
+          confirmColor: '#2D5B27',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              this.goToPublishPost(checkInId)
+            }
+          }
+        })
+      } else {
+        wx.showToast({
+          title: res.result.message || '打卡失败',
+          icon: 'none'
+        })
+      }
+    } catch (error) {
+      wx.hideLoading()
+      console.error('打卡失败:', error)
+      wx.showToast({
+        title: '打卡失败，请重试',
+        icon: 'error'
+      })
+    }
+  },
+
+  // 跳转到发布动态页面
+  goToPublishPost(checkInId) {
+    const { spot, spotId } = this.data
+
+    if (!spot) {
+      wx.showToast({
+        title: '景点信息加载中',
+        icon: 'none'
+      })
+      return
+    }
+
+    const params = {
+      type: 'spot',
+      id: spotId,
+      name: encodeURIComponent(spot.name),
+      image: spot.img || (spot.images && spot.images[0]) || '',
+      checkInId: checkInId || ''
+    }
+
+    const query = Object.keys(params)
+      .map(key => `${key}=${params[key]}`)
+      .join('&')
+
+    wx.navigateTo({
+      url: `/pages/publish-post/publish-post?${query}`
+    })
   }
 })

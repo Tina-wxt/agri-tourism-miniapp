@@ -12,13 +12,13 @@ exports.main = async (event, context) => {
   const { id } = event
   
   try {
-    const result = await db.collection('culture_knowledge')
+    const result = await db.collection('knowledge')
       .doc(id)
       .get()
     
     if (result.data) {
       // 增加阅读数
-      await db.collection('culture_knowledge')
+      await db.collection('knowledge')
         .doc(id)
         .update({
           data: {

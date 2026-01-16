@@ -9,7 +9,7 @@ exports.main = async (event, context) => {
   
   try {
     // 更新用户信息
-    const result = await db.collection('users')
+    const result = await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })

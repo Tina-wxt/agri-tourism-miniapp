@@ -51,29 +51,49 @@ Page({
   // 加载详情
   loadDetail(id) {
     this.setData({ isLoading: true });
+    wx.showLoading({ title: '加载中...' })
     
-    // 调用云函数获取详情
-    wx.cloud.callFunction({
-      name: 'getCultureKnowledgeDetail',
-      data: { id },
-      success: (res) => {
-        if (res.result && res.result.success) {
-          const knowledge = res.result.data;
-          this.setData({
-            knowledge: knowledge,
-            isLoading: false
-          });
-          // 加载相关推荐
-          this.loadRelated(id, knowledge.category);
-        } else {
-          this.loadLocalDetail(id);
-        }
-      },
-      fail: (err) => {
-        console.error('加载详情失败:', err);
-        this.loadLocalDetail(id);
-      }
-    });
+    // 优先从云数据库查询
+    const db = wx.cloud?.database?.()
+    if (db) {
+      // 尝试用数字 id 查询
+      const queryId = isNaN(id) ? id : Number(id)
+      const query = isNaN(id) ? { id: id } : { id: queryId }
+      
+      db.collection('knowledge')
+        .where(query)
+        .get()
+        .then(res => {
+          wx.hideLoading()
+          
+          if (res.data && res.data.length > 0) {
+            const knowledge = res.data[0]
+            
+            // 转换 richContent 中的云存储图片路径为临时文件 URL
+            this.convertCloudImagesInRichContent(knowledge).then(() => {
+              this.setData({
+                knowledge: knowledge,
+                isLoading: false
+              })
+              // 加载相关推荐
+              this.loadRelated(id, knowledge.category)
+            })
+          } else {
+            // 降级到本地数据
+            this.loadLocalDetail(id)
+          }
+        })
+        .catch(err => {
+          console.error('查询文化知识失败:', err)
+          wx.hideLoading()
+          // 降级到本地数据
+          this.loadLocalDetail(id)
+        })
+    } else {
+      wx.hideLoading()
+      // 降级到本地数据
+      this.loadLocalDetail(id)
+    }
   },
   
   // 加载本地详情（降级方案）
@@ -397,15 +417,6 @@ Page({
     // 对于旅游线路、历史沿革等特殊内容，图片嵌入在文本中，不显示顶部轮播图
     if (id === 'of-travel' || id === 'hs-history') {
       coverImages = []; // 不显示顶部轮播图
-      // 转换 richContent 中的云存储图片路径为临时文件 URL
-      this.convertCloudImagesInRichContent(knowledge).then(() => {
-        this.setData({
-          knowledge: knowledge,
-          coverImages: coverImages,
-          isLoading: false
-        });
-      });
-      return;
     } else {
       // 如果 images 数组存在且不为空，直接使用 images（避免与 cover 重复）
       if (knowledge.images && knowledge.images.length > 0) {
@@ -430,10 +441,13 @@ Page({
       }
     }
     
-    this.setData({
-      knowledge: knowledge,
-      coverImages: coverImages,
-      isLoading: false
+    // 转换 richContent 中的云存储图片路径为临时文件 URL（对所有知识条目都执行）
+    this.convertCloudImagesInRichContent(knowledge).then(() => {
+      this.setData({
+        knowledge: knowledge,
+        coverImages: coverImages,
+        isLoading: false
+      });
     });
   },
   

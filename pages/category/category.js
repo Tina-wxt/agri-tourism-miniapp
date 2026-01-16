@@ -2,13 +2,16 @@
 // 页面名称：商城（mall）
 // 页面定位：南溪特色农产品交易核心场景，实现浏览、选购、下单全流程
 
+const DataService = require('../../utils/dataService')
+
 Page({
   data: {
     // AI悬浮按钮
     showAIFloat: false,
     
-    // 分类导航配置
-    categoryList: [
+    // 分类导航配置（将从云数据库加载）
+    categoryList: [],
+    categoryListFallback: [
       { type: "all", name: "全部农产", icon: "../../images/全部农产.svg" },
       { type: "fungus", name: "菌菇类", icon: "../../images/菌菇类.svg" },
       { type: "fruit", name: "瓜果类", icon: "../../images/瓜果.svg" },
@@ -20,7 +23,7 @@ Page({
     
     // 促销活动配置
     promotionBanner: {
-      url: "https://via.placeholder.com/710x120/2D5B27/FFFFFF?text=产地直供+满100减30",
+      url: "",
       text: "产地直供 满100减30",
       link: "/pages/promotion/promotion"
     },
@@ -66,6 +69,8 @@ Page({
   
   // 页面加载时执行
   onLoad() {
+    // 加载分类
+    this.loadCategories();
     // 加载商品列表
     this.loadGoods(this.data.activeCategory);
     // 加载购物车数量
@@ -105,12 +110,59 @@ Page({
     this.loadGoods(type);
   },
   
+  // 加载分类列表
+  async loadCategories() {
+    try {
+      const result = await DataService.getCategories();
+      console.log('分类数据加载成功:', result.data.length);
+      
+      this.setData({
+        categoryList: result.data || []
+      });
+    } catch (error) {
+      console.error('加载分类失败:', error);
+      // 降级：使用本地分类
+      this.setData({
+        categoryList: this.data.categoryListFallback
+      });
+    }
+  },
+  
   // 加载商品列表
-  loadGoods(type) {
+  async loadGoods(type) {
     this.setData({ isLoading: true });
     
-    // 模拟接口请求
-    setTimeout(() => {
+    try {
+      // 从云数据库获取商品
+      const query = { 
+        pageSize: 100  // 获取全部商品
+      };
+      
+      // 根据分类筛选
+      if (type && type !== 'all') {
+        query.filter = { category: type };
+      }
+      
+      const result = await DataService.getProducts(query);
+      console.log('商品数据加载成功:', result.data.length, '分类:', type);
+      
+      // 如果是"全部"分类，过滤掉礼盒类商品（礼盒只在"礼盒手礼"分类显示）
+      let goodsList = result.data || [];
+      if (type === 'all') {
+        goodsList = goodsList.filter(item => item.category !== 'gift');
+        console.log('过滤后商品数量:', goodsList.length);
+      }
+      
+      this.setData({
+        goodsList: goodsList,
+        isLoading: false
+      });
+      
+    } catch (error) {
+      console.error('加载商品失败:', error);
+      
+      // 降级：使用硬编码数据
+      setTimeout(() => {
       let list = [];
       switch (type) {
         case "fungus": // 菌菇类
@@ -209,18 +261,19 @@ Page({
         case "gift": // 礼盒类
           list = this.data.giftList;
           break;
-        default: // 全部农产
+        default: // 全部农产（不包含礼盒）
           list = [
             { id: 'f1', name: "登峰村红松茸", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png", origin: "登峰村基地", price: 39.9, stock: 50, sales: 256 },
             { id: 'fr1', name: "水培樱桃番茄", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/spyt1.png", origin: "科技示范基地", price: 29.9, stock: 80, sales: 567 },
             { id: 'v1', name: "大陇淮山", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dlhs1.jpg", origin: "大陇村", price: 19.9, stock: 120, sales: 892 },
-            { id: 'g1', name: "南溪农产大礼盒", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/dlh1.jpg", origin: "博源文旅", price: 128, stock: 50, tag: "热销", sales: 123 },
             { id: 'f2', name: "林下香菇", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/xg1.jpg", origin: "洪山洞村", price: 25.9, stock: 100, sales: 432 },
-            { id: 'fr2', name: "麒麟西瓜", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/qlxg1.png", origin: "新溪村", price: 35.9, stock: 30, sales: 234 }
+            { id: 'fr2', name: "麒麟西瓜", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/qlxg1.png", origin: "新溪村", price: 35.9, stock: 30, sales: 234 },
+            { id: 'v2', name: "南溪姜薯", img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/products/js1.png", origin: "篮兜村", price: 22.9, stock: 60, sales: 445 }
           ];
       }
       this.setData({ goodsList: list, isLoading: false });
-    }, 500);
+      }, 500);
+    }
   },
   
   // 加载购物车数量

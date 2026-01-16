@@ -2,6 +2,8 @@
 // 页面名称：住宿列表（hotel-list）
 // 页面定位：展示南溪特色民宿和酒店，提供预订入口
 
+const DataService = require('../../utils/dataService')
+
 Page({
   data: {
     // AI悬浮按钮
@@ -154,32 +156,53 @@ Page({
     });
   },
   
-  // 加载住宿列表（加载所有数据）
-  loadHotels() {
+  // 加载住宿列表（从云数据库加载）
+  async loadHotels() {
     this.setData({ isLoading: true });
     
-    setTimeout(() => {
-      // 加载所有住宿数据
-      // 注意：价格应该与酒店详情页的房型最低价格保持一致
-      // 普宁•碧辉园：最低398（雅致大床房），最高888（行政套房）
-      // 登峰村生态民宿：最低288（观景大床房），最高1288（整栋小院）
-      // 芸朵S酒店：最低298（雅致大床房），最高688（行政套房）
-      // 新溪古韵民宿：最低28（田园双床房），最高1388（整栋小院）
-      // 大陇村农家乐：最低288（观景大床房），最高328（三床房）
-      const list = [
-        { id: 'h1', name: '普宁•碧辉园', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy1.jpg', address: '南溪镇文化路88号', distance: '150km', price: 398, originalPrice: 888, rating: 4.8, reviews: 256, tags: ['早餐', '停车', '空调', 'WiFi'], features: ['江景房', '24小时热水'] },
-        { id: 'g1', name: '登峰村生态民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms1.png', address: '登峰村生态旅游区', distance: '150km', price: 288, originalPrice: 1288, rating: 4.9, reviews: 128, tags: ['田园风光', '有机早餐', '免费停车'], features: ['独栋小院', '农耕体验'] },
-        { id: 'h2', name: '芸朵S酒店', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd1.jpg', address: '南溪镇中山路66号', distance: '150km', price: 298, originalPrice: 688, rating: 4.5, reviews: 432, tags: ['早餐', '停车', 'WiFi'], features: ['连锁品牌', '交通便利'] },
-        { id: 'g2', name: '新溪古韵民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx1.png', address: '新溪村古街12号', distance: '150km', price: 28, originalPrice: 1388, rating: 4.7, reviews: 89, tags: ['传统建筑', '文化体验', 'WiFi'], features: ['客家特色', '手工茶艺'] },
-        { id: 'f1', name: '大陇村农家乐', type: 'farmhouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl1.png', address: '大陇村淮山种植基地', distance: '150km', price: 288, originalPrice: 328, rating: 4.6, reviews: 167, tags: ['农家餐', '采摘', '垂钓'], features: ['包吃包住', '亲子活动'] }
-      ];
+    try {
+      // 从云数据库查询住宿数据
+      console.log('开始查询住宿数据...')
+      const result = await DataService.getHotels({ pageSize: 50 })
       
-      this.setData({ 
-        hotelList: list,
-        allHotels: list, // 保存原始数据用于筛选
-        isLoading: false 
-      });
-    }, 300);
+      console.log('查询住宿成功:', result.data.length)
+      
+      if (result.data && result.data.length > 0) {
+        this.setData({ 
+          hotelList: result.data,
+          allHotels: result.data, // 保存原始数据用于筛选
+          isLoading: false 
+        });
+      } else {
+        // 如果云端没数据，使用本地mock数据
+        console.log('云端无数据，使用本地数据')
+        this.loadLocalHotels()
+      }
+    } catch (error) {
+      console.error('查询住宿失败:', error)
+      // 降级：使用本地mock数据
+      console.log('降级使用本地数据')
+      this.loadLocalHotels()
+    }
+  },
+  
+  // 加载本地住宿数据（降级方案）
+  loadLocalHotels() {
+    // 加载所有住宿数据
+    // 注意：价格应该与酒店详情页的房型最低价格保持一致
+    const list = [
+      { id: 'h1', name: '普宁•碧辉园', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/bhy1.jpg', address: '南溪镇文化路88号', distance: '150km', price: 398, originalPrice: 888, rating: 4.8, reviews: 256, tags: ['早餐', '停车', '空调', 'WiFi'], features: ['江景房', '24小时热水'] },
+      { id: 'g1', name: '登峰村生态民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/dfms1.png', address: '登峰村生态旅游区', distance: '150km', price: 288, originalPrice: 1288, rating: 4.9, reviews: 128, tags: ['田园风光', '有机早餐', '免费停车'], features: ['独栋小院', '农耕体验'] },
+      { id: 'h2', name: '芸朵S酒店', type: 'hotel', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/yd1.jpg', address: '南溪镇中山路66号', distance: '150km', price: 298, originalPrice: 688, rating: 4.5, reviews: 432, tags: ['早餐', '停车', 'WiFi'], features: ['连锁品牌', '交通便利'] },
+      { id: 'g2', name: '新溪古韵民宿', type: 'guesthouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/xx1.png', address: '新溪村古街12号', distance: '150km', price: 28, originalPrice: 1388, rating: 4.7, reviews: 89, tags: ['传统建筑', '文化体验', 'WiFi'], features: ['客家特色', '手工茶艺'] },
+      { id: 'f1', name: '大陇村农家乐', type: 'farmhouse', img: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/hotels/njl1.png', address: '大陇村淮山种植基地', distance: '150km', price: 288, originalPrice: 328, rating: 4.6, reviews: 167, tags: ['农家餐', '采摘', '垂钓'], features: ['包吃包住', '亲子活动'] }
+    ];
+    
+    this.setData({ 
+      hotelList: list,
+      allHotels: list, // 保存原始数据用于筛选
+      isLoading: false 
+    });
   },
   
   

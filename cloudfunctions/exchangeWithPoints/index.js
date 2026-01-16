@@ -32,7 +32,7 @@ exports.main = async (event, context) => {
     const requiredPoints = (product.points || product.price * 10) * quantity
     
     // 获取用户积分
-    const userResult = await db.collection('users')
+    const userResult = await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })
@@ -64,7 +64,7 @@ exports.main = async (event, context) => {
     }
     
     // 扣除积分
-    await db.collection('users')
+    await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })
@@ -94,7 +94,7 @@ exports.main = async (event, context) => {
     }
     
     // 需要地址的话，可以从用户默认地址获取
-    const addressResult = await db.collection('users')
+    const addressResult = await db.collection('userProfiles')
       .where({ _openid: wxContext.OPENID })
       .get()
     

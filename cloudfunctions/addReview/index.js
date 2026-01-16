@@ -26,7 +26,7 @@ exports.main = async (event, context) => {
     // 尝试从users集合获取用户信息
     if (wxContext.OPENID) {
       try {
-        const userResult = await db.collection('users')
+        const userResult = await db.collection('userProfiles')
           .where({
             _openid: wxContext.OPENID
           })

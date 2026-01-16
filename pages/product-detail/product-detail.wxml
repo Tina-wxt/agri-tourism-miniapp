@@ -19,6 +19,7 @@
             src="{{item}}"
             class="product-image"
             mode="aspectFill"
+            lazy-load="{{true}}"
             bindtap="previewImage"
             data-url="{{item}}"
           />
@@ -78,7 +79,7 @@
       </view>
       <view class="gift-items-list">
         <view class="gift-item" wx:for="{{product.giftItems}}" wx:key="id">
-          <image class="gift-item-image" src="{{item.image}}" mode="aspectFill" />
+          <image class="gift-item-image" src="{{item.image}}" mode="aspectFill" lazy-load="{{true}}" />
           <view class="gift-item-info">
             <view class="gift-item-name">{{item.name}}</view>
             <view class="gift-item-desc">{{item.description}}</view>
@@ -103,6 +104,7 @@
           src="{{item}}"
           class="detail-image"
           mode="widthFix"
+          lazy-load="{{true}}"
         />
       </view>
     </view>
@@ -142,7 +144,7 @@
   <view class="buy-popup">
     <!-- 商品信息 -->
     <view class="popup-header">
-      <image src="{{product.images[0]}}" class="popup-image" />
+      <image src="{{product.images[0]}}" class="popup-image" lazy-load="{{true}}" />
       <view class="popup-info">
         <view class="popup-price">¥{{currentPrice || product.price}}</view>
         <view class="popup-stock">库存：{{product.stock}}件</view>

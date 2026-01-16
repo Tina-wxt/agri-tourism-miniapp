@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1763015559160, function(require, module, exports) {
+__DEFINE__(1765794688776, function(require, module, exports) {
 // Copyright 2010-2012 Mikeal Rogers
 //
 //    Licensed under the Apache License, Version 2.0 (the "License");
@@ -161,8 +161,8 @@ Object.defineProperty(request, 'debug', {
   }
 })
 
-}, function(modId) {var map = {"./lib/cookies":1763015559161,"./lib/helpers":1763015559162,"./request":1763015559163}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559161, function(require, module, exports) {
+}, function(modId) {var map = {"./lib/cookies":1765794688777,"./lib/helpers":1765794688778,"./request":1765794688779}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1765794688777, function(require, module, exports) {
 
 
 var tough = require('tough-cookie')
@@ -203,7 +203,7 @@ exports.jar = function (store) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559162, function(require, module, exports) {
+__DEFINE__(1765794688778, function(require, module, exports) {
 
 
 var jsonSafeStringify = require('json-stringify-safe')
@@ -272,7 +272,7 @@ exports.version = version
 exports.defer = defer
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559163, function(require, module, exports) {
+__DEFINE__(1765794688779, function(require, module, exports) {
 
 
 var http = require('http')
@@ -1827,8 +1827,8 @@ Request.defaultProxyHeaderExclusiveList =
 Request.prototype.toJSON = requestToJSON
 module.exports = Request
 
-}, function(modId) { var map = {"./lib/helpers":1763015559162,"./lib/cookies":1763015559161,"./lib/getProxyFromURI":1763015559164,"./lib/querystring":1763015559165,"./lib/har":1763015559166,"./lib/auth":1763015559167,"./lib/oauth":1763015559168,"./lib/hawk":1763015559169,"./lib/multipart":1763015559170,"./lib/redirect":1763015559171,"./lib/tunnel":1763015559172}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559164, function(require, module, exports) {
+}, function(modId) { var map = {"./lib/helpers":1765794688778,"./lib/cookies":1765794688777,"./lib/getProxyFromURI":1765794688780,"./lib/querystring":1765794688781,"./lib/har":1765794688782,"./lib/auth":1765794688783,"./lib/oauth":1765794688784,"./lib/hawk":1765794688785,"./lib/multipart":1765794688786,"./lib/redirect":1765794688787,"./lib/tunnel":1765794688788}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1765794688780, function(require, module, exports) {
 
 
 function formatHostname (hostname) {
@@ -1910,7 +1910,7 @@ function getProxyFromURI (uri) {
 module.exports = getProxyFromURI
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559165, function(require, module, exports) {
+__DEFINE__(1765794688781, function(require, module, exports) {
 
 
 var qs = require('qs')
@@ -1962,8 +1962,8 @@ Querystring.prototype.unescape = querystring.unescape
 
 exports.Querystring = Querystring
 
-}, function(modId) { var map = {"querystring":1763015559165}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559166, function(require, module, exports) {
+}, function(modId) { var map = {"querystring":1765794688781}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1765794688782, function(require, module, exports) {
 
 
 var fs = require('fs')
@@ -2170,8 +2170,8 @@ Har.prototype.options = function (options) {
 
 exports.Har = Har
 
-}, function(modId) { var map = {"querystring":1763015559165}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559167, function(require, module, exports) {
+}, function(modId) { var map = {"querystring":1765794688781}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1765794688783, function(require, module, exports) {
 
 
 var caseless = require('caseless')
@@ -2340,8 +2340,8 @@ Auth.prototype.onResponse = function (response) {
 
 exports.Auth = Auth
 
-}, function(modId) { var map = {"./helpers":1763015559162}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559168, function(require, module, exports) {
+}, function(modId) { var map = {"./helpers":1765794688778}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1765794688784, function(require, module, exports) {
 
 
 var url = require('url')
@@ -2492,7 +2492,7 @@ OAuth.prototype.onRequest = function (_oauth) {
 exports.OAuth = OAuth
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559169, function(require, module, exports) {
+__DEFINE__(1765794688785, function(require, module, exports) {
 
 
 var crypto = require('crypto')
@@ -2584,7 +2584,7 @@ exports.header = function (uri, method, opts) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559170, function(require, module, exports) {
+__DEFINE__(1765794688786, function(require, module, exports) {
 
 
 var uuid = require('uuid/v4')
@@ -2699,7 +2699,7 @@ Multipart.prototype.onRequest = function (options) {
 exports.Multipart = Multipart
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559171, function(require, module, exports) {
+__DEFINE__(1765794688787, function(require, module, exports) {
 
 
 var url = require('url')
@@ -2856,7 +2856,7 @@ Redirect.prototype.onResponse = function (response) {
 exports.Redirect = Redirect
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1763015559172, function(require, module, exports) {
+__DEFINE__(1765794688788, function(require, module, exports) {
 
 
 var url = require('url')
@@ -3034,7 +3034,7 @@ Tunnel.defaultProxyHeaderExclusiveList = defaultProxyHeaderExclusiveList
 exports.Tunnel = Tunnel
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1763015559160);
+return __REQUIRE__(1765794688776);
 })()
 //miniprogram-npm-outsideDeps=["extend","tough-cookie","json-stringify-safe","crypto","safe-buffer","http","https","url","util","stream","zlib","aws-sign2","aws4","http-signature","mime-types","caseless","forever-agent","form-data","isstream","is-typedarray","performance-now","qs","fs","har-validator","uuid/v4","oauth-sign","combined-stream","tunnel-agent"]
 //# sourceMappingURL=index.js.map

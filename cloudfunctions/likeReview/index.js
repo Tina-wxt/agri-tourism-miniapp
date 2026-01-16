@@ -13,7 +13,7 @@ exports.main = async (event, context) => {
 
   try {
     // 查找评价
-    const reviewResult = await db.collection('spot_reviews')
+    const reviewResult = await db.collection('reviews')
       .where({
         _id: reviewId,
         spotId: spotId
@@ -46,7 +46,7 @@ exports.main = async (event, context) => {
     }
 
     // 更新数据库
-    await db.collection('spot_reviews')
+    await db.collection('reviews')
       .doc(reviewId)
       .update({
         data: {

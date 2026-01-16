@@ -44,7 +44,7 @@ exports.main = async (event, context) => {
     
     // 模拟支付成功，增加用户积分（消费送积分）
     const wxContext = cloud.getWXContext()
-    await db.collection('users')
+    await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })

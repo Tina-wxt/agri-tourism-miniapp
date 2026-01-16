@@ -2,6 +2,8 @@
 // 页面名称：文化知识库
 // 页面定位：潮汕文化、龙舟文化等文化知识展示，图文+音频形式
 
+const DataService = require('../../utils/dataService')
+
 Page({
   data: {
     // AI悬浮按钮
@@ -137,32 +139,42 @@ Page({
     this.loadKnowledge(this.data.activeColumn);
   },
   
-  // 搜索文化知识
-  searchKnowledge(keyword) {
+  // 搜索文化知识（从云数据库搜索）
+  async searchKnowledge(keyword) {
     this.setData({ isLoading: true });
     
-    wx.cloud.callFunction({
-      name: 'getCultureKnowledge',
-      data: {
-        category: this.data.activeColumn,
-        keyword: keyword
-      },
-      success: (res) => {
-        if (res.result && res.result.success) {
-          this.setData({
-            knowledgeList: res.result.data.list || [],
-            isLoading: false
-          });
-        } else {
-          // 本地搜索
-          this.localSearch(keyword);
+    try {
+      // 构建筛选条件
+      const filter = this.data.activeColumn === 'all' ? {} : { category: this.data.activeColumn }
+      
+      console.log('开始搜索文化知识...', keyword, filter)
+      
+      // 使用 getData 云函数的搜索功能
+      const result = await wx.cloud.callFunction({
+        name: 'getData',
+        data: {
+          collection: 'knowledge',
+          action: 'search',
+          keyword,
+          filter,
+          pageSize: 50
         }
-      },
-      fail: (err) => {
-        console.error('搜索失败:', err);
+      })
+      
+      if (result.result && result.result.success) {
+        console.log('搜索成功:', result.result.data.length)
+        this.setData({
+          knowledgeList: result.result.data || [],
+          isLoading: false
+        });
+      } else {
+        // 本地搜索
         this.localSearch(keyword);
       }
-    });
+    } catch (error) {
+      console.error('搜索失败:', error);
+      this.localSearch(keyword);
+    }
   },
   
   // 本地搜索（降级方案）
@@ -186,33 +198,38 @@ Page({
     return [];
   },
   
-  // 加载文化知识数据
-  loadKnowledge(column) {
+  // 加载文化知识数据（从云数据库加载）
+  async loadKnowledge(column) {
     this.setData({ isLoading: true });
     
-    // 调用云函数获取文化知识数据
-    wx.cloud.callFunction({
-      name: 'getCultureKnowledge',
-      data: {
-        category: column
-      },
-      success: (res) => {
-        if (res.result && res.result.success) {
-          this.setData({
-            knowledgeList: res.result.data.list || [],
-            isLoading: false
-          });
-        } else {
-          // 云函数失败，使用本地数据
-          this.loadLocalKnowledge(column);
-        }
-      },
-      fail: (err) => {
-        console.error('加载文化知识失败:', err);
-        // 云函数失败，使用本地数据
+    try {
+      // 构建筛选条件
+      const filter = column === 'all' ? {} : { category: column }
+      
+      console.log('开始查询文化知识数据...', filter)
+      const result = await DataService.getKnowledge({ 
+        filter,
+        pageSize: 50 
+      })
+      
+      console.log('查询文化知识成功:', result.data.length)
+      
+      if (result.data && result.data.length > 0) {
+        this.setData({
+          knowledgeList: result.data,
+          isLoading: false
+        });
+      } else {
+        // 如果云端没数据，使用本地数据
+        console.log('云端无数据，使用本地数据')
         this.loadLocalKnowledge(column);
       }
-    });
+    } catch (error) {
+      console.error('加载文化知识失败:', error);
+      // 降级：使用本地数据
+      console.log('降级使用本地数据')
+      this.loadLocalKnowledge(column);
+    }
   },
   
   // 加载本地文化知识数据（降级方案）

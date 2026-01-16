@@ -295,6 +295,16 @@ Page({
 
     // 调用 Coze API - 极简逻辑
     try {
+      console.log('=== 准备调用云函数 ===')
+      console.log('消息内容 (content):', content)
+      console.log('消息长度:', content.length)
+      console.log('消息类型:', typeof content)
+      console.log('会话ID:', this.data.conversationId)
+      console.log('传递的参数:', {
+        message: content,
+        conversationId: this.data.conversationId
+      })
+      
       const res = await wx.cloud.callFunction({
         name: 'callCozeBot',
         data: {
@@ -303,10 +313,17 @@ Page({
         }
       })
 
+      console.log('云函数返回结果:', res)
+      console.log('result:', res.result)
+      console.log('result.success:', res.result.success)
+      console.log('result.data:', res.result.data)
+
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
         // 直接设置返回的内容
-        messages[aiMessageIndex].content = res.result.data || ''
+        const responseContent = res.result.data || ''
+        console.log('设置内容，长度:', responseContent.length)
+        messages[aiMessageIndex].content = responseContent
         messages[aiMessageIndex].isStreaming = false
 
         // 添加推荐
@@ -327,6 +344,7 @@ Page({
       this.saveToHistory()
     } catch (error) {
       console.error('调用失败', error)
+      console.error('错误详情:', error.errMsg)
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
         messages[aiMessageIndex].content = '抱歉，我遇到了一些问题，请稍后再试。😔'

@@ -10,7 +10,7 @@ exports.main = async (event, context) => {
   const { category, pageSize = 20, pageNum = 1 } = event
 
   try {
-    let query = db.collection('spots').where({ status: 'active' })
+    let query = db.collection('scenic').where({ status: 'active' })
     
     // 如果指定分类，添加分类过滤
     if (category) {

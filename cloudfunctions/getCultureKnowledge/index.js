@@ -14,7 +14,7 @@ exports.main = async (event, context) => {
   const cat = category !== 'all' ? category : (column !== 'all' ? column : 'all')
   
   try {
-    let query = db.collection('culture_knowledge')
+    let query = db.collection('knowledge')
     
     // 分类筛选（支持：all-全部, official-官方文件, history-历史沿革, custom-民俗文化, heritage-古迹遗产, celebrity-名人故事）
     if (cat && cat !== 'all') {

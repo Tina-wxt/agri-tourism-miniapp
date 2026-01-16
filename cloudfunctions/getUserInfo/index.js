@@ -7,7 +7,7 @@ exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext()
   
   try {
-    const result = await db.collection('users')
+    const result = await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })
@@ -29,7 +29,7 @@ exports.main = async (event, context) => {
         registerTime: Date.now()
       }
       
-      const addResult = await db.collection('users').add({
+      const addResult = await db.collection('userProfiles').add({
         data: userData
       })
       

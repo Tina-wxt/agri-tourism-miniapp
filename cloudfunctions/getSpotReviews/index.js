@@ -13,7 +13,7 @@ exports.main = async (event, context) => {
 
   try {
     // 获取评价列表
-    const result = await db.collection('spot_reviews')
+    const result = await db.collection('reviews')
       .where({
         spotId: spotId
       })

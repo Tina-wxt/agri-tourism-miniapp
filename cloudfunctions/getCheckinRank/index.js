@@ -15,7 +15,7 @@ exports.main = async (event, context) => {
   
   try {
     // 1. 获取打卡排行榜（按打卡数量排序）
-    const checkinRankResult = await db.collection('users')
+    const checkinRankResult = await db.collection('userProfiles')
       .field({
         _openid: true,
         nickName: true,
@@ -28,7 +28,7 @@ exports.main = async (event, context) => {
       .get()
     
     // 2. 获取积分排行榜（按积分排序）
-    const pointsRankResult = await db.collection('users')
+    const pointsRankResult = await db.collection('userProfiles')
       .field({
         _openid: true,
         nickName: true,
@@ -41,7 +41,7 @@ exports.main = async (event, context) => {
       .get()
     
     // 3. 查询当前用户排名
-    const userDoc = await db.collection('users')
+    const userDoc = await db.collection('userProfiles')
       .where({
         _openid: OPENID
       })
@@ -57,7 +57,7 @@ exports.main = async (event, context) => {
       const myPoints = userDoc.data[0].points || 0
       
       // 计算打卡排名
-      const higherCheckinCount = await db.collection('users')
+      const higherCheckinCount = await db.collection('userProfiles')
         .where({
           checkinCount: _.gt(myCheckinCount)
         })
@@ -65,7 +65,7 @@ exports.main = async (event, context) => {
       myRank.checkin = higherCheckinCount.total + 1
       
       // 计算积分排名
-      const higherPointsCount = await db.collection('users')
+      const higherPointsCount = await db.collection('userProfiles')
         .where({
           points: _.gt(myPoints)
         })

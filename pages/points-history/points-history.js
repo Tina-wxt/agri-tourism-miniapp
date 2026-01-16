@@ -19,7 +19,7 @@ Page({
   loadUserPoints() {
     // 优先从云数据库获取
     const db = wx.cloud.database()
-    db.collection('users')
+    db.collection('userProfiles')
       .where({ _openid: wx.cloud.getOpenId || '{auto}' })
       .get()
       .then(res => {

@@ -21,7 +21,7 @@ exports.main = async (event, context) => {
       .get()
     
     // 获取用户信息
-    const userResult = await db.collection('users')
+    const userResult = await db.collection('userProfiles')
       .where({
         _openid: OPENID
       })

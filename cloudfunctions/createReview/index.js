@@ -36,7 +36,7 @@ exports.main = async (event, context) => {
       updateTime: new Date()
     }
 
-    const result = await db.collection('spot_reviews').add({
+    const result = await db.collection('reviews').add({
       data: reviewData
     })
 

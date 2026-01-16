@@ -68,7 +68,7 @@ exports.main = async (event, context) => {
     })
     
     // 4. 更新用户积分
-    const userCollection = db.collection('users')
+    const userCollection = db.collection('userProfiles')
     const userDoc = await userCollection.where({
       _openid: OPENID
     }).get()

@@ -18,7 +18,7 @@ exports.main = async (event, context) => {
     }
 
     // 获取景点详情
-    const result = await db.collection('spots')
+    const result = await db.collection('scenic')
       .doc(spotId)
       .get()
 

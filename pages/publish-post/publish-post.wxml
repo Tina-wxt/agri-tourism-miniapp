@@ -1,0 +1,72 @@
+<view class="container">
+  <!-- 顶部导航 -->
+  <van-nav-bar
+    title="发布打卡动态"
+    left-arrow
+    bind:click-left="onBack"
+  />
+
+  <view class="content">
+    <!-- 关联标签 -->
+    <view class="related-section" wx:if="{{relatedName}}">
+      <view class="related-tag">
+        <van-tag type="primary" size="large">
+          {{relatedType === 'spot' ? '🏞️' : '🛒'}} {{relatedName}}
+        </van-tag>
+        <van-icon name="cross" class="remove-icon" bindtap="removeRelated" />
+      </view>
+    </view>
+
+    <!-- 文字输入 -->
+    <view class="content-section">
+      <textarea
+        class="content-input"
+        placeholder="分享你的南溪之旅...（至少10字）"
+        value="{{content}}"
+        bindinput="onContentInput"
+        maxlength="500"
+        auto-height
+      />
+      <view class="char-count">{{content.length}}/500</view>
+    </view>
+
+    <!-- 图片上传 -->
+    <view class="images-section">
+      <view class="section-title">上传照片（1-9张）</view>
+      <van-uploader
+        file-list="{{fileList}}"
+        bind:after-read="afterRead"
+        bind:delete="deleteImage"
+        max-count="9"
+        multiple
+      />
+    </view>
+
+    <!-- 评分 -->
+    <view class="rating-section">
+      <view class="section-title">评分</view>
+      <van-rate
+        value="{{rating}}"
+        bind:change="onRatingChange"
+        size="25"
+        color="#ffd21e"
+        void-icon="star"
+        void-color="#eee"
+      />
+    </view>
+
+    <!-- 发布按钮 -->
+    <view class="submit-section">
+      <van-button
+        type="primary"
+        size="large"
+        block
+        loading="{{submitting}}"
+        bind:click="onSubmit"
+        color="#2D5B27"
+      >
+        发布
+      </van-button>
+    </view>
+  </view>
+</view>

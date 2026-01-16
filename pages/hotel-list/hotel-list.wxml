@@ -39,7 +39,7 @@
   </view>
 
   <!-- 住宿列表 -->
-  <scroll-view scroll-y class="hotel-content">
+  <view class="hotel-content">
     <!-- 加载状态 -->
     <view wx:if="{{isLoading}}" class="loading-wrapper">
       <van-loading type="spinner" color="#2D5B27" />
@@ -56,7 +56,7 @@
         data-id="{{item.id}}"
       >
         <view class="card-image">
-          <image src="{{item.img}}" mode="aspectFill" />
+          <image src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
           <view class="type-badge">{{item.type === 'hotel' ? '酒店' : item.type === 'guesthouse' ? '民宿' : '农家乐'}}</view>
         </view>
         <view class="card-content">
@@ -104,7 +104,7 @@
 
     <!-- 底部占位 -->
     <view class="bottom-placeholder"></view>
-  </scroll-view>
+  </view>
 
   <!-- 筛选弹窗 -->
   <van-popup 

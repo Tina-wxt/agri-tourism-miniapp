@@ -1,11 +1,17 @@
 // pages/heritage/heritage.js
+const DataService = require('../../utils/dataService')
+
 Page({
   data: {
     activeTab: 0, // 0-文化宣传, 1-非遗活动, 2-非遗商品
     tabs: ['文化展示', '活动预告', '非遗商品'],
     
-    // 非遗文化项目
-    cultures: [
+    // 加载状态
+    isLoading: false,
+    
+    // 非遗文化项目（将从云数据库加载）
+    cultures: [],
+    culturesLocal: [
       {
         id: 1,
         name: '蜀绣',
@@ -162,7 +168,44 @@ Page({
   },
 
   onLoad() {
-    // 加载数据
+    // 加载非遗数据
+    this.loadHeritage()
+  },
+  
+  // 加载非遗数据（从云数据库）
+  async loadHeritage() {
+    this.setData({ isLoading: true })
+    
+    try {
+      console.log('开始查询非遗数据...')
+      const result = await DataService.getHeritage({ pageSize: 50 })
+      
+      console.log('查询非遗成功:', result.data.length)
+      
+      if (result.data && result.data.length > 0) {
+        this.setData({
+          cultures: result.data,
+          isLoading: false
+        })
+      } else {
+        // 如果云端没数据，使用本地数据
+        console.log('云端无数据，使用本地数据')
+        this.loadLocalHeritage()
+      }
+    } catch (error) {
+      console.error('查询非遗失败:', error)
+      // 降级：使用本地数据
+      console.log('降级使用本地数据')
+      this.loadLocalHeritage()
+    }
+  },
+  
+  // 加载本地非遗数据（降级方案）
+  loadLocalHeritage() {
+    this.setData({
+      cultures: this.data.culturesLocal,
+      isLoading: false
+    })
   },
 
   // 切换tab

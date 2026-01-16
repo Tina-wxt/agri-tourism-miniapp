@@ -5,109 +5,130 @@ Page({
     tabs: ['最新', '热门'],
     
     // 帖子列表
-    posts: [
-      {
-        id: 1,
-        user: {
-          nickname: '旅行达人小王',
-          avatar: 'https://via.placeholder.com/100/4CAF50/FFFFFF?text=U'
-        },
-        content: '南溪古镇真的太美了！千年历史的建筑，岭南特色的骑楼街，每一处都值得细细品味。强烈推荐大家来打卡！',
-        images: [
-          'https://via.placeholder.com/600x400/4CAF50/FFFFFF?text=古镇1',
-          'https://via.placeholder.com/600x400/8BC34A/FFFFFF?text=古镇2',
-          'https://via.placeholder.com/600x400/CDDC39/FFFFFF?text=古镇3'
-        ],
-        location: '南溪古镇',
-        likes: 256,
-        comments: 45,
-        shares: 12,
-        time: '2小时前',
-        isLiked: false
-      },
-      {
-        id: 2,
-        user: {
-          nickname: '美食探索者',
-          avatar: 'https://via.placeholder.com/100/FF9800/FFFFFF?text=F'
-        },
-        content: '今天吃到了南溪烧鹅，真的是太香了！皮脆肉嫩，汁水丰富，配上特制的酱料，绝了！',
-        images: [
-          'https://via.placeholder.com/600x400/FF9800/FFFFFF?text=烧鹅'
-        ],
-        location: '老字号烧鹅店',
-        likes: 189,
-        comments: 32,
-        shares: 8,
-        time: '5小时前',
-        isLiked: true
-      },
-      {
-        id: 3,
-        user: {
-          nickname: '摄影师阿杰',
-          avatar: 'https://via.placeholder.com/100/2196F3/FFFFFF?text=P'
-        },
-        content: '竹海的日出太震撼了！万亩竹林在晨光中摇曳，空气中弥漫着竹叶的清香，这里真是天然氧吧！',
-        images: [
-          'https://via.placeholder.com/600x400/2196F3/FFFFFF?text=竹海日出',
-          'https://via.placeholder.com/600x400/00BCD4/FFFFFF?text=竹林'
-        ],
-        location: '南溪竹海',
-        likes: 412,
-        comments: 67,
-        shares: 23,
-        time: '1天前',
-        isLiked: false
-      },
-      {
-        id: 4,
-        user: {
-          nickname: '文化爱好者',
-          avatar: 'https://via.placeholder.com/100/E91E63/FFFFFF?text=C'
-        },
-        content: '参观了非遗文化馆，亲眼见到了蜀绣大师的现场表演，太精彩了！这些传统技艺一定要好好传承下去。',
-        images: [
-          'https://via.placeholder.com/600x400/E91E63/FFFFFF?text=蜀绣'
-        ],
-        location: '非遗文化馆',
-        likes: 145,
-        comments: 28,
-        shares: 15,
-        time: '2天前',
-        isLiked: false
-      }
-    ]
+    posts: [],
+    loading: false,
+    finished: false,
+    page: 1,
+    pageSize: 20
   },
 
   onLoad() {
     // 加载帖子列表
+    this.loadPosts(true)
+  },
+
+  // 加载动态列表
+  async loadPosts(refresh = false) {
+    if (this.data.loading) return
+    if (this.data.finished && !refresh) return
+
+    this.setData({ loading: true })
+
+    const page = refresh ? 1 : this.data.page
+    const type = this.data.activeTab === 0 ? 'latest' : 'hot'
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getPosts',
+        data: {
+          type: type,
+          page: page,
+          pageSize: this.data.pageSize
+        }
+      })
+
+      if (res.result.success) {
+        const newPosts = res.result.data.list
+        const posts = refresh ? newPosts : [...this.data.posts, ...newPosts]
+
+        this.setData({
+          posts: posts,
+          page: page + 1,
+          loading: false,
+          finished: !res.result.data.hasMore
+        })
+      } else {
+        wx.showToast({
+          title: res.result.message || '加载失败',
+          icon: 'none'
+        })
+        this.setData({ loading: false })
+      }
+    } catch (error) {
+      console.error('加载失败:', error)
+      wx.showToast({
+        title: '加载失败',
+        icon: 'error'
+      })
+      this.setData({ loading: false })
+    }
   },
 
   // 切换tab
   onTabChange(e) {
     this.setData({
-      activeTab: e.detail.index
+      activeTab: e.detail.index,
+      posts: [],
+      page: 1,
+      finished: false
     })
-    // TODO: 根据tab加载不同的数据
+    this.loadPosts(true)
   },
 
   // 点赞
-  toggleLike(e) {
-    const { index } = e.currentTarget.dataset
-    const posts = this.data.posts
-    posts[index].isLiked = !posts[index].isLiked
-    posts[index].likes += posts[index].isLiked ? 1 : -1
+  async toggleLike(e) {
+    const { index, postid, isliked } = e.currentTarget.dataset
     
-    this.setData({ posts })
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'likePost',
+        data: {
+          postId: postid,
+          action: isliked ? 'unlike' : 'like'
+        }
+      })
+
+      if (res.result.success) {
+        const posts = this.data.posts
+        posts[index].likes = res.result.data.likes
+        posts[index].isLiked = res.result.data.isLiked
+        this.setData({ posts })
+      } else {
+        wx.showToast({
+          title: res.result.message,
+          icon: 'none'
+        })
+      }
+    } catch (error) {
+      console.error('点赞失败:', error)
+      wx.showToast({
+        title: '操作失败',
+        icon: 'error'
+      })
+    }
   },
 
   // 查看帖子详情
   viewPostDetail(e) {
-    const { id } = e.currentTarget.dataset
+    const { postid } = e.currentTarget.dataset
     wx.navigateTo({
-      url: `/pages/post-detail/post-detail?id=${id}`
+      url: `/pages/post-detail/post-detail?id=${postid}`
     })
+  },
+
+  // 跳转到关联的景点或商品
+  goToRelated(e) {
+    const { type, id } = e.currentTarget.dataset
+    
+    if (type === 'spot') {
+      wx.navigateTo({
+        url: `/pages/spot-detail/spot-detail?id=${id}`
+      })
+    } else if (type === 'product') {
+      wx.navigateTo({
+        url: `/pages/product-detail/product-detail?id=${id}`
+      })
+    }
   },
 
   // 预览图片
@@ -128,11 +149,43 @@ Page({
 
   // 分享帖子
   sharePost(e) {
-    const { id } = e.currentTarget.dataset
+    const { postid } = e.currentTarget.dataset
     wx.showShareMenu({
       withShareTicket: true,
       menus: ['shareAppMessage', 'shareTimeline']
     })
+  },
+
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.loadPosts(true)
+    wx.stopPullDownRefresh()
+  },
+
+  // 上拉加载
+  onReachBottom() {
+    this.loadPosts()
+  },
+
+  // 格式化时间
+  formatTime(dateString) {
+    const now = new Date()
+    const date = new Date(dateString)
+    const diff = now - date
+    
+    const minutes = Math.floor(diff / 60000)
+    const hours = Math.floor(diff / 3600000)
+    const days = Math.floor(diff / 86400000)
+    
+    if (minutes < 60) {
+      return `${minutes}分钟前`
+    } else if (hours < 24) {
+      return `${hours}小时前`
+    } else if (days < 30) {
+      return `${days}天前`
+    } else {
+      return date.toLocaleDateString()
+    }
   }
 })
 

@@ -72,7 +72,7 @@
     "disableSWC": true
   },
   "compileType": "miniprogram",
-  "libVersion": "3.11.0",
+  "libVersion": "3.13.2",
   "appid": "wx0d0313dbcd5b7baa",
   "projectname": "farm-shop",
   "cloudfunctionRoot": "cloudfunctions/",

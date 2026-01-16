@@ -114,7 +114,50 @@ Page({
   
   // 加载住宿详情
   loadHotelDetail(id) {
-    // 模拟接口请求
+    wx.showLoading({ title: '加载中...' })
+    
+    // 优先从云数据库查询
+    const db = wx.cloud?.database?.()
+    if (db) {
+      // 尝试用数字 id 查询
+      const queryId = isNaN(id) ? id : Number(id)
+      const query = isNaN(id) ? { legacyId: id } : { id: queryId }
+      
+      db.collection('hotels')
+        .where(query)
+        .get()
+        .then(res => {
+          wx.hideLoading()
+          
+          if (res.data && res.data.length > 0) {
+            const hotel = res.data[0]
+            // 构建完整的 hotel 对象
+            this.setData({
+              hotel: {
+                ...hotel,
+                coverImg: hotel.image || hotel.coverImg,
+                images: hotel.images || [hotel.image]
+              }
+            })
+            this.loadRoomTypesFromHotel(hotel)
+          } else {
+            // 降级到本地数据
+            this.loadHotelFromLocal(id)
+          }
+        })
+        .catch(err => {
+          console.error('查询住宿失败:', err)
+          // 降级到本地数据
+          this.loadHotelFromLocal(id)
+        })
+    } else {
+      // 降级到本地数据
+      this.loadHotelFromLocal(id)
+    }
+  },
+  
+  // 从本地数据加载住宿详情
+  loadHotelFromLocal(id) {
     const that = this;
     setTimeout(() => {
       // 基础数据：不同住宿ID对应不同详情
@@ -1074,6 +1117,33 @@ Page({
       query: `id=${hotel.id}`,
       imageUrl: hotel.coverImg || hotel.images?.[0] || ''
     }
+  },
+  
+  // 从云数据库 hotel 加载房型数据
+  loadRoomTypesFromHotel(hotel) {
+    // 使用云数据库中的完整数据
+    const roomTypes = hotel.roomTypes || []
+    const minPrice = hotel.price || (roomTypes.length > 0 ? Math.min(...roomTypes.map(r => r.price)) : 298)
+    const maxPrice = hotel.originalPrice || (roomTypes.length > 0 ? Math.max(...roomTypes.map(r => r.price)) : 298)
+    
+    // 构建完整的 hotel 对象
+    const fullHotel = {
+      ...hotel,
+      roomTypes: roomTypes,
+      facilities: hotel.facilities || [],
+      policies: hotel.policies || []
+    }
+    
+    this.setData({
+      hotel: fullHotel,
+      roomTypes: roomTypes,
+      priceRange: minPrice === maxPrice ? `¥${minPrice}` : `¥${minPrice}-${maxPrice}`
+    }, () => {
+      // 设置页面标题
+      wx.setNavigationBarTitle({
+        title: hotel.name
+      })
+    })
   },
   
   // 分享成功回调

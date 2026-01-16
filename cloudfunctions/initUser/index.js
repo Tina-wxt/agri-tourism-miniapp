@@ -9,7 +9,7 @@ exports.main = async (event, context) => {
   
   try {
     // 查询用户是否存在
-    const userResult = await db.collection('users')
+    const userResult = await db.collection('userProfiles')
       .where({
         _openid: wxContext.OPENID
       })
@@ -35,7 +35,7 @@ exports.main = async (event, context) => {
       registerTime: Date.now()
     }
     
-    const result = await db.collection('users').add({
+    const result = await db.collection('userProfiles').add({
       data: userData
     })
     

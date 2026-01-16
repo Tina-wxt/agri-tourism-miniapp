@@ -243,7 +243,7 @@ Page({
   loadUserPoints() {
     // 优先从云数据库获取
     const db = wx.cloud.database()
-    db.collection('users')
+    db.collection('userProfiles')
       .where({ _openid: wx.cloud.getOpenId || '{auto}' })
       .get()
       .then(res => {
@@ -294,7 +294,7 @@ Page({
     wx.setStorageSync('userInfo', userInfo)
     
     // 更新云数据库
-    db.collection('users')
+    db.collection('userProfiles')
       .where({ _openid: wx.cloud.getOpenId || '{auto}' })
       .update({
         data: {
