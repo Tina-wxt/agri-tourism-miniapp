@@ -1,0 +1,36 @@
+<xr-scene ar-system="modes:OSD" id="xr-scene" bind:ready="handleReady" bind:ar-ready="handleARReady">
+  <xr-assets bind:progress="handleAssetsProgress" bind:loaded="handleAssetsLoaded">
+    <xr-asset-load
+      type="gltf"
+      asset-id="myModel"
+      src="{{modelPath}}"
+    />
+  </xr-assets>
+
+  <xr-env env-data="xr-frame-team-workspace-day" />
+
+  <xr-node wx:if="{{arReady}}">
+    <xr-ar-tracker mode="OSD" src="{{markerImg}}" bind:stateChange="handleARTracker">
+      <xr-gltf
+        model="myModel"
+        position="0 0 0"
+        scale="0.7 0.7 0.7"
+        rotation="{{modelRotation}}"
+      />
+    </xr-ar-tracker>
+
+    <xr-camera
+      id="camera"
+      node-id="camera"
+      position="0 0.5 -2"
+      clear-color="0 0 0 0"
+      background="ar"
+      is-ar-camera
+    />
+  </xr-node>
+
+  <xr-node node-id="lights">
+    <xr-light type="ambient" color="1 1 1" intensity="1" />
+    <xr-light type="directional" rotation="180 0 0" color="1 1 1" intensity="3" />
+  </xr-node>
+</xr-scene>

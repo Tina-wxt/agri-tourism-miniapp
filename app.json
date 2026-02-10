@@ -132,7 +132,8 @@
     }
   },
   "requiredPrivateInfos": [
-    "chooseAddress"
+    "chooseAddress",
+    "getLocation"
   ]
 }
 

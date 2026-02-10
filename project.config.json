@@ -82,5 +82,8 @@
     "tabSize": 2
   },
   "simulatorPluginLibVersion": {},
-  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/"
+  "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
+  "cloud": {
+  "env": "cloud1-6gipsb7i25b7525c" 
+}
 }

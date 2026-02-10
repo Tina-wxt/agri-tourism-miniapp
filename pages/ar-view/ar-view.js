@@ -1,263 +1,600 @@
 // pages/ar-view/ar-view.js
-// AR 景点导览页面
+import CloudUtils from '../../utils/getFileTempUrl';
+import ARSnapshotUtils from '../../utils/ar-snapshot';
+
+const FIXED_MODEL_ID = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/glb/溪小柚打卡成功.glb';
+
+// 创建全局缓存
+const resourceCache = {
+  model: null,
+  markers: new Map()
+};
 
 Page({
   data: {
-    // 摄像头相关
-    flashOn: false,
-    cameraDevicePosition: 'back',
-    
-    // AR 识别相关
     arDetected: false,
     detectedSpot: null,
-    
-    // 弹窗相关
     showARInfoPopup: false,
-    
-    // 模拟景点数据（实际应从云端获取）
+    showCheckInPopup: false,
+    markerImg: '',
+    modelPath: '',
+    selectedSpot: null,
+    arTrackerState: '正在定位中...', // 修改初始状态
+    modelRotation: "0 90 -20",
+    loadingSpot: false,
+    hasNearbySpot: true, //标记附近是否有景点
+    lastCaptureTime: 0, // 上次拍照时间戳
+    captureCooldown: 30000, // 冷却时间
+    isCapturing: false, // 拍照状态
+    showSharePopup: false,
+    shareImagePath: "",
+
     nearbySpots: [
       {
         id: 1,
         name: '南溪古镇',
-        description: '南溪古镇是一个保存完好的明清古镇，具有深厚的文化底蕴。',
-        address: '南溪县南溪镇',
-        distance: '约 200m',
+        description: '漫步潮汕平原的水墨画卷，感受古村静谧与龙舟竞渡的热情，品味地道美食，沉浸于江南之外的水乡风情。',
+        address: '揭阳市普宁市南溪镇',
         rating: '4.8',
-        images: ['cloud://xxx/spot1.jpg']
+        coordinate: { lat: 23.297923, lng: 116.102614 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/南溪古镇.jpg',
       },
       {
         id: 2,
         name: '兰寨南江文化创意基地',
-        description: '集文化创意、艺术展示、休闲体验于一体的文化基地。',
-        address: '南溪县兰寨村',
-        distance: '约 500m',
+        description: '融合文化创意与艺术展示的灵感空间，定期举办展览与活动，带你探索传统与现代的碰撞之美。',
+        address: '云浮市郁南县兰寨村',
         rating: '4.6',
-        images: ['cloud://xxx/spot2.jpg']
+        coordinate: { lat: 23.292782, lng: 116.105218 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/兰寨南江文化创意基地.jpg',
       },
       {
         id: 3,
         name: '大湾古村',
-        description: '保存完整的古村落，展现了传统农业文明的特色。',
-        address: '南溪县大湾村',
-        distance: '约 1km',
+        description: '穿越百年时光的古村落，青砖黛瓦诉说着农业文明的故事，百年古树见证岁月变迁。',
+        address: '云浮市郁南县大湾镇',
         rating: '4.5',
-        images: ['cloud://xxx/spot3.jpg']
-      }
-    ]
+        coordinate: { lat: 23.301311, lng: 116.094207 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/大湾古村.jpg',
+      },
+      {
+        id: 4,
+        name: '洪山洞自然保护区',
+        description: '探秘生态宝地，邂逅珍稀动植物，欣赏奇石异景，感受大自然的鬼斧神工。',
+        address: '揭阳市普宁市洪山洞',
+        rating: '4.7',
+        coordinate: { lat: 23.288630, lng: 116.096717 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png',
+      },
+      {
+        id: 5,
+        name: '大港码头',
+        description: '追溯南溪水运历史，这里是连接水乡的重要枢纽，承载着无数商旅记忆。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.4',
+        coordinate: { lat: 23.298621, lng: 116.103917 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/大港码头.jpg',
+      },
+      {
+        id: 6,
+        name: '水上舞台',
+        description: '水乡文化的璀璨舞台，民俗表演与传统艺术在此交相辉映，演绎南溪独特魅力。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.3',
+        coordinate: { lat: 23.296923, lng: 116.101915 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上舞台2.jpg',
+      },
+      {
+        id: 7,
+        name: '节庆广场',
+        description: '热闹非凡的传统节庆主场，民俗活动与地方文化在此汇聚，体验最地道的南溪风情。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.5',
+        coordinate: { lat: 23.297321, lng: 116.105218 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/节庆广场1.jpg',
+      },
+      {
+        id: 8,
+        name: '茶艺馆',
+        description: '品一壶好茶，赏一场茶艺，沉浸在南溪茶文化的悠远意境中，感受慢生活的美好。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.6',
+        coordinate: { lat: 23.296622, lng: 116.104217 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/茶艺馆1.jpg',
+      },
+      {
+        id: 9,
+        name: '文艺夜市',
+        description: '灯火阑珊下的烟火人间，美食、购物、娱乐一站式体验，开启南溪夜生活的精彩篇章。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.6',
+        coordinate: { lat: 23.298126, lng: 116.101424 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/文化集市1.jpg',
+      },
+      {
+        id: 10,
+        name: '德溪园农庄',
+        description: '远离喧嚣的田园净土，采摘果蔬、亲近自然，享受悠闲惬意的乡村时光。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.6',
+        coordinate: { lat: 23.295620, lng: 116.100914 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg',
+      },
+      {
+        id: 11,
+        name: '水上杉林',
+        description: '碧波荡漾中的绿色秘境，杉影摇曳间尽显南溪水乡的独特韵味。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.7',
+        coordinate: { lat: 23.292121, lng: 116.104415 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg',
+      },
+      {
+        id: 12,
+        name: '双忠古庙',
+        description: '千年古刹香火绵延，承载着深厚的宗教信仰与文化底蕴，是心灵净化的圣地。',
+        address: '揭阳市普宁市南溪镇',
+        rating: '4.7',
+        coordinate: { lat: 23.291122, lng: 116.105411 },
+        markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/双忠古庙1.jpg',
+      },
+    //   {
+    //     id: 13,
+    //     name: '测试',
+    //     description: '-------------------------------------------。',
+    //     address: '----------------------',
+    //     rating: '4.7',
+    //     coordinate: { lat: 22.809003, lng: 114.528918 },
+    //     markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/我家.jpg',
+    //   }
+    ],
+
+    renderWidth: 750,
+    renderHeight: 600,
+    autoLocated: false,
+    modelLoaded: false
   },
 
-  onLoad(options) {
-    // 请求摄像头权限
-    this.requestCameraPermission()
-    
-    // 模拟 AR 识别（实际应使用真实的 AR 识别服务）
-    this.startARDetection()
+  // ========== 生命周期 ==========
+  onLoad() {
+    const sys = wx.getSystemInfoSync();
+    this.setData({
+      renderWidth: sys.windowWidth * 2,
+      renderHeight: sys.windowHeight * 2,
+      arTrackerState: '正在加载AR模型...',
+      userInfo: getApp().globalData.userInfo || null
+    });
+
+    this.requestCameraPermission();
+    this.preloadModel();
   },
 
-  onUnload() {
-    // 页面卸载时停止识别
-    if (this.arDetectionTimer) {
-      clearInterval(this.arDetectionTimer)
+  onShow() {
+    if (!this.data.autoLocated && this.data.modelLoaded) {
+      this.autoDetectLocation();
     }
   },
 
-  // ========== 权限相关 ==========
+  // 预加载GLB模型
+  async preloadModel() {
+    try {
+      if (resourceCache.model) {
+        this.setData({
+          modelPath: resourceCache.model,
+          modelLoaded: true,
+          arTrackerState: '正在定位当前位置...'
+        });
+      } else {
+        const modelUrl = await CloudUtils.getFileTempUrl(FIXED_MODEL_ID);
+        resourceCache.model = modelUrl;
 
-  // 请求摄像头权限
+        this.setData({
+          modelPath: modelUrl,
+          modelLoaded: true,
+          arTrackerState: '正在定位当前位置...'
+        });
+      }
+
+      this.autoDetectLocation();
+    } catch {
+      this.setData({
+        modelLoaded: false,
+        arTrackerState: '模型加载失败，正在定位...'
+      });
+      this.autoDetectLocation();
+    }
+  },
+
+  // ========== 定位 + 资源加载 ==========
+  autoDetectLocation() {
+    if (this.data.autoLocated) return;
+
+    wx.showLoading({ title: '定位中...', mask: true });
+
+    wx.getLocation({
+      type: 'gcj02',
+      isHighAccuracy: true,          // 开启高精度
+      highAccuracyExpireTime: 3000,  // 最长 3 秒
+      success: (res) => {
+        console.log("精确定位：", res);
+        this.setData({ autoLocated: true });
+        this.selectNearestSpot(res.latitude, res.longitude);
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '定位失败，请检查权限', icon: 'none' })
+      }
+    });
+  },
+
+  selectNearestSpot(lat, lng) {
+    let nearest = null;
+    let minDist = Infinity;
+
+    this.data.nearbySpots.forEach(spot => {
+      const d = this.calculateDistance(lat, lng, spot.coordinate.lat, spot.coordinate.lng);
+      if (d < minDist) {
+        minDist = d;
+        nearest = spot;
+      }
+    });
+
+    wx.hideLoading();
+
+    if (nearest && minDist <= 800) {
+      this.setActiveSpot(nearest);
+    } else {
+      this.setData({
+        selectedSpot: null,
+        markerImg: '',
+        hasNearbySpot: false, // 标记没有附近景点
+        arTrackerState: '附近800米内暂无AR景点'
+      });
+    }
+  },
+
+  async setActiveSpot(spot) {
+    this.setData({
+      selectedSpot: spot,
+      arDetected: false,
+      loadingSpot: true,
+      hasNearbySpot: true, // 标记有附近景点
+      arTrackerState: `正在加载 ${spot.name} ...`
+    });
+
+    try {
+      // 检查缓存
+      if (resourceCache.markers.has(spot.markerId)) {
+        const cachedMarkerUrl = resourceCache.markers.get(spot.markerId);
+        this.setData({
+          markerImg: cachedMarkerUrl,
+          loadingSpot: false,
+          arTrackerState: `${spot.name} 准备就绪，请扫描标记`
+        });
+        return;
+      }
+
+      // 加载新标记
+      const markerUrl = await CloudUtils.getFileTempUrl(spot.markerId);
+      resourceCache.markers.set(spot.markerId, markerUrl);
+
+      this.setData({
+        markerImg: markerUrl,
+        loadingSpot: false,
+        arTrackerState: `${spot.name} 准备就绪，请扫描标记`
+      });
+    } catch {
+      wx.showToast({
+        title: '标记加载失败',
+        icon: 'none'
+      });
+
+      this.setData({
+        loadingSpot: false,
+        arTrackerState: '标记加载失败，请重试'
+      });
+    }
+  },
+
+  calculateDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  },
+
+  // ========== AR 事件处理 ==========
+  handleARTrackerState(e) {
+    const detail = e.detail;
+
+    // 如果附近没有景点，不处理AR状态
+    if (!this.data.hasNearbySpot) return;
+
+    if (detail.state === 2 || detail.status === 'success') {
+      this.setData({
+        arDetected: true,
+        arTrackerState: '成功识别标记！',
+        detectedSpot: this.data.selectedSpot
+      });
+      wx.vibrateShort({ type: 'light' });
+      // this.showCheckInSuccessPopup();
+    } else if (detail.state === 1 || detail.status === 'tracking') {
+      this.setData({
+        arTrackerState: '正在寻找景点',
+        arDetected: false, // 未完全识别时设为false
+        detectedSpot: null // 清除检测到的景点
+      });
+    } else {
+      // 只有当有选中景点时才显示景点名称
+      if (this.data.selectedSpot) {
+        this.setData({
+          arTrackerState: `${this.data.selectedSpot.name} 准备就绪，请扫描标记`,
+          detectedSpot: null
+        });
+      }
+    }
+  },
+  // 显示打卡成功弹窗
+  showCheckInSuccessPopup() {
+    this.setData({
+      showCheckInPopup: true
+    });
+
+    setTimeout(() => {
+      this.setData({
+        showCheckInPopup: false
+      });
+    }, 2000);
+  },
+
+  // ========== 拍照功能 ==========
+  async captureAR() {
+    if (this.data.isCapturing) return;
+
+    if (!this.data.arDetected || !this.data.detectedSpot) {
+      wx.showToast({ title: '请先识别AR标记', icon: 'none' });
+      return;
+    }
+
+    // 冷却时间检查（每分钟2次）
+    const now = Date.now();
+    if (now - this.data.lastCaptureTime < 30000) {
+      const remaining = Math.ceil((30000 - (now - this.data.lastCaptureTime)) / 1000);
+      wx.showToast({
+        title: `请等待${remaining}秒后再试`,
+        icon: 'none'
+      });
+      return;
+    }
+
+    this.setData({
+      isCapturing: true
+    });
+
+    wx.showLoading({ title: '生成快照...', mask: true });
+
+    try {
+      const canvasWidth = Math.min(this.data.renderWidth || 750, 1080);
+      const canvasHeight = Math.min(this.data.renderHeight || 600, 1920);
+
+      let backgroundPath = null;
+      const mainComp = this.selectComponent('#main-frame');
+      const shareApi = mainComp?.scene?.scene?.share || mainComp?.scene?.share;
+
+      // ① XRFrame 截图
+      if (shareApi) {
+        if (typeof shareApi.captureToLocalPathAsync === 'function') {
+          backgroundPath = await shareApi.captureToLocalPathAsync({
+            type: 'jpg',
+            quality: 0.9
+          });
+        } else if (typeof shareApi.captureToArrayBufferAsync === 'function') {
+          const buffer = await shareApi.captureToArrayBufferAsync({ quality: 0.9 });
+          const fp = `${wx.env.USER_DATA_PATH}/xr_cap_${Date.now()}.jpg`;
+          wx.getFileSystemManager().writeFileSync(fp, buffer, 'binary');
+          backgroundPath = fp;
+        }
+      }
+
+      // ② 兜底：相机拍照
+      if (!backgroundPath) {
+        const cameraCtx = wx.createCameraContext();
+        const photo = await new Promise((resolve, reject) =>
+          cameraCtx.takePhoto({ quality: 'high', success: resolve, fail: reject })
+        );
+        backgroundPath = photo.tempImagePath;
+      }
+
+      // ③ Canvas 合成最终图
+      const composedPath = await ARSnapshotUtils.generateSnapshot(
+        this,
+        'myCanvas',
+        this.data.detectedSpot,
+        canvasWidth,
+        canvasHeight,
+        backgroundPath,
+        {
+          userName: this.getUserName()
+        }
+      );
+
+      wx.hideLoading();
+
+      // 更新最后拍照时间
+      this.setData({
+        lastCaptureTime: now,
+        shareImagePath: composedPath
+      });
+
+      // ④ 显示打卡成功弹窗
+      this.showCheckInSuccessPopup();
+
+      // ⑤ 延迟显示分享弹窗（等打卡弹窗消失后）
+      setTimeout(() => {
+        this.setData({ showSharePopup: true });
+      }, 2200); // 2.2秒后显示分享弹窗
+
+    } catch (err) {
+      wx.hideLoading();
+      wx.showToast({ title: '生成失败，请重试', icon: 'none' });
+      console.error(err);
+    } finally {
+      setTimeout(() => this.setData({ isCapturing: false }), 400);
+    }
+  },
+
+  // ========== 分享功能 ==========
+  // 转发给朋友
+  onShareAppMessage() {
+    return {
+      title: `我在${this.data.detectedSpot.name}打卡成功！`,
+      imageUrl: this.data.shareImagePath,
+      path: `/pages/index/index`
+    }
+  },
+
+
+  // 收藏
+  onShareFavorite() {
+    this.closeSharePopup();
+
+    wx.addFileToFavorites({
+      filePath: this.data.shareImagePath,
+      success: () => {
+        wx.showToast({
+          title: '已收藏到我的收藏',
+          icon: 'success',
+          duration: 2000
+        });
+      },
+      fail: () => {
+        wx.showToast({ title: '收藏失败', icon: 'none' });
+      }
+    });
+  },
+
+  // 保存到相册
+  onShareSave() {
+    this.closeSharePopup();
+
+    // 先获取相册权限
+    wx.getSetting({
+      success: (res) => {
+        if (!res.authSetting['scope.writePhotosAlbum']) {
+          wx.authorize({
+            scope: 'scope.writePhotosAlbum',
+            success: () => {
+              this.doSaveToAlbum();
+            },
+            fail: () => {
+              wx.showModal({
+                title: '需要相册权限',
+                content: '保存图片需要访问您的相册权限',
+                confirmText: '去设置',
+                success: (modalRes) => {
+                  if (modalRes.confirm) {
+                    wx.openSetting();
+                  }
+                }
+              });
+            }
+          });
+        } else {
+          this.doSaveToAlbum();
+        }
+      }
+    });
+  },
+
+  // 实际保存到相册
+  doSaveToAlbum() {
+    wx.saveImageToPhotosAlbum({
+      filePath: this.data.shareImagePath,
+      success: () => {
+        wx.showToast({
+          title: '已保存到相册',
+          icon: 'success',
+          duration: 2000
+        });
+      },
+      fail: (err) => {
+        console.error('保存失败:', err);
+        wx.showToast({ title: '保存失败', icon: 'none' });
+      }
+    });
+  },
+
+  // 关闭分享弹窗
+  closeSharePopup() {
+    this.setData({ showSharePopup: false });
+  },
+
+  // 隐藏分享弹窗（兼容旧代码）
+  hideSharePopup() {
+    this.closeSharePopup();
+  },  // ========== 其他方法 ==========
   requestCameraPermission() {
     wx.getSetting({
       success: (res) => {
         if (!res.authSetting['scope.camera']) {
           wx.authorize({
             scope: 'scope.camera',
-            success: () => {
-              console.log('摄像头权限已获取')
-            },
             fail: () => {
               wx.showModal({
                 title: '需要摄像头权限',
-                content: '请在设置中允许使用摄像头',
-                showCancel: false,
-                success: () => {
-                  wx.openSetting({
-                    success: (res) => {
-                      if (res.authSetting['scope.camera']) {
-                        this.requestCameraPermission()
-                      }
-                    }
-                  })
-                }
-              })
+                content: 'AR导览需要摄像头权限来识别周围环境',
+                confirmText: '去设置',
+                success: (r) => r.confirm && wx.openSetting()
+              });
             }
-          })
+          });
         }
       }
-    })
+    });
   },
 
-  // ========== 摄像头控制 ==========
-
-  // 切换闪光灯
-  toggleFlash() {
-    this.setData({
-      flashOn: !this.data.flashOn
-    })
-  },
-
-  // 切换摄像头
-  switchCamera() {
-    const newPosition = this.data.cameraDevicePosition === 'back' ? 'front' : 'back'
-    this.setData({
-      cameraDevicePosition: newPosition
-    })
-  },
-
-  // 摄像头错误处理
-  onCameraError(e) {
-    console.error('摄像头错误:', e.detail)
-    wx.showToast({
-      title: '摄像头错误',
-      icon: 'none'
-    })
-  },
-
-  // ========== AR 识别相关 ==========
-
-  // 启动 AR 识别
-  startARDetection() {
-    // 模拟 AR 识别过程
-    let detectionCount = 0
-    this.arDetectionTimer = setInterval(() => {
-      detectionCount++
-      
-      // 每 3 秒随机识别一个景点
-      if (detectionCount % 3 === 0) {
-        const randomSpot = this.data.nearbySpots[
-          Math.floor(Math.random() * this.data.nearbySpots.length)
-        ]
-        
-        this.setData({
-          arDetected: true,
-          detectedSpot: randomSpot
-        })
-        
-        // 5 秒后自动隐藏
-        setTimeout(() => {
-          this.setData({
-            arDetected: false,
-            detectedSpot: null
-          })
-        }, 5000)
-      }
-    }, 1000)
-  },
-
-  // ========== 拍照相关 ==========
-
-  // 拍照
-  captureAR() {
-    const cameraContext = wx.createCameraContext()
-    
-    cameraContext.takePhoto({
-      quality: 'high',
-      success: (res) => {
-        // 保存到相册
-        wx.saveImageToPhotosAlbum({
-          filePath: res.tempImagePath,
-          success: () => {
-            // 显示成功弹窗
-            const popup = this.selectComponent('#arCapturePopup')
-            popup.show({
-              image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_打卡成功庆祝.png',
-              title: '拍照成功',
-              subtitle: '已保存到相册',
-              autoCloseDuration: 2000
-            })
-          },
-          fail: () => {
-            wx.showToast({
-              title: '保存失败，请检查权限',
-              icon: 'none'
-            })
-          }
-        })
-      },
-      fail: () => {
-        wx.showToast({
-          title: '拍照失败',
-          icon: 'none'
-        })
-      }
-    })
-  },
-
-  // ========== 景点操作 ==========
-
-  // 查看景点详情
-  viewSpotDetail() {
-    const { detectedSpot } = this.data
-    if (detectedSpot) {
-      wx.navigateTo({
-        url: `/pages/spot-detail/spot-detail?id=${detectedSpot.id}`
-      })
-    }
-  },
-
-  // 导航到景点
-  navigateToSpot() {
-    const { detectedSpot } = this.data
-    if (detectedSpot) {
-      // 调用腾讯位置服务进行导航
-      wx.openLocation({
-        latitude: 23.298,  // 实际应从景点数据获取
-        longitude: 116.093,
-        name: detectedSpot.name,
-        address: detectedSpot.address,
-        success: () => {
-          console.log('打开导航成功')
-        },
-        fail: () => {
-          wx.showToast({
-            title: '打开导航失败',
-            icon: 'none'
-          })
-        }
-      })
-    }
-  },
-
-  // ========== 弹窗相关 ==========
-
-  // 显示 AR 信息
-  showARInfo() {
-    this.setData({
-      showARInfoPopup: true
-    })
-  },
-
-  // 关闭 AR 信息
-  closeARInfo() {
-    this.setData({
-      showARInfoPopup: false
-    })
-  },
-
-  // AR 拍照弹窗关闭回调
-  onARCaptureClose() {
-    // 弹窗关闭时的处理
-  },
-
-  // ========== 导航相关 ==========
-
-  // 返回上一页
   goBack() {
-    wx.navigateBack({
-      delta: 1,
-      fail: () => {
-        wx.switchTab({
-          url: '/pages/index/index'
-        })
-      }
-    })
+    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) });
+  },
+
+  showARInfo() {
+    this.setData({ showARInfoPopup: true });
+  },
+
+  closeARInfo() {
+    this.setData({ showARInfoPopup: false });
+  },
+
+  viewSpotDetail() {
+    if (this.data.detectedSpot) {
+      wx.navigateTo({
+        url: `/pages/spot-detail/spot-detail?id=${this.data.detectedSpot.id}`
+      });
+    }
+  },
+
+  navigateToSpot() {
+    const s = this.data.detectedSpot;
+    if (s?.coordinate) {
+      wx.openLocation({
+        latitude: s.coordinate.lat,
+        longitude: s.coordinate.lng,
+        name: s.name,
+        address: s.address || '',
+        scale: 18
+      });
+    }
+  },
+
+  getUserName() {
+    const app = getApp();
+    if (app.globalData.userInfo && app.globalData.userInfo.nickName) {
+      return app.globalData.userInfo.nickName;
+    }
+    return '游客';
   }
-})
+});

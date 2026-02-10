@@ -6,6 +6,7 @@
   "usingComponents": {
     "van-icon": "@vant/weapp/icon/index",
     "van-popup": "@vant/weapp/popup/index",
-    "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup"
+    "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup",
+    "ar-osdmarker":"/components/ar-osdmarker/ar-osdmarker"
   }
 }

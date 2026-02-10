@@ -1,30 +1,75 @@
-<!--pages/ar-view/ar-view.wxml-->
 <view class="ar-container">
-  <!-- AR 摄像头视图 -->
-  <camera 
-    class="ar-camera"
-    device-position="back"
-    flash="off"
-    binderror="onCameraError"
-    style="width: 100%; height: 100%;">
-  </camera>
+  <canvas 
+  id="myCanvas" 
+  type="2d"
+  class="snapshot-canvas"
+  style="width: 375px; height: 667px; position: absolute; top: -9999px;"
+></canvas>
+
+  <!-- AR相机组件 -->
+  <ar-osdmarker
+    disable-scroll
+    id="main-frame"
+    width="{{renderWidth * 2}}"
+    height="{{renderHeight * 2}}"
+    style="width: 100vw; height: 100vh; position: fixed; top: 0; left: 0; z-index: 0;"
+    markerImg="{{markerImg}}"
+    modelPath="{{modelPath}}"
+    modelRotation="{{modelRotation}}"
+    bind:arTrackerState="handleARTrackerState"
+  />
 
   <!-- 顶部导航栏 -->
   <view class="ar-header">
-    <view class="header-left">
-      <view class="back-btn" bindtap="goBack">
-        <van-icon name="arrow-left" size="24px" color="#fff" />
-      </view>
-      <text class="header-title">AR 景点导览</text>
-    </view>
     <view class="header-right">
       <view class="info-btn" bindtap="showARInfo">
         <van-icon name="info-o" size="24px" color="#fff" />
       </view>
     </view>
   </view>
+  <!-- AR信息弹窗 -->
+  <van-popup show="{{showARInfoPopup}}" position="bottom" round bind:close="closeARInfo">
+    <view class="ar-info-popup">
+      <view class="popup-header">
+        <text class="popup-title">AR导览说明</text>
+        <van-icon name="cross" size="20px" bindtap="closeARInfo" />
+      </view>
+      <view class="popup-content">
+        <view class="info-item">
+          <view class="info-icon">📱</view>
+          <view class="info-text">
+            <text class="info-title">摄像头识别</text>
+            <text class="info-desc">对准景点或建筑物，系统自动识别</text>
+          </view>
+        </view>
+        <view class="info-item">
+          <view class="info-icon">🎯</view>
+          <view class="info-text">
+            <text class="info-title">实时信息</text>
+            <text class="info-desc">获取景点距离、评分、介绍等信息</text>
+          </view>
+        </view>
+        <view class="info-item">
+          <view class="info-icon">📸</view>
+          <view class="info-text">
+            <text class="info-title">拍照保存</text>
+            <text class="info-desc">拍照保存AR识别结果到相册</text>
+          </view>
+        </view>
+        <view class="info-item">
+          <view class="info-icon">🗺️</view>
+          <view class="info-text">
+            <text class="info-title">导航功能</text>
+            <text class="info-desc">一键导航到识别的景点</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+  
+  <view class="tip">⚠️ 每分钟最多拍照 2 次，请稍后再试。</view>
 
-  <!-- AR 识别结果展示 -->
+  <!-- AR识别成功 -->
   <view class="ar-content" wx:if="{{arDetected}}">
     <!-- 识别框 -->
     <view class="detection-box">
@@ -36,7 +81,6 @@
     <view class="spot-info-card">
       <view class="card-header">
         <text class="card-title">{{detectedSpot.name}}</text>
-        <view class="distance-badge">{{detectedSpot.distance}}</view>
       </view>
       <view class="card-content">
         <text class="card-description">{{detectedSpot.description}}</text>
@@ -61,69 +105,53 @@
   <!-- 未识别提示 -->
   <view class="ar-tip" wx:else>
     <view class="tip-icon">📍</view>
-    <text class="tip-text">对准景点或建筑物</text>
-    <text class="tip-subtitle">系统将自动识别周边景点</text>
+    <text class="tip-text">{{arTrackerState}}</text>
+    <text class="tip-subtitle" wx:if="{{showTipSubtitle && hasNearbySpot}}">系统将自动识别周边景点</text>
   </view>
 
-  <!-- 底部控制栏 -->
-  <view class="ar-footer">
-    <view class="control-group">
-      <view class="control-btn" bindtap="toggleFlash">
-        <van-icon name="{{flashOn ? 'lightning-fill' : 'lightning'}}" size="28px" color="#fff" />
-      </view>
-      <view class="control-btn capture-btn" bindtap="captureAR">
-        <view class="capture-circle"></view>
-      </view>
-      <view class="control-btn" bindtap="switchCamera">
-        <van-icon name="replay" size="28px" color="#fff" />
-      </view>
+<!-- 底部控制栏 -->
+<view class="ar-footer">
+  <view class="control-group">
+    <view class="control-btn capture-btn" bindtap="captureAR">
+      <view class="capture-circle"></view>
     </view>
-    <text class="control-tip">点击圆形按钮拍照</text>
   </view>
+  <text class="control-tip">点击拍照</text>
+</view>
 
-  <!-- AR 信息弹窗 -->
-  <van-popup show="{{showARInfoPopup}}" position="bottom" round bind:close="closeARInfo">
-    <view class="ar-info-popup">
-      <view class="popup-header">
-        <text class="popup-title">AR 导览说明</text>
-        <van-icon name="cross" size="20px" bindtap="closeARInfo" />
-      </view>
-      <view class="popup-content">
-        <view class="info-item">
-          <view class="info-icon">📱</view>
-          <view class="info-text">
-            <text class="info-title">摄像头识别</text>
-            <text class="info-desc">对准景点或建筑物，系统自动识别</text>
-          </view>
+<!-- 打卡成功激励弹窗 -->
+<view class="check-in-popup" wx:if="{{showCheckInPopup}}">
+  <view class="popup-content">
+    <view class="popup-icon">🎉</view>
+    <text class="popup-title">打卡成功！</text>
+    <text class="popup-subtitle">恭喜您找到{{detectedSpot.name}}！</text>
+  </view>
+</view>  
+
+
+<!-- 分享弹窗背景遮罩 -->
+<view wx:if="{{showSharePopup}}" class="share-mask" bindtap="closeSharePopup"></view>
+
+<!-- 分享面板 -->
+<view wx:if="{{showSharePopup}}" class="share-panel">
+    <view class="share-title">分享你的AR打卡</view>
+    <view class="share-options">
+        <button open-type="share" class="share-option">
+            <image class="share-icon" src="/images/转发.svg"></image>
+            <text>发送好友</text>
+        </button>
+
+        <view class="share-option" bindtap="onShareFavorite">
+            <image class="share-icon" src="/images/收藏.svg"></image>
+            <text>收藏</text>
         </view>
-        <view class="info-item">
-          <view class="info-icon">🎯</view>
-          <view class="info-text">
-            <text class="info-title">实时信息</text>
-            <text class="info-desc">获取景点距离、评分、介绍等信息</text>
-          </view>
+
+        <view class="share-option" bindtap="onShareSave">
+            <image class="share-icon" src="/images/保存.svg"></image>
+            <text>保存相册</text>
         </view>
-        <view class="info-item">
-          <view class="info-icon">📸</view>
-          <view class="info-text">
-            <text class="info-title">拍照保存</text>
-            <text class="info-desc">拍照保存 AR 识别结果到相册</text>
-          </view>
-        </view>
-        <view class="info-item">
-          <view class="info-icon">🗺️</view>
-          <view class="info-text">
-            <text class="info-title">导航功能</text>
-            <text class="info-desc">一键导航到识别的景点</text>
-          </view>
-        </view>
-      </view>
     </view>
-  </van-popup>
 
-  <!-- 拍照成功提示 -->
-  <xi-xiaoyou-popup 
-    id="arCapturePopup"
-    bind:close="onARCaptureClose"
-  />
+    <view class="share-cancel" bindtap="closeSharePopup">取消</view>
+  </view>
 </view>
