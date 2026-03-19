@@ -1,0 +1,20 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-step">
+      <view class="dot"></view>
+      <text>拍一张食材</text>
+    </view>
+    <van-icon name="arrow" size="20px" color="#64B5F6" />
+    <view class="hero-step">
+      <view class="dot"></view>
+      <text>变出美味菜谱</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <text class="title">AI食谱生成器</text>
+    <text class="desc">您可以选择或拍摄手中的南溪特产（如淮山、姜薯），AI将为您生成几道简单易学的家常菜谱。</text>
+    <button class="primary-btn" bindtap="handleStart">开始使用</button>
+    <button class="secondary-btn" bindtap="handleGoPhoto">去拍照</button>
+  </view>
+</view>

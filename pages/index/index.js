@@ -413,10 +413,7 @@ Page({
   },
 
   openAiTools() {
-    wx.showToast({
-      title: 'AI小工具即将上线',
-      icon: 'none'
-    })
+    wx.navigateTo({ url: '/pages/ai-recipe-intro/ai-recipe-intro' })
   },
 
   openAiPlan() {

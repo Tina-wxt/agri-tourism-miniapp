@@ -112,7 +112,7 @@
 
     <!-- AI 入口大按钮 -->
     <view class="ai-entry-section">
-      <view class="ai-entry-card">
+      <view class="ai-entry-card" bindtap="openAiTools">
         <view class="ai-entry-text">
           <text class="ai-entry-title">AI小工具</text>
           <text class="ai-entry-desc">问一问南溪怎么玩</text>

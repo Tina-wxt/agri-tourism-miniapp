@@ -1,0 +1,91 @@
+.page {
+  min-height: 100vh;
+  background: #FFFFFF;
+  padding: 24rpx;
+  box-sizing: border-box;
+  padding-bottom: 180rpx;
+}
+
+.header {
+  background: #EAF7F5;
+  border: 1rpx solid #EEEEEE;
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+
+.title {
+  font-size: 34rpx;
+  color: #333333;
+  font-weight: 700;
+}
+
+.recipe-list {
+  margin-top: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.recipe-card {
+  background: #FFFFFF;
+  border: 1rpx solid #EEEEEE;
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+
+.recipe-name {
+  display: block;
+  color: #333333;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.recipe-side {
+  margin-top: 10rpx;
+  display: block;
+  color: #666666;
+  font-size: 24rpx;
+}
+
+.step-wrap {
+  margin-top: 12rpx;
+}
+
+.step {
+  display: block;
+  margin-top: 8rpx;
+  color: #666666;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FFFFFF;
+  border-top: 1rpx solid #EEEEEE;
+  padding: 14rpx 18rpx calc(14rpx + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 12rpx;
+}
+
+.secondary-btn,
+.primary-btn {
+  flex: 1;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+}
+
+.secondary-btn {
+  background: #EAF7F5;
+  color: #333333;
+  border: 1rpx solid #EEEEEE;
+}
+
+.primary-btn {
+  background: #4CAF50;
+  color: #FFFFFF;
+}
+/* pages/ai-recipe-result/ai-recipe-result.wxss */

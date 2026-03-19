@@ -1,0 +1,8 @@
+<view class="page">
+  <image wx:if="{{imagePath}}" class="bg-image" src="{{imagePath}}" mode="aspectFill" />
+  <view class="overlay">
+    <van-loading size="42px" color="#4CAF50" vertical>AI正在识别食材并生成菜谱...</van-loading>
+  </view>
+</view>
+<!--pages/ai-recipe-recognizing/ai-recipe-recognizing.wxml-->
+<text>pages/ai-recipe-recognizing/ai-recipe-recognizing.wxml</text>

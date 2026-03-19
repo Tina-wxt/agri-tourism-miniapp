@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "AI食谱生成器",
+  "navigationBarBackgroundColor": "#C8F7E9",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FFFFFF",
+  "usingComponents": {
+    "van-loading": "@vant/weapp/loading/index"
+  }
+}
