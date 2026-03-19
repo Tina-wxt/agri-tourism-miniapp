@@ -10,13 +10,13 @@
     </view>
     <view class="nav-center">
       <view class="search-box" bindtap="onSearchClick">
-        <van-icon name="search" size="10px" color="#3d9e40" />
+        <van-icon name="search" size="10px" color="#4CAF50" />
         <text class="search-placeholder">搜索景点、农产、活动</text>
       </view>
     </view>
     <view class="nav-right">
       <view class="map-icon" bindtap="mapClick">
-        <van-icon name="location-o" size="20px" color="#3d9e40" />
+        <van-icon name="location-o" size="20px" color="#4CAF50" />
       </view>
     </view>
   </view>
@@ -56,23 +56,55 @@
       </swiper>
     </view>
 
-    <!-- 功能入口矩阵 -->
-    <view class="func-section">
-      <scroll-view scroll-x class="func-scroll" show-scrollbar="{{false}}">
-        <view class="func-list">
-          <view 
-            wx:for="{{funcList}}" 
-            wx:key="text"
-            class="func-item"
-            bindtap="funcClick"
+    <!-- 新闻资讯 -->
+    <view class="news-bar" bindtap="openNewsMore">
+      <view class="news-left">
+        <text class="news-tag">新闻资讯</text>
+        <text class="news-title">不能错过的普宁游玩攻略</text>
+      </view>
+      <view class="news-right">
+        <text class="news-more-text">更多</text>
+        <view class="news-more-btn">
+          <van-icon name="arrow" size="14px" color="#64B5F6" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 四大入口 -->
+    <view class="quick-entry-section">
+      <view
+        wx:for="{{quickEntryList}}"
+        wx:key="text"
+        class="quick-entry-item"
+        bindtap="quickEntryClick"
+        data-link="{{item.link}}"
+        data-action="{{item.action}}"
+      >
+        <view class="quick-entry-icon {{item.bgClass}}">
+          <van-icon name="{{item.icon}}" size="28px" color="{{item.iconColor}}" />
+        </view>
+        <text class="quick-entry-text" style="color: {{item.textColor}};">{{item.text}}</text>
+      </view>
+    </view>
+
+    <!-- 遇见普宁 -->
+    <view class="meet-section">
+      <view class="meet-header">
+        <text class="meet-title">遇见普宁</text>
+        <text class="meet-more" bindtap="openMeetMore">了解更多</text>
+      </view>
+      <scroll-view scroll-x class="meet-scroll" show-scrollbar="{{false}}">
+        <view class="meet-list">
+          <view
+            wx:for="{{spotRecommend}}"
+            wx:key="id"
+            class="meet-card"
+            bindtap="spotClick"
             data-link="{{item.link}}"
-            data-action="{{item.action}}"
           >
-            <view class="func-icon-wrapper">
-              <image wx:if="{{item.iconType === 'image'}}" class="func-icon-image" src="{{item.icon}}" mode="aspectFit" />
-              <text wx:else class="func-icon">{{item.icon}}</text>
-            </view>
-            <text class="func-text" style="color: {{item.color}}">{{item.text}}</text>
+            <image class="meet-image" src="{{item.image || item.img}}" mode="aspectFill" />
+            <view class="meet-card-mask"></view>
+            <text class="meet-card-title">{{item.name}}</text>
           </view>
         </view>
       </scroll-view>
@@ -184,8 +216,8 @@
     <!-- 发现/社区卡片流 -->
     <view class="community-section" id="community-section">
       <view class="section-header">
-        <view class="section-line"></view>
-        <text class="section-title">种草</text>
+        <view class="hot-mark">#</view>
+        <text class="section-title hot-title">热门推荐</text>
         <view class="section-more" bindtap="openPublishPost">发布笔记</view>
       </view>
       <view class="community-grid">

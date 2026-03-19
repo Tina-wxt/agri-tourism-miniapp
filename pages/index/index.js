@@ -66,6 +66,14 @@ Page({
       }
     ],
 
+    // 首页四大入口（按UI稿展示，内容逻辑尽量复用现有能力）
+    quickEntryList: [
+      { text: "文化知识库", icon: "notes-o", bgClass: "qbg-green", iconColor: "#2E7D32", textColor: "#2E7D32", action: "quiz" },
+      { text: "住宿推荐", icon: "hotel-o", bgClass: "qbg-purple", iconColor: "#5E35B1", textColor: "#5E35B1", link: "/pages/hotel-list/hotel-list" },
+      { text: "普宁游戏", icon: "play-circle-o", bgClass: "qbg-pink", iconColor: "#C62828", textColor: "#C62828", link: "/pages/planting-game/planting-game" },
+      { text: "AR全景", icon: "eye-o", bgClass: "qbg-orange", iconColor: "#F9A825", textColor: "#E65100", action: "ar" }
+    ],
+
     // 社区卡片流
     communityList: [
       {
@@ -355,6 +363,44 @@ Page({
 
     if (action === 'community') {
       this.scrollToCommunity()
+      return
+    }
+  },
+
+  // 新闻资讯更多
+  openNewsMore() {
+    wx.showToast({
+      title: '新闻资讯开发中',
+      icon: 'none'
+    })
+  },
+
+  // 遇见普宁更多
+  openMeetMore() {
+    wx.showToast({
+      title: '内容开发中',
+      icon: 'none'
+    })
+  },
+
+  // 四大入口点击
+  quickEntryClick(e) {
+    const { link, action } = e.currentTarget.dataset
+    if (link) {
+      wx.navigateTo({ url: link })
+      return
+    }
+
+    if (action === 'ar') {
+      wx.navigateTo({ url: '/pages/ar-view/ar-view' })
+      return
+    }
+
+    if (action === 'quiz') {
+      wx.showToast({
+        title: '问答功能开发中',
+        icon: 'none'
+      })
       return
     }
   },
