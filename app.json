@@ -1,12 +1,14 @@
 {
   "pages": [
-    "pages/ai-assistant/ai-assistant",
-    "pages/voice-call/voice-call",
-    "pages/ar-view/ar-view",
     "pages/index/index",
     "pages/guide/guide",
     "pages/map-guide/map-guide",
+    "pages/ai-assistant/ai-assistant",
+    "pages/tour-planner/tour-planner",
+    "pages/voice-call/voice-call",
+    "pages/ar-view/ar-view",
     "pages/category/category",
+    "pages/trip/trip",
     "pages/cart/cart",
     "pages/user/user",
     "pages/activity-detail/activity-detail",
@@ -53,7 +55,10 @@
     "pages/traffic/traffic",
     "pages/weather/weather",
     "pages/weather-15day/weather-15day",
-    "pages/image-viewer/image-viewer"
+    "pages/image-viewer/image-viewer",
+    "pages/admin/home/home",
+    "pages/admin/spot-create/spot-create",
+    "pages/admin/product-create/product-create"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -76,6 +81,10 @@
       {
         "pagePath": "pages/guide/guide",
         "text": "导览"
+      },
+      {
+        "pagePath": "pages/trip/trip",
+        "text": "行程"
       },
       {
         "pagePath": "pages/category/category",
@@ -136,4 +145,3 @@
     "getLocation"
   ]
 }
-

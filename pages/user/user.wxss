@@ -456,3 +456,34 @@
   color: #999;
 }
 
+/* 快捷操作按钮 */
+.quick-actions {
+  display: flex;
+  gap: 20rpx;
+  margin: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 24rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease;
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.08);
+}
+
+.btn-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}

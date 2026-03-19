@@ -2,10 +2,8 @@
 // 页面名称：导览（guide）
 // 页面定位：南溪农文旅资源全景导览中心，提供分类查询与详细展示
 
-// 引入高德地图服务
-const amapService = require('../../utils/amapService');
-// 引入统一数据源
-const appData = require('../../utils/appData');
+
+const DataService = require('../../utils/dataService')
 
 Page({
   data: {
@@ -83,16 +81,19 @@ Page({
     // 搜索相关
     searchKeyword: '', // 搜索关键词
     originalContentList: [], // 原始内容列表（用于搜索）
-    showSearchPopup: false, // 是否显示搜索弹窗
-    
+
     // AR 相关
     showARButton: true, // 显示 AR 按钮
+
+    // 地图搜索与提示
+    searchSuggestions: [],
+    showSuggestions: false,
     
     // 地图相关数据
     latitude: 23.298, // 地图中心点（将在初始化时计算为所有景点的中心）
     longitude: 116.093, // 地图中心点（将在初始化时计算为所有景点的中心）
-    scale: 16, // 地图缩放级别（卫星图建议使用16-18）
-    minScale: 10, // 最小缩放级别
+    scale: 14, // 地图缩放级别（卫星图建议使用16-18）
+    minScale: 8, // 最小缩放级别
     maxScale: 20, // 最大缩放级别
     enable3D: true, // 启用3D楼块显示
     enableOverlooking: true, // 启用俯视
@@ -101,8 +102,8 @@ Page({
     enableRotate: true, // 启用旋转（双指旋转）
     showScale: true, // 显示比例尺
     showCompass: false, // 不显示指南针（避免与按钮重叠）
-    enableSatellite: true, // 启用卫星图（默认）
-    mapType: 'satellite', // 地图类型标记：用于UI显示
+    enableSatellite: false, // 启用卫星图（默认）
+    mapType: 'normal', // 地图类型标记：用于UI显示
     includePoints: [], // 不自动包含所有标记点，避免自动调整视野（已禁用）
     showLocation: true, // 显示当前位置
     polyline: [], // 路线规划路径
@@ -115,384 +116,98 @@ Page({
     routeEndText: '', // 终点文本
     userInitiatedZoom: false, // 标记是否是用户主动触发的缩放操作
     isAutoAdjusting: false, // 标记是否正在自动调整地图视野
-    markers: [
-      // ========== 主景点 - 红褐色盾牌图标 + 文字框 ==========
-      { 
-        id: 1, 
-        type: 'spot',
-        isMain: true,
-        route: 'ancient',
-        latitude: 23.3008, 
-        longitude: 116.0962,
-        iconPath: '/images/map-marker-main.png', // 红褐色盾牌图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '南溪古镇', 
-          color: '#000000', // 纯黑色文字，更清晰
-          fontSize: 9, // 进一步缩小字体
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景，完全不透明
-          padding: 4, // 适当增加内边距
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 使用主题绿色边框，更清晰
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 2, 
-        type: 'spot',
-        isMain: true,
-        route: 'cultural',
-        latitude: 23.2956, 
-        longitude: 116.0988,
-        iconPath: '/images/map-marker-main.png',
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '兰寨南江文化创意基地', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 9, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 3, 
-        type: 'spot',
-        isMain: true,
-        route: 'ancient',
-        latitude: 23.3042, 
-        longitude: 116.0878,
-        iconPath: '/images/map-marker-main.png',
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '大湾古村', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 9, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 4, 
-        type: 'spot',
-        isMain: true,
-        route: 'nature',
-        latitude: 23.2915, 
-        longitude: 116.0903,
-        iconPath: '/images/map-marker-main.png',
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '洪山洞自然保护区', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 9, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 5, 
-        type: 'activity',
-        isMain: true,
-        route: 'field',
-        latitude: 23.3031, 
-        longitude: 116.0938,
-        iconPath: '/images/map-marker-main.png',
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '红松茸采摘节', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 9, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 6, 
-        type: 'activity',
-        isMain: true,
-        route: 'ancient',
-        latitude: 23.2987, 
-        longitude: 116.1012,
-        iconPath: '/images/map-marker-main.png',
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '中秋乌篷船巡游', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 9, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 7, 
-        type: 'activity',
-        isMain: true,
-        route: 'cultural',
-        latitude: 23.2963, 
-        longitude: 116.0925,
-        iconPath: '/images/map-marker-main.png',
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '潮剧表演', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 9, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 8, 
-        type: 'activity',
-        isMain: true,
-        route: 'dragon',
-        latitude: 23.2928, 
-        longitude: 116.0865,
-        iconPath: '/images/map-marker-main.png',
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '龙舟竞渡', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 9, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      
-      // ========== 其他小景点 - 统一使用小图标 ==========
-      // 古圩盛景段
-      { 
-        id: 9, 
-        type: 'spot',
-        isMain: false,
-        route: 'ancient',
-        latitude: 23.3015, 
-        longitude: 116.0975,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '大港码头', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, // 进一步缩小
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 10, 
-        type: 'spot',
-        isMain: false,
-        route: 'ancient',
-        latitude: 23.2998, 
-        longitude: 116.0955,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '水上舞台', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 11, 
-        type: 'spot',
-        isMain: false,
-        route: 'ancient',
-        latitude: 23.3002, 
-        longitude: 116.0988,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '节庆广场', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 13, 
-        type: 'spot',
-        isMain: false,
-        route: 'ancient',
-        latitude: 23.2995, 
-        longitude: 116.0978,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '茶艺馆', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 14, 
-        type: 'spot',
-        isMain: false,
-        route: 'ancient',
-        latitude: 23.3010, 
-        longitude: 116.0950,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '文艺夜市', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      // 水街印象段
-      { 
-        id: 15, 
-        type: 'spot',
-        isMain: false,
-        route: 'waterstreet',
-        latitude: 23.2985, 
-        longitude: 116.0945,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '德溪园农庄', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      // 曲艺探索段
-      { 
-        id: 18, 
-        type: 'spot',
-        isMain: false,
-        route: 'cultural',
-        latitude: 23.2950, 
-        longitude: 116.0980,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '水上杉林', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      },
-      { 
-        id: 20, 
-        type: 'spot',
-        isMain: false,
-        route: 'cultural',
-        latitude: 23.2940, 
-        longitude: 116.0990,
-        iconPath: '/images/map-marker-main.png', // 统一使用相同图标
-        width: 14, // 统一小尺寸
-        height: 18, // 统一小尺寸
-        callout: { 
-          content: '双忠古庙', 
-          color: '#000000', // 纯黑色文字
-          fontSize: 8, 
-          borderRadius: 4, 
-          bgColor: '#FFFFFF', // 纯白色背景
-          padding: 4, 
-          borderWidth: 1,
-          borderColor: '#2D5B27', // 主题绿色边框
-          display: 'ALWAYS',
-          textAlign: 'center'
-        } 
-      }
+    markers: [],
+    baseMarkers: [],
+    tempSearchMarker: null,
+    // 镇筛选与景点数据
+    towns: [
+      '赤岗镇',
+      '大坝镇',
+      '洪阳镇',
+      '南溪镇',
+      '广太镇',
+      '麒麟镇',
+      '南径镇',
+      '占陇镇',
+      '军埠镇',
+      '下架山镇',
+      '高埔镇',
+      '云落镇',
+      '大坪镇',
+      '船埔镇',
+      '梅林镇',
+      '里湖镇',
+      '梅塘镇',
+      '普侨镇'
     ],
+    selectedTown: '南溪镇',
+    townRows: [[], []],
+    townCardBg: '',
+    mapCategoryFilters: [
+      { id: 'spot', name: '景点', icon: '/images/景点.png', color: '#8B3A2B', active: true },
+      { id: 'farm', name: '农场', icon: '/images/农产品.png', color: '#2D5B27', active: true },
+      { id: 'food', name: '餐饮', icon: '/images/导航.png', color: '#D97706', active: true },
+      { id: 'stay', name: '民宿', icon: '/images/历史记录.png', color: '#2563EB', active: true },
+      { id: 'service', name: '服务', icon: '/images/复制.png', color: '#6B7280', active: true },
+      { id: 'ugc', name: '用户标注', icon: '', color: '#A16207', active: true, isCheckbox: true }
+    ],
+    mapCategoryMap: {
+      spot: '景点',
+      farm: '农场',
+      food: '餐饮',
+      stay: '住宿',
+      service: '服务',
+      ugc: '用户'
+    },
+    isMapReady: false,
+    officialSpots: [
+      { id: 1, name: '南溪古镇', town: '南溪镇', latitude: 23.49, longitude: 116.25 },
+      { id: 2, name: '大港码头', town: '南溪镇', latitude: 23.50, longitude: 116.25 },
+      { id: 3, name: '赤岗山文化公园', town: '赤岗镇', latitude: 23.43, longitude: 116.17 },
+      { id: 4, name: '仙洞村生态公园', town: '赤岗镇', latitude: 23.42, longitude: 116.19 },
+      { id: 5, name: '五福屿党建公园', town: '赤岗镇', latitude: 23.44, longitude: 116.20 },
+      { id: 6, name: '云石岩', town: '大坝镇', latitude: 23.38, longitude: 116.15 },
+      { id: 7, name: '白坑湖', town: '大坝镇', latitude: 23.36, longitude: 116.16 },
+      { id: 8, name: '五福堂', town: '大坝镇', latitude: 23.35, longitude: 116.19 }
+    ],
+    userSpots: [
+      { id: 101, name: '南溪水边打卡点', town: '南溪镇', latitude: 23.495, longitude: 116.245 },
+      { id: 102, name: '赤岗村口老榕树', town: '赤岗镇', latitude: 23.426, longitude: 116.185 }
+    ],
+    townCenters: {
+      '赤岗镇': { latitude: 23.43, longitude: 116.18 },
+      '大坝镇': { latitude: 23.36, longitude: 116.17 },
+      '洪阳镇': { latitude: 23.43, longitude: 116.22 },
+      '南溪镇': { latitude: 23.49, longitude: 116.25 },
+      '广太镇': { latitude: 23.47, longitude: 116.30 },
+      '麒麟镇': { latitude: 23.38, longitude: 116.27 },
+      '南径镇': { latitude: 23.34, longitude: 116.27 },
+      '占陇镇': { latitude: 23.29, longitude: 116.27 },
+      '军埠镇': { latitude: 23.26, longitude: 116.27 },
+      '下架山镇': { latitude: 23.25, longitude: 116.25 },
+      '高埔镇': { latitude: 23.20, longitude: 116.05 },
+      '云落镇': { latitude: 23.24, longitude: 116.12 },
+      '大坪镇': { latitude: 23.22, longitude: 115.95 },
+      '船埔镇': { latitude: 23.28, longitude: 115.88 },
+      '梅林镇': { latitude: 23.30, longitude: 116.05 },
+      '里湖镇': { latitude: 23.36, longitude: 116.04 },
+      '梅塘镇': { latitude: 23.34, longitude: 116.10 },
+      '普侨镇': { latitude: 23.20, longitude: 116.15 }
+    },
+    markers: [],
+
+    // 管理员模式预留（后续从云端读）
+    enableAdminSpotManage: false,
+
     // 路线数据 - 彩绘风格路线
     routeLines: []
+  },
+
+  // 占位：管理员后续可追加景点
+  addOfficialSpotPlaceholder() {
+    if (!this.data.enableAdminSpotManage) {
+      return;
+    }
   },
   
   // 页面加载时执行
@@ -509,6 +224,10 @@ Page({
     } else {
       this.loadContent(activeTab);
     }
+  },
+
+  onReady() {
+    this.setData({ isMapReady: true })
   },
 
   onShow() {
@@ -533,7 +252,7 @@ Page({
         if (type === 'map') {
           this.initMap();
         } else {
-        this.loadContent(type);
+          this.loadContent(type);
         }
       }
       // 清除参数，避免重复触发
@@ -566,6 +285,23 @@ Page({
       // 列表模式，加载列表内容
     this.loadContent(type);
     }
+  },
+
+  // 选择镇
+  selectTown(e) {
+    const town = e.currentTarget.dataset.town;
+    if (!town || town === this.data.selectedTown) {
+      return;
+    }
+    this.setData({ selectedTown: town, isAutoAdjusting: true });
+    this.updateMarkersByTown();
+    const center = this.getTownCenter(town)
+    if (center) {
+      this.updateMapCenter(center.latitude, center.longitude)
+    }
+    setTimeout(() => {
+      this.setData({ isAutoAdjusting: false });
+    }, 200);
   },
 
   // 切换景点筛选下拉菜单
@@ -623,17 +359,404 @@ Page({
   },
   
   // 初始化地图
-  initMap() {
+  async initMap() {
     // 禁用自动调整视野，保持用户设置的缩放级别
     // 地图缩放完全由用户操作控制，不会自动缩放
     console.log('地图初始化完成，缩放级别由用户控制');
     
-    // 计算所有景点的中心点，设置为地图初始中心
-    // 使景点初始位于地图中心位置，方便用户查看
-    this.calculateMapBounds();
-    
-    // 绘制彩绘路线
-    this.drawRouteLines();
+    // 初始化镇按钮两行布局
+    this.buildTownRows();
+
+    // 加载云端景点与用户标注
+    await this.loadMapData();
+
+    // 先显示默认镇的标注
+    this.updateMarkersByTown();
+
+    // 再定位到用户当前位置
+    this.locateUserOnMap();
+  },
+
+  locateUserOnMap() {
+    wx.getLocation({
+      type: 'gcj02',
+      success: (res) => {
+        this.setData({
+          latitude: res.latitude,
+          longitude: res.longitude,
+          scale: this.data.scale || 14,
+          isAutoAdjusting: true
+        })
+        this.ensureTownSelectionByLocation(res.latitude, res.longitude)
+        setTimeout(() => {
+          this.setData({ isAutoAdjusting: false })
+        }, 200)
+      },
+      fail: () => {
+        const fallbackTown = '南溪镇'
+        this.setData({ selectedTown: fallbackTown, isAutoAdjusting: true })
+        this.updateMarkersByTown()
+        const fallbackCenter = this.getTownCenter(fallbackTown)
+        if (fallbackCenter) {
+          this.updateMapCenter(fallbackCenter.latitude, fallbackCenter.longitude)
+        }
+        setTimeout(() => {
+          this.setData({ isAutoAdjusting: false })
+        }, 200)
+      }
+    })
+  },
+
+  ensureTownSelectionByLocation(latitude, longitude) {
+    if (!this.data.townCenters) {
+      return
+    }
+    let nearestTown = ''
+    let minDistance = Number.MAX_VALUE
+    Object.keys(this.data.townCenters).forEach((town) => {
+      const center = this.data.townCenters[town]
+      const distance = Math.pow(center.latitude - latitude, 2) + Math.pow(center.longitude - longitude, 2)
+      if (distance < minDistance) {
+        minDistance = distance
+        nearestTown = town
+      }
+    })
+    if (nearestTown) {
+      this.setData({ selectedTown: nearestTown, isAutoAdjusting: true })
+      this.updateMarkersByTown()
+      const center = this.getTownCenter(nearestTown)
+      if (center) {
+        this.updateMapCenter(center.latitude, center.longitude)
+      }
+      setTimeout(() => {
+        this.setData({ isAutoAdjusting: false })
+      }, 200)
+    }
+  },
+  
+  // 构建两行镇按钮
+  buildTownRows() {
+    const towns = this.data.towns || [];
+    const row1 = [];
+    const row2 = [];
+
+    towns.forEach((town, index) => {
+      if (index % 2 === 0) {
+        row1.push(town);
+      } else {
+        row2.push(town);
+      }
+    });
+
+    this.setData({
+      townRows: [row1, row2]
+    });
+  },
+
+  async loadMapData() {
+    const localOfficial = this.data.officialSpots || []
+    const localUser = this.data.userSpots || []
+    try {
+      const [spotResult, postResult] = await Promise.all([
+        DataService.getScenic({ pageSize: 200 }),
+        DataService.getPosts({ pageSize: 200 })
+      ])
+
+      const officialSpots = (spotResult.data || []).map(item => ({
+        id: item._id || item.id,
+        name: item.name,
+        town: this.normalizeTownName(item.town) || '南溪镇',
+        latitude: item.latitude || item.lat,
+        longitude: item.longitude || item.lng,
+        cover: item.image || item.img || item.cover || '',
+        type: 'official'
+      })).filter(item => item.latitude && item.longitude)
+
+      const userSpots = (postResult.data?.list || postResult.data || []).filter(item => item.type === 'map')
+        .map(item => ({
+          id: item._id || item.id,
+          name: item.title || item.name || '用户标注',
+          town: this.normalizeTownName(item.town) || '南溪镇',
+          latitude: item.latitude || item.lat,
+          longitude: item.longitude || item.lng,
+          cover: (item.images && item.images[0]) || '',
+          type: 'user'
+        })).filter(item => item.latitude && item.longitude)
+
+      this.setData({
+        officialSpots: this.mergeSpots(localOfficial, officialSpots),
+        userSpots: this.mergeSpots(localUser, userSpots)
+      })
+    } catch (error) {
+      console.error('加载地图数据失败:', error)
+      this.setData({
+        officialSpots: localOfficial,
+        userSpots: localUser
+      })
+      wx.showToast({
+        title: '地图数据加载失败，已使用本地数据',
+        icon: 'none'
+      })
+    }
+  },
+
+  mergeSpots(localList, remoteList) {
+    const merged = [...(localList || [])]
+    const exists = new Set(merged.map(item => `${item.id || ''}-${item.name || ''}-${item.latitude}-${item.longitude}`))
+    ;(remoteList || []).forEach(item => {
+      const key = `${item.id || ''}-${item.name || ''}-${item.latitude}-${item.longitude}`
+      if (!exists.has(key)) {
+        merged.push(item)
+        exists.add(key)
+      }
+    })
+    return merged
+  },
+
+  normalizeTownName(town) {
+    if (!town) return ''
+    const trimmed = String(town).trim()
+    if (trimmed.endsWith('镇')) {
+      return trimmed
+    }
+    return `${trimmed}镇`
+  },
+
+  // 根据选中镇更新地图标注
+  updateMarkersByTown() {
+    const { officialSpots, userSpots, selectedTown, mapCategoryFilters } = this.data;
+    if (!selectedTown) {
+      return
+    }
+
+    const activeIds = (mapCategoryFilters || []).filter(item => item.active).map(item => item.id)
+    const official = officialSpots.filter(spot => spot.town === selectedTown);
+    const user = userSpots.filter(spot => spot.town === selectedTown);
+
+    const officialMarkers = official
+      .filter(spot => this.isCategoryVisible(spot, activeIds, false))
+      .map((spot, index) => {
+        const category = this.resolveSpotCategory(spot)
+        const iconConfig = this.getCategoryIconConfig(category)
+        return {
+          id: index + 1,
+          refId: spot.id,
+          type: 'official',
+          category,
+          latitude: spot.latitude,
+          longitude: spot.longitude,
+          iconPath: iconConfig.icon,
+          width: 28,
+          height: 38,
+          callout: {
+            content: spot.name,
+            color: iconConfig.color,
+            fontSize: 13,
+            borderRadius: 14,
+            bgColor: '#FFFFFF',
+            padding: 10,
+            borderWidth: 1,
+            borderColor: iconConfig.color,
+            display: 'ALWAYS',
+            textAlign: 'center'
+          }
+        }
+      });
+
+    const userMarkers = user
+      .filter(spot => this.isCategoryVisible(spot, activeIds, true))
+      .map((spot, index) => {
+        const iconConfig = this.getCategoryIconConfig('ugc')
+        return {
+          id: 10000 + index + 1,
+          refId: spot.id,
+          type: 'user',
+          category: 'ugc',
+          latitude: spot.latitude,
+          longitude: spot.longitude,
+          iconPath: iconConfig.icon,
+          width: 28,
+          height: 38,
+          callout: {
+            content: spot.name,
+            color: iconConfig.color,
+            fontSize: 13,
+            borderRadius: 14,
+            bgColor: '#FFFFFF',
+            padding: 10,
+            borderWidth: 1,
+            borderColor: iconConfig.color,
+            display: 'ALWAYS',
+            textAlign: 'center'
+          }
+        }
+      });
+
+    const markers = [...officialMarkers, ...userMarkers];
+    const spotCount = markers.length;
+
+    this.setData({
+      markers,
+      baseMarkers: markers
+    });
+
+    this.updateScaleBySpotCount(spotCount);
+  },
+
+  resolveSpotCategory(spot) {
+    if (spot && spot.category) {
+      return spot.category
+    }
+    if (spot && spot.type === 'user') {
+      return 'ugc'
+    }
+    return 'spot'
+  },
+
+  isCategoryVisible(spot, activeIds, isUser) {
+    if (isUser) {
+      return activeIds.includes('ugc')
+    }
+    const category = this.resolveSpotCategory(spot)
+    return activeIds.includes(category) || activeIds.includes('spot')
+  },
+
+  getCategoryIconConfig(category) {
+    const map = {
+      spot: { icon: '/images/景点.png', color: '#8B3A2B' },
+      farm: { icon: '/images/农产品.png', color: '#2D5B27' },
+      food: { icon: '/images/导航.png', color: '#D97706' },
+      stay: { icon: '/images/历史记录.png', color: '#2563EB' },
+      service: { icon: '/images/复制.png', color: '#6B7280' },
+      ugc: { icon: '/images/用户.png', color: '#A16207' }
+    }
+    return map[category] || map.spot
+  },
+
+  toggleMapCategory(e) {
+    const id = e.currentTarget.dataset.id
+    const filters = (this.data.mapCategoryFilters || []).map(item => {
+      if (item.id === id) {
+        return { ...item, active: !item.active }
+      }
+      return item
+    })
+    this.setData({ mapCategoryFilters: filters })
+    this.updateMarkersByTown()
+  },
+
+
+
+  // 平滑定位到所选镇中心，避免触发 regionchange 回写导致抖动
+  centerMapToSpots(spots) {
+    if (!spots.length) {
+      const fallbackCenter = this.getTownCenter(this.data.selectedTown);
+      if (fallbackCenter) {
+        this.updateMapCenter(fallbackCenter.latitude, fallbackCenter.longitude);
+      }
+      return;
+    }
+
+    let minLat = spots[0].latitude;
+    let maxLat = spots[0].latitude;
+    let minLng = spots[0].longitude;
+    let maxLng = spots[0].longitude;
+
+    spots.forEach(spot => {
+      minLat = Math.min(minLat, spot.latitude);
+      maxLat = Math.max(maxLat, spot.latitude);
+      minLng = Math.min(minLng, spot.longitude);
+      maxLng = Math.max(maxLng, spot.longitude);
+    });
+
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLng = (minLng + maxLng) / 2;
+
+    this.updateMapCenter(centerLat, centerLng);
+  },
+
+  updateMapCenter(latitude, longitude) {
+    this.setData({ isAutoAdjusting: true });
+
+    const mapCtx = wx.createMapContext('guide-map', this);
+    if (mapCtx && mapCtx.moveToLocation) {
+      mapCtx.moveToLocation({
+        latitude,
+        longitude,
+        fail: () => {
+          // 开发者工具偶发报错，忽略以避免刷屏
+        }
+      });
+    }
+
+    this.setData({
+      latitude,
+      longitude
+    });
+
+    setTimeout(() => {
+      this.setData({ isAutoAdjusting: false });
+    }, 200);
+  },
+
+  getTownCenter(town) {
+    const centers = this.data.townCenters || {};
+    return centers[town] || null;
+  },
+
+  updateScaleBySpotCount(count) {
+    const scale = count <= 1 ? 14 : count <= 3 ? 13 : 12;
+    this.setData({ scale });
+  },
+
+  // 根据景点数据计算地图中心
+  calculateMapCenterBySpots(spots) {
+    if (!spots.length) return;
+
+    let minLat = spots[0].latitude;
+    let maxLat = spots[0].latitude;
+    let minLng = spots[0].longitude;
+    let maxLng = spots[0].longitude;
+
+    spots.forEach(spot => {
+      minLat = Math.min(minLat, spot.latitude);
+      maxLat = Math.max(maxLat, spot.latitude);
+      minLng = Math.min(minLng, spot.longitude);
+      maxLng = Math.max(maxLng, spot.longitude);
+    });
+
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLng = (minLng + maxLng) / 2;
+
+    this.setData({
+      latitude: centerLat,
+      longitude: centerLng
+    });
+  },
+
+  // 根据景点数据计算地图中心
+  calculateMapCenterBySpots(spots) {
+    if (!spots.length) return;
+
+    let minLat = spots[0].latitude;
+    let maxLat = spots[0].latitude;
+    let minLng = spots[0].longitude;
+    let maxLng = spots[0].longitude;
+
+    spots.forEach(spot => {
+      minLat = Math.min(minLat, spot.latitude);
+      maxLat = Math.max(maxLat, spot.latitude);
+      minLng = Math.min(minLng, spot.longitude);
+      maxLng = Math.max(maxLng, spot.longitude);
+    });
+
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLng = (minLng + maxLng) / 2;
+
+    this.setData({
+      latitude: centerLat,
+      longitude: centerLng
+    });
   },
   
   // 计算地图边界，设置地图中心点为所有景点的中心
@@ -906,431 +1029,133 @@ Page({
   },
   
   // 加载分类内容
-  loadContent(type) {
+  async loadContent(type) {
     // 显示骨架屏
     this.setData({ isLoading: true });
-    
-    // 模拟接口请求
-    setTimeout(() => {
-      let list = [];
-      switch (type) {
-        case "spot":
-          // 景点列表数据（包括所有主景点和小景点）
-          list = [
-            // 主景点
-            { 
-              id: 1, 
-              name: "南溪古镇", 
-              desc: "岭南乌镇，80公里水道环绕", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              distance: "150km", 
-              checkIns: 1520,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=1" 
-            },
-            { 
-              id: 2, 
-              name: "兰寨南江文化创意基地", 
-              desc: "南江文脉・艺创新生地", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
-              distance: "152km",
-              checkIns: 980,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=2" 
-            },
-            { 
-              id: 3, 
-              name: "大湾古村", 
-              desc: "千年古村落", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
-              distance: "158km",
-              checkIns: 856,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=3" 
-            },
-            { 
-              id: 4, 
-              name: "洪山洞自然保护区", 
-              desc: "自然生态宝地", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
-              distance: "154km",
-              checkIns: 642,
-              category: "自然生态",
-              link: "/pages/spot-detail/spot-detail?id=4" 
-            },
-            // 小景点 - 古圩盛景段
-            { 
-              id: 9, 
-              name: "大港码头", 
-              desc: "南溪古镇重要水运码头，连接水乡交通枢纽", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/大港码头3.jpg", 
-              distance: "151km",
-              checkIns: 420,
-              category: "自然生态",
-              link: "/pages/spot-detail/spot-detail?id=9" 
-            },
-            { 
-              id: 10, 
-              name: "水上舞台", 
-              desc: "水乡特色文化表演场地，展现南溪民俗风情", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上舞台2.jpg", 
-              distance: "151km",
-              checkIns: 380,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=10" 
-            },
-            { 
-              id: 11, 
-              name: "节庆广场", 
-              desc: "南溪传统节庆活动举办地，体验浓郁地方文化", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/节庆广场2.jpg", 
-              distance: "151km",
-              checkIns: 560,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=11" 
-            },
-            { 
-              id: 13, 
-              name: "茶艺馆", 
-              desc: "品味南溪特色茶文化，体验传统茶艺表演", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/茶艺馆1.jpg", 
-              distance: "151km",
-              checkIns: 280,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=13" 
-            },
-            { 
-              id: 14, 
-              name: "文艺夜市", 
-              desc: "南溪水乡夜生活聚集地，品尝地道美食与手工艺品", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/文化集市1.jpg", 
-              distance: "151km",
-              checkIns: 680,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=14" 
-            },
-            // 水街印象段
-            { 
-              id: 15, 
-              name: "德溪园农庄", 
-              desc: "体验田园生活，品尝新鲜农家菜，感受乡村慢生活", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg", 
-              distance: "150km",
-              checkIns: 350,
-              category: "自然生态",
-              link: "/pages/spot-detail/spot-detail?id=15" 
-            },
-            // 曲艺探索段
-            { 
-              id: 18, 
-              name: "水上杉林", 
-              desc: "水杉林生态景观，感受自然与人文的和谐之美", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg", 
-              distance: "152km",
-              checkIns: 520,
-              category: "自然生态",
-              link: "/pages/spot-detail/spot-detail?id=18" 
-            },
-            { 
-              id: 20, 
-              name: "双忠古庙", 
-              desc: "历史悠久的古庙，承载南溪深厚的文化底蕴", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/双忠古庙1.jpg", 
-              distance: "152km",
-              checkIns: 380,
-              category: "历史人文",
-              link: "/pages/spot-detail/spot-detail?id=20" 
-            }
-          ];
-          
-          // 应用景点筛选
-          if (this.data.selectedSpotFilter && this.data.selectedSpotFilter !== '全部景点') {
-            list = list.filter(item => item.category === this.data.selectedSpotFilter);
+
+    try {
+      let list = []
+      if (type === 'spot') {
+        const res = await DataService.getScenic({ pageSize: 200 })
+        list = (res.data || []).map(item => ({
+          id: item._id || item.id,
+          name: item.name,
+          desc: item.desc || item.description || '',
+          img: item.image || item.img || item.cover || '',
+          distance: item.distance || '',
+          checkIns: item.checkIns || 0,
+          category: item.category || '其他',
+          link: `/pages/spot-detail/spot-detail?id=${item._id || item.id}`
+        }))
+
+        if (this.data.selectedSpotFilter && this.data.selectedSpotFilter !== '全部景点') {
+          list = list.filter(item => item.category === this.data.selectedSpotFilter)
+        }
+      } else if (type === 'activity') {
+        const res = await DataService.getActivities({ pageSize: 200 })
+        list = (res.data || []).map(item => ({
+          id: item._id || item.id,
+          name: item.name,
+          desc: item.desc || item.description || '',
+          img: item.img || item.image || item.cover || '',
+          time: item.time || item.startTime || '',
+          place: item.place || item.location || '',
+          enrollCount: item.enrollCount || 0,
+          category: item.category || '其他',
+          link: `/pages/activity-detail/activity-detail?id=${item._id || item.id}`
+        }))
+
+        if (this.data.selectedActivityFilter && this.data.selectedActivityFilter !== '全部活动') {
+          list = list.filter(item => item.category === this.data.selectedActivityFilter)
+        }
+      } else if (type === 'knowledge') {
+        const res = await DataService.getKnowledge({ pageSize: 200 })
+        list = (res.data || []).map(item => ({
+          id: item._id || item.id,
+          type: 'knowledge',
+          name: item.name,
+          desc: item.desc || item.description || '',
+          img: item.img || item.image || item.cover || '',
+          readCount: item.readCount || 0,
+          likeCount: item.likeCount || 0,
+          link: item.link || `/pages/culture-knowledge-detail/culture-knowledge-detail?id=${item._id || item.id}`
+        }))
+
+        if (this.data.selectedKnowledgeFilter && this.data.selectedKnowledgeFilter !== '全部') {
+          const categoryMap = {
+            '民俗文化': 'custom',
+            '古迹遗产': 'heritage',
+            '名人故事': 'celebrity'
           }
-          break;
-        case "goods":
-          // 农产列表数据
-          list = [
-            { 
-              id: 1, 
-              name: "登峰村红松茸", 
-              desc: "林下种植，营养丰富", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr1.png", 
-              origin: "登峰村", 
-              price: 39.9,
-              sales: 256,
-              link: "/pages/product-detail/product-detail?id=1" 
-            }
-          ];
-          break;
-        case "activity":
-          // 活动列表数据
-          list = [
-            { 
-              id: 1, 
-              name: "中秋乌篷船巡游", 
-              desc: "夜游水乡，赏中秋月色", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lzj.png", 
-              time: "9月15日 19:00", 
-              place: "大港码头",
-              enrollCount: 125,
-              category: "水乡活动",
-              link: "/pages/activity-detail/activity-detail?id=1" 
-            },
-            { 
-              id: 2, 
-              name: "红松茸采摘节", 
-              desc: "亲手采摘，体验农耕乐趣", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr.png", 
-              time: "10月20日 09:00", 
-              place: "登峰村基地",
-              enrollCount: 89,
-              category: "农业活动",
-              link: "/pages/activity-detail/activity-detail?id=2" 
-            },
-            { 
-              id: 3, 
-              name: "潮剧表演", 
-              desc: "国家级非遗，传统戏曲魅力", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/cj1.png", 
-              time: "每周六 19:30", 
-              place: "南溪文化广场",
-              enrollCount: 120,
-              category: "文化活动",
-              link: "/pages/activity-detail/activity-detail?id=3" 
-            },
-            { 
-              id: 4, 
-              name: "龙舟竞渡", 
-              desc: "传统节日，感受水乡文化", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/jd1.png", 
-              time: "端午节 14:00", 
-              place: "南溪水道",
-              enrollCount: 300,
-              category: "文化活动",
-              link: "/pages/activity-detail/activity-detail?id=4" 
-            }
-          ];
-          
-          // 应用活动筛选
-          if (this.data.selectedActivityFilter && this.data.selectedActivityFilter !== '全部活动') {
-            const categoryMap = {
-              '文化活动': '文化活动',
-              '农业活动': '农业活动',
-              '水乡活动': '水乡活动'
-            };
-            const selectedCategory = categoryMap[this.data.selectedActivityFilter];
-            list = list.filter(item => item.category === selectedCategory);
-          }
-          break;
-        case "knowledge":
-          // 知识库数据（文化知识库内容）
-          // 从文化知识库页面获取数据
-          const cultureKnowledge = this.getCultureKnowledgeList();
-          list = cultureKnowledge;
-          
-          // 应用知识库筛选
-          if (this.data.selectedKnowledgeFilter && this.data.selectedKnowledgeFilter !== '全部') {
-            const categoryMap = {
-              '民俗文化': 'custom',
-              '古迹遗产': 'heritage',
-              '名人故事': 'celebrity'
-            };
-            const categoryId = categoryMap[this.data.selectedKnowledgeFilter];
-            list = list.filter(item => {
-              // 根据 id 前缀判断分类
-              if (categoryId === 'custom') return item.id.startsWith('custom');
-              if (categoryId === 'heritage') return item.id.startsWith('ht');
-              if (categoryId === 'celebrity') return item.id.startsWith('cb');
-              return true;
-            });
-          }
-          break;
-        default:
-          // 全部内容（混合展示，按类型区分，包含所有景点和活动）
-          list = [
-            // 主景点
-            { 
-              type: "spot", 
-              id: "spot-1", 
-              name: "南溪古镇", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png", 
-              desc: "岭南乌镇",
-              distance: "150km",
-              checkIns: 1520,
-              link: "/pages/spot-detail/spot-detail?id=1" 
-            },
-            { 
-              type: "activity", 
-              id: "activity-1", 
-              name: "红松茸采摘节", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsr.png", 
-              desc: "10月20日 09:00",
-              time: "10月20日 09:00",
-              place: "登峰村基地",
-              enrollCount: 89,
-              link: "/pages/activity-detail/activity-detail?id=2" 
-            },
-            { 
-              type: "activity", 
-              id: "activity-2", 
-              name: "中秋乌篷船巡游", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lzj.png", 
-              desc: "9月15日 19:00",
-              time: "9月15日 19:00",
-              place: "大港码头",
-              enrollCount: 125,
-              link: "/pages/activity-detail/activity-detail?id=1" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-2", 
-              name: "兰寨南江文化创意基地", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/lz1.png", 
-              desc: "南江文脉・艺创新生地",
-              distance: "152km",
-              checkIns: 980,
-              link: "/pages/spot-detail/spot-detail?id=2" 
-            },
-            { 
-              type: "activity", 
-              id: "activity-3", 
-              name: "潮剧表演", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/cj1.png", 
-              desc: "每周六 19:30",
-              time: "每周六 19:30",
-              place: "南溪文化广场",
-              enrollCount: 120,
-              link: "/pages/activity-detail/activity-detail?id=3" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-3", 
-              name: "大湾古村", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/dw1.png", 
-              desc: "千年古村落",
-              distance: "158km",
-              checkIns: 856,
-              link: "/pages/spot-detail/spot-detail?id=3" 
-            },
-            { 
-              type: "activity", 
-              id: "activity-4", 
-              name: "龙舟竞渡", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/activities/jd1.png", 
-              desc: "端午节 14:00",
-              time: "端午节 14:00",
-              place: "南溪水道",
-              enrollCount: 300,
-              link: "/pages/activity-detail/activity-detail?id=4" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-4", 
-              name: "洪山洞自然保护区", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/hsd1.png", 
-              desc: "自然生态宝地",
-              distance: "154km",
-              checkIns: 642,
-              link: "/pages/spot-detail/spot-detail?id=4" 
-            },
-            // 小景点 - 古圩盛景段
-            { 
-              type: "spot", 
-              id: "spot-9", 
-              name: "大港码头", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/大港码头3.jpg", 
-              desc: "南溪古镇重要水运码头，连接水乡交通枢纽",
-              distance: "151km",
-              checkIns: 420,
-              link: "/pages/spot-detail/spot-detail?id=9" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-10", 
-              name: "水上舞台", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上舞台2.jpg", 
-              desc: "水乡特色文化表演场地，展现南溪民俗风情",
-              distance: "151km",
-              checkIns: 380,
-              link: "/pages/spot-detail/spot-detail?id=10" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-11", 
-              name: "节庆广场", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/节庆广场2.jpg", 
-              desc: "南溪传统节庆活动举办地，体验浓郁地方文化",
-              distance: "151km",
-              checkIns: 560,
-              link: "/pages/spot-detail/spot-detail?id=11" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-13", 
-              name: "茶艺馆", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/茶艺馆1.jpg", 
-              desc: "品味南溪特色茶文化，体验传统茶艺表演",
-              distance: "151km",
-              checkIns: 280,
-              link: "/pages/spot-detail/spot-detail?id=13" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-14", 
-              name: "文艺夜市", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/文化集市1.jpg", 
-              desc: "南溪水乡夜生活聚集地，品尝地道美食与手工艺品",
-              distance: "151km",
-              checkIns: 680,
-              link: "/pages/spot-detail/spot-detail?id=14" 
-            },
-            // 水街印象段
-            { 
-              type: "spot", 
-              id: "spot-15", 
-              name: "德溪园农庄", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg", 
-              desc: "体验田园生活，品尝新鲜农家菜，感受乡村慢生活",
-              distance: "150km",
-              checkIns: 350,
-              link: "/pages/spot-detail/spot-detail?id=15" 
-            },
-            // 曲艺探索段
-            { 
-              type: "spot", 
-              id: "spot-18", 
-              name: "水上杉林", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg", 
-              desc: "水杉林生态景观，感受自然与人文的和谐之美",
-              distance: "152km",
-              checkIns: 520,
-              link: "/pages/spot-detail/spot-detail?id=18" 
-            },
-            { 
-              type: "spot", 
-              id: "spot-20", 
-              name: "双忠古庙", 
-              img: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/双忠古庙1.jpg", 
-              desc: "历史悠久的古庙，承载南溪深厚的文化底蕴",
-              distance: "152km",
-              checkIns: 380,
-              link: "/pages/spot-detail/spot-detail?id=20" 
-            }
-          ];
+          const categoryId = categoryMap[this.data.selectedKnowledgeFilter]
+          list = list.filter(item => {
+            if (categoryId === 'custom') return item.id.startsWith('custom')
+            if (categoryId === 'heritage') return item.id.startsWith('ht')
+            if (categoryId === 'celebrity') return item.id.startsWith('cb')
+            return true
+          })
+        }
+      } else if (type === 'goods') {
+        const res = await DataService.getProducts({ pageSize: 200 })
+        list = (res.data || []).map(item => ({
+          id: item._id || item.id,
+          name: item.name,
+          desc: item.desc || item.description || '',
+          img: item.img || item.image || item.cover || '',
+          origin: item.origin || '',
+          price: item.price || 0,
+          sales: item.sales || 0,
+          link: `/pages/product-detail/product-detail?id=${item._id || item.id}`
+        }))
+      } else {
+        const [spotRes, activityRes] = await Promise.all([
+          DataService.getScenic({ pageSize: 50 }),
+          DataService.getActivities({ pageSize: 50 })
+        ])
+
+        const spotList = (spotRes.data || []).map(item => ({
+          type: 'spot',
+          id: item._id || item.id,
+          name: item.name,
+          img: item.image || item.img || item.cover || '',
+          desc: item.desc || item.description || '',
+          distance: item.distance || '',
+          checkIns: item.checkIns || 0,
+          link: `/pages/spot-detail/spot-detail?id=${item._id || item.id}`
+        }))
+
+        const activityList = (activityRes.data || []).map(item => ({
+          type: 'activity',
+          id: item._id || item.id,
+          name: item.name,
+          img: item.img || item.image || item.cover || '',
+          desc: item.desc || item.description || '',
+          time: item.time || item.startTime || '',
+          place: item.place || item.location || '',
+          enrollCount: item.enrollCount || 0,
+          link: `/pages/activity-detail/activity-detail?id=${item._id || item.id}`
+        }))
+
+        list = [...spotList, ...activityList]
       }
-      // 保存原始列表用于搜索
-      this.setData({ 
-        contentList: list, 
+
+      this.setData({
+        contentList: list,
         originalContentList: list,
-        isLoading: false 
-      });
-      
-      // 如果有搜索关键词，执行搜索
+        isLoading: false
+      })
+
       if (this.data.searchKeyword) {
-        this.performSearch(this.data.searchKeyword);
+        this.performSearch(this.data.searchKeyword)
       }
-    }, 500);
+    } catch (error) {
+      console.error('加载内容失败:', error)
+      this.setData({ isLoading: false })
+      wx.showToast({
+        title: '内容加载失败，已使用本地数据',
+        icon: 'none'
+      })
+    }
   },
   
   // 显示/隐藏筛选面板
@@ -1413,161 +1238,117 @@ Page({
   },
 
   
-  // 搜索框点击事件
-  onSearchClick() {
-    this.setData({ showSearchPopup: true });
-  },
   
-  // 关闭搜索弹窗
-  closeSearchPopup() {
-    this.setData({ showSearchPopup: false });
-  },
-  
-  // 搜索输入
-  onSearchInput(e) {
-    const value = e.detail || '';
+  // 地图搜索输入（实时提示）
+  onMapSearchInput(e) {
+    const value = e.detail.value || '';
     this.setData({ searchKeyword: value });
-    // 实时搜索
-    if (value.trim()) {
-      this.performSearch(value);
-    } else {
-      // 如果清空，恢复原始列表
-      this.setData({ contentList: this.data.originalContentList });
-    }
-  },
-  
-  // 执行搜索（点击搜索按钮）
-  onSearch(e) {
-    const keyword = (e.detail && e.detail.value) || this.data.searchKeyword || '';
-    if (keyword.trim()) {
-      this.performSearch(keyword);
-    }
-    this.setData({ showSearchPopup: false });
-  },
-  
-  // 清空搜索
-  onClearSearch() {
-    this.setData({ 
-      searchKeyword: '',
-      contentList: this.data.originalContentList
-    });
-  },
-  
-  // 执行搜索（在页面内搜索）
-  performSearch(keyword) {
-    if (!keyword || keyword.trim() === '') {
-      // 如果关键词为空，显示原始列表
+
+    if (!value.trim()) {
       this.setData({
-        contentList: this.data.originalContentList,
-        searchKeyword: ''
+        searchSuggestions: [],
+        showSuggestions: false
       });
       return;
     }
-    
-    const keywordLower = keyword.toLowerCase().trim();
-    const { originalContentList } = this.data;
-    
-    // 过滤匹配的内容
-    const filteredList = originalContentList.filter(item => {
-      // 搜索名称和描述
-      const nameMatch = item.name && item.name.toLowerCase().includes(keywordLower);
-      const descMatch = item.desc && item.desc.toLowerCase().includes(keywordLower);
-      
-      // 只搜索景点和活动
-      return (nameMatch || descMatch) && (item.type === 'spot' || item.type === 'activity');
-    });
-    
+
+    const keyword = value.trim();
+    const localCandidates = [...this.data.officialSpots, ...this.data.userSpots]
+      .map(item => ({
+        id: item.id,
+        name: item.name,
+        latitude: item.latitude,
+        longitude: item.longitude,
+        source: this.data.officialSpots.find(s => s.id === item.id) ? 'official' : 'user'
+      }))
+      .filter(item => item.name.includes(keyword))
+      .slice(0, 6);
+
     this.setData({
-      contentList: filteredList,
-      searchKeyword: keyword
+      searchSuggestions: localCandidates,
+      showSuggestions: localCandidates.length > 0
     });
+
+  },
+
+  onMapSearchFocus() {
+    if (this.data.searchSuggestions.length > 0) {
+      this.setData({ showSuggestions: true });
+    }
+  },
+
+  onMapSearchBlur() {
+    setTimeout(() => {
+      this.setData({ showSuggestions: false });
+    }, 200);
+  },
+
+  onSuggestionTap(e) {
+    const id = e.currentTarget.dataset.id;
+
+    const target = [...this.data.officialSpots, ...this.data.userSpots].find(item => item.id === id);
+    if (!target) {
+      return;
+    }
+
+    this.updateMapCenter(target.latitude, target.longitude);
+    this.highlightExistingMarker(target.id);
+  },
+
+  highlightExistingMarker(id) {
+    const baseMarkers = this.data.baseMarkers || [];
+    const markers = baseMarkers.map(marker => ({
+      ...marker,
+      callout: {
+        ...marker.callout,
+        borderColor: marker.id === id ? '#D97706' : marker.callout.borderColor,
+        bgColor: marker.id === id ? '#FFF7ED' : marker.callout.bgColor
+      }
+    }));
+
+    this.setData({ markers });
   },
 
   // 地图标记点击事件
   onMarkerTap(e) {
     const markerId = e.detail.markerId;
     const marker = this.data.markers.find(m => m.id === markerId);
-    if (marker) {
-      let link = '';
-      // 根据类型跳转到对应详情页
-      if (marker.type === 'spot') {
-        // 所有景点都跳转到详情页，使用markerId作为id
-        link = `/pages/spot-detail/spot-detail?id=${markerId}`;
-      } else if (marker.type === 'activity') {
-        // 活动跳转映射
-        const activityLinks = {
-          5: '/pages/activity-detail/activity-detail?id=2', // 红松茸采摘节
-          6: '/pages/activity-detail/activity-detail?id=1', // 中秋乌篷船巡游
-          7: '/pages/activity-detail/activity-detail?id=3', // 潮剧表演
-          8: '/pages/activity-detail/activity-detail?id=4'  // 龙舟竞渡
-        };
-        link = activityLinks[markerId] || `/pages/activity-detail/activity-detail?id=${markerId}`;
-      }
-      
-      if (link) {
-        wx.navigateTo({
-          url: link
-        });
-      } else {
-        wx.showToast({
-          title: '跳转失败',
-          icon: 'none',
-          duration: 2000
-        });
-      }
+    if (!marker) {
+      return;
+    }
+
+    if (marker.type === 'official') {
+      const targetId = marker.refId || markerId
+      wx.navigateTo({
+        url: `/pages/spot-detail/spot-detail?id=${targetId}`
+      });
+      return;
+    }
+
+    if (marker.type === 'user') {
+      wx.showToast({
+        title: '用户标注：暂无详情页',
+        icon: 'none'
+      });
+      return;
     }
   },
   
   // 地图区域变化事件
   onRegionChange(e) {
-    // 地图视野变化时的回调
-    // 只记录用户手动操作导致的缩放和拖动变化，不进行任何自动调整
-    // 地图缩放和位置完全由用户操作控制，不会自动恢复
-    
-    // 如果正在自动调整，忽略此次事件
+    // 拖动过程中不做 setData，避免频繁渲染导致卡顿
     if (this.data.isAutoAdjusting) {
-      // 延迟重置标志，确保所有自动调整相关的事件都被忽略
-      setTimeout(() => {
-        this.setData({ isAutoAdjusting: false });
-      }, 100);
       return;
     }
     
     if (e.type === 'end') {
-      // 用户手动操作结束（拖动、缩放等），更新缩放级别和中心点
       const scale = e.detail.scale;
-      const centerLocation = e.detail.centerLocation;
-      
       if (scale && scale !== this.data.scale) {
-        // 用户主动缩放，更新缩放级别
-        // 确保缩放级别在允许范围内
         const validScale = Math.max(this.data.minScale, Math.min(this.data.maxScale, scale));
-        
         this.setData({ 
-          scale: validScale,
-          userInitiatedZoom: true
+          scale: validScale
         });
-        console.log('用户手动缩放，缩放级别:', validScale);
       }
-      
-      // 更新中心点位置（用户拖动地图时）
-      // 地图会跟随用户的拖动操作移动位置
-      if (centerLocation && centerLocation.latitude && centerLocation.longitude) {
-        this.setData({
-          latitude: centerLocation.latitude,
-          longitude: centerLocation.longitude
-        });
-        
-        // 使用节流减少日志输出（每秒最多一条）
-        const now = Date.now()
-        if (now - this.data.lastMapLogTime > 1000) {
-          console.log('地图中心点已更新（用户拖动）:', centerLocation.latitude, centerLocation.longitude);
-          this.setData({ lastMapLogTime: now })
-        }
-      }
-    } else if (e.type === 'begin') {
-      // 用户开始操作（拖动、缩放等），标记为用户主动操作
-      this.setData({ userInitiatedZoom: true });
     }
   },
   
@@ -1888,6 +1669,18 @@ Page({
     }
     // 地图更新完成后可以执行一些操作
     // 例如：标记点加载完成提示
+  },
+
+  toggleMapCategory(e) {
+    const id = e.currentTarget.dataset.id
+    const filters = (this.data.mapCategoryFilters || []).map(item => {
+      if (item.id === id) {
+        return { ...item, active: !item.active }
+      }
+      return item
+    })
+    this.setData({ mapCategoryFilters: filters })
+    this.updateMarkersByTown()
   },
   
   // POI点击事件

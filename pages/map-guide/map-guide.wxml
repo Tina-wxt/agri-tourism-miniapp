@@ -1,32 +1,32 @@
 <!--pages/map-guide/map-guide.wxml-->
-<view class="container">
-  <!-- 地图组件 -->
+<view class="map-page">
+  <!-- 地图容器 -->
   <map
-    id="map-guide"
+    id="town-map"
     class="map"
-    latitude="{{latitude}}"
-    longitude="{{longitude}}"
-    scale="{{scale}}"
+    latitude="{{mapCenter.latitude}}"
+    longitude="{{mapCenter.longitude}}"
+    scale="{{mapScale}}"
     markers="{{markers}}"
-    show-location
+    show-location="{{true}}"
     bindmarkertap="onMarkerTap"
     bindregionchange="onRegionChange"
   ></map>
 
-  <!-- 顶部导航栏 -->
-  <view class="top-bar">
-    <view class="back-btn" bindtap="goBack">
-      <van-icon name="arrow-left" size="20px" color="#fff" />
-    </view>
-    <view class="title">地图导览</view>
-    <view class="location-btn" bindtap="moveToCenter">
-      <van-icon name="location" size="20px" color="#fff" />
-    </view>
-  </view>
-
-  <!-- 底部说明 -->
-  <view class="bottom-info">
-    <view class="info-text">点击地图标注查看详情</view>
+  <!-- 底部镇按钮面板 -->
+  <view class="town-panel">
+    <scroll-view scroll-x class="town-scroll" scroll-with-animation>
+      <view class="town-grid">
+        <view 
+          wx:for="{{towns}}" 
+          wx:key="name"
+          class="town-item {{selectedTown === item.name ? 'active' : ''}}"
+          bindtap="selectTown"
+          data-town="{{item.name}}"
+        >
+          <text class="town-name">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 </view>
-

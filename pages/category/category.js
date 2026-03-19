@@ -81,7 +81,7 @@ Page({
     // 设置TabBar选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
-        selected: 2
+        selected: 3
       });
     }
     // 显示AI悬浮按钮

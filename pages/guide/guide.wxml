@@ -4,22 +4,6 @@
 
 <view class="container">
   <!-- 搜索弹窗 -->
-  <van-popup show="{{ showSearchPopup }}" position="top" custom-style="padding-top: 100rpx;" bind:close="closeSearchPopup">
-    <view class="search-popup">
-      <van-search
-        value="{{ searchKeyword }}"
-        placeholder="搜索景点、活动"
-        bind:change="onSearchInput"
-        bind:search="onSearch"
-        bind:clear="onClearSearch"
-        use-action-slot
-        shape="round"
-        focus="{{ showSearchPopup }}"
-      >
-        <view slot="action" bindtap="onSearch">搜索</view>
-      </van-search>
-    </view>
-  </van-popup>
 
   <!-- 分类标签栏 -->
   <view class="tabs-container">
@@ -174,7 +158,6 @@
       min-scale="{{minScale}}"
       max-scale="{{maxScale}}"
       markers="{{markers}}"
-      polyline="{{polyline}}"
       show-location="{{showLocation}}"
       enable-3D="{{enable3D}}"
       enable-overlooking="{{enableOverlooking}}"
@@ -206,65 +189,93 @@
       <view class="map-location-btn" bindtap="moveToCenter">
         <van-icon name="location" size="20px" color="#2D5B27" />
       </view>
-      <!-- 路线规划按钮 -->
-      <view class="map-route-btn" bindtap="showRoutePanel">
-        <text class="route-btn-icon">🗺️</text>
-        <text class="route-btn-text">路线</text>
+    </view>
+
+    <!-- 左侧分类按钮 -->
+    <view class="map-category-panel">
+      <view
+        wx:for="{{mapCategoryFilters}}"
+        wx:key="id"
+        class="map-category-item {{item.active ? 'active' : ''}}"
+        bindtap="toggleMapCategory"
+        data-id="{{item.id}}"
+      >
+        <view wx:if="{{item.isCheckbox}}" class="map-category-check {{item.active ? 'checked' : ''}}">
+          <text wx:if="{{item.active}}">✓</text>
+        </view>
+        <image wx:else class="map-category-icon" src="{{item.icon}}" mode="aspectFit" />
+        <text class="map-category-text">{{item.name}}</text>
       </view>
     </view>
-    <!-- 底部说明 -->
-    <view class="map-bottom-info">
-      <view class="info-text">点击地图标注查看详情{{showRoute ? ' | 路线已规划' : ''}}</view>
-      <!-- 路线图例 -->
-      <view class="route-legend">
-        <view class="legend-item">
-          <view class="legend-dot" style="background-color: #2D5B27;"></view>
-          <text class="legend-text">主要景点</text>
+
+    <!-- 底部面板（大气布局 + 镇按钮） -->
+    <view class="map-bottom-panel">
+      <view class="map-search-container">
+        <view class="map-search-bar">
+          <van-icon name="search" size="16px" color="#999" />
+          <input
+            class="map-search-input"
+            placeholder="搜索景点 / 添加标注"
+            value="{{searchKeyword}}"
+            bindinput="onMapSearchInput"
+            bindfocus="onMapSearchFocus"
+            bindblur="onMapSearchBlur"
+          />
+          <view class="map-search-location" bindtap="moveToCenter">
+            <van-icon name="location" size="16px" color="#2D5B27" />
+          </view>
         </view>
-        <view class="legend-item">
-          <view class="legend-dot" style="background-color: #4CAF50;"></view>
-          <text class="legend-text">游览路线</text>
-        </view>
+        <scroll-view
+          wx:if="{{showSuggestions}}"
+          scroll-x
+          class="map-suggestions"
+          show-scrollbar="false"
+        >
+          <view class="suggestion-list">
+            <view
+              wx:for="{{searchSuggestions}}"
+              wx:key="name"
+              class="suggestion-item"
+              bindtap="onSuggestionTap"
+              data-id="{{item.id}}"
+              data-source="{{item.source}}"
+            >
+              <text class="suggestion-text">{{item.name}}</text>
+              <text class="suggestion-tag">{{item.source === 'user' ? '用户' : '官方'}}</text>
+            </view>
+          </view>
+        </scroll-view>
       </view>
-    </view>
-    <!-- 路线规划面板 -->
-    <view class="route-panel" wx:if="{{showRoutePanel}}">
-      <view class="route-panel-header">
-        <text class="route-panel-title">路线规划</text>
-        <view class="route-panel-close" bindtap="hideRoutePanel">
-          <van-icon name="cross" size="18px" color="#999" />
-        </view>
-      </view>
-      <view class="route-panel-content">
-        <view class="route-input-group">
-          <view class="route-input-item">
-            <text class="route-label">起点</text>
-            <input class="route-input" placeholder="点击选择起点" value="{{routeStartText}}" bindtap="selectRouteStart" />
+      <scroll-view class="town-scroll" scroll-x show-scrollbar="false">
+        <view class="town-rows">
+          <view class="town-row">
+            <view
+              wx:for="{{townRows[0]}}"
+              wx:key="*this"
+              class="town-card {{selectedTown === item ? 'active' : ''}}"
+              bindtap="selectTown"
+              data-town="{{item}}"
+            >
+              <image wx:if="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+              <view class="town-mask"></view>
+              <text class="town-name">{{item}}</text>
+            </view>
           </view>
-          <view class="route-input-item">
-            <text class="route-label">终点</text>
-            <input class="route-input" placeholder="点击选择终点" value="{{routeEndText}}" bindtap="selectRouteEnd" />
-          </view>
-        </view>
-        <view class="route-type-group">
-          <view class="route-type-btn {{routeType === 'walking' ? 'active' : ''}}" bindtap="setRouteType" data-type="walking">
-            <text class="route-type-icon">🚶</text>
-            <text>步行</text>
-          </view>
-          <view class="route-type-btn {{routeType === 'driving' ? 'active' : ''}}" bindtap="setRouteType" data-type="driving">
-            <text class="route-type-icon">🚗</text>
-            <text>驾车</text>
-          </view>
-          <view class="route-type-btn {{routeType === 'transit' ? 'active' : ''}}" bindtap="setRouteType" data-type="transit">
-            <text class="route-type-icon">🚌</text>
-            <text>公交</text>
+          <view class="town-row">
+            <view
+              wx:for="{{townRows[1]}}"
+              wx:key="*this"
+              class="town-card {{selectedTown === item ? 'active' : ''}}"
+              bindtap="selectTown"
+              data-town="{{item}}"
+            >
+              <image wx:if="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+              <view class="town-mask"></view>
+              <text class="town-name">{{item}}</text>
+            </view>
           </view>
         </view>
-        <view class="route-action-group">
-          <button class="route-btn-cancel" bindtap="clearRoute">清除路线</button>
-          <button class="route-btn-confirm" bindtap="planRoute">开始导航</button>
-        </view>
-      </view>
+      </scroll-view>
     </view>
   </view>
 

@@ -27,65 +27,76 @@ Page({
     swiperIndicatorColor: "rgba(255, 255, 255, 0.5)",
     swiperIndicatorActiveColor: "#3d9e40",
     
-    // 功能入口矩阵（8个）
+    // 功能入口矩阵
     funcList: [
-      { 
+      {
         icon: "/images/jsdl.svg",
         iconType: "image",
-        text: "景点导览", 
+        text: "景点导览",
         color: "#3d9e40",
-        link: "/pages/guide/guide?type=spot" 
+        link: "/pages/guide/guide?type=spot"
       },
-      { 
-        icon: "/images/hdrl.svg",
-        iconType: "image",
-        text: "活动日历", 
-        color: "#3d9e40",
-        link: "/pages/guide/guide?type=activity" 
-      },
-      { 
-        icon: "/images/store.svg",
-        iconType: "image",
-        text: "农产商城", 
-        color: "#3d9e40",
-        link: "/pages/category/category" 
-      },
-      { 
+      {
         icon: "/images/zsyd.svg",
         iconType: "image",
-        text: "住宿预订", 
+        text: "住宿预订",
         color: "#3d9e40",
-        link: "/pages/hotel-list/hotel-list" 
+        link: "/pages/hotel-list/hotel-list"
       },
-      { 
-        icon: "/images/知识库.png",
+      {
+        icon: "/images/sc.svg",
         iconType: "image",
-        text: "文化知识库", 
+        text: "种草",
         color: "#3d9e40",
-        link: "/pages/culture-knowledge/culture-knowledge"
+        action: "community"
       },
-      { 
+      {
+        icon: "/images/农产品.png",
+        iconType: "image",
+        text: "游戏",
+        color: "#3d9e40",
+        link: "/pages/planting-game/planting-game"
+      },
+      {
         icon: "/images/ARhd.svg",
         iconType: "image",
-        text: "AR互动", 
+        text: "AR互动",
         color: "#3d9e40",
-        action: "ar"  // 使用action而不是link
-      },
-      { 
-        icon: "/images/phb.svg",
-        iconType: "image",
-        text: "排行榜", 
-        color: "#3d9e40",
-        link: "/pages/leaderboard/leaderboard"
-      },
-      { 
-        icon: "/images/yjdh.svg",
-        iconType: "image",
-        text: "一键导航", 
-        color: "#3d9e40",
-        action: "navigation"
-      },
+        action: "ar"
+      }
     ],
+
+    // 社区卡片流
+    communityList: [
+      {
+        id: 101,
+        title: "南溪古镇一日慢游",
+        content: "沿着水道走一圈，傍晚的光线非常美。",
+        image: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
+        likes: 128,
+        location: "南溪古镇"
+      },
+      {
+        id: 102,
+        title: "水上杉林打卡路线",
+        content: "早上9点前人最少，拍出来最通透。",
+        image: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg",
+        likes: 96,
+        location: "水上杉林"
+      },
+      {
+        id: 103,
+        title: "德溪园农庄午后",
+        content: "可以采摘也可以喝茶，适合亲子。",
+        image: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg",
+        likes: 84,
+        location: "德溪园农庄"
+      }
+    ],
+    communityColumns: {
+      left: [],
+      right: []
+    },
     
     // 数据加载状态
     loading: true,
@@ -107,6 +118,25 @@ Page({
     this.updateDisplayFuncList()
     // 加载首页数据
     this.loadHomeData()
+    this.buildCommunityColumns(this.data.communityList)
+  },
+
+  buildCommunityColumns(list) {
+    const left = []
+    const right = []
+    list.forEach((item, index) => {
+      if (index % 2 === 0) {
+        left.push(item)
+      } else {
+        right.push(item)
+      }
+    })
+    this.setData({
+      communityColumns: {
+        left,
+        right
+      }
+    })
   },
 
   // 加载首页数据
@@ -198,293 +228,168 @@ Page({
   convertCloudImages() {
     // 收集所有云存储路径
     const cloudPaths = []
-    
-    // 轮播图路径
+
+    // 收集轮播图的云存储路径
     this.data.swiperList.forEach(item => {
       if (item.url && item.url.startsWith('cloud://')) {
         cloudPaths.push(item.url)
       }
     })
-    
-    // 活动图片路径 - 不转换，直接使用 cloud:// 路径（与导览页面一致）
-    // this.data.activityList.forEach(item => {
-    //   if (item.img && item.img.startsWith('cloud://')) {
-    //     cloudPaths.push(item.img)
-    //   }
-    // })
-    
-    // 景点推荐图片路径（支持 image 和 img 字段）
-    this.data.spotRecommend.forEach(item => {
-      const imgPath = item.image || item.img
-      if (imgPath && imgPath.startsWith('cloud://')) {
-        cloudPaths.push(imgPath)
+
+    // 收集活动图片的云存储路径
+    this.data.activityList.forEach(item => {
+      if (item.img && item.img.startsWith('cloud://')) {
+        cloudPaths.push(item.img)
       }
     })
-    
-    // 商品推荐图片路径
+
+    // 收集景点图片的云存储路径
+    this.data.spotRecommend.forEach(item => {
+      const img = item.image || item.img
+      if (img && img.startsWith('cloud://')) {
+        cloudPaths.push(img)
+      }
+    })
+
+    // 收集商品图片的云存储路径
     this.data.goodsRecommend.forEach(item => {
       if (item.img && item.img.startsWith('cloud://')) {
         cloudPaths.push(item.img)
       }
     })
-    
-    if (cloudPaths.length === 0) {
-      console.log('没有需要转换的云存储图片')
-      return
-    }
-    
-    console.log('开始转换云存储图片，数量:', cloudPaths.length)
-    console.log('云存储路径列表:', cloudPaths)
-    
-    // 获取临时文件URL
+
+    if (cloudPaths.length === 0) return
+
     wx.cloud.getTempFileURL({
       fileList: cloudPaths,
-      success: (res) => {
-        console.log('getTempFileURL success:', res)
+      success: res => {
+        // 创建映射
         const urlMap = {}
-        if (res.fileList && Array.isArray(res.fileList)) {
-          res.fileList.forEach(file => {
-            console.log('文件转换:', file.fileID, '状态:', file.status, '临时URL:', file.tempFileURL)
-            if (file.status === 0 && file.tempFileURL) {
-              urlMap[file.fileID] = file.tempFileURL
-            } else {
-              console.warn('文件转换失败:', file.fileID, '错误:', file.errMsg)
-            }
-          })
-        }
-        console.log('URL映射表:', urlMap)
-        
-        // 更新轮播图路径
+        res.fileList.forEach(file => {
+          if (file.status === 0 && file.tempFileURL) {
+            urlMap[file.fileID] = file.tempFileURL
+          }
+        })
+
+        // 更新轮播图
         const swiperList = this.data.swiperList.map(item => {
-          if (item.url && item.url.startsWith('cloud://') && urlMap[item.url]) {
+          if (urlMap[item.url]) {
             return { ...item, url: urlMap[item.url] }
           }
           return item
         })
-        
-        // 更新活动图片路径
+
+        // 更新活动图片
         const activityList = this.data.activityList.map(item => {
-          if (item.img && item.img.startsWith('cloud://') && urlMap[item.img]) {
+          if (urlMap[item.img]) {
             return { ...item, img: urlMap[item.img] }
           }
           return item
         })
-        
-        // 更新景点推荐路径（支持 image 和 img 字段）
+
+        // 更新景点图片
         const spotRecommend = this.data.spotRecommend.map(item => {
-          const imgPath = item.image || item.img
-          if (imgPath && imgPath.startsWith('cloud://') && urlMap[imgPath]) {
-            // 更新对应的字段
-            if (item.image) {
-              return { ...item, image: urlMap[imgPath] }
-            } else if (item.img) {
-              return { ...item, img: urlMap[imgPath] }
-            }
+          const imgKey = item.image || item.img
+          if (urlMap[imgKey]) {
+            return { ...item, image: urlMap[imgKey], img: urlMap[imgKey] }
           }
           return item
         })
-        
-        // 更新商品推荐路径
+
+        // 更新商品图片
         const goodsRecommend = this.data.goodsRecommend.map(item => {
-          if (item.img && item.img.startsWith('cloud://') && urlMap[item.img]) {
+          if (urlMap[item.img]) {
             return { ...item, img: urlMap[item.img] }
           }
           return item
         })
-        
-        // 打印转换后的数据以调试
-        console.log('转换后的轮播图数据:', swiperList)
-        console.log('转换后的景点数据:', spotRecommend)
-        
-        // 分批更新数据，减少单次setData的数据量
-        // 优先更新轮播图（用户最先看到）
-        this.setData({ swiperList })
-        console.log('轮播图已更新到页面')
-        
-        // 延迟更新其他内容
-        setTimeout(() => {
-          this.setData({ 
-            spotRecommend,
-            goodsRecommend
-          })
-          console.log('景点和商品已更新到页面')
-        }, 100)
-        
-        // 最后更新活动列表（数据量最大）
-        setTimeout(() => {
-          this.setData({ activityList })
-          console.log('活动列表已更新到页面')
-        }, 200)
-      },
-      fail: (err) => {
-        console.error('转换云存储路径失败:', err)
-        wx.showToast({
-          title: '图片加载失败',
-          icon: 'none'
-        })
+
+        this.setData({ swiperList, activityList, spotRecommend, goodsRecommend })
       }
     })
   },
 
-  onShow() {
-    // 设置TabBar选中状态
-    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({
-        selected: 0
-      })
-    }
-    // 显示AI悬浮按钮
-    const app = getApp()
-    this.setData({
-      showAIFloat: app.globalData.showAIFloat
-    })
-  },
-  
-  // 搜索事件
-  onSearch() {
-    const key = this.data.searchValue
-    if (!key || key.trim() === '') {
-      wx.showToast({
-        title: '请输入搜索内容',
-        icon: 'none'
-      })
-      return
-    }
-    wx.navigateTo({ 
-      url: `/pages/global-search/global-search?keyword=${encodeURIComponent(key)}` 
-    })
-  },
-  
-  // 搜索框点击
-  onSearchClick() {
-    wx.navigateTo({ 
-      url: '/pages/global-search/global-search' 
-    })
-  },
-  
-  // 搜索输入
-  onSearchInput(e) {
-      this.setData({
-      searchValue: e.detail.value
-    })
-  },
-  
-  // 地图图标点击
-  mapClick() {
-    // 南溪的坐标（南溪镇中心位置）
-    const nanxiLocation = {
-      latitude: 23.1475,
-      longitude: 111.5631,
-      name: '南溪',
-      address: '广东省云浮市郁南县南溪镇'
-    }
-    
-    // 打开系统地图并定位到南溪
-    wx.openLocation({
-      latitude: nanxiLocation.latitude,
-      longitude: nanxiLocation.longitude,
-      name: nanxiLocation.name,
-      address: nanxiLocation.address,
-      scale: 15, // 地图缩放级别，范围3-28
-      success: () => {
-        console.log('打开地图成功')
-      },
-      fail: (err) => {
-        console.error('打开地图失败:', err)
-        wx.showToast({
-          title: '无法打开地图',
-          icon: 'none'
-        })
-      }
-    })
-  },
-  
   // 轮播图点击
   swiperClick(e) {
     const { link, id, url } = e.currentTarget.dataset
-    console.log('轮播图点击，id:', id, 'url:', url)
-    // 第3张图片（id为3）跳转到全屏查看页面
-    if (id === 3) {
-      // 优先使用转换后的URL，如果没有则使用原始URL
-      const currentItem = this.data.swiperList.find(item => item.id === 3)
-      const imageUrl = currentItem?.url || url || ''
-      console.log('准备跳转，图片URL:', imageUrl)
-      const encodedUrl = encodeURIComponent(imageUrl)
-      wx.navigateTo({
-        url: `/pages/image-viewer/image-viewer?url=${encodedUrl}`
-      })
-      return
-    }
-    // 其他图片保持原有点击行为
     if (link) {
       wx.navigateTo({ url: link })
+    } else if (id === 3 && url) {
+      wx.previewImage({
+        urls: [url]
+      })
     }
   },
-  
+
+  // 搜索框点击
+  onSearchClick() {
+    wx.navigateTo({
+      url: '/pages/search/search'
+    })
+  },
+
+  // 地图图标点击
+  mapClick() {
+    wx.navigateTo({
+      url: '/pages/guide/guide?tab=map'
+    })
+  },
+
   // 功能入口点击
   funcClick(e) {
     const { link, action } = e.currentTarget.dataset
-    
-    if (action === 'scan') {
-      // 扫码中心
-      this.openScan()
-    } else if (action === 'navigation') {
-      // 一键导航到南溪游客服务中心
-      wx.openLocation({
-        latitude: 23.1475,
-        longitude: 111.5631,
-        name: '南溪游客服务中心',
-        address: '广东省云浮市郁南县南溪镇',
-        scale: 15
-      })
-    } else if (action === 'ar') {
-      // AR互动功能
-      wx.showModal({
-        title: 'AR导览',
-        content: 'AR增强现实功能正在开发中，敬请期待！\n\n未来您可以通过AR技术：\n• 扫描景点获取实时信息\n• 查看3D虚拟导游\n• 体验历史场景重现',
-        showCancel: false,
-        confirmText: '期待'
-      })
-    } else if (link) {
-      // 提取基础路径和参数
-      const [basePath, queryString] = link.split('?')
-      
-      // 判断是TabBar页面还是普通页面
-      const tabBarPages = ['/pages/index/index', '/pages/guide/guide', '/pages/category/category', '/pages/user/user']
-      
-      if (tabBarPages.includes(basePath)) {
-        // TabBar页面，通过全局数据传递参数
-        if (queryString) {
-          const params = {}
-          queryString.split('&').forEach(param => {
-            const [key, value] = param.split('=')
-            if (key && value) {
-              params[key] = decodeURIComponent(value)
-            }
-          })
-          // 保存到全局数据，供目标页面使用
-          const app = getApp()
-          app.globalData.navigationParams = params
-        }
-        // 跳转到TabBar页面
-        wx.switchTab({ 
-          url: basePath
-        })
-      } else {
-        wx.navigateTo({ 
-          url: link,
-          fail: () => {
-            wx.showToast({
-              title: '功能开发中',
-              icon: 'none'
-            })
-          }
-        })
-      }
+    if (link) {
+      wx.navigateTo({ url: link })
+      return
+    }
+
+    if (action === 'navigation') {
+      this.openNavigation()
+      return
+    }
+
+    if (action === 'ar') {
+      wx.navigateTo({ url: '/pages/ar-view/ar-view' })
+      return
+    }
+
+    if (action === 'community') {
+      this.scrollToCommunity()
+      return
     }
   },
-  
-  // 活动卡片点击
+
+  scrollToCommunity() {
+    wx.pageScrollTo({
+      selector: '#community-section',
+      duration: 300
+    })
+  },
+
+  openAiTools() {
+    wx.showToast({
+      title: 'AI小工具即将上线',
+      icon: 'none'
+    })
+  },
+
+  openAiPlan() {
+    wx.navigateTo({ url: '/pages/tour-planner/tour-planner' })
+  },
+
+  openPublishPost() {
+    wx.navigateTo({ url: '/pages/publish-post/publish-post' })
+  },
+
+  openCommunityPost(e) {
+    const { id } = e.currentTarget.dataset
+    if (!id) return
+    wx.navigateTo({
+      url: `/pages/post-detail/post-detail?id=${id}`
+    })
+  },
+
+  // 动态资讯点击
   activityClick(e) {
     const { link } = e.currentTarget.dataset
     wx.navigateTo({
@@ -497,7 +402,7 @@ Page({
       }
     })
   },
-  
+
   // 景点卡片点击
   spotClick(e) {
     const { link } = e.currentTarget.dataset
@@ -617,250 +522,108 @@ Page({
     }
     
     // 获取用户位置
-    try {
-      const location = await this.getLocation()
-      const distance = this.calculateDistance(
-        location.latitude, location.longitude, 
-        point.lat, point.lng
-      )
-      
-      // 验证距离（500米范围内）
-      if (distance > 500) {
-        wx.showModal({
-          title: '打卡失败',
-          content: `您距离打卡点${point.name}还有${Math.round(distance)}米，请到达打卡点附近再扫码`,
-          showCancel: false
-        })
-        return
-      }
-      
-      // 检查是否已打卡
-      let checkInList = wx.getStorageSync('checkinList') || []
-      if (checkInList.some(item => item.pointId === pointId)) {
-        wx.showToast({ title: '该点已打卡过了', icon: 'none' })
-        return
-      }
-      
-      // 记录打卡
-      const checkinRecord = {
-        pointId: pointId,
-        name: point.name,
-        time: new Date().toISOString(),
-        location: location,
-        points: point.points,
-        distance: Math.round(distance)
-      }
-      checkInList.push(checkinRecord)
-      wx.setStorageSync('checkinList', checkInList)
-      
-      // 奖励积分
-      const userInfo = wx.getStorageSync('userInfo') || {}
-      const oldPoints = userInfo.points || 0
-      userInfo.points = oldPoints + point.points
-      wx.setStorageSync('userInfo', userInfo)
-      
-      // 记录积分变动历史
-      let pointsHistory = wx.getStorageSync('pointsHistory') || []
-      pointsHistory.unshift({
-        type: 'checkin',
-        points: `+${point.points}`,
-        description: `打卡 ${point.name}`,
-        time: new Date().toISOString(),
-        balance: userInfo.points
-      })
-      // 只保留最近200条记录
-      if (pointsHistory.length > 200) {
-        pointsHistory = pointsHistory.slice(0, 200)
-      }
-      wx.setStorageSync('pointsHistory', pointsHistory)
-      
-      // 检查是否集齐所有打卡点
-      const totalPoints = Object.keys(checkPoints).length
-      const collected = checkInList.length
-      
-      if (collected === totalPoints) {
-        // 集齐奖励
-        this.rewardCheckinComplete()
-      } else {
-        wx.showModal({
-          title: '✅ 打卡成功！',
-          content: `${point.name}\n获得 ${point.points} 积分\n\n已打卡 ${collected}/${totalPoints}`,
-          confirmText: '查看进度',
-          cancelText: '继续游玩',
-          success: (res) => {
-            if (res.confirm) {
-              wx.navigateTo({ url: '/pages/checkin-progress/checkin-progress' })
-            }
-          }
-        })
-      }
-    } catch (err) {
-      console.error('获取位置失败:', err)
-      wx.showModal({
-        title: '无法获取位置',
-        content: '请开启位置权限后再试',
-        showCancel: false
-      })
-    }
-  },
-
-  // 获取用户位置
-  getLocation() {
-    return new Promise((resolve, reject) => {
-      wx.getLocation({
-        type: 'gcj02',
-        success: resolve,
-        fail: reject
-      })
-    })
-  },
-
-  // 计算两点距离（单位：米）
-  calculateDistance(lat1, lng1, lat2, lng2) {
-    const R = 6371000 // 地球半径（米）
-    const dLat = (lat2 - lat1) * Math.PI / 180
-    const dLng = (lng2 - lng1) * Math.PI / 180
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLng / 2) * Math.sin(dLng / 2)
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-    return R * c
-  },
-
-  // 集齐打卡奖励
-  rewardCheckinComplete() {
-    // 发放完成奖励优惠券
-    const completeCoupon = {
-      id: `coupon_checkin_${Date.now()}`,
-      name: '打卡全勤奖励券',
-      type: 'discount',
-      discount: 50,
-      minAmount: 0,
-      expireDate: this.getExpireDate(30),
-      status: 'available',
-      source: '打卡全勤',
-      description: '集齐10个打卡点奖励'
-    }
-    
-    let userCoupons = wx.getStorageSync('userCoupons') || []
-    userCoupons.push(completeCoupon)
-    wx.setStorageSync('userCoupons', userCoupons)
-    
-    // 记录优惠券获取历史
-    let couponHistory = wx.getStorageSync('couponHistory') || []
-    couponHistory.unshift({
-      type: 'receive',
-      couponId: completeCoupon.id,
-      name: completeCoupon.name,
-      value: `¥${completeCoupon.discount}`,
-      time: new Date().toISOString(),
-      source: '打卡全勤'
-    })
-    wx.setStorageSync('couponHistory', couponHistory)
-    
-    // 额外奖励100积分
-    const userInfo = wx.getStorageSync('userInfo') || {}
-    userInfo.points = (userInfo.points || 0) + 100
-    wx.setStorageSync('userInfo', userInfo)
-    
-    // 记录积分奖励
-    let pointsHistory = wx.getStorageSync('pointsHistory') || []
-    pointsHistory.unshift({
-      type: 'reward',
-      points: '+100',
-      description: '打卡全勤奖励',
-      time: new Date().toISOString(),
-      balance: userInfo.points
-    })
-    wx.setStorageSync('pointsHistory', pointsHistory)
-    
-    // 播放成功动画和震动反馈
-    wx.vibrateShort()
-    
-    wx.showModal({
-      title: '🎉 恭喜集齐所有打卡点！',
-      content: '您已获得"水乡寻宝大师"称号\n奖励：50元农产品优惠券\n+100积分',
-      confirmText: '立即使用',
-      cancelText: '查看排行榜',
+    wx.getLocation({
+      type: 'gcj02',
       success: (res) => {
-        // 跳转到优惠券或排行榜页面
-        let userCoupons = wx.getStorageSync('userCoupons') || []
-        userCoupons.push({
-          couponId: 'CHECKIN_REWARD_' + Date.now(),
-          name: '寻宝大师奖励券',
-          amount: 50,
-          condition: 0,
-          status: 'available',
-          expireDate: this.getExpireDate(30),
-          received: false
+        const latitude = res.latitude
+        const longitude = res.longitude
+        
+        // 计算距离（简单计算）
+        const distance = this.calculateDistance(latitude, longitude, point.lat, point.lng)
+        
+        if (distance > 0.5) {
+          wx.showToast({
+            title: '您离打卡点太远了',
+            icon: 'none'
+          })
+          return
+        }
+        
+        // 打卡成功
+        this.submitCheckin(point)
+      },
+      fail: () => {
+        wx.showToast({
+          title: '获取位置失败',
+          icon: 'none'
         })
-        wx.setStorageSync('userCoupons', userCoupons)
-        
-        // 额外积分奖励
-        const userInfo = wx.getStorageSync('userInfo')
-        if (userInfo) {
-          userInfo.points = (userInfo.points || 0) + 100
-          wx.setStorageSync('userInfo', userInfo)
-        }
-        
-        if (res.confirm) {
-          wx.switchTab({ url: '/pages/category/category' })
-    } else {
-          wx.navigateTo({ url: '/pages/leaderboard/leaderboard' })
-        }
       }
     })
   },
 
-  // 获取过期日期
-  getExpireDate(days) {
-    const date = new Date()
-    date.setDate(date.getDate() + days)
-    return date.toISOString().split('T')[0]
+  // 计算两点距离（公里）
+  calculateDistance(lat1, lon1, lat2, lon2) {
+    const radLat1 = lat1 * Math.PI / 180.0
+    const radLat2 = lat2 * Math.PI / 180.0
+    const a = radLat1 - radLat2
+    const b = lon1 * Math.PI / 180.0 - lon2 * Math.PI / 180.0
+    const s = 2 * Math.asin(Math.sqrt(Math.pow(Math.sin(a / 2), 2) + Math.cos(radLat1) * Math.cos(radLat2) * Math.pow(Math.sin(b / 2), 2)))
+    return s * 6378.137
+  },
+
+  // 提交打卡
+  async submitCheckin(point) {
+    try {
+      const db = wx.cloud.database()
+      const result = await db.collection('checkins').add({
+        data: {
+          pointId: point.id,
+          pointName: point.name,
+          points: point.points,
+          createTime: new Date()
+        }
+      })
+      
+      wx.showToast({
+        title: `打卡成功 +${point.points}积分`,
+        icon: 'success'
+      })
+      
+      // 更新用户积分
+      this.updateUserPoints(point.points)
+    } catch (error) {
+      console.error('打卡失败:', error)
+      wx.showToast({
+        title: '打卡失败',
+        icon: 'none'
+      })
+    }
+  },
+
+  // 更新用户积分
+  async updateUserPoints(points) {
+    try {
+      const db = wx.cloud.database()
+      const userInfo = wx.getStorageSync('userInfo')
+      if (!userInfo || !userInfo._id) {
+        return
+      }
+      
+      await db.collection('userProfiles').doc(userInfo._id).update({
+        data: {
+          points: db.command.inc(points)
+        }
+      })
+    } catch (error) {
+      console.error('更新用户积分失败:', error)
+    }
   },
 
   // 活动签到
-  handleActivitySignIn(activityId) {
-    wx.showLoading({ title: '签到中...' })
-    
-    setTimeout(() => {
-      wx.hideLoading()
-      
-      // 记录签到
-      let signInList = wx.getStorageSync('activitySignIn') || []
-      const signInRecord = {
-        activityId: activityId,
-        time: new Date().toLocaleString()
-      }
-      
-      if (signInList.some(item => item.activityId === activityId)) {
-        wx.showToast({ title: '您已签到过了', icon: 'none' })
-        return
-      }
-      
-      signInList.push(signInRecord)
-      wx.setStorageSync('activitySignIn', signInList)
-      
-      // 奖励积分
-      const userInfo = wx.getStorageSync('userInfo')
-      if (userInfo) {
-        userInfo.points = (userInfo.points || 0) + 5
-        wx.setStorageSync('userInfo', userInfo)
-      }
-      
-      wx.showModal({
-        title: '✅ 签到成功！',
-        content: '活动签到完成\n获得 5 积分',
-        confirmText: '查看活动',
-        cancelText: '继续签到',
-        success: (res) => {
-          if (res.confirm) {
-            wx.navigateTo({ 
-              url: `/pages/activity-detail/activity-detail?id=${activityId}` 
-      })
-    }
+  async handleActivitySignIn(activityId) {
+    wx.showToast({
+      title: '活动签到功能开发中',
+      icon: 'none'
+    })
+  },
+
+  // 打开导航（使用微信地图）
+  openNavigation() {
+    wx.openLocation({
+      latitude: 23.298,
+      longitude: 116.093,
+      name: '南溪水乡',
+      address: '广东省普宁市南溪镇'
+    })
   }
 })
-    }, 500)
-  }
-});

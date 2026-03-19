@@ -2,8 +2,8 @@
 <view class="container">
   <!-- 页面头部 -->
   <view class="page-header">
-    <view class="header-title">打卡论坛</view>
-    <view class="header-subtitle">分享你的南溪之旅</view>
+    <view class="header-title">我的笔记</view>
+    <view class="header-subtitle">记录你的南溪之旅</view>
   </view>
 
   <!-- Tab切换 -->
@@ -88,8 +88,15 @@
   </van-tabs>
 
   <!-- 发布按钮 -->
-  <view class="publish-btn" bindtap="publishPost">
+  <view class="publish-btn" bindtap="showPublishModal">
     <van-icon name="edit" size="24px" color="#fff" />
   </view>
+
+  <!-- 发布弹窗组件 -->
+  <publish-modal 
+    show="{{showPublishModal}}" 
+    bind:close="hidePublishModal"
+    bind:success="onPublishSuccess"
+  />
 </view>
 

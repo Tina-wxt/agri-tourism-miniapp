@@ -200,6 +200,37 @@ class DataService {
     })
   }
 
+  // ========== 动态/笔记 ==========
+
+  /**
+   * 获取动态列表
+   */
+  static async getPosts(options = {}) {
+    return new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: 'getPosts',
+        data: {
+          type: options.type || 'latest',
+          relatedType: options.relatedType,
+          relatedId: options.relatedId,
+          page: options.page || 1,
+          pageSize: options.pageSize || 20
+        },
+        success: (res) => {
+          if (res.result && res.result.success) {
+            resolve(res.result)
+          } else {
+            reject(new Error(res.result?.message || '动态获取失败'))
+          }
+        },
+        fail: (err) => {
+          console.error('云函数getPosts调用失败:', err)
+          reject(err)
+        }
+      })
+    })
+  }
+
   // ========== 其他 ==========
   
   /**

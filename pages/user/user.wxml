@@ -142,6 +142,18 @@
     </view>
   </view>
 
+  <!-- 快捷操作按钮 -->
+  <view class="quick-actions">
+    <view class="action-btn" bindtap="goToMyPosts">
+      <van-icon name="edit" size="20px" color="#FF9800" />
+      <text class="btn-text">我发布的笔记</text>
+    </view>
+    <view class="action-btn" bindtap="goToAdmin">
+      <van-icon name="manager-o" size="20px" color="#E91E63" />
+      <text class="btn-text">管理员模式</text>
+    </view>
+  </view>
+
   <!-- 我的订单 -->
   <view class="orders-section card">
     <view class="section-header">

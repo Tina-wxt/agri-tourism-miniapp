@@ -55,7 +55,9 @@ Page({
         ]
       }
     ],
-    couponCount: 2 // 优惠券数量
+    couponCount: 2, // 优惠券数量
+    myPostsCount: 0, // 我发布的笔记数量
+    isAdminMode: false // 管理员模式状态
   },
 
   onLoad() {
@@ -72,7 +74,7 @@ Page({
     // 设置自定义tabBar选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
-        selected: 3
+        selected: 4
       })
     }
     // 显示AI悬浮按钮
@@ -372,6 +374,8 @@ Page({
     this.updatePointsCount() // 更新积分数量
     this.updateAppointmentsCount() // 更新我的预约数量
     this.updateStats() // 更新统计数据
+    this.updateMyPostsCount() // 更新我发布的笔记数量
+    this.checkAdminMode() // 检查管理员模式状态
   },
 
   // 更新购物车数量
@@ -561,6 +565,36 @@ Page({
     this.setData({
       'stats.following': this.data.interactiveCounts.brands || 0 // 收藏数量
     })
+  },
+
+  // 更新我发布的笔记数量
+  updateMyPostsCount() {
+    // 从云数据库获取我发布的笔记数量
+    const db = wx.cloud.database()
+    db.collection('posts')
+      .where({
+        authorId: wx.cloud.getOpenId || '{auto}'
+      })
+      .count()
+      .then(res => {
+        this.setData({
+          myPostsCount: res.total || 0
+        })
+      })
+      .catch(err => {
+        console.error('获取我发布的笔记数量失败:', err)
+        // 降级：从本地存储获取
+        const myPosts = wx.getStorageSync('myPosts') || []
+        this.setData({
+          myPostsCount: myPosts.length
+        })
+      })
+  },
+
+  // 检查管理员模式状态
+  checkAdminMode() {
+    const isAdminMode = wx.getStorageSync('isAdminMode') || false
+    this.setData({ isAdminMode })
   },
 
   // 菜单项点击
@@ -919,6 +953,34 @@ Page({
       url: '/pages/favorites/favorites',
       fail: (err) => {
         console.error('跳转我的收藏失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
+    })
+  },
+
+  // 跳转到我发布的笔记列表
+  goToMyPosts() {
+    wx.navigateTo({
+      url: '/pages/forum/forum',
+      fail: (err) => {
+        console.error('跳转我发布的笔记失败:', err)
+        wx.showToast({
+          title: '跳转失败',
+          icon: 'none'
+        })
+      }
+    })
+  },
+
+  // 跳转到管理员模式
+  goToAdmin() {
+    wx.navigateTo({
+      url: '/pages/admin/home/home',
+      fail: (err) => {
+        console.error('跳转管理员模式失败:', err)
         wx.showToast({
           title: '跳转失败',
           icon: 'none'

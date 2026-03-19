@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="header">
+    <text class="title">管理员中心</text>
+    <text class="sub">可视化新增景点与商品</text>
+  </view>
+
+  <view class="card" wx:if="{{!isAdminMode}}">
+    <view class="card-title">管理员验证</view>
+    <van-field
+      value="{{adminKey}}"
+      placeholder="请输入管理员密钥"
+      type="password"
+      bind:change="onKeyChange"
+      clearable
+    />
+    <van-button type="primary" block color="#2D5B27" bindtap="verifyAdmin">进入管理员模式</van-button>
+  </view>
+
+  <view wx:else>
+    <view class="card">
+      <view class="card-title">功能入口</view>
+      <view class="action-list">
+        <view class="action-item" bindtap="goToCreateSpot">
+          <text class="action-title">新增景点</text>
+          <text class="action-desc">填写名称、坐标、图文、视频</text>
+        </view>
+        <view class="action-item" bindtap="goToCreateProduct">
+          <text class="action-title">新增商品</text>
+          <text class="action-desc">填写商品信息并上传图片</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">管理员模式</view>
+      <van-button type="default" block bindtap="exitAdmin">退出管理员模式</van-button>
+    </view>
+  </view>
+</view>

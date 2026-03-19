@@ -1,0 +1,73 @@
+<view class="container">
+  <view class="header">
+    <view class="title">我的行程</view>
+    <view class="sub">AI攻略已自动转为可执行行程</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">
+    <van-loading size="24px" color="#2D5B27" />
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <view wx:elif="{{!currentTrip}}" class="empty">
+    <van-empty description="暂无行程" />
+    <van-button type="primary" round block bindtap="goToGuide">去导览添加</van-button>
+  </view>
+
+  <view wx:else class="trip-card">
+    <view class="trip-header">
+      <view class="trip-title">{{currentTrip.title || '我的行程'}}</view>
+      <view class="trip-meta">
+        <van-tag type="success" plain size="medium">{{currentTrip.source === 'ai' ? 'AI攻略' : '手动行程'}}</van-tag>
+        <text class="trip-date">{{currentTrip.date}}</text>
+      </view>
+    </view>
+
+    <view class="guide-text" wx:if="{{currentTrip.guideText}}">
+      <text>{{currentTrip.guideText}}</text>
+    </view>
+
+    <view class="day-tabs" wx:if="{{currentTrip.days && currentTrip.days.length}}">
+      <view
+        wx:for="{{currentTrip.days}}"
+        wx:key="day"
+        class="day-tab {{index === activeDayIndex ? 'active' : ''}}"
+        bindtap="switchDay"
+        data-index="{{index}}"
+      >
+        <text>Day {{item.day}}</text>
+      </view>
+    </view>
+
+    <view class="day-section" wx:if="{{currentTrip.days && currentTrip.days.length}}">
+      <view class="section-title">{{currentTrip.days[activeDayIndex].title || '今日行程'}}</view>
+      <view
+        wx:for="{{currentTrip.days[activeDayIndex].items}}"
+        wx:key="index"
+        class="trip-item-card"
+        bindtap="openTripDetail"
+        data-item="{{item}}"
+      >
+        <view class="trip-item-main">
+          <view class="trip-item-title">{{item.name}}</view>
+          <view class="trip-item-meta">
+            <text>{{item.time || '待安排'}} · {{item.type || '景点'}}</text>
+          </view>
+        </view>
+        <view class="trip-item-actions">
+          <view class="trip-item-btn" bindtap="openNavigation" data-item="{{item}}">导航</view>
+          <view class="trip-item-btn primary" bindtap="reserveItem" data-item="{{item}}">预约</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="actions">
+      <van-button plain type="primary" block bindtap="addTripItem">＋ 添加</van-button>
+      <van-button type="primary" block bindtap="openAiOptimize">AI优化</van-button>
+    </view>
+
+    <view class="trip-footer">
+      <van-button plain type="primary" block bindtap="editTrip">执行路线</van-button>
+    </view>
+  </view>
+</view>

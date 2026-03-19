@@ -78,6 +78,24 @@
       </scroll-view>
     </view>
 
+    <!-- AI 入口大按钮 -->
+    <view class="ai-entry-section">
+      <view class="ai-entry-card">
+        <view class="ai-entry-text">
+          <text class="ai-entry-title">AI小工具</text>
+          <text class="ai-entry-desc">问一问南溪怎么玩</text>
+        </view>
+        <view class="ai-entry-action">即将上线</view>
+      </view>
+      <view class="ai-entry-card ai-entry-card-secondary" bindtap="openAiPlan">
+        <view class="ai-entry-text">
+          <text class="ai-entry-title">AI定制行程</text>
+          <text class="ai-entry-desc">一键生成可执行行程</text>
+        </view>
+        <view class="ai-entry-action">开始定制</view>
+      </view>
+    </view>
+
     <!-- 动态资讯栏 -->
     <view class="activity-section">
       <view class="section-header">
@@ -161,6 +179,55 @@
           </view>
         </view>
       </scroll-view>
+    </view>
+
+    <!-- 发现/社区卡片流 -->
+    <view class="community-section" id="community-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">种草</text>
+        <view class="section-more" bindtap="openPublishPost">发布笔记</view>
+      </view>
+      <view class="community-grid">
+        <view class="community-column">
+          <view
+            class="community-card"
+            wx:for="{{communityColumns.left}}"
+            wx:key="id"
+            bindtap="openCommunityPost"
+            data-id="{{item.id}}"
+          >
+            <image class="community-image" src="{{item.image}}" mode="aspectFill" />
+            <view class="community-content">
+              <text class="community-title">{{item.title}}</text>
+              <text class="community-desc">{{item.content}}</text>
+              <view class="community-meta">
+                <text class="community-location">{{item.location}}</text>
+                <text class="community-like">{{item.likes}}赞</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="community-column">
+          <view
+            class="community-card"
+            wx:for="{{communityColumns.right}}"
+            wx:key="id"
+            bindtap="openCommunityPost"
+            data-id="{{item.id}}"
+          >
+            <image class="community-image" src="{{item.image}}" mode="aspectFill" />
+            <view class="community-content">
+              <text class="community-title">{{item.title}}</text>
+              <text class="community-desc">{{item.content}}</text>
+              <view class="community-meta">
+                <text class="community-location">{{item.location}}</text>
+                <text class="community-like">{{item.likes}}赞</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
 
     <!-- 底部占位（避免被TabBar遮挡） -->

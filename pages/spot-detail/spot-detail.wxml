@@ -1,447 +1,55 @@
-<!--pages/spot-detail/spot-detail.wxml-->
 <view class="container">
-  <!-- AI悬浮按钮 -->
-  <ai-float-button wx:if="{{showAIFloat}}" />
-
-  <!-- 加载状态 -->
-  <view wx:if="{{loading}}" class="loading-container">
-    <van-loading size="40px" type="spinner" color="#2D5B27">加载中...</van-loading>
+  <view class="header">
+    <view class="title">我的行程</view>
+    <view class="sub">AI攻略已自动转为可执行行程</view>
   </view>
 
-  <!-- 景点不存在 -->
-  <view wx:elif="{{!spot}}" class="empty-container">
-    <van-empty description="景点信息不存在" />
-    <button class="back-btn" bindtap="navigateBack">返回上一页</button>
+  <view wx:if="{{loading}}" class="loading">
+    <van-loading size="24px" color="#2D5B27" />
+    <text class="loading-text">加载中...</text>
   </view>
 
-  <!-- 景点详情 -->
-  <view wx:else class="content">
-    <!-- 图片轮播 -->
-    <view class="swiper-container">
-      <swiper class="spot-swiper" indicator-dots indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#fff" bindchange="onSwiperChange">
-        <swiper-item wx:for="{{spot.images}}" wx:key="index">
-          <image class="swiper-image" src="{{item}}" mode="aspectFill" lazy-load="{{true}}" bindtap="previewImage" data-url="{{item}}" />
-        </swiper-item>
-      </swiper>
-      <view class="image-indicator">{{currentImageIndex + 1}} / {{spot.images.length}}</view>
-      <view class="favorite-btn" bindtap="toggleFavorite">
-        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="24px" color="{{isFavorite ? '#FFD700' : '#fff'}}" />
-      </view>
-    </view>
-
-    <!-- 基本信息 -->
-    <view class="info-section">
-      <view class="spot-header">
-        <text class="spot-name">{{spot.name}}</text>
-        <view class="spot-tag">{{spot.category}}</view>
-      </view>
-      
-      <view class="price-row" wx:if="{{spot.price > 0}}">
-        <view class="price-box">
-          <text class="price-symbol">¥</text>
-          <text class="price-value">{{spot.price}}</text>
-          <text class="price-unit">/人</text>
-          <text class="original-price" wx:if="{{spot.originalPrice > spot.price}}">¥{{spot.originalPrice}}</text>
-        </view>
-        <view class="check-ins">
-          <van-icon name="location-o" size="14px" color="#999" />
-          <text>{{spot.checkIns}}人打卡</text>
-        </view>
-      </view>
-      
-      <view class="free-tag" wx:else>
-        <van-icon name="coupon-o" size="16px" color="#2D5B27" />
-        <text>免费开放</text>
-      </view>
-
-      <view class="info-row">
-        <van-icon name="clock-o" size="16px" color="#666" />
-        <text class="info-text">{{spot.openTime}}</text>
-      </view>
-
-      <view class="info-row location-row">
-        <view class="location-info">
-          <van-icon name="location-o" size="16px" color="#666" />
-          <text class="info-text">{{spot.address}}</text>
-        </view>
-        <view class="nav-btn" bindtap="openNavigation">
-          <van-icon name="guide-o" size="16px" color="#2D5B27" />
-          <text class="nav-text">导航</text>
-        </view>
-      </view>
-
-      <view class="info-row">
-        <van-icon name="phone-o" size="16px" color="#666" />
-        <text class="info-text" bindtap="callPhone">{{spot.phone}}</text>
-      </view>
-    </view>
-
-    <!-- 360全景浏览 -->
-    <view class="panorama-section">
-      <view class="panorama-btn" bindtap="openPanorama">
-        <text class="panorama-desc">360°全景</text>
-        <text class="panorama-text">360°全景浏览</text>
-      </view>
-    </view>
-
-    <!-- 景点介绍 -->
-    <view class="detail-section">
-      <view class="section-title">
-        <van-icon name="info-o" size="18px" color="#2D5B27" />
-        <text>景点介绍</text>
-      </view>
-      <text class="description">{{spot.description}}</text>
-    </view>
-
-    <!-- 景点亮点 -->
-    <view class="detail-section">
-      <view class="section-title">
-        <van-icon name="star-o" size="18px" color="#2D5B27" />
-        <text>景点亮点</text>
-      </view>
-      <view class="highlights-list">
-        <view class="highlight-item" wx:for="{{spot.highlights}}" wx:key="index">
-          <view class="highlight-dot"></view>
-          <text class="highlight-text">{{item}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 游玩提示 -->
-    <view class="detail-section">
-      <view class="section-title">
-        <van-icon name="warning-o" size="18px" color="#2D5B27" />
-        <text>游玩提示</text>
-      </view>
-      <view class="tips-list">
-        <view class="tip-item" wx:for="{{spot.tips}}" wx:key="index">
-          <van-icon name="info-o" size="14px" color="#FF9800" />
-          <text class="tip-text">{{item}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 设施服务 -->
-    <view class="detail-section">
-      <view class="section-title">
-        <van-icon name="service-o" size="18px" color="#2D5B27" />
-        <text>设施服务</text>
-      </view>
-      <view class="facilities-list">
-        <view class="facility-item" wx:for="{{spot.facilities}}" wx:key="index">
-          <van-icon name="success" size="14px" color="#2D5B27" />
-          <text class="facility-text">{{item}}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 推荐景点 -->
-    <view class="detail-section" wx:if="{{recommendSpots.length > 0}}">
-      <view class="section-title">
-        <van-icon name="like-o" size="18px" color="#2D5B27" />
-        <text>推荐景点</text>
-      </view>
-      <scroll-view scroll-x class="recommend-scroll" show-scrollbar="false">
-        <view class="recommend-list">
-          <view 
-            class="recommend-card" 
-            wx:for="{{recommendSpots}}" 
-            wx:key="id"
-            bindtap="navigateToRecommendSpot"
-            data-id="{{item.id}}"
-          >
-            <view class="recommend-card-image">
-              <image src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
-              <view class="recommend-card-tag">{{item.category}}</view>
-            </view>
-            <view class="recommend-card-info">
-              <text class="recommend-card-name">{{item.name}}</text>
-              <text class="recommend-card-desc">{{item.desc}}</text>
-              <view class="recommend-card-footer">
-                <van-icon name="location-o" size="12px" color="#999" />
-                <text class="recommend-card-checkins">{{item.checkIns}}人打卡</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- 讨论区域 -->
-    <view class="detail-section" id="discussion-section">
-      <view class="section-header">
-        <view class="section-title">
-          <van-icon name="comment-o" size="18px" color="#2D5B27" />
-          <text>讨论</text>
-        </view>
-        <view class="write-review-btn" bindtap="openReviewModal">
-          <van-icon name="edit" size="16px" color="#2D5B27" />
-          <text>发表讨论</text>
-        </view>
-      </view>
-
-      <view class="review-stats">
-        <view class="average-score">
-          <text class="score-value">{{reviewStats.averageScore}}</text>
-          <van-rate value="{{reviewStats.averageScore}}" size="14px" color="#FFB400" void-color="#eee" readonly />
-        </view>
-        <text class="total-count">共{{reviewStats.totalCount}}条评价</text>
-      </view>
-
-      <view class="reviews-list">
-        <view class="review-item" wx:for="{{reviews}}" wx:key="id">
-          <view class="review-header">
-            <image class="user-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="{{true}}" />
-            <view class="user-info">
-              <text class="user-name">{{item.userName}}</text>
-              <van-rate value="{{item.rating}}" size="12px" color="#FFB400" void-color="#eee" readonly />
-            </view>
-            <text class="review-date">{{item.date}}</text>
-          </view>
-          <text class="review-content">{{item.content}}</text>
-          <view class="review-images" wx:if="{{item.images && item.images.length > 0}}">
-            <image class="review-image" wx:for="{{item.images}}" wx:for-item="img" wx:key="index" src="{{img}}" mode="aspectFill" lazy-load="{{true}}" bindtap="previewImage" data-url="{{img}}" />
-          </view>
-          
-          <!-- 回复列表 -->
-          <view class="reply-list" wx:if="{{item.replies && item.replies.length > 0}}">
-            <!-- 折叠状态：只显示提示 -->
-            <view wx:if="{{!item.showAllReplies}}">
-              <view class="view-more-replies" bindtap="toggleReplies" data-id="{{item.id}}">
-                <text>查看全部{{item.replies.length}}条回复</text>
-                <van-icon name="arrow-down" size="12px" />
-              </view>
-            </view>
-            
-            <!-- 展开状态：显示所有回复 -->
-            <view wx:else>
-              <view class="reply-item" wx:for="{{item.replies}}" wx:for-item="reply" wx:key="index">
-                <text class="reply-user">{{reply.userName}}：</text>
-                <text class="reply-content">{{reply.content}}</text>
-              </view>
-              <view class="view-more-replies" bindtap="toggleReplies" data-id="{{item.id}}">
-                <text>收起回复</text>
-                <van-icon name="arrow-up" size="12px" />
-              </view>
-            </view>
-          </view>
-          
-          <view class="review-footer">
-            <view class="like-btn {{item.isLiked ? 'liked' : ''}}" bindtap="likeReview" data-id="{{item.id}}">
-              <van-icon name="{{item.isLiked ? 'good-job' : 'good-job-o'}}" size="14px" color="{{item.isLiked ? '#2D5B27' : '#999'}}" />
-              <text>{{item.likes || 0}}</text>
-            </view>
-            <view class="reply-btn" bindtap="showReplyInput" data-id="{{item.id}}" data-username="{{item.userName}}">
-              <van-icon name="chat-o" size="14px" color="#999" />
-              <text>回复</text>
-            </view>
-          </view>
-        </view>
-
-        <view wx:if="{{reviews.length === 0}}" class="empty-reviews">
-          <van-empty description="暂无讨论，快来发表第一条讨论吧~" />
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部占位 -->
-    <view class="bottom-placeholder"></view>
+  <view wx:elif="{{!currentTrip}}" class="empty">
+    <van-empty description="暂无行程" />
+    <van-button type="primary" round block bindtap="goToGuide">去导览添加</van-button>
   </view>
 
-  <!-- 底部操作栏 -->
-  <view class="bottom-bar" wx:if="{{!loading}}">
-    <view class="bottom-actions">
-      <!-- 付费景点显示购票按钮 -->
-      <view wx:if="{{spot.price > 0}}" class="action-item" bindtap="{{hasBooked ? 'viewTicketOrder' : 'openBookingModal'}}">
-        <van-icon name="{{hasBooked ? 'passed' : 'shopping-cart-o'}}" size="24px" color="{{hasBooked ? '#2D5B27' : '#666'}}" />
-        <text class="action-text" style="color: {{hasBooked ? '#2D5B27' : '#666'}}">{{hasBooked ? '已购票' : '购票'}}</text>
+  <view wx:else class="trip-card">
+    <view class="trip-header">
+      <view class="trip-title">{{currentTrip.title || '我的行程'}}</view>
+      <view class="trip-meta">
+        <van-tag type="success" plain size="medium">{{currentTrip.source === 'ai' ? 'AI攻略' : '手动行程'}}</van-tag>
+        <text class="trip-date">{{currentTrip.date}}</text>
       </view>
-      
-      <!-- 打卡按钮 -->
-      <view class="action-item" bindtap="onCheckInClick">
-        <van-icon name="{{hasCheckedIn ? 'success' : 'location'}}" size="24px" color="{{hasCheckedIn ? '#2D5B27' : '#666'}}" />
-        <text class="action-text" style="color: {{hasCheckedIn ? '#2D5B27' : '#666'}}">{{hasCheckedIn ? '已打卡' : '打卡'}}</text>
-      </view>
-      
-      <!-- 讨论按钮 -->
-      <view class="action-item" bindtap="scrollToDiscussion">
-        <van-icon name="comment-o" size="24px" color="#666" />
-        <text class="action-text">讨论</text>
-      </view>
-      
-      <!-- 收藏按钮 -->
-      <view class="action-item" bindtap="toggleFavorite">
-        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="24px" color="{{isFavorite ? '#FFD700' : '#666'}}" />
-        <text class="action-text" style="color: {{isFavorite ? '#FFD700' : '#666'}}">{{isFavorite ? '已收藏' : '收藏'}}</text>
-      </view>
+    </view>
+
+    <view class="guide-text" wx:if="{{currentTrip.guideText}}">
+      <text>{{currentTrip.guideText}}</text>
+    </view>
+
+    <view class="section-title">行程清单</view>
+    <van-cell-group>
+      <van-cell
+        wx:for="{{currentTrip.items}}"
+        wx:key="index"
+        title="{{item.name}}"
+        label="{{item.time}}  {{item.note || ''}}"
+        is-link
+        bindtap="openItem"
+        data-item="{{item}}"
+      >
+        <view slot="icon" class="cell-icon">
+          <van-icon name="location-o" size="18px" color="#2D5B27" />
+        </view>
+        <view slot="right-icon" class="cell-actions">
+          <van-icon name="guide-o" size="18px" color="#2D5B27" bindtap="openNavigation" data-item="{{item}}" />
+        </view>
+      </van-cell>
+    </van-cell-group>
+
+    <view class="actions">
+      <van-button plain type="primary" block bindtap="openAiOptimize">AI优化行程</van-button>
+      <van-button type="primary" block bindtap="goToGuide">继续添加</van-button>
     </view>
   </view>
-
-  <!-- 预约弹窗 -->
-  <van-popup show="{{showBookingModal}}" position="bottom" round custom-style="height: 70%;" bind:close="closeBookingModal">
-    <view class="booking-modal">
-      <view class="modal-header">
-        <text class="modal-title">预约信息</text>
-        <van-icon name="cross" size="20px" bindtap="closeBookingModal" />
-      </view>
-
-      <scroll-view scroll-y class="modal-content">
-        <view class="form-section">
-          <view class="form-item">
-            <text class="label">游览日期</text>
-            <van-field value="{{bookingDate}}" placeholder="请选择日期" readonly bindtap="showDatePicker" right-icon="arrow" />
-          </view>
-
-          <view class="form-item">
-            <text class="label">游览时间</text>
-            <van-field value="{{bookingTime}}" placeholder="请选择时间" readonly bindtap="showTimePicker" right-icon="arrow" />
-          </view>
-
-          <view class="form-item">
-            <text class="label">游客人数</text>
-            <van-stepper value="{{visitorCount}}" min="1" max="20" bind:change="onCountChange" />
-          </view>
-
-          <view class="form-item">
-            <text class="label">联系人姓名</text>
-            <van-field value="{{visitorName}}" placeholder="请输入姓名" bind:change="onNameInput" />
-          </view>
-
-          <view class="form-item">
-            <text class="label">联系电话</text>
-            <van-field value="{{visitorPhone}}" placeholder="请输入手机号" type="digit" maxlength="11" bind:change="onPhoneInput" />
-          </view>
-
-          <view class="price-summary" wx:if="{{spot.price > 0}}">
-            <view class="summary-row">
-              <text class="summary-label">票价</text>
-              <text class="summary-value">¥{{spot.price}} × {{visitorCount}}</text>
-            </view>
-            <view class="summary-row total">
-              <text class="summary-label">合计</text>
-              <text class="summary-value">¥{{spot.price * visitorCount}}</text>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-
-      <view class="modal-footer">
-        <button class="confirm-btn" bindtap="confirmBooking">确认预约</button>
-      </view>
-    </view>
-  </van-popup>
-
-  <!-- 日期选择器 -->
-  <van-popup show="{{ showDatePopup }}" position="bottom" bind:close="closeDatePicker">
-    <van-datetime-picker
-      type="date"
-      title="选择游览日期"
-      value="{{ currentDate }}"
-      min-date="{{ minDate }}"
-      bind:confirm="onDateConfirm"
-      bind:cancel="closeDatePicker"
-    />
-  </van-popup>
-
-  <!-- 时间选择器 -->
-  <van-popup show="{{ showTimePopup }}" position="bottom" bind:close="closeTimePicker">
-    <van-picker
-      show-toolbar
-      title="选择游览时间"
-      columns="{{ timeColumns }}"
-      bind:confirm="onTimeConfirm"
-      bind:cancel="closeTimePicker"
-    />
-  </van-popup>
-
-  <!-- 回复输入框 -->
-  <van-popup show="{{showReplyPopup}}" position="bottom" round bind:close="closeReplyPopup">
-    <view class="reply-popup">
-      <view class="reply-header">
-        <text class="reply-title">回复 @{{replyToUserName}}</text>
-        <van-icon name="cross" size="20px" bindtap="closeReplyPopup" />
-      </view>
-      <view class="reply-input-area">
-        <textarea 
-          class="reply-textarea" 
-          placeholder="输入你的回复..." 
-          value="{{replyContent}}" 
-          bindinput="onReplyInput"
-          maxlength="200"
-          auto-height
-        />
-        <view class="reply-counter">{{replyContent.length}}/200</view>
-      </view>
-      <button class="reply-submit-btn" bindtap="submitReply">发送</button>
-    </view>
-  </van-popup>
-
-  <!-- 评价弹窗 -->
-  <van-popup show="{{showReviewModal}}" position="bottom" round custom-style="height: 80%;" bind:close="closeReviewModal">
-    <view class="review-modal">
-      <view class="modal-header">
-        <text class="modal-title">写评价</text>
-        <van-icon name="cross" size="20px" bindtap="closeReviewModal" />
-      </view>
-
-      <scroll-view scroll-y class="modal-content">
-        <view class="review-form">
-          <view class="form-item">
-            <text class="label">评分</text>
-            <van-rate value="{{userReview.rating}}" size="28px" color="#FFB400" void-color="#eee" bind:change="onRatingChange" />
-          </view>
-
-          <view class="form-item">
-            <text class="label">评价内容</text>
-            <textarea class="review-textarea" placeholder="请分享您的游玩体验..." value="{{userReview.content}}" bindinput="onReviewInput" maxlength="500" />
-          </view>
-
-          <view class="form-item">
-            <text class="label">上传图片（选填）</text>
-            <view class="image-upload-list">
-              <view class="image-upload-item" wx:for="{{userReview.images}}" wx:key="index">
-                <image class="upload-image" src="{{item}}" mode="aspectFill" />
-                <view class="delete-btn" bindtap="deleteReviewImage" data-index="{{index}}">
-                  <van-icon name="cross" size="12px" color="#fff" />
-                </view>
-              </view>
-              <view class="image-upload-btn" wx:if="{{userReview.images.length < 9}}" bindtap="chooseReviewImages">
-                <van-icon name="plus" size="32px" color="#999" />
-              </view>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-
-      <view class="modal-footer">
-        <button class="confirm-btn" bindtap="submitReview">提交评价</button>
-      </view>
-    </view>
-  </van-popup>
-
-  <!-- 360全景浏览器组件（增强版，带热点标注） -->
-  <panorama-viewer 
-    show="{{showPanorama}}" 
-    images="{{panoramaImages}}"
-    hotspots="{{panoramaHotspots}}"
-    bind:close="closePanorama" />
-
-  <!-- 景点打卡成功弹窗 -->
-  <xi-xiaoyou-popup 
-    id="spotCheckinPopup"
-    bind:close="onSpotCheckinPopupClose"
-  />
-
-  <!-- 景点预约成功弹窗 -->
-  <xi-xiaoyou-popup 
-    id="spotBookingPopup"
-    bind:close="onSpotBookingPopupClose"
-  />
-
-  <!-- 评价发布成功弹窗 -->
-  <xi-xiaoyou-popup 
-    id="reviewSuccessPopup"
-    bind:close="onReviewSuccessPopupClose"
-  />
-
 </view>

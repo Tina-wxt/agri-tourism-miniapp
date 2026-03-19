@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="header">
+    <text class="title">新增景点</text>
+    <text class="subtitle">填写信息后保存到云端</text>
+  </view>
+
+  <van-cell-group inset>
+    <van-field label="名称" placeholder="请输入景点名称" value="{{form.name}}" bind:change="onInputChange" data-field="name" />
+    <van-field label="所属镇" placeholder="如：南溪镇" value="{{form.town}}" bind:change="onInputChange" data-field="town" />
+    <van-field label="经度" placeholder="116.25" value="{{form.lng}}" bind:change="onInputChange" data-field="lng" type="number" />
+    <van-field label="纬度" placeholder="23.49" value="{{form.lat}}" bind:change="onInputChange" data-field="lat" type="number" />
+    <van-field label="地址" placeholder="请输入地址" value="{{form.address}}" bind:change="onInputChange" data-field="address" />
+    <van-field label="电话" placeholder="请输入电话" value="{{form.phone}}" bind:change="onInputChange" data-field="phone" />
+    <van-field label="开放时间" placeholder="如：全天开放" value="{{form.openTime}}" bind:change="onInputChange" data-field="openTime" />
+    <van-field label="封面图" placeholder="云存储 fileID 或 图片URL" value="{{form.cover}}" bind:change="onInputChange" data-field="cover" />
+    <van-field label="图片列表" placeholder="多个用逗号分隔" value="{{form.images}}" bind:change="onInputChange" data-field="images" />
+    <van-field label="标签" placeholder="多个用逗号分隔" value="{{form.tags}}" bind:change="onInputChange" data-field="tags" />
+    <van-field label="简介" type="textarea" autosize placeholder="请输入景点介绍" value="{{form.description}}" bind:change="onInputChange" data-field="description" />
+  </van-cell-group>
+
+  <view class="footer">
+    <van-button type="primary" block bind:click="onSubmit">保存景点</van-button>
+  </view>
+</view>
