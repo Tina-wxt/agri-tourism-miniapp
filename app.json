@@ -58,7 +58,11 @@
     "pages/image-viewer/image-viewer",
     "pages/admin/home/home",
     "pages/admin/spot-create/spot-create",
-    "pages/admin/product-create/product-create"
+    "pages/admin/product-create/product-create",
+    "pages/admin/activity-create/activity-create",
+    "pages/admin/hotel-create/hotel-create",
+    "pages/admin/farm-create/farm-create",
+    "pages/admin/manage-list/manage-list"
   ],
   "window": {
     "backgroundTextStyle": "light",

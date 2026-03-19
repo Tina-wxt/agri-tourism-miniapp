@@ -1,0 +1,4 @@
+{"id":1,"name":"新人专享券","type":"discount","discount":20,"minPrice":100,"description":"新用户首单立减20元","startDate":"2024-01-01","endDate":"2024-12-31","status":"active","usageLimit":1,"received":false}
+{"id":2,"name":"农产品满减券","type":"discount","discount":30,"minPrice":200,"description":"购买农产品满200减30","startDate":"2024-01-01","endDate":"2024-12-31","status":"active","usageLimit":3,"received":false}
+{"id":3,"name":"住宿优惠券","type":"discount","discount":50,"minPrice":300,"description":"预订住宿满300减50","startDate":"2024-01-01","endDate":"2024-12-31","status":"active","usageLimit":2,"received":false}
+{"id":4,"name":"活动门票券","type":"discount","discount":10,"minPrice":50,"description":"活动门票立减10元","startDate":"2024-01-01","endDate":"2024-12-31","status":"active","usageLimit":5,"received":false}

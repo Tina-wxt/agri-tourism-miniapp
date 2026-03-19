@@ -1,0 +1,23 @@
+<view class="page">
+  <view class="header">
+    <text class="title">{{title}}</text>
+    <text class="sub">卡片列表，点卡片进入编辑</text>
+  </view>
+
+  <view class="toolbar">
+    <van-button type="primary" color="#2D5B27" size="small" bindtap="onCreateTap">新增</van-button>
+  </view>
+
+  <view class="empty" wx:if="{{!isLoading && list.length===0}}">暂无数据</view>
+
+  <view class="card" wx:for="{{list}}" wx:key="_id" bindtap="onCardTap" data-id="{{item._id || item.id}}">
+    <image class="thumb" src="{{item.img || item.cover || (item.images && item.images[0]) || '/images/景点.png'}}" mode="aspectFill" />
+    <view class="content">
+      <text class="name">{{item.name || item.title || '未命名'}}</text>
+      <text class="desc">{{item.address || item.place || item.town || item.origin || '暂无说明'}}</text>
+    </view>
+    <view class="actions" catchtap="onDeleteTap" data-id="{{item._id || item.id}}">
+      <text class="del">删除</text>
+    </view>
+  </view>
+</view>

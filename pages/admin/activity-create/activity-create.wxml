@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="header">
+    <text class="title">{{editId ? '编辑活动' : '新增活动'}}</text>
+    <text class="subtitle">左侧字段，右侧填写；支持图片上传到云端</text>
+  </view>
+
+  <van-cell-group inset>
+    <van-field label="活动名称" placeholder="请输入活动名称" value="{{form.name}}" bind:change="onInputChange" data-field="name" />
+    <van-field label="活动分类" placeholder="如：节庆活动" value="{{form.category}}" bind:change="onInputChange" data-field="category" />
+    <van-field label="活动时间" placeholder="如：9月15日 19:00" value="{{form.time}}" bind:change="onInputChange" data-field="time" />
+    <van-field label="活动地点" placeholder="如：大港码头" value="{{form.place}}" bind:change="onInputChange" data-field="place" />
+    <van-field label="经度" placeholder="116.25" value="{{form.longitude}}" bind:change="onInputChange" data-field="longitude" type="digit" />
+    <van-field label="纬度" placeholder="23.49" value="{{form.latitude}}" bind:change="onInputChange" data-field="latitude" type="digit" />
+    <van-field label="开始日期" placeholder="2024-09-15" value="{{form.startDate}}" bind:change="onInputChange" data-field="startDate" />
+    <van-field label="结束日期" placeholder="2024-09-16" value="{{form.endDate}}" bind:change="onInputChange" data-field="endDate" />
+    <van-field label="封面图" placeholder="可手输URL或点下方上传" value="{{form.cover}}" bind:change="onInputChange" data-field="cover" />
+
+    <view class="upload-row">
+      <van-button size="small" type="primary" color="#2D5B27" bindtap="chooseCover">上传封面</van-button>
+      <van-button size="small" type="default" bindtap="addImages">追加图片</van-button>
+    </view>
+
+    <view class="image-list" wx:if="{{form.images && form.images.length}}">
+      <view class="image-item" wx:for="{{form.images}}" wx:key="index">
+        <image class="image" src="{{item}}" mode="aspectFill" />
+        <text class="remove" bindtap="removeImage" data-index="{{index}}">删除</text>
+      </view>
+    </view>
+
+    <van-field label="活动简介" type="textarea" autosize placeholder="请输入活动介绍" value="{{form.description}}" bind:change="onInputChange" data-field="description" />
+  </van-cell-group>
+
+  <view class="footer">
+    <van-button type="primary" block bind:click="onSubmit">{{editId ? '更新活动' : '保存活动'}}</van-button>
+  </view>
+</view>

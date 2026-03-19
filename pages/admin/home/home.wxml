@@ -1,10 +1,10 @@
 <view class="page">
-  <view class="header">
+  <view class="hero">
     <text class="title">管理员中心</text>
-    <text class="sub">可视化新增景点与商品</text>
+    <text class="sub">左侧分类，右侧新增与列表</text>
   </view>
 
-  <view class="card" wx:if="{{!isAdminMode}}">
+  <view class="card auth-card" wx:if="{{!isAdminMode}}">
     <view class="card-title">管理员验证</view>
     <van-field
       value="{{adminKey}}"
@@ -16,24 +16,58 @@
     <van-button type="primary" block color="#2D5B27" bindtap="verifyAdmin">进入管理员模式</van-button>
   </view>
 
-  <view wx:else>
-    <view class="card">
-      <view class="card-title">功能入口</view>
-      <view class="action-list">
-        <view class="action-item" bindtap="goToCreateSpot">
-          <text class="action-title">新增景点</text>
-          <text class="action-desc">填写名称、坐标、图文、视频</text>
-        </view>
-        <view class="action-item" bindtap="goToCreateProduct">
-          <text class="action-title">新增商品</text>
-          <text class="action-desc">填写商品信息并上传图片</text>
-        </view>
+  <view wx:else class="layout">
+    <view class="sidebar">
+      <view
+        wx:for="{{navItems}}"
+        wx:key="id"
+        class="nav-item {{currentType === item.id ? 'active' : ''}}"
+        bindtap="onNavTap"
+        data-id="{{item.id}}"
+      >
+        {{item.name}}
       </view>
+      <view class="exit-btn" bindtap="exitAdmin">退出</view>
     </view>
 
-    <view class="card">
-      <view class="card-title">管理员模式</view>
-      <van-button type="default" block bindtap="exitAdmin">退出管理员模式</van-button>
+    <view class="main">
+      <view class="create-card">
+        <view>
+          <view class="create-title">{{createTitle}}</view>
+          <view class="create-desc">{{createDesc}}</view>
+        </view>
+        <view class="create-btn" bindtap="onCreateTap">立即新增</view>
+      </view>
+
+      <view class="list-header">
+        <view class="list-title">{{listTitle}}</view>
+        <view class="search-box">
+          <input
+            class="search-input"
+            placeholder="搜索名称/地址"
+            value="{{searchKeyword}}"
+            bindinput="onSearchInput"
+          />
+        </view>
+      </view>
+
+      <scroll-view class="list-scroll" scroll-y>
+        <view wx:if="{{filteredRows.length === 0}}" class="empty-tip">暂无匹配内容</view>
+        <view
+          wx:for="{{filteredRows}}"
+          wx:key="id"
+          class="list-item"
+          bindtap="onRowTap"
+          data-id="{{item.id}}"
+        >
+          <image class="thumb" src="{{item.img}}" mode="aspectFill" />
+          <view class="item-main">
+            <view class="item-name">{{item.name}}</view>
+            <view class="item-desc">{{item.location}}</view>
+          </view>
+          <view class="delete" catchtap="onDeleteTap" data-id="{{item.id}}">删除</view>
+        </view>
+      </scroll-view>
     </view>
   </view>
 </view>
