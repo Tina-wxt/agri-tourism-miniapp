@@ -1,7 +1,5 @@
 {
-  "navigationBarTitleText": "农产品",
-  "navigationBarBackgroundColor": "#4CAF50",
-  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
   "usingComponents": {
     "van-search": "@vant/weapp/search/index",
     "van-empty": "@vant/weapp/empty/index",

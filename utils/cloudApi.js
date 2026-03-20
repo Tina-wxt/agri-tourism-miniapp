@@ -271,5 +271,5 @@ class CloudAPI {
 }
 
 // 导出单例
-export default new CloudAPI()
+module.exports = new CloudAPI()
 
