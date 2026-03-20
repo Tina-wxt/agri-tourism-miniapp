@@ -32,7 +32,7 @@ const callCloudFunction = (name, data = {}) => {
 /**
  * 用户相关API
  */
-export const userApi = {
+const userApi = {
   // 初始化用户
   initUser: () => callCloudFunction('initUser', { initPoints: 1000 }),
   
@@ -46,7 +46,7 @@ export const userApi = {
 /**
  * 商品相关API
  */
-export const productApi = {
+const productApi = {
   // 获取商品列表
   getProducts: (params = {}) => callCloudFunction('getProducts', params),
   
@@ -63,7 +63,7 @@ export const productApi = {
 /**
  * 订单相关API
  */
-export const orderApi = {
+const orderApi = {
   // 创建订单
   createOrder: (orderData) => callCloudFunction('createOrder', orderData),
   
@@ -83,7 +83,7 @@ export const orderApi = {
 /**
  * 支付相关API
  */
-export const paymentApi = {
+const paymentApi = {
   // 模拟支付
   mockPay: (orderId, payMethod) => callCloudFunction('mockPay', { orderId, payMethod }),
   
@@ -94,7 +94,7 @@ export const paymentApi = {
 /**
  * 积分相关API
  */
-export const pointsApi = {
+const pointsApi = {
   // 获取积分记录
   getPointsHistory: () => callCloudFunction('getPointsHistory'),
   
@@ -105,7 +105,7 @@ export const pointsApi = {
 /**
  * 地址相关API
  */
-export const addressApi = {
+const addressApi = {
   // 获取地址列表
   getAddressList: () => callCloudFunction('getAddressList'),
   
@@ -123,5 +123,14 @@ export const addressApi = {
   
   // 设置默认地址
   setDefaultAddress: (addressId) => callCloudFunction('setDefaultAddress', { addressId })
+}
+
+module.exports = {
+  userApi,
+  productApi,
+  orderApi,
+  paymentApi,
+  pointsApi,
+  addressApi
 }
 

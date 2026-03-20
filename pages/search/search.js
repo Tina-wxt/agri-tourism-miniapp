@@ -1,5 +1,5 @@
 // pages/search/search.js
-import { productApi } from '../../utils/api'
+const { productApi } = require('../../utils/api')
 
 const app = getApp()
 

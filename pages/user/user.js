@@ -1,5 +1,5 @@
 // pages/user/user.js
-import { userApi, orderApi } from '../../utils/api'
+const { userApi, orderApi } = require('../../utils/api')
 
 const app = getApp()
 

@@ -1,6 +1,6 @@
 // pages/ar-view/ar-view.js
-import CloudUtils from '../../utils/getFileTempUrl';
-import ARSnapshotUtils from '../../utils/ar-snapshot';
+const CloudUtils = require('../../utils/getFileTempUrl');
+const ARSnapshotUtils = require('../../utils/ar-snapshot');
 
 const FIXED_MODEL_ID = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/glb/溪小柚打卡成功.glb';
 
@@ -178,6 +178,16 @@ Page({
   // 预加载GLB模型
   async preloadModel() {
     try {
+      // 检查WebAssembly是否可用
+      if (typeof WebAssembly === 'undefined') {
+        this.setData({
+          modelLoaded: false,
+          arTrackerState: '当前环境不支持AR功能'
+        });
+        this.autoDetectLocation();
+        return;
+      }
+      
       if (resourceCache.model) {
         this.setData({
           modelPath: resourceCache.model,
@@ -196,7 +206,8 @@ Page({
       }
 
       this.autoDetectLocation();
-    } catch {
+    } catch (error) {
+      console.error('预加载模型失败:', error);
       this.setData({
         modelLoaded: false,
         arTrackerState: '模型加载失败，正在定位...'
