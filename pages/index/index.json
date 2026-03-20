@@ -6,7 +6,8 @@
   "usingComponents": {
     "van-tag": "@vant/weapp/tag/index",
     "van-icon": "@vant/weapp/icon/index",
-    "van-toast": "@vant/weapp/toast/index"
+    "van-toast": "@vant/weapp/toast/index",
+    "publish-modal": "/components/publish-modal/publish-modal"
   }
 }
 

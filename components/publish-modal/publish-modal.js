@@ -56,9 +56,9 @@ Component({
     async onSubmit() {
       const { content, images } = this.data
       
-      if (!content.trim() || content.length < 10) {
+      if (!content.trim() || content.trim().length < 8) {
         wx.showToast({
-          title: '请输入至少10字的内容',
+          title: '请至少输入8个字',
           icon: 'none'
         })
         return
@@ -67,15 +67,24 @@ Component({
       this.setData({ publishing: true })
 
       try {
-        // 创建新笔记数据
+        const imgUrls = (images || [])
+          .map((img) => img.url || img.path || img.tempFilePath || '')
+          .filter(Boolean)
+
+        // 创建新笔记数据（图片可选，便于快速发布）
         const newPost = {
-          id: Date.now(),
-          title: content.substring(0, 20) + (content.length > 20 ? '...' : ''),
-          content: content,
-          image: images.length > 0 ? (images[0].url || images[0].path) : '',
+          id: `local_${Date.now()}`,
+          title:
+            content.trim().substring(0, 20) +
+            (content.trim().length > 20 ? '…' : ''),
+          content: content.trim(),
+          image: imgUrls[0] || '',
+          images: imgUrls,
           location: '南溪水乡',
           likes: Math.floor(Math.random() * 10) + 1,
-          time: '刚刚'
+          time: '刚刚',
+          userName: '我',
+          userAvatar: '/images/default-avatar.png'
         }
 
         // 保存到本地存储

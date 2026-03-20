@@ -1,0 +1,45 @@
+.page {
+  min-height: 100vh;
+  background: #FFFFFF;
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+
+.card {
+  margin-top: 80rpx;
+  background: #EAF7F5;
+  border: 1rpx solid #EEEEEE;
+  border-radius: 24rpx;
+  padding: 36rpx 28rpx;
+}
+
+.title {
+  display: block;
+  font-size: 38rpx;
+  color: #333333;
+  font-weight: 700;
+}
+
+.desc {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 28rpx;
+  color: #666666;
+  line-height: 1.7;
+}
+
+.primary-btn {
+  margin-top: 36rpx;
+  background: #4CAF50;
+  color: #FFFFFF;
+  border-radius: 999rpx;
+}
+
+.secondary-btn {
+  margin-top: 16rpx;
+  background: #FFFFFF;
+  color: #666666;
+  border: 1rpx solid #EEEEEE;
+  border-radius: 999rpx;
+}
+/* pages/ai-recipe-permission/ai-recipe-permission.wxss */

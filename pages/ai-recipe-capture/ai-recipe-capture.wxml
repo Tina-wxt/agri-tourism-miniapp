@@ -1,0 +1,18 @@
+<view class="page">
+  <view class="preview-box" bindtap="chooseFromAlbum">
+    <image wx:if="{{imagePath}}" class="preview-image" src="{{imagePath}}" mode="aspectFill" />
+    <view wx:else class="placeholder">
+      <text class="placeholder-title">相机取景框 / 图片预览区</text>
+      <text class="placeholder-sub">请对准南溪特产（如淮山、姜薯）</text>
+    </view>
+  </view>
+
+  <text class="tip">确保光线充足、主体清晰</text>
+
+  <view class="bottom-actions">
+    <button class="album-btn" bindtap="chooseFromAlbum">从相册选择</button>
+    <button class="camera-btn" bindtap="takePhoto">立即拍照</button>
+  </view>
+</view>
+<!--pages/ai-recipe-capture/ai-recipe-capture.wxml-->
+<text>pages/ai-recipe-capture/ai-recipe-capture.wxml</text>

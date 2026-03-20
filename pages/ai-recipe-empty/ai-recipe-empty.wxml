@@ -1,0 +1,9 @@
+<view class="page">
+  <view class="box">
+    <text class="title">暂未找到关于「{{ingredient}}」的菜谱</text>
+    <text class="desc">试试其他食材吧！</text>
+    <button class="primary-btn" bindtap="handleBack">重新选择食材</button>
+  </view>
+</view>
+<!--pages/ai-recipe-empty/ai-recipe-empty.wxml-->
+<text>pages/ai-recipe-empty/ai-recipe-empty.wxml</text>

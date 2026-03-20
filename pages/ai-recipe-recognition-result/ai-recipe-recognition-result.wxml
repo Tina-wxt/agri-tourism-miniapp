@@ -1,0 +1,23 @@
+<view class="page">
+  <view wx:if="{{status === 'success'}}" class="result-card success">
+    <van-icon name="passed" size="44px" color="#4CAF50" />
+    <text class="title">已识别出：{{ingredient}}</text>
+    <text class="sub">识别置信度：{{confidence}}%</text>
+    <view class="actions">
+      <button class="primary-btn" bindtap="handleConfirm">确认</button>
+      <button class="secondary-btn" bindtap="handleRetry">重新识别</button>
+    </view>
+  </view>
+
+  <view wx:else class="result-card fail">
+    <van-icon name="question-o" size="44px" color="#64B5F6" />
+    <text class="title">抱歉，未能识别到有效食材</text>
+    <text class="sub">请更换角度或图片重试。</text>
+    <view class="actions">
+      <button class="primary-btn" bindtap="handleRetry">重新拍照</button>
+      <button class="secondary-btn" bindtap="handleAlbum">去相册选择</button>
+    </view>
+  </view>
+</view>
+<!--pages/ai-recipe-recognition-result/ai-recipe-recognition-result.wxml-->
+<text>pages/ai-recipe-recognition-result/ai-recipe-recognition-result.wxml</text>

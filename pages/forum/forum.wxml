@@ -1,102 +1,148 @@
 <!--pages/forum/forum.wxml-->
 <view class="container">
-  <!-- 页面头部 -->
   <view class="page-header">
-    <view class="header-title">我的笔记</view>
-    <view class="header-subtitle">记录你的南溪之旅</view>
+    <view class="header-title">社区</view>
+    <view class="header-subtitle">看看大家分享的南溪笔记</view>
   </view>
 
-  <!-- Tab切换 -->
   <van-tabs active="{{ activeTab }}" bind:change="onTabChange" color="#4CAF50" sticky>
-    <van-tab title="{{item}}" wx:for="{{tabs}}" wx:key="index">
-      <!-- 帖子列表 -->
-      <view class="posts-list">
-        <view 
-          class="post-item"
-          wx:for="{{posts}}"
+    <van-tab title="最新" />
+    <van-tab title="热门" />
+    <van-tab title="我的" />
+  </van-tabs>
+
+  <!-- 最新 / 热门：双列瀑布流（小红书风格） -->
+  <view class="tab-panel" wx:if="{{activeTab === 0 || activeTab === 1}}">
+    <view class="xhs-feed" wx:if="{{feedLeft.length || feedRight.length}}">
+      <view class="xhs-col">
+        <view
+          class="xhs-card"
+          wx:for="{{feedLeft}}"
           wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="viewPostDetail"
         >
-          <!-- 用户信息 -->
-          <view class="post-header">
-            <image src="{{item.user.avatar}}" class="user-avatar" mode="aspectFill" />
-            <view class="user-info">
-              <view class="user-name">{{item.user.nickname}}</view>
-              <view class="post-time">{{item.time}}</view>
-            </view>
-          </view>
-
-          <!-- 帖子内容 -->
-          <view class="post-content" bindtap="viewPostDetail" data-id="{{item.id}}">
-            <view class="post-text">{{item.content}}</view>
-            
-            <!-- 图片 -->
-            <view class="post-images" wx:if="{{item.images && item.images.length > 0}}">
-              <view class="images-grid {{item.images.length === 1 ? 'single' : item.images.length === 2 ? 'double' : 'multiple'}}">
-                <image 
-                  wx:for="{{item.images}}"
-                  wx:key="index"
-                  wx:for-item="img"
-                  src="{{img}}"
-                  class="post-image"
-                  mode="aspectFill"
-                  catchtap="previewImage"
-                  data-current="{{img}}"
-                  data-images="{{item.images}}"
-                />
+          <image
+            wx:if="{{item.images && item.images[0]}}"
+            src="{{item.images[0]}}"
+            class="xhs-cover"
+            mode="widthFix"
+          />
+          <view wx:else class="xhs-cover xhs-cover-placeholder">分享</view>
+          <view class="xhs-card-body">
+            <text class="xhs-text">{{item.content}}</text>
+            <view class="xhs-meta">
+              <text class="xhs-loc" wx:if="{{item.location}}">{{item.location}}</text>
+              <view
+                class="xhs-like"
+                catchtap="toggleLike"
+                data-id="{{item.id}}"
+              >
+                <van-icon name="{{item.isLiked ? 'good-job' : 'good-job-o'}}" size="16px" color="{{item.isLiked ? '#FF5252' : '#999'}}" />
+                <text>{{item.likes}}</text>
               </view>
-            </view>
-
-            <!-- 位置 -->
-            <view class="post-location" wx:if="{{item.location}}">
-              <van-icon name="location-o" size="12px" color="#999" />
-              <text>{{item.location}}</text>
-            </view>
-          </view>
-
-          <!-- 互动栏 -->
-          <view class="post-actions">
-            <view 
-              class="action-item {{item.isLiked ? 'liked' : ''}}"
-              catchtap="toggleLike"
-              data-index="{{index}}"
-            >
-              <van-icon name="{{item.isLiked ? 'good-job' : 'good-job-o'}}" size="18px" />
-              <text>{{item.likes}}</text>
-            </view>
-            
-            <view 
-              class="action-item"
-              bindtap="viewPostDetail"
-              data-id="{{item.id}}"
-            >
-              <van-icon name="chat-o" size="18px" />
-              <text>{{item.comments}}</text>
-            </view>
-            
-            <view 
-              class="action-item"
-              catchtap="sharePost"
-              data-id="{{item.id}}"
-            >
-              <van-icon name="share-o" size="18px" />
-              <text>{{item.shares}}</text>
             </view>
           </view>
         </view>
       </view>
-    </van-tab>
-  </van-tabs>
+      <view class="xhs-col">
+        <view
+          class="xhs-card"
+          wx:for="{{feedRight}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="viewPostDetail"
+        >
+          <image
+            wx:if="{{item.images && item.images[0]}}"
+            src="{{item.images[0]}}"
+            class="xhs-cover"
+            mode="widthFix"
+          />
+          <view wx:else class="xhs-cover xhs-cover-placeholder">分享</view>
+          <view class="xhs-card-body">
+            <text class="xhs-text">{{item.content}}</text>
+            <view class="xhs-meta">
+              <text class="xhs-loc" wx:if="{{item.location}}">{{item.location}}</text>
+              <view
+                class="xhs-like"
+                catchtap="toggleLike"
+                data-id="{{item.id}}"
+              >
+                <van-icon name="{{item.isLiked ? 'good-job' : 'good-job-o'}}" size="16px" color="{{item.isLiked ? '#FF5252' : '#999'}}" />
+                <text>{{item.likes}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="empty-hint" wx:else>暂无笔记，去发布一条吧～</view>
+  </view>
 
-  <!-- 发布按钮 -->
+  <!-- 我的：列表 -->
+  <view class="tab-panel" wx:if="{{activeTab === 2}}">
+    <view class="posts-list">
+      <view class="post-item" wx:for="{{posts}}" wx:key="id">
+        <view class="post-header">
+          <image src="{{item.user.avatar}}" class="user-avatar" mode="aspectFill" />
+          <view class="user-info">
+            <view class="user-name">{{item.user.nickname}}</view>
+            <view class="post-time">{{item.time}}</view>
+          </view>
+        </view>
+        <view class="post-content" bindtap="viewPostDetail" data-id="{{item.id}}">
+          <view class="post-text">{{item.content}}</view>
+          <view class="post-images" wx:if="{{item.images && item.images.length > 0}}">
+            <view class="images-grid {{item.images.length === 1 ? 'single' : item.images.length === 2 ? 'double' : 'multiple'}}">
+              <image
+                wx:for="{{item.images}}"
+                wx:key="index"
+                wx:for-item="img"
+                src="{{img}}"
+                class="post-image"
+                mode="aspectFill"
+                catchtap="previewImage"
+                data-current="{{img}}"
+                data-images="{{item.images}}"
+              />
+            </view>
+          </view>
+          <view class="post-location" wx:if="{{item.location}}">
+            <van-icon name="location-o" size="12px" color="#999" />
+            <text>{{item.location}}</text>
+          </view>
+        </view>
+        <view class="post-actions">
+          <view
+            class="action-item {{item.isLiked ? 'liked' : ''}}"
+            catchtap="toggleLike"
+            data-index="{{index}}"
+            data-id="{{item.id}}"
+          >
+            <van-icon name="{{item.isLiked ? 'good-job' : 'good-job-o'}}" size="18px" />
+            <text>{{item.likes}}</text>
+          </view>
+          <view class="action-item" bindtap="viewPostDetail" data-id="{{item.id}}">
+            <van-icon name="chat-o" size="18px" />
+            <text>{{item.comments}}</text>
+          </view>
+          <view class="action-item" catchtap="sharePost" data-id="{{item.id}}">
+            <van-icon name="share-o" size="18px" />
+            <text>{{item.shares}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <view class="publish-btn" bindtap="showPublishModal">
     <van-icon name="edit" size="24px" color="#fff" />
   </view>
 
-  <!-- 发布弹窗组件 -->
-  <publish-modal 
-    show="{{showPublishModal}}" 
+  <publish-modal
+    show="{{showPublishModal}}"
     bind:close="hidePublishModal"
     bind:success="onPublishSuccess"
   />
 </view>
-

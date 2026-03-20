@@ -1,0 +1,23 @@
+<view class="page">
+  <view class="header">
+    <text class="title">{{ingredient}}的3种家常吃法</text>
+  </view>
+
+  <view class="recipe-list">
+    <view class="recipe-card" wx:for="{{recipes}}" wx:key="name">
+      <text class="recipe-name">{{item.name}}</text>
+      <text class="recipe-side">所需辅料：{{item.sides}}</text>
+      <view class="step-wrap">
+        <text class="step" wx:for="{{item.steps}}" wx:for-item="step" wx:key="index">{{index + 1}}. {{step}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="secondary-btn" bindtap="handleSave">保存菜谱</button>
+    <button class="secondary-btn" open-type="share">分享给朋友</button>
+    <button class="primary-btn" bindtap="handleRetry">再做一份</button>
+  </view>
+</view>
+<!--pages/ai-recipe-result/ai-recipe-result.wxml-->
+<text>pages/ai-recipe-result/ai-recipe-result.wxml</text>

@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "识别结果",
+  "navigationBarBackgroundColor": "#C8F7E9",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FFFFFF",
+  "usingComponents": {
+    "van-icon": "@vant/weapp/icon/index"
+  }
+}
