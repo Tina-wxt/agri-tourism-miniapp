@@ -1,55 +1,124 @@
 <view class="container">
-  <view class="header">
-    <view class="title">我的行程</view>
-    <view class="sub">AI攻略已自动转为可执行行程</view>
-  </view>
-
-  <view wx:if="{{loading}}" class="loading">
+  <view wx:if="{{loading}}" class="loading-container">
     <van-loading size="24px" color="#2D5B27" />
-    <text class="loading-text">加载中...</text>
   </view>
 
-  <view wx:elif="{{!currentTrip}}" class="empty">
-    <van-empty description="暂无行程" />
-    <van-button type="primary" round block bindtap="goToGuide">去导览添加</van-button>
+  <view wx:elif="{{!spot}}" class="empty-container">
+    <van-empty description="景点信息不存在或已删除" />
+    <button class="back-btn" bindtap="goBack">返回导览</button>
   </view>
 
-  <view wx:else class="trip-card">
-    <view class="trip-header">
-      <view class="trip-title">{{currentTrip.title || '我的行程'}}</view>
-      <view class="trip-meta">
-        <van-tag type="success" plain size="medium">{{currentTrip.source === 'ai' ? 'AI攻略' : '手动行程'}}</van-tag>
-        <text class="trip-date">{{currentTrip.date}}</text>
+  <view wx:else class="content">
+    <view class="swiper-container">
+      <swiper class="spot-swiper" indicator-dots="{{spot.images.length > 1}}" autoplay="{{spot.images.length > 1}}" interval="3500" circular bindchange="onSwiperChange">
+        <swiper-item wx:for="{{spot.images}}" wx:key="*this">
+          <image class="swiper-image" src="{{item}}" mode="aspectFill" />
+        </swiper-item>
+      </swiper>
+      <view class="image-indicator" wx:if="{{spot.images.length > 1}}">{{currentImage + 1}} / {{spot.images.length}}</view>
+    </view>
+
+    <view class="info-section">
+      <view class="spot-header">
+        <text class="spot-name">{{spot.name}}</text>
+        <text class="spot-tag">{{spot.category}}</text>
+      </view>
+
+      <view class="info-row">
+        <van-icon name="location-o" size="16px" color="#2D5B27" />
+        <text class="info-text">{{spot.address}}</text>
+      </view>
+
+      <view class="info-row">
+        <van-icon name="clock-o" size="16px" color="#2D5B27" />
+        <text class="info-text">开放时间：{{spot.openTime}}</text>
+      </view>
+
+      <view class="info-row" wx:if="{{spot.phone}}">
+        <van-icon name="phone-o" size="16px" color="#2D5B27" />
+        <text class="info-text">联系电话：{{spot.phone}}</text>
+      </view>
+
+      <view class="free-tag" wx:if="{{spot.price === 0 || !spot.price}}">
+        <van-icon name="passed" size="16px" color="#2D5B27" />
+        <text>免费开放</text>
       </view>
     </view>
 
-    <view class="guide-text" wx:if="{{currentTrip.guideText}}">
-      <text>{{currentTrip.guideText}}</text>
+    <view class="info-section">
+      <view class="section-title"><text>景点介绍</text></view>
+      <text class="desc-text">{{spot.description}}</text>
     </view>
 
-    <view class="section-title">行程清单</view>
-    <van-cell-group>
-      <van-cell
-        wx:for="{{currentTrip.items}}"
-        wx:key="index"
-        title="{{item.name}}"
-        label="{{item.time}}  {{item.note || ''}}"
-        is-link
-        bindtap="openItem"
-        data-item="{{item}}"
-      >
-        <view slot="icon" class="cell-icon">
-          <van-icon name="location-o" size="18px" color="#2D5B27" />
+    <view class="detail-section">
+      <view class="section-title">推荐住宿</view>
+      <view wx:if="{{recommendedHotels.length === 0}}" class="empty-reviews">
+        <van-empty description="暂无推荐住宿" />
+      </view>
+      <scroll-view wx:else class="hotel-scroll" scroll-x show-scrollbar="false" enable-flex>
+        <view class="hotel-list">
+          <view
+            wx:for="{{recommendedHotels}}"
+            wx:key="id"
+            class="hotel-card"
+            bindtap="goHotelDetail"
+            data-id="{{item.id}}"
+          >
+            <image class="hotel-card-image" src="{{item.image}}" mode="aspectFill" />
+            <view class="hotel-card-body">
+              <text class="hotel-card-name">{{item.name}}</text>
+              <text class="hotel-card-meta">评分 {{item.rating}} · ¥{{item.price}}起</text>
+              <text class="hotel-card-addr">{{item.address}}</text>
+            </view>
+          </view>
         </view>
-        <view slot="right-icon" class="cell-actions">
-          <van-icon name="guide-o" size="18px" color="#2D5B27" bindtap="openNavigation" data-item="{{item}}" />
-        </view>
-      </van-cell>
-    </van-cell-group>
+      </scroll-view>
+    </view>
 
-    <view class="actions">
-      <van-button plain type="primary" block bindtap="openAiOptimize">AI优化行程</van-button>
-      <van-button type="primary" block bindtap="goToGuide">继续添加</van-button>
+    <view class="detail-section">
+      <view class="section-title">用户评论</view>
+      <view class="review-stats">
+        <view class="average-score">
+          <text class="score-value">{{reviewStats.averageScore || 0}}</text>
+          <text class="total-count">{{reviewStats.totalCount || 0}} 条评论</text>
+        </view>
+      </view>
+
+      <view wx:if="{{reviews.length === 0}}" class="empty-reviews">
+        <van-empty description="暂无评论" />
+      </view>
+
+      <view wx:else class="reviews-list">
+        <view wx:for="{{reviews}}" wx:key="_id" class="review-item">
+          <view class="review-header">
+            <image class="user-avatar" src="{{item.userAvatar || '/images/panda.png'}}" mode="aspectFill" />
+            <view class="user-info">
+              <text class="user-name">{{item.userName || '匿名用户'}}</text>
+              <text class="review-date">{{item.createTime}}</text>
+            </view>
+          </view>
+          <view class="review-content">{{item.content}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-placeholder"></view>
+  </view>
+
+  <view wx:if="{{spot}}" class="bottom-bar">
+    <view class="bottom-actions">
+      <view class="action-item" bindtap="goMap">
+        <van-icon name="location-o" size="22px" color="#2D5B27" />
+        <text class="action-text">导航</text>
+      </view>
+      <view class="action-item" bindtap="callPhone">
+        <van-icon name="phone-o" size="22px" color="#2D5B27" />
+        <text class="action-text">电话</text>
+      </view>
+      <view class="action-item" bindtap="goBack">
+        <van-icon name="arrow-left" size="22px" color="#2D5B27" />
+        <text class="action-text">返回</text>
+      </view>
     </view>
   </view>
 </view>

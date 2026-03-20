@@ -107,6 +107,52 @@
     </view>
   </view>
 
+  <!-- 农场筛选器（仅在农场标签显示） -->
+  <view wx:if="{{activeTab === 'farm'}}" class="farm-filter-container">
+    <view class="filter-dropdown" bindtap="toggleFarmFilter">
+      <text class="filter-text">{{selectedFarmFilter || '全部农场'}}</text>
+      <van-icon name="{{showFarmFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
+    </view>
+    <!-- 筛选下拉菜单 -->
+    <view wx:if="{{showFarmFilterDropdown}}" class="filter-dropdown-menu">
+      <view 
+        class="filter-option {{selectedFarmFilter === '全部农场' ? 'active' : ''}}"
+        bindtap="selectFarmFilter"
+        data-filter="全部农场"
+      >
+        <text>🏡 全部农场</text>
+      </view>
+      <view 
+        class="filter-option {{selectedFarmFilter === '果园农场' ? 'active' : ''}}"
+        bindtap="selectFarmFilter"
+        data-filter="果园农场"
+      >
+        <text>🍎 果园农场</text>
+      </view>
+      <view 
+        class="filter-option {{selectedFarmFilter === '蔬菜农场' ? 'active' : ''}}"
+        bindtap="selectFarmFilter"
+        data-filter="蔬菜农场"
+      >
+        <text>🥬 蔬菜农场</text>
+      </view>
+      <view 
+        class="filter-option {{selectedFarmFilter === '花卉农场' ? 'active' : ''}}"
+        bindtap="selectFarmFilter"
+        data-filter="花卉农场"
+      >
+        <text>🌸 花卉农场</text>
+      </view>
+      <view 
+        class="filter-option {{selectedFarmFilter === '生态农场' ? 'active' : ''}}"
+        bindtap="selectFarmFilter"
+        data-filter="生态农场"
+      >
+        <text>🌱 生态农场</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 知识库筛选器（仅在知识库标签显示） -->
   <view wx:if="{{activeTab === 'knowledge'}}" class="knowledge-filter-container">
     <view class="filter-dropdown" bindtap="toggleKnowledgeFilter">

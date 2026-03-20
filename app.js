@@ -1,6 +1,9 @@
 // 农产品销售小程序 - 主入口文件
 App({
   onLaunch: function () {
+    // 添加全局错误处理
+    this.setupGlobalErrorHandler()
+    
     // 初始化云开发
     if (!wx.cloud) {
       console.error('请使用 2.2.3 或以上的基础库以使用云能力')
@@ -17,6 +20,25 @@ App({
     
     // 获取系统信息
     this.getSystemInfo()
+  },
+
+  // 设置全局错误处理
+  setupGlobalErrorHandler() {
+    // 捕获未处理的Promise错误
+    wx.onUnhandledRejection((res) => {
+      console.warn('未处理的Promise错误:', res.reason)
+      // 不显示错误提示，避免影响用户体验
+    })
+
+    // 捕获JS错误
+    wx.onError((error) => {
+      console.warn('JS运行错误:', error)
+      // 如果是WebAssembly相关错误，静默处理
+      if (error.includes('WebAssembly') || error.includes('WASM') || error.includes('draco')) {
+        console.warn('WebAssembly相关错误，AR功能可能不可用')
+        return
+      }
+    })
   },
 
   // 初始化用户（新用户赠送积分）

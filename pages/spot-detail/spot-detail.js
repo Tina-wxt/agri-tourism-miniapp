@@ -1,141 +1,175 @@
-{
-  "pages": [
-    "pages/index/index",
-    "pages/guide/guide",
-    "pages/map-guide/map-guide",
-    "pages/ai-assistant/ai-assistant",
-    "pages/voice-call/voice-call",
-    "pages/ar-view/ar-view",
-    "pages/category/category",
-    "pages/cart/cart",
-    "pages/user/user",
-    "pages/activity-detail/activity-detail",
-    "pages/hotel-list/hotel-list",
-    "pages/hotel-detail/hotel-detail",
-    "pages/hotel-order-list/hotel-order-list",
-    "pages/spot-detail/spot-detail",
-    "pages/global-search/global-search",
-    "pages/forum/forum",
-    "pages/publish-post/publish-post",
-    "pages/post-detail/post-detail",
-    "pages/heritage/heritage",
-    "pages/product-detail/product-detail",
-    "pages/order-confirm/order-confirm",
-    "pages/payment/payment",
-    "pages/order-list/order-list",
-    "pages/order-detail/order-detail",
-    "pages/points-history/points-history",
-    "pages/points-exchange/points-exchange",
-    "pages/address-list/address-list",
-    "pages/address-edit/address-edit",
-    "pages/favorites/favorites",
-    "pages/coupon/coupon",
-    "pages/my-activities/my-activities",
-    "pages/search/search",
-    "pages/checkin-progress/checkin-progress",
-    "pages/leaderboard/leaderboard",
-    "pages/traceability/traceability",
-    "pages/planting-game/planting-game",
-    "pages/qrcode-generator/qrcode-generator",
-    "pages/ticket-verify/ticket-verify",
-    "pages/culture-knowledge/culture-knowledge",
-    "pages/culture-knowledge-detail/culture-knowledge-detail",
-    "pages/nanxi-vision/nanxi-vision",
-    "pages/my-owned/my-owned",
-    "pages/owned-item-detail/owned-item-detail",
-    "pages/aftersale/aftersale",
-    "pages/help/help",
-    "pages/customer-service/customer-service",
-    "pages/setting/setting",
-    "pages/security/security",
-    "pages/user-agreement/user-agreement",
-    "pages/privacy-policy/privacy-policy",
-    "pages/traffic/traffic",
-    "pages/weather/weather",
-    "pages/weather-15day/weather-15day",
-    "pages/image-viewer/image-viewer",
-    "pages/admin/home/home",
-    "pages/admin/spot-create/spot-create",
-    "pages/admin/product-create/product-create"
-  ],
-  "window": {
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#2D5B27",
-    "navigationBarTitleText": "南溪水乡文旅",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#f5f5f5"
-  },
-  "tabBar": {
-    "custom": true,
-    "color": "#666666",
-    "selectedColor": "#2D5B27",
-    "backgroundColor": "#ffffff",
-    "borderStyle": "white",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "首页"
-      },
-      {
-        "pagePath": "pages/guide/guide",
-        "text": "导览"
-      },
-      {
-        "pagePath": "pages/category/category",
-        "text": "商城"
-      },
-      {
-        "pagePath": "pages/user/user",
-        "text": "我的"
-      }
-    ]
-  },
-  "usingComponents": {
-    "ai-float-button": "/components/ai-float-button/ai-float-button",
-    "van-button": "@vant/weapp/button/index",
-    "van-card": "@vant/weapp/card/index",
-    "van-stepper": "@vant/weapp/stepper/index",
-    "van-submit-bar": "@vant/weapp/submit-bar/index",
-    "van-tag": "@vant/weapp/tag/index",
-    "van-icon": "@vant/weapp/icon/index",
-    "van-cell": "@vant/weapp/cell/index",
-    "van-cell-group": "@vant/weapp/cell-group/index",
-    "van-search": "@vant/weapp/search/index",
-    "van-goods-action": "@vant/weapp/goods-action/index",
-    "van-goods-action-icon": "@vant/weapp/goods-action-icon/index",
-    "van-goods-action-button": "@vant/weapp/goods-action-button/index",
-    "van-checkbox": "@vant/weapp/checkbox/index",
-    "van-checkbox-group": "@vant/weapp/checkbox-group/index",
-    "van-field": "@vant/weapp/field/index",
-    "van-toast": "@vant/weapp/toast/index",
-    "van-dialog": "@vant/weapp/dialog/index",
-    "van-swipe-cell": "@vant/weapp/swipe-cell/index",
-    "van-radio": "@vant/weapp/radio/index",
-    "van-radio-group": "@vant/weapp/radio-group/index",
-    "van-tabs": "@vant/weapp/tabs/index",
-    "van-tab": "@vant/weapp/tab/index",
-    "van-empty": "@vant/weapp/empty/index",
-    "van-divider": "@vant/weapp/divider/index",
-    "van-image": "@vant/weapp/image/index",
-    "van-switch": "@vant/weapp/switch/index",
-    "van-area": "@vant/weapp/area/index",
-    "van-popup": "@vant/weapp/popup/index",
-    "van-loading": "@vant/weapp/loading/index",
-    "van-rate": "@vant/weapp/rate/index"
-  },
-  "style": "v2",
-  "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents",
-  "permission": {
-    "scope.userLocation": {
-      "desc": "您的位置信息将用于提供更好的服务"
-    },
-    "scope.record": {
-      "desc": "用于语音通话功能，让溪小柚听到您说的话"
+const DataService = require('../../utils/dataService')
+
+Page({
+  data: {
+    id: '',
+    loading: true,
+    spot: null,
+    currentImage: 0,
+    recommendedHotels: [],
+    reviews: [],
+    reviewStats: {
+      averageScore: 0,
+      totalCount: 0
     }
   },
-  "requiredPrivateInfos": [
-    "chooseAddress",
-    "getLocation"
-  ]
-}
+
+  onLoad(options) {
+    const id = options.id || ''
+    this.setData({ id })
+    this.loadSpotDetail(id)
+  },
+
+  async loadSpotDetail(id) {
+    if (!id) {
+      this.setData({ loading: false, spot: null })
+      return
+    }
+
+    this.setData({ loading: true })
+    try {
+      const res = await DataService.getScenicDetail(id)
+      let spot = res && res.data ? res.data : null
+
+      if (!spot) {
+        const listRes = await DataService.getScenic({ pageSize: 200 })
+        const list = listRes.data || []
+        spot = list.find(item => String(item._id || item.id || item.legacyId) === String(id)) || null
+      }
+
+      if (!spot) {
+        this.setData({ loading: false, spot: null })
+        return
+      }
+
+      const images = this.normalizeImages(spot)
+            this.setData({
+        loading: false,
+        spot: {
+          id: spot._id || spot.id || id,
+          name: spot.name || '景点详情',
+          category: spot.category || '景点',
+          description: spot.description || spot.desc || '暂无介绍',
+          address: spot.address || spot.location || spot.town || '暂无地址',
+          openTime: spot.openTime || '以现场为准',
+          phone: spot.phone || '',
+          price: spot.price,
+          rating: spot.rating || 0,
+          checkIns: spot.checkIns || 0,
+          lat: spot.lat || spot.latitude,
+          lng: spot.lng || spot.longitude,
+          images
+        }
+      })
+
+      this.loadRecommendedHotels()
+      this.loadSpotReviews(id)
+    } catch (error) {
+      console.error('加载景点详情失败:', error)
+      this.setData({ loading: false, spot: null })
+      wx.showToast({ title: '景点详情加载失败', icon: 'none' })
+    }
+  },
+
+  normalizeImages(spot) {
+    const arr = []
+    if (Array.isArray(spot.images)) {
+      arr.push(...spot.images.filter(Boolean))
+    }
+    if (spot.image) arr.unshift(spot.image)
+    if (spot.img) arr.unshift(spot.img)
+    if (spot.cover) arr.unshift(spot.cover)
+
+    const uniq = []
+    const set = new Set()
+    arr.forEach(url => {
+      const key = String(url).trim()
+      if (key && !set.has(key)) {
+        set.add(key)
+        uniq.push(key)
+      }
+    })
+
+    return uniq.length ? uniq : ['/images/default.png']
+  },
+
+  async loadRecommendedHotels() {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getHotels',
+        data: { page: 1, pageSize: 3, type: 'all' }
+      })
+      const list = (res.result && res.result.success && res.result.data && res.result.data.list) || []
+      const recommendedHotels = list.map(item => ({
+        id: item._id || item.id,
+        name: item.name || '精选住宿',
+        image: item.coverImg || item.image || item.img || '/images/default.png',
+        price: item.price || 0,
+        rating: item.rating || 0,
+        address: item.address || item.location || ''
+      }))
+      this.setData({ recommendedHotels })
+    } catch (e) {
+      this.setData({ recommendedHotels: [] })
+    }
+  },
+
+  async loadSpotReviews(spotId) {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getSpotReviews',
+        data: { spotId: String(spotId), pageNum: 1, pageSize: 20 }
+      })
+      const data = (res.result && res.result.success && res.result.data) || {}
+      this.setData({
+        reviews: data.reviews || [],
+        reviewStats: data.stats || { averageScore: 0, totalCount: 0 }
+      })
+    } catch (e) {
+      this.setData({
+        reviews: [],
+        reviewStats: { averageScore: 0, totalCount: 0 }
+      })
+    }
+  },
+
+  goHotelDetail(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    wx.navigateTo({ url: `/pages/hotel-detail/hotel-detail?id=${id}` })
+  },
+
+  onSwiperChange(e) {
+    this.setData({ currentImage: e.detail.current || 0 })
+  },
+
+  goBack() {
+    wx.navigateBack({
+      fail: () => wx.switchTab({ url: '/pages/guide/guide' })
+    })
+  },
+
+  goMap() {
+    const spot = this.data.spot
+    if (!spot || !spot.lat || !spot.lng) {
+      wx.showToast({ title: '暂无坐标信息', icon: 'none' })
+      return
+    }
+    wx.openLocation({
+      latitude: Number(spot.lat),
+      longitude: Number(spot.lng),
+      name: spot.name || '景点',
+      address: spot.address || '',
+      scale: 16
+    })
+  },
+
+  callPhone() {
+    const phone = (this.data.spot && this.data.spot.phone) || ''
+    if (!phone) {
+      wx.showToast({ title: '暂无联系电话', icon: 'none' })
+      return
+    }
+    wx.makePhoneCall({ phoneNumber: String(phone) })
+  }
+})

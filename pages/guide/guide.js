@@ -16,6 +16,7 @@ Page({
       { type: "map", name: "地图" },
       { type: "all", name: "全部" },
       { type: "spot", name: "景点" },
+      { type: "farm", name: "农场" },
       { type: "activity", name: "活动" },
       { type: "knowledge", name: "知识库" }
     ],
@@ -72,6 +73,17 @@ Page({
       { id: 'culture', name: '文化活动' },
       { id: 'agriculture', name: '农业活动' },
       { id: 'watertown', name: '水乡活动' }
+    ],
+    
+    // 农场筛选相关
+    showFarmFilterDropdown: false, // 是否显示农场筛选下拉菜单
+    selectedFarmFilter: '全部农场', // 选中的农场筛选条件
+    farmCategories: [
+      { id: 'all', name: '全部农场' },
+      { id: 'fruit', name: '果园农场' },
+      { id: 'vegetable', name: '蔬菜农场' },
+      { id: 'flower', name: '花卉农场' },
+      { id: 'eco', name: '生态农场' }
     ],
     
     // 内容列表数据（默认全部）
@@ -275,7 +287,9 @@ Page({
       showKnowledgeFilterDropdown: false, // 关闭知识库筛选下拉菜单
       selectedKnowledgeFilter: '全部', // 重置知识库筛选条件
       showActivityFilterDropdown: false, // 关闭活动筛选下拉菜单
-      selectedActivityFilter: '全部活动' // 重置活动筛选条件
+      selectedActivityFilter: '全部活动', // 重置活动筛选条件
+      showFarmFilterDropdown: false, // 关闭农场筛选下拉菜单
+      selectedFarmFilter: '全部农场' // 重置农场筛选条件
     });
     // 根据类型加载对应内容
     if (type === 'map') {
@@ -356,6 +370,24 @@ Page({
     });
     // 重新加载内容（应用筛选）
     this.loadContent('activity');
+  },
+
+  // 切换农场筛选下拉菜单
+  toggleFarmFilter() {
+    this.setData({
+      showFarmFilterDropdown: !this.data.showFarmFilterDropdown
+    });
+  },
+
+  // 选择农场筛选条件
+  selectFarmFilter(e) {
+    const filter = e.currentTarget.dataset.filter;
+    this.setData({
+      selectedFarmFilter: filter,
+      showFarmFilterDropdown: false
+    });
+    // 重新加载内容（应用筛选）
+    this.loadContent('farm');
   },
   
   // 初始化地图
@@ -1028,6 +1060,11 @@ Page({
     console.log('地图视野调整功能已禁用，请用户手动控制缩放');
   },
   
+  matchByCategory(value, candidates = []) {
+    const source = String(value || '').toLowerCase()
+    return candidates.some(item => source.includes(String(item || '').toLowerCase()))
+  },
+
   // 加载分类内容
   async loadContent(type) {
     // 显示骨架屏
@@ -1049,7 +1086,13 @@ Page({
         }))
 
         if (this.data.selectedSpotFilter && this.data.selectedSpotFilter !== '全部景点') {
-          list = list.filter(item => item.category === this.data.selectedSpotFilter)
+          const spotFilterMap = {
+            '自然生态': ['自然', '生态', '湿地', '公园', '山', '湖', '水乡'],
+            '历史人文': ['历史', '人文', '古', '祠', '桥', '寺', '文化', '古镇'],
+            '红色教育': ['红色', '革命', '教育', '纪念', '故居']
+          }
+          const candidates = spotFilterMap[this.data.selectedSpotFilter] || [this.data.selectedSpotFilter]
+          list = list.filter(item => this.matchByCategory(item.category, candidates) || this.matchByCategory(item.name, candidates) || this.matchByCategory(item.desc, candidates))
         }
       } else if (type === 'activity') {
         const res = await DataService.getActivities({ pageSize: 200 })
@@ -1066,7 +1109,37 @@ Page({
         }))
 
         if (this.data.selectedActivityFilter && this.data.selectedActivityFilter !== '全部活动') {
-          list = list.filter(item => item.category === this.data.selectedActivityFilter)
+          const activityFilterMap = {
+            '文化活动': ['文化', '民俗', '演出', '节', '戏', '英歌', '龙舟'],
+            '农业活动': ['农业', '农耕', '采摘', '种植', '基地', '田园'],
+            '水乡活动': ['水乡', '游船', '码头', '河', '溪', '舟']
+          }
+          const candidates = activityFilterMap[this.data.selectedActivityFilter] || [this.data.selectedActivityFilter]
+          list = list.filter(item => this.matchByCategory(item.category, candidates) || this.matchByCategory(item.name, candidates) || this.matchByCategory(item.desc, candidates) || this.matchByCategory(item.place, candidates))
+        }
+      } else if (type === 'farm') {
+        const res = await DataService.getFarms({ pageSize: 200 })
+        list = (res.data || []).map(item => ({
+          id: item._id || item.id,
+          name: item.name,
+          desc: item.desc || item.description || '',
+          img: item.image || item.img || item.cover || '',
+          address: item.address || item.location || '',
+          area: item.area || '',
+          farmType: item.farmType || item.type || '',
+          category: item.category || '其他',
+          link: `/pages/farm-detail/farm-detail?id=${item._id || item.id}`
+        }))
+
+        if (this.data.selectedFarmFilter && this.data.selectedFarmFilter !== '全部农场') {
+          const farmFilterMap = {
+            '果园农场': ['果园', '果树', '水果', '苹果', '梨', '桃', '柑橘', '荔枝'],
+            '蔬菜农场': ['蔬菜', '青菜', '萝卜', '白菜', '番茄', '辣椒', '茄子'],
+            '花卉农场': ['花卉', '花', '玫瑰', '菊花', '兰花', '观赏'],
+            '生态农场': ['生态', '有机', '绿色', '环保', '循环']
+          }
+          const candidates = farmFilterMap[this.data.selectedFarmFilter] || [this.data.selectedFarmFilter]
+          list = list.filter(item => this.matchByCategory(item.category, candidates) || this.matchByCategory(item.name, candidates) || this.matchByCategory(item.desc, candidates) || this.matchByCategory(item.farmType, candidates))
         }
       } else if (type === 'knowledge') {
         const res = await DataService.getKnowledge({ pageSize: 200 })

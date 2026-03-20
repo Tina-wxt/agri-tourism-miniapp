@@ -387,6 +387,55 @@
   font-size: 26rpx;
 }
 
+.hotel-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.hotel-list {
+  display: inline-flex;
+  gap: 20rpx;
+  padding: 6rpx 0;
+}
+
+.hotel-card {
+  width: 420rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: #fff;
+  border: 1rpx solid #f0f0f0;
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+.hotel-card-image {
+  width: 100%;
+  height: 240rpx;
+}
+
+.hotel-card-body {
+  padding: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.hotel-card-name {
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 600;
+}
+
+.hotel-card-meta {
+  font-size: 24rpx;
+  color: #2D5B27;
+}
+
+.hotel-card-addr {
+  font-size: 22rpx;
+  color: #999;
+}
+
 /* 评价统计 */
 .review-stats {
   display: flex;

@@ -395,11 +395,12 @@ Page({
       'default': {
         id: id,
         title: '潮汕文化的起源与发展',
-        cover: 'https://via.placeholder.com/710x400/DC143C/FFFFFF?text=潮汕文化',
+        cover: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/龙舟1.png',
         content: '潮汕文化源远流长，可以追溯到新石器时代。潮汕地区位于广东省东部，包括汕头、潮州、揭阳等地。这里的人们创造了独特的潮汕文化，包括潮汕话、潮汕菜、潮剧、英歌舞等丰富的文化形式。\n\n潮汕文化具有深厚的历史底蕴和独特的文化特色。在语言方面，潮汕话是汉语的一个分支，有着独特的语音和词汇。在饮食方面，潮汕菜以其精细的制作工艺和独特的口味而闻名。在艺术方面，潮剧是潮汕地区的重要戏曲形式，英歌舞则是潮汕地区最具代表性的传统舞蹈。\n\n如今，潮汕文化不仅在潮汕地区传承发展，也在世界各地传播，成为中华文化的重要组成部分。',
         images: [
-          'https://via.placeholder.com/710x400/DC143C/FFFFFF?text=潮汕建筑',
-          'https://via.placeholder.com/710x400/FF6347/FFFFFF?text=潮汕民俗'
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/龙舟1.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/龙舟2.png',
+          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/wh/龙舟3.png'
         ],
         audioUrl: '',
         audioDuration: 0,
