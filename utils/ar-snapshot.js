@@ -139,4 +139,4 @@ class ARSnapshotUtils {
     ctx.closePath();
   }
 }
-export default ARSnapshotUtils;
+module.exports = ARSnapshotUtils;

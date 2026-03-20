@@ -178,6 +178,16 @@ Page({
   // 预加载GLB模型
   async preloadModel() {
     try {
+      // 检查WebAssembly是否可用
+      if (typeof WebAssembly === 'undefined') {
+        this.setData({
+          modelLoaded: false,
+          arTrackerState: '当前环境不支持AR功能'
+        });
+        this.autoDetectLocation();
+        return;
+      }
+      
       if (resourceCache.model) {
         this.setData({
           modelPath: resourceCache.model,
@@ -196,7 +206,8 @@ Page({
       }
 
       this.autoDetectLocation();
-    } catch {
+    } catch (error) {
+      console.error('预加载模型失败:', error);
       this.setData({
         modelLoaded: false,
         arTrackerState: '模型加载失败，正在定位...'

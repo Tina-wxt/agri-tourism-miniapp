@@ -50,6 +50,31 @@ exports.main = async (event, context) => {
     }
   } catch (error) {
     console.error('getData错误:', error)
+    // 处理集合不存在的错误
+    if (error.errCode === -502005 || error.message.includes('collection not exists') || error.message.includes('DATABASE_COLLECTION_NOT_EXIST') || error.message.includes('database collection not exists')) {
+      // 根据不同的action返回不同的空数据
+      if (action === 'list' || action === 'search') {
+        return {
+          success: true,
+          data: [],
+          total: 0,
+          page,
+          pageSize,
+          totalPages: 0
+        }
+      } else if (action === 'detail') {
+        return {
+          success: false,
+          error: '未找到数据',
+          data: null
+        }
+      } else if (action === 'count') {
+        return {
+          success: true,
+          count: 0
+        }
+      }
+    }
     return {
       success: false,
       error: error.message,
@@ -64,37 +89,53 @@ exports.main = async (event, context) => {
 async function getList(collection, filter, page, pageSize, orderBy) {
   const skip = (page - 1) * pageSize
 
-  // 构建查询
-  let query = db.collection(collection)
-  
-  // 应用筛选条件
-  if (Object.keys(filter).length > 0) {
-    query = query.where(filter)
-  }
+  try {
+    // 构建查询
+    let query = db.collection(collection)
+    
+    // 应用筛选条件
+    if (Object.keys(filter).length > 0) {
+      query = query.where(filter)
+    }
 
-  // 应用排序
-  if (orderBy) {
-    query = query.orderBy(orderBy.field, orderBy.order || 'desc')
-  }
+    // 应用排序
+    if (orderBy) {
+      query = query.orderBy(orderBy.field, orderBy.order || 'desc')
+    }
 
-  // 执行查询
-  const result = await query
-    .skip(skip)
-    .limit(pageSize)
-    .get()
+    // 执行查询
+    const result = await query
+      .skip(skip)
+      .limit(pageSize)
+      .get()
 
-  // 获取总数
-  const countResult = await db.collection(collection)
-    .where(filter)
-    .count()
+    // 获取总数
+    const countResult = await db.collection(collection)
+      .where(filter)
+      .count()
 
-  return {
-    success: true,
-    data: result.data,
-    total: countResult.total,
-    page,
-    pageSize,
-    totalPages: Math.ceil(countResult.total / pageSize)
+    return {
+      success: true,
+      data: result.data,
+      total: countResult.total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(countResult.total / pageSize)
+    }
+  } catch (error) {
+    console.error('getList错误:', error)
+    // 处理集合不存在的错误
+    if (error.errCode === -502005 || error.message.includes('collection not exists') || error.message.includes('DATABASE_COLLECTION_NOT_EXIST') || error.message.includes('database collection not exists')) {
+      return {
+        success: true,
+        data: [],
+        total: 0,
+        page,
+        pageSize,
+        totalPages: 0
+      }
+    }
+    throw error
   }
 }
 
@@ -102,33 +143,46 @@ async function getList(collection, filter, page, pageSize, orderBy) {
  * 获取详情数据
  */
 async function getDetail(collection, id) {
-  // 尝试多种ID字段
-  const idFields = ['id', '_id', 'legacyId']
-  
-  for (const field of idFields) {
-    try {
-      const result = await db.collection(collection)
-        .where({
-          [field]: field === '_id' ? id : parseInt(id) || id
-        })
-        .limit(1)
-        .get()
+  try {
+    // 尝试多种ID字段
+    const idFields = ['id', '_id', 'legacyId']
+    
+    for (const field of idFields) {
+      try {
+        const result = await db.collection(collection)
+          .where({
+            [field]: field === '_id' ? id : parseInt(id) || id
+          })
+          .limit(1)
+          .get()
 
-      if (result.data && result.data.length > 0) {
-        return {
-          success: true,
-          data: result.data[0]
+        if (result.data && result.data.length > 0) {
+          return {
+            success: true,
+            data: result.data[0]
+          }
         }
+      } catch (err) {
+        console.log(`尝试字段${field}失败:`, err.message)
       }
-    } catch (err) {
-      console.log(`尝试字段${field}失败:`, err.message)
     }
-  }
 
-  return {
-    success: false,
-    error: '未找到数据',
-    data: null
+    return {
+      success: false,
+      error: '未找到数据',
+      data: null
+    }
+  } catch (error) {
+    console.error('getDetail错误:', error)
+    // 处理集合不存在的错误
+    if (error.errCode === -502005 || error.message.includes('collection not exists') || error.message.includes('DATABASE_COLLECTION_NOT_EXIST') || error.message.includes('database collection not exists')) {
+      return {
+        success: false,
+        error: '未找到数据',
+        data: null
+      }
+    }
+    throw error
   }
 }
 
@@ -140,58 +194,75 @@ async function search(collection, keyword, filter, page, pageSize) {
     return getList(collection, filter, page, pageSize)
   }
 
-  const skip = (page - 1) * pageSize
+  try {
+    const skip = (page - 1) * pageSize
 
-  // 搜索字段配置
-  const searchFields = {
-    products: ['name', 'description', 'origin'],
-    scenic: ['name', 'description', 'address'],
-    hotels: ['name', 'address', 'tags', 'features'],
-    activities: ['name', 'place', 'description'],
-    foods: ['name', 'shop', 'description'],
-    heritage: ['name', 'description', 'tags'],
-    knowledge: ['name', 'content', 'description']
-  }
+    // 搜索字段配置
+    const searchFields = {
+      products: ['name', 'description', 'origin'],
+      scenic: ['name', 'description', 'address'],
+      hotels: ['name', 'address', 'tags', 'features'],
+      activities: ['name', 'place', 'description'],
+      foods: ['name', 'shop', 'description'],
+      heritage: ['name', 'description', 'tags'],
+      knowledge: ['name', 'content', 'description']
+    }
 
-  const fields = searchFields[collection] || ['name', 'description']
+    const fields = searchFields[collection] || ['name', 'description']
 
-  // 构建搜索条件（模糊匹配）
-  const searchConditions = fields.map(field => ({
-    [field]: db.RegExp({
-      regexp: keyword,
-      options: 'i' // 不区分大小写
-    })
-  }))
+    // 构建搜索条件（模糊匹配）
+    const searchConditions = fields.map(field => ({
+      [field]: db.RegExp({
+        regexp: keyword,
+        options: 'i' // 不区分大小写
+      })
+    }))
 
-  // 合并筛选条件
-  const whereCondition = {
-    ...filter,
-    _openid: _.exists(true) // 确保数据存在
-  }
+    // 合并筛选条件
+    const whereCondition = {
+      ...filter,
+      _openid: _.exists(true) // 确保数据存在
+    }
 
-  // 添加搜索条件
-  if (searchConditions.length > 0) {
-    whereCondition.$or = searchConditions
-  }
+    // 添加搜索条件
+    if (searchConditions.length > 0) {
+      whereCondition.$or = searchConditions
+    }
 
-  const result = await db.collection(collection)
-    .where(whereCondition)
-    .skip(skip)
-    .limit(pageSize)
-    .get()
+    const result = await db.collection(collection)
+      .where(whereCondition)
+      .skip(skip)
+      .limit(pageSize)
+      .get()
 
-  const countResult = await db.collection(collection)
-    .where(whereCondition)
-    .count()
+    const countResult = await db.collection(collection)
+      .where(whereCondition)
+      .count()
 
-  return {
-    success: true,
-    data: result.data,
-    total: countResult.total,
-    page,
-    pageSize,
-    keyword,
-    totalPages: Math.ceil(countResult.total / pageSize)
+    return {
+      success: true,
+      data: result.data,
+      total: countResult.total,
+      page,
+      pageSize,
+      keyword,
+      totalPages: Math.ceil(countResult.total / pageSize)
+    }
+  } catch (error) {
+    console.error('search错误:', error)
+    // 处理集合不存在的错误
+    if (error.errCode === -502005 || error.message.includes('collection not exists') || error.message.includes('DATABASE_COLLECTION_NOT_EXIST') || error.message.includes('database collection not exists')) {
+      return {
+        success: true,
+        data: [],
+        total: 0,
+        page,
+        pageSize,
+        keyword,
+        totalPages: 0
+      }
+    }
+    throw error
   }
 }
 
@@ -199,12 +270,24 @@ async function search(collection, keyword, filter, page, pageSize) {
  * 获取数量
  */
 async function getCount(collection, filter) {
-  const result = await db.collection(collection)
-    .where(filter)
-    .count()
+  try {
+    const result = await db.collection(collection)
+      .where(filter)
+      .count()
 
-  return {
-    success: true,
-    count: result.total
+    return {
+      success: true,
+      count: result.total
+    }
+  } catch (error) {
+    console.error('getCount错误:', error)
+    // 处理集合不存在的错误
+    if (error.errCode === -502005 || error.message.includes('collection not exists') || error.message.includes('DATABASE_COLLECTION_NOT_EXIST') || error.message.includes('database collection not exists')) {
+      return {
+        success: true,
+        count: 0
+      }
+    }
+    throw error
   }
 }

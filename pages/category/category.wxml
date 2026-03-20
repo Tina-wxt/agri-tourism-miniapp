@@ -3,27 +3,21 @@
 <ai-float-button show="{{showAIFloat}}" />
 
 <view class="container">
-  <!-- 顶部导航栏 -->
-  <view class="nav-bar">
+  <!-- 自定义导航栏 -->
+  <view class="custom-nav-bar">
     <view class="nav-left">
-      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/返回箭头.png" mode="aspectFit" class="back-icon" />
-      <text class="app-name">南溪农产商城</text>
+    </view>
+    <view class="nav-center">
+      <text class="custom-nav-title">南溪农产商城</text>
     </view>
     <view class="nav-right">
-      <view class="nav-icon" bindtap="goToOrders">
-        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/订单.png" mode="aspectFit" class="nav-icon-img" />
-      </view>
-      <view class="cart-icon" bindtap="goToCart">
-        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/购物车.png" mode="aspectFit" class="nav-icon-img" />
-        <view wx:if="{{cartNum > 0}}" class="cart-badge">{{cartNum > 99 ? '99+' : cartNum}}</view>
-      </view>
     </view>
   </view>
 
   <!-- 搜索区域 -->
   <view class="search-section">
     <view class="search-container">
-      <image class="search-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/搜索框背景.png" mode="aspectFill" />
+      <image class="search-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/搜索框背景.png" mode="scaleToFill" />
       <view class="search-input-wrapper">
         <image class="search-icon" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/搜索图标.png" mode="aspectFit" />
         <input 
@@ -39,6 +33,15 @@
       <view class="search-button" bindtap="performSearch">
         <image class="search-button-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/搜索按钮.png" mode="aspectFit" />
         <text class="search-button-text">搜索</text>
+      </view>
+    </view>
+    <view class="search-right-buttons">
+      <view class="nav-icon" bindtap="goToOrders">
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/订单.png" mode="aspectFit" class="nav-icon-img" />
+      </view>
+      <view class="cart-icon" bindtap="goToCart">
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/购物车.png" mode="aspectFit" class="nav-icon-img" />
+        <view wx:if="{{cartNum > 0}}" class="cart-badge">{{cartNum > 99 ? '99+' : cartNum}}</view>
       </view>
     </view>
   </view>

@@ -55,4 +55,4 @@ class FileTempUrl {
   }
 }
 
-export default FileTempUrl;
+module.exports = FileTempUrl;

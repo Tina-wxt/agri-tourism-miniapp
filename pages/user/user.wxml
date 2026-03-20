@@ -20,79 +20,82 @@
     </view>
   </view>
 
-  <!-- 用户信息区域 -->
-  <view class="user-profile-section">
-    <view wx:if="{{isLogin}}" class="profile-content">
-      <!-- 使用button获取头像 -->
-      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="profile-avatar" />
-      </button>
-      <view class="profile-info">
-        <view class="profile-header">
-          <!-- 使用input type="nickname"获取昵称 -->
-          <input 
-            type="nickname" 
-            class="profile-nickname"
-            placeholder="点击设置昵称"
-            value="{{userInfo.nickName}}"
-            bindblur="onNicknameChange"
-          />
-          <view class="badges">
-            <view class="badge badge-grey">
-              <van-icon name="leaf-o" size="10px" color="#666" />
-              <text class="badge-text">极光Lv1</text>
-            </view>
-            <view class="badge badge-grey">
-              <text class="badge-text">积分</text>
+  <!-- 个人信息总区域 -->
+  <view class="personal-info-container">
+    <!-- 用户信息区域 -->
+    <view class="user-profile-section">
+      <view wx:if="{{isLogin}}" class="profile-content">
+        <!-- 使用button获取头像 -->
+        <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="profile-avatar" />
+        </button>
+        <view class="profile-info">
+          <view class="profile-header">
+            <!-- 使用input type="nickname"获取昵称 -->
+            <input 
+              type="nickname" 
+              class="profile-nickname"
+              placeholder="点击设置昵称"
+              value="{{userInfo.nickName}}"
+              bindblur="onNicknameChange"
+            />
+            <view class="badges">
+              <view class="badge badge-grey">
+                <van-icon name="leaf-o" size="10px" color="#666" />
+                <text class="badge-text">极光Lv1</text>
+              </view>
+              <view class="badge badge-grey">
+                <text class="badge-text">积分</text>
+              </view>
             </view>
           </view>
+          <view class="profile-signature">
+            <text class="signature-text">{{userInfo.signature || '未设置签名'}}</text>
+          </view>
         </view>
-        <view class="profile-signature">
-          <text class="signature-text">{{userInfo.signature || '未设置签名'}}</text>
+      </view>
+      
+      <view wx:else class="login-tip" bindtap="quickLogin">
+        <image src="/images/default-avatar.png" class="profile-avatar" />
+        <view class="profile-info">
+          <text class="login-text">点击登录</text>
         </view>
       </view>
     </view>
-    
-    <view wx:else class="login-tip" bindtap="quickLogin">
-      <image src="/images/default-avatar.png" class="profile-avatar" />
-      <view class="profile-info">
-        <text class="login-text">点击登录</text>
+
+    <!-- 统计数据行 -->
+    <view class="stats-row">
+      <view class="stat-item" bindtap="goToLikes">
+        <text class="stat-number">{{stats.likes || 0}}</text>
+        <text class="stat-label">我的预约</text>
+      </view>
+      <view class="stat-item" bindtap="goToFollowers">
+        <text class="stat-number">{{stats.followers || 0}}</text>
+        <text class="stat-label">优惠卷</text>
+      </view>
+      <view class="stat-item" bindtap="goToFollowing">
+        <text class="stat-number">{{stats.following || 0}}</text>
+        <text class="stat-label">收藏</text>
+      </view>
+      <view class="stat-item" bindtap="goToActivities">
+        <text class="stat-number">{{stats.activities || 0}}</text>
+        <text class="stat-label">积分</text>
       </view>
     </view>
-  </view>
 
-  <!-- 统计数据行 -->
-  <view class="stats-row">
-    <view class="stat-item" bindtap="goToLikes">
-      <text class="stat-number">{{stats.likes || 0}}</text>
-      <text class="stat-label">我的预约</text>
-    </view>
-    <view class="stat-item" bindtap="goToFollowers">
-      <text class="stat-number">{{stats.followers || 0}}</text>
-      <text class="stat-label">优惠卷</text>
-    </view>
-    <view class="stat-item" bindtap="goToFollowing">
-      <text class="stat-number">{{stats.following || 0}}</text>
-      <text class="stat-label">收藏</text>
-    </view>
-    <view class="stat-item" bindtap="goToActivities">
-      <text class="stat-number">{{stats.activities || 0}}</text>
-      <text class="stat-label">积分</text>
-    </view>
-  </view>
-
-  <!-- 优惠券横幅 -->
-  <view class="coupon-banner">
-    <view class="banner-left">
-      <text class="banner-title">随心省Pro</text>
-    </view>
-    <view class="banner-center">
-      <text class="banner-text">领</text>
-      <text class="banner-amount">125</text>
-      <text class="banner-text">元通用券</text>
-    </view>
-    <view class="banner-btn" bindtap="{{couponClaimed ? 'goToShop' : 'claimCoupon'}}">
-      <text class="btn-text">{{couponClaimed ? '去使用' : '立即领取'}}</text>
+    <!-- 优惠券横幅 -->
+    <view class="coupon-banner">
+      <view class="banner-left">
+        <text class="banner-title">随心省Pro</text>
+      </view>
+      <view class="banner-center">
+        <text class="banner-text">领</text>
+        <text class="banner-amount">125</text>
+        <text class="banner-text">元通用券</text>
+      </view>
+      <view class="banner-btn" bindtap="{{couponClaimed ? 'goToShop' : 'claimCoupon'}}">
+        <text class="btn-text">{{couponClaimed ? '去使用' : '立即领取'}}</text>
+      </view>
     </view>
   </view>
 
