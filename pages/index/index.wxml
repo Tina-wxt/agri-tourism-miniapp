@@ -114,10 +114,10 @@
     <view class="ai-entry-section">
       <view class="ai-entry-card" bindtap="openAiTools">
         <view class="ai-entry-text">
-          <text class="ai-entry-title">AI小工具</text>
-          <text class="ai-entry-desc">问一问南溪怎么玩</text>
+          <text class="ai-entry-title">AI小食谱</text>
+          <text class="ai-entry-desc">南溪美食怎么做</text>
         </view>
-        <view class="ai-entry-action">即将上线</view>
+        <view class="ai-entry-action">快来玩一下</view>
       </view>
       <view class="ai-entry-card ai-entry-card-secondary" bindtap="openAiPlan">
         <view class="ai-entry-text">
@@ -213,54 +213,52 @@
       </scroll-view>
     </view>
 
-    <!-- 发现/社区卡片流 -->
+    <!-- 热门推荐：每屏 2×2，横向滑动查看更多 -->
     <view class="community-section" id="community-section">
       <view class="section-header">
         <view class="hot-mark">#</view>
         <text class="section-title hot-title">热门推荐</text>
         <view class="section-more" bindtap="openPublishPost">发布笔记</view>
       </view>
-      <view class="community-grid">
-        <view class="community-column">
-          <view
-            class="community-card"
-            wx:for="{{communityColumns.left}}"
-            wx:key="id"
-            bindtap="openCommunityPost"
-            data-id="{{item.id}}"
-          >
-            <image class="community-image" src="{{item.image}}" mode="aspectFill" />
-            <view class="community-content">
-              <text class="community-title">{{item.title}}</text>
-              <text class="community-desc">{{item.content}}</text>
-              <view class="community-meta">
-                <text class="community-location">{{item.location}}</text>
-                <text class="community-like">{{item.likes}}赞</text>
+      <scroll-view scroll-x class="hot-pages-scroll" enhanced show-scrollbar="{{false}}">
+        <view
+          class="hot-page-wrap"
+          wx:for="{{hotRecommendPages}}"
+          wx:for-item="page"
+          wx:for-index="pageIdx"
+          wx:key="pageIdx"
+        >
+          <view class="hot-page-grid">
+            <view
+              class="hot-card"
+              wx:for="{{page}}"
+              wx:key="id"
+              wx:for-item="card"
+              bindtap="openCommunityPost"
+              data-id="{{card.id}}"
+            >
+              <view class="hot-card-img-wrap">
+                <image wx:if="{{card.image}}" class="hot-card-img" src="{{card.image}}" mode="aspectFill" />
+                <view wx:else class="hot-card-img hot-card-placeholder">笔记</view>
+                <text class="hot-distance-tag">{{card.location}}</text>
+              </view>
+              <text class="hot-card-title">{{card.title}}</text>
+              <view class="hot-card-footer">
+                <text class="hot-author">不知道是谁</text>
+                <text class="hot-like">♥ {{card.likes}}</text>
               </view>
             </view>
           </view>
         </view>
-        <view class="community-column">
-          <view
-            class="community-card"
-            wx:for="{{communityColumns.right}}"
-            wx:key="id"
-            bindtap="openCommunityPost"
-            data-id="{{item.id}}"
-          >
-            <image class="community-image" src="{{item.image}}" mode="aspectFill" />
-            <view class="community-content">
-              <text class="community-title">{{item.title}}</text>
-              <text class="community-desc">{{item.content}}</text>
-              <view class="community-meta">
-                <text class="community-location">{{item.location}}</text>
-                <text class="community-like">{{item.likes}}赞</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
+      </scroll-view>
+      <button class="community-entry-btn" bindtap="openForum">社区</button>
     </view>
+
+    <publish-modal
+      show="{{showPublishModal}}"
+      bind:close="onPublishModalClose"
+      bind:success="onPublishNoteSuccess"
+    />
 
     <!-- 底部占位（避免被TabBar遮挡） -->
     <view class="bottom-placeholder"></view>

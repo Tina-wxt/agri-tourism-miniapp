@@ -5,6 +5,7 @@
 const app = getApp()
 const appData = require('../../utils/appData')
 const DataService = require('../../utils/dataService')
+const localNotes = require('../../utils/localNotes')
 
 Page({
   data: {
@@ -74,37 +75,9 @@ Page({
       { text: "AR全景", icon: "eye-o", bgClass: "qbg-orange", iconColor: "#F9A825", textColor: "#E65100", action: "ar" }
     ],
 
-    // 社区卡片流
-    communityList: [
-      {
-        id: 101,
-        title: "南溪古镇一日慢游",
-        content: "沿着水道走一圈，傍晚的光线非常美。",
-        image: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png",
-        likes: 128,
-        location: "南溪古镇"
-      },
-      {
-        id: 102,
-        title: "水上杉林打卡路线",
-        content: "早上9点前人最少，拍出来最通透。",
-        image: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg",
-        likes: 96,
-        location: "水上杉林"
-      },
-      {
-        id: 103,
-        title: "德溪园农庄午后",
-        content: "可以采摘也可以喝茶，适合亲子。",
-        image: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg",
-        likes: 84,
-        location: "德溪园农庄"
-      }
-    ],
-    communityColumns: {
-      left: [],
-      right: []
-    },
+    // 热门推荐：2×2 分页横向滑动（数据来自本地合并 + 默认笔记）
+    hotRecommendPages: [],
+    showPublishModal: false,
     
     // 数据加载状态
     loading: true,
@@ -126,25 +99,59 @@ Page({
     this.updateDisplayFuncList()
     // 加载首页数据
     this.loadHomeData()
-    this.buildCommunityColumns(this.data.communityList)
+    this.refreshCommunityHotList()
   },
 
-  buildCommunityColumns(list) {
-    const left = []
-    const right = []
-    list.forEach((item, index) => {
-      if (index % 2 === 0) {
-        left.push(item)
-      } else {
-        right.push(item)
+  onShow() {
+    this.refreshCommunityHotList()
+  },
+
+  /** 首页热门推荐：合并用户发布 + 默认笔记，并解析云图 */
+  refreshCommunityHotList() {
+    const list = localNotes.getHomeHotList()
+    const cloudPaths = []
+    list.forEach((item) => {
+      if (item.image && item.image.startsWith('cloud://')) {
+        cloudPaths.push(item.image)
       }
     })
-    this.setData({
-      communityColumns: {
-        left,
-        right
+    if (cloudPaths.length === 0) {
+      this.setData({
+        hotRecommendPages: this.buildHotPages(list)
+      })
+      return
+    }
+    wx.cloud.getTempFileURL({
+      fileList: cloudPaths,
+      success: (res) => {
+        const urlMap = {}
+        res.fileList.forEach((file) => {
+          if (file.status === 0 && file.tempFileURL) {
+            urlMap[file.fileID] = file.tempFileURL
+          }
+        })
+        const resolved = list.map((item) => ({
+          ...item,
+          image: urlMap[item.image] || item.image
+        }))
+        this.setData({
+          hotRecommendPages: this.buildHotPages(resolved)
+        })
+      },
+      fail: () => {
+        this.setData({
+          hotRecommendPages: this.buildHotPages(list)
+        })
       }
     })
+  },
+
+  buildHotPages(list) {
+    const pages = []
+    for (let i = 0; i < list.length; i += 4) {
+      pages.push(list.slice(i, i + 4))
+    }
+    return pages.length ? pages : [[]]
   },
 
   // 加载首页数据
@@ -421,7 +428,20 @@ Page({
   },
 
   openPublishPost() {
-    wx.navigateTo({ url: '/pages/publish-post/publish-post' })
+    this.setData({ showPublishModal: true })
+  },
+
+  onPublishModalClose() {
+    this.setData({ showPublishModal: false })
+  },
+
+  onPublishNoteSuccess() {
+    this.setData({ showPublishModal: false })
+    this.refreshCommunityHotList()
+  },
+
+  openForum() {
+    wx.navigateTo({ url: '/pages/forum/forum' })
   },
 
   openCommunityPost(e) {

@@ -6,11 +6,11 @@
   padding-bottom: 20rpx;
 }
 
-/* 页面头部 */
+/* 页面头部（与首页薄荷绿一致） */
 .page-header {
-  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  background: #c8f7e9;
   padding: 40rpx 32rpx 30rpx;
-  color: #fff;
+  color: #333;
 }
 
 .header-title {
@@ -21,7 +21,94 @@
 
 .header-subtitle {
   font-size: 24rpx;
-  opacity: 0.9;
+  color: #666;
+}
+
+.tab-panel {
+  padding: 20rpx;
+  min-height: 200rpx;
+  background: #f5f5f5;
+}
+
+/* 小红书式双列 */
+.xhs-feed {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.xhs-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.xhs-card {
+  background-color: #fff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  border: 1rpx solid #eee;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+.xhs-cover {
+  width: 100%;
+  display: block;
+  background: #eaf7f5;
+}
+
+.xhs-cover-placeholder {
+  height: 220rpx;
+  line-height: 220rpx;
+  text-align: center;
+  color: #999;
+  font-size: 28rpx;
+}
+
+.xhs-card-body {
+  padding: 12rpx 14rpx 14rpx;
+}
+
+.xhs-text {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.xhs-meta {
+  margin-top: 10rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 22rpx;
+  color: #999;
+}
+
+.xhs-loc {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 12rpx;
+}
+
+.xhs-like {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+}
+
+.empty-hint {
+  text-align: center;
+  color: #999;
+  padding: 80rpx 24rpx;
+  font-size: 28rpx;
 }
 
 /* 帖子列表 */

@@ -126,26 +126,62 @@ Page({
       return
     }
 
-    if (fileList.length === 0) {
-      wx.showToast({
-        title: '请至少上传1张图片',
-        icon: 'none'
-      })
-      return
-    }
-
-    if (!relatedType || !relatedId) {
-      wx.showToast({
-        title: '请选择关联的景点或商品',
-        icon: 'none'
-      })
-      return
-    }
-
     this.setData({ submitting: true })
     wx.showLoading({ title: '发布中...' })
 
     try {
+      // 未关联景点/商品时：仅保存到本地，供首页与社区展示（不依赖云函数）
+      if (!relatedType || !relatedId) {
+        const imgUrls = fileList.map((item) => item.url).filter(Boolean)
+        const newPost = {
+          id: `local_${Date.now()}`,
+          title:
+            content.trim().substring(0, 20) +
+            (content.trim().length > 20 ? '…' : ''),
+          content: content.trim(),
+          image: imgUrls[0] || '',
+          images: imgUrls,
+          location: relatedName || '南溪水乡',
+          likes: 0,
+          time: '刚刚',
+          userName: '我',
+          userAvatar: '/images/default-avatar.png',
+          rating
+        }
+        let myPosts = wx.getStorageSync('myPosts') || []
+        myPosts.unshift(newPost)
+        wx.setStorageSync('myPosts', myPosts)
+        let communityPosts = wx.getStorageSync('communityPosts') || []
+        communityPosts.unshift(newPost)
+        wx.setStorageSync('communityPosts', communityPosts)
+        wx.hideLoading()
+        wx.showToast({ title: '发布成功', icon: 'success' })
+        setTimeout(() => {
+          wx.navigateBack({
+            delta: 1,
+            success: () => {
+              const pages = getCurrentPages()
+              const prev = pages[pages.length - 1]
+              if (prev && typeof prev.refreshCommunityHotList === 'function') {
+                prev.refreshCommunityHotList()
+              }
+              if (prev && prev.loadPosts) prev.loadPosts(true)
+            }
+          })
+        }, 800)
+        return
+      }
+
+      if (fileList.length === 0) {
+        wx.hideLoading()
+        wx.showToast({
+          title: '关联景点/商品发布需至少1张图',
+          icon: 'none'
+        })
+        this.setData({ submitting: false })
+        return
+      }
+
       const res = await wx.cloud.callFunction({
         name: 'createPost',
         data: {
@@ -169,13 +205,11 @@ Page({
         })
 
         setTimeout(() => {
-          // 返回上一页并刷新
           wx.navigateBack({
             delta: 1,
             success: () => {
-              // 通知上一页刷新
               const pages = getCurrentPages()
-              const prevPage = pages[pages.length - 2]
+              const prevPage = pages[pages.length - 1]
               if (prevPage && prevPage.loadPosts) {
                 prevPage.loadPosts(true)
               }

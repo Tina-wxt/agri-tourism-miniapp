@@ -1,23 +1,97 @@
 // pages/post-detail/post-detail.js
+const localNotes = require('../../utils/localNotes')
+
 Page({
   data: {
     postId: '',
     post: {},
     comments: [],
     commentContent: '',
-    submitting: false
+    submitting: false,
+    postTime: '',
+    isLocalNote: false
   },
 
   onLoad(options) {
     const { id } = options
-    if (id) {
-      this.setData({ postId: id })
-      this.loadPostDetail()
+    if (!id) {
+      wx.showToast({ title: '参数错误', icon: 'none' })
+      return
+    }
+    this.setData({ postId: id })
+    if (localNotes.isLikelyCloudPostId(id)) {
+      this.loadCloudPostDetail()
+    } else {
+      this.loadLocalDetail()
     }
   },
 
-  // 加载动态详情
-  async loadPostDetail() {
+  tryLocalFallback() {
+    const local = localNotes.getLocalDetail(this.data.postId)
+    if (local) {
+      this.applyLocalPost(local)
+    } else {
+      wx.showToast({
+        title: '未找到该笔记',
+        icon: 'none'
+      })
+    }
+  },
+
+  loadLocalDetail() {
+    wx.showLoading({ title: '加载中...' })
+    const local = localNotes.getLocalDetail(this.data.postId)
+    wx.hideLoading()
+    if (local) {
+      this.applyLocalPost(local)
+    } else {
+      wx.showToast({
+        title: '未找到该笔记',
+        icon: 'none'
+      })
+    }
+  },
+
+  applyLocalPost(post) {
+    const images = post.images || []
+    const cloudPaths = images.filter((u) => u && u.startsWith('cloud://'))
+    if (cloudPaths.length === 0) {
+      this.setData({
+        post,
+        comments: [],
+        postTime: this.formatTime(post.createTime),
+        isLocalNote: true
+      })
+      return
+    }
+    wx.cloud.getTempFileURL({
+      fileList: cloudPaths,
+      success: (res) => {
+        const map = {}
+        res.fileList.forEach((f) => {
+          if (f.status === 0 && f.tempFileURL) map[f.fileID] = f.tempFileURL
+        })
+        post.images = images.map((u) => map[u] || u)
+        this.setData({
+          post,
+          comments: [],
+          postTime: this.formatTime(post.createTime),
+          isLocalNote: true
+        })
+      },
+      fail: () => {
+        this.setData({
+          post,
+          comments: [],
+          postTime: this.formatTime(post.createTime),
+          isLocalNote: true
+        })
+      }
+    })
+  },
+
+  // 云数据库帖子详情
+  async loadCloudPostDetail() {
     wx.showLoading({ title: '加载中...' })
 
     try {
@@ -30,30 +104,54 @@ Page({
 
       wx.hideLoading()
 
-      if (res.result.success) {
+      if (res.result && res.result.success) {
+        const post = { ...res.result.data.post }
+        if (!post.userName) {
+          post.userName =
+            post.userNickname || post.nickName || post.authorName || '用户'
+        }
+        if (!post.userAvatar) {
+          post.userAvatar = post.avatarUrl || '/images/default-avatar.png'
+        }
+        if (post.images && !Array.isArray(post.images)) {
+          post.images = [post.images]
+        }
+        if (!post.images) post.images = []
+
+        const comments = (res.result.data.comments || []).map((c) => ({
+          ...c,
+          timeText: this.formatTime(c.createTime)
+        }))
         this.setData({
-          post: res.result.data.post,
-          comments: res.result.data.comments
+          post,
+          comments,
+          postTime: this.formatTime(post.createTime),
+          isLocalNote: false
         })
       } else {
-        wx.showToast({
-          title: res.result.message,
-          icon: 'none'
-        })
+        this.tryLocalFallback()
       }
     } catch (error) {
       wx.hideLoading()
-      console.error('加载失败:', error)
-      wx.showToast({
-        title: '加载失败',
-        icon: 'error'
-      })
+      console.error('云详情失败，尝试本地:', error)
+      this.tryLocalFallback()
     }
   },
 
   // 点赞
   async toggleLike() {
-    const { post } = this.data
+    const { post, isLocalNote } = this.data
+
+    if (isLocalNote) {
+      const liked = !post.isLiked
+      const likes = Math.max(0, (post.likes || 0) + (liked ? 1 : -1))
+      this.setData({
+        'post.isLiked': liked,
+        'post.likes': likes
+      })
+      wx.showToast({ title: liked ? '已点赞' : '已取消', icon: 'none' })
+      return
+    }
 
     try {
       const res = await wx.cloud.callFunction({
@@ -84,10 +182,9 @@ Page({
     }
   },
 
-  // 跳转到关联的景点或商品
   goToRelated() {
     const { post } = this.data
-    
+
     if (post.relatedType === 'spot') {
       wx.navigateTo({
         url: `/pages/spot-detail/spot-detail?id=${post.relatedId}`
@@ -99,7 +196,6 @@ Page({
     }
   },
 
-  // 预览图片
   previewImage(e) {
     const { current, images } = e.currentTarget.dataset
     wx.previewImage({
@@ -108,16 +204,22 @@ Page({
     })
   },
 
-  // 输入评论
   onCommentInput(e) {
     this.setData({
       commentContent: e.detail.value
     })
   },
 
-  // 提交评论
   async submitComment() {
-    const { commentContent, postId } = this.data
+    const { commentContent, postId, isLocalNote } = this.data
+
+    if (isLocalNote) {
+      wx.showToast({
+        title: '本地笔记暂不支持评论',
+        icon: 'none'
+      })
+      return
+    }
 
     if (!commentContent || commentContent.trim().length === 0) {
       wx.showToast({
@@ -144,13 +246,11 @@ Page({
           icon: 'success'
         })
 
-        // 清空输入框
         this.setData({
           commentContent: ''
         })
 
-        // 重新加载评论
-        this.loadPostDetail()
+        this.loadCloudPostDetail()
       } else {
         wx.showToast({
           title: res.result.message,
@@ -168,18 +268,19 @@ Page({
     }
   },
 
-  // 格式化时间
   formatTime(dateString) {
     if (!dateString) return ''
-    
+
     const now = new Date()
     const date = new Date(dateString)
+    if (Number.isNaN(date.getTime())) return String(dateString)
+
     const diff = now - date
-    
+
     const minutes = Math.floor(diff / 60000)
     const hours = Math.floor(diff / 3600000)
     const days = Math.floor(diff / 86400000)
-    
+
     if (minutes < 1) {
       return '刚刚'
     } else if (minutes < 60) {
