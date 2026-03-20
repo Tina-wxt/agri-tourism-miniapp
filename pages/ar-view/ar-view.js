@@ -1,6 +1,6 @@
 // pages/ar-view/ar-view.js
-import CloudUtils from '../../utils/getFileTempUrl';
-import ARSnapshotUtils from '../../utils/ar-snapshot';
+const CloudUtils = require('../../utils/getFileTempUrl');
+const ARSnapshotUtils = require('../../utils/ar-snapshot');
 
 const FIXED_MODEL_ID = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/glb/溪小柚打卡成功.glb';
 

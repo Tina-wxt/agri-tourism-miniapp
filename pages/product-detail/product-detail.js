@@ -1,5 +1,5 @@
 // pages/product-detail/product-detail.js
-import { productApi } from '../../utils/api'
+const { productApi } = require('../../utils/api')
 
 const app = getApp()
 const { XI_XIAOYOU_IMAGES } = require('../../utils/xiXiaoyouConfig')

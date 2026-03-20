@@ -6,21 +6,39 @@
   <!-- 顶部导航栏 -->
   <view class="nav-bar">
     <view class="nav-left">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/返回箭头.png" mode="aspectFit" class="back-icon" />
       <text class="app-name">南溪农产商城</text>
-    </view>
-    <view class="nav-center">
-      <view class="search-box" bindtap="goToSearch">
-        <van-icon name="search" size="16px" color="#2D5B27" />
-        <text class="search-placeholder">搜索农产品</text>
-      </view>
     </view>
     <view class="nav-right">
       <view class="nav-icon" bindtap="goToOrders">
-        <van-icon name="orders-o" size="20px" color="#2D5B27" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/订单.png" mode="aspectFit" class="nav-icon-img" />
       </view>
       <view class="cart-icon" bindtap="goToCart">
-        <van-icon name="shopping-cart-o" size="20px" color="#2D5B27" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/购物车.png" mode="aspectFit" class="nav-icon-img" />
         <view wx:if="{{cartNum > 0}}" class="cart-badge">{{cartNum > 99 ? '99+' : cartNum}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 搜索区域 -->
+  <view class="search-section">
+    <view class="search-container">
+      <image class="search-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/搜索框背景.png" mode="aspectFill" />
+      <view class="search-input-wrapper">
+        <image class="search-icon" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/搜索图标.png" mode="aspectFit" />
+        <input 
+          class="search-input" 
+          placeholder="搜索您想要的农产品" 
+          placeholder-style="color: #999; font-size: 24rpx;" 
+          value="{{searchKeyword}}" 
+          bindinput="onSearchInput" 
+          bindfocus="onSearchFocus" 
+          bindblur="onSearchBlur"
+        />
+      </view>
+      <view class="search-button" bindtap="performSearch">
+        <image class="search-button-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/搜索按钮.png" mode="aspectFit" />
+        <text class="search-button-text">搜索</text>
       </view>
     </view>
   </view>
@@ -85,7 +103,7 @@
                 data-img="{{item.img}}"
                 data-price="{{item.price}}"
               >
-                <van-icon name="cart-o" size="20px" color="#2D5B27" />
+                <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/商品购物车图标.png" mode="aspectFit" class="cart-icon-img" />
               </view>
             </view>
           </view>
