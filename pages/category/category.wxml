@@ -58,6 +58,7 @@
       >
         <image class="category-icon" src="{{item.icon}}" mode="aspectFit" />
         <text class="category-name">{{item.name}}</text>
+        <image wx:if="{{activeCategory === item.type}}" class="category-active-icon" src="{{item.activeIcon}}" mode="aspectFit" />
       </view>
     </view>
   </scroll-view>
@@ -86,30 +87,33 @@
           data-id="{{item.id}}"
         >
           <view class="goods-image">
-            <image src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
-            <view wx:if="{{item.tag}}" class="goods-tag {{item.tag === '热销' ? 'tag-hot' : item.tag === '新品' ? 'tag-new' : ''}}">{{item.tag}}</view>
-          </view>
-          <view class="goods-info">
+          <image src="{{item.img}}" mode="aspectFill" lazy-load="{{true}}" />
+        </view>
+        <view class="goods-info">
+          <view class="goods-name-wrapper">
+            <image wx:if="{{item.tag === '热销'}}" class="goods-tag-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/热销标签.png" mode="aspectFit" />
+            <image wx:elif="{{item.tag === '新品'}}" class="goods-tag-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/新品标签.png" mode="aspectFit" />
             <text class="goods-name">{{item.name}}</text>
-            <text class="goods-origin">{{item.origin}}</text>
-            <view class="goods-footer">
-              <view class="goods-price">
-                <text class="price-symbol">¥</text>
-                <text class="price-value">{{item.price}}</text>
-                <text class="price-unit">/斤</text>
-              </view>
-              <view 
-                class="add-cart-btn"
-                catchtap="addCart"
-                data-id="{{item.id}}"
-                data-name="{{item.name}}"
-                data-img="{{item.img}}"
-                data-price="{{item.price}}"
-              >
-                <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/商品购物车图标.png" mode="aspectFit" class="cart-icon-img" />
-              </view>
+          </view>
+          <text class="goods-origin">{{item.origin}}</text>
+          <view class="goods-footer">
+            <view class="goods-price">
+              <text class="price-symbol">¥</text>
+              <text class="price-value">{{item.price}}</text>
+              <text class="price-unit">/斤</text>
+            </view>
+            <view 
+              class="add-cart-btn"
+              catchtap="addCart"
+              data-id="{{item.id}}"
+              data-name="{{item.name}}"
+              data-img="{{item.img}}"
+              data-price="{{item.price}}"
+            >
+              <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/商品购物车图标.png" mode="aspectFit" class="cart-icon-img" />
             </view>
           </view>
+        </view>
         </view>
       </view>
 

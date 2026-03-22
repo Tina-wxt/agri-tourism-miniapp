@@ -16,11 +16,11 @@ Page({
     // 分类导航配置（将从云数据库加载）
     categoryList: [],
     categoryListFallback: [
-      { type: "all", name: "全部农产", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/全部农产.png" },
-      { type: "fungus", name: "菌菇类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/菌菇类.png" },
-      { type: "fruit", name: "瓜果类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/瓜果类.png" },
-      { type: "vegetable", name: "蔬菜类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/蔬菜类.png" },
-      { type: "gift", name: "礼盒类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/礼盒类.png" }
+      { type: "all", name: "全部农产", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/全部农产.png", activeIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/全部农产选中.png" },
+      { type: "fungus", name: "菌菇类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/菌菇类.png", activeIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/菌菇类选中.png" },
+      { type: "fruit", name: "瓜果类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/瓜果类.png", activeIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/瓜果类选中.png" },
+      { type: "vegetable", name: "蔬菜类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/蔬菜类.png", activeIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/蔬菜类选中.png" },
+      { type: "gift", name: "礼盒类", icon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/个人界面图标/礼盒类.png", activeIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/礼盒类选中.png" }
     ],
     activeCategory: "all", // 默认选中全部
     isLoading: false,

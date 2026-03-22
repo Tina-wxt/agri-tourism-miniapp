@@ -67,8 +67,9 @@
 
 .card-bottom {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
+  gap: 20rpx;
 }
 
 .source {
@@ -76,12 +77,14 @@
 }
 
 .receive-btn {
-  padding: 8rpx 24rpx;
+  padding: 8rpx 16rpx;
   background-color: rgba(255, 255, 255, 0.9);
   color: #FF9800;
   font-size: 24rpx;
   border-radius: 20rpx;
   border: none;
+  width: 100rpx;
+  text-align: center;
 }
 
 .receive-btn::after {
