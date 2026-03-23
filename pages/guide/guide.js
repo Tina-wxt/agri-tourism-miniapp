@@ -599,6 +599,7 @@ Page({
 
       const officialSpots = (spotResult.data || []).map(item => ({
         id: item._id || item.id,
+        legacyId: item.legacyId || item.id || null,
         name: item.name,
         town: this.normalizeTownName(item.town) || '南溪镇',
         latitude: item.latitude || item.lat,
@@ -680,7 +681,7 @@ Page({
         const iconConfig = this.getCategoryIconConfig(category)
         return {
           id: index + 1,
-          refId: spot.id,
+          refId: spot.legacyId || spot.id,
           type: 'official',
           category,
           latitude: spot.latitude,
@@ -1187,7 +1188,7 @@ Page({
           distance: item.distance || '',
           checkIns: item.checkIns || 0,
           category: item.category || '其他',
-          link: `/pages/spot-detail/spot-detail?id=${item._id || item.id}`
+          link: `/pages/spot-detail/spot-detail?id=${item.legacyId || item.id || item._id}`
         }))
 
         if (this.data.selectedSpotFilter && this.data.selectedSpotFilter !== '全部景点') {
