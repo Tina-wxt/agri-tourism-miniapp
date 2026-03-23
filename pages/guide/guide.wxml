@@ -2,11 +2,17 @@
 <!-- AI悬浮按钮 -->
 <ai-float-button show="{{showAIFloat}}" />
 
-<view class="container">
+<view class="container {{activeTab === 'map' ? 'map-mode' : 'list-mode'}}">
+  <image
+    wx:if="{{activeTab === 'list'}}"
+    class="list-top-bg"
+    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/背景.png"
+    mode="scaleToFill"
+  />
   <!-- 搜索弹窗 -->
 
   <!-- 分类标签栏 -->
-  <view class="tabs-container">
+  <view class="tabs-container top-switch-container">
     <view class="tabs-wrapper">
       <scroll-view scroll-x class="tabs-scroll">
         <view class="tabs">
@@ -18,19 +24,14 @@
             data-type="{{item.type}}"
           >
             <text class="tab-text">{{item.name}}</text>
-            <view wx:if="{{activeTab === item.type}}" class="tab-line"></view>
           </view>
         </view>
       </scroll-view>
-      <!-- 搜索图标 -->
-      <view class="search-icon-btn" bindtap="onSearchClick">
-        <van-icon name="search" size="18px" color="#2D5B27" />
-      </view>
     </view>
   </view>
 
-  <!-- 景点筛选器（仅在景点标签显示） -->
-  <view wx:if="{{activeTab === 'spot'}}" class="spot-filter-container">
+  <!-- 景点筛选器（列表-景点） -->
+  <view wx:if="{{false}}" class="spot-filter-container">
     <view class="filter-dropdown" bindtap="toggleSpotFilter">
       <text class="filter-text">{{selectedSpotFilter || '全部景点'}}</text>
       <van-icon name="{{showSpotFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
@@ -68,8 +69,8 @@
     </view>
   </view>
 
-  <!-- 活动筛选器（仅在活动标签显示） -->
-  <view wx:if="{{activeTab === 'activity'}}" class="activity-filter-container">
+  <!-- 活动筛选器（列表-活动） -->
+  <view wx:if="{{false}}" class="activity-filter-container">
     <view class="filter-dropdown" bindtap="toggleActivityFilter">
       <text class="filter-text">{{selectedActivityFilter || '全部活动'}}</text>
       <van-icon name="{{showActivityFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
@@ -107,8 +108,8 @@
     </view>
   </view>
 
-  <!-- 农场筛选器（仅在农场标签显示） -->
-  <view wx:if="{{activeTab === 'farm'}}" class="farm-filter-container">
+  <!-- 农场筛选器（列表-农场） -->
+  <view wx:if="{{false}}" class="farm-filter-container">
     <view class="filter-dropdown" bindtap="toggleFarmFilter">
       <text class="filter-text">{{selectedFarmFilter || '全部农场'}}</text>
       <van-icon name="{{showFarmFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
@@ -153,8 +154,8 @@
     </view>
   </view>
 
-  <!-- 知识库筛选器（仅在知识库标签显示） -->
-  <view wx:if="{{activeTab === 'knowledge'}}" class="knowledge-filter-container">
+  <!-- 知识库筛选器（列表-知识库） -->
+  <view wx:if="{{false}}" class="knowledge-filter-container">
     <view class="filter-dropdown" bindtap="toggleKnowledgeFilter">
       <text class="filter-text">{{selectedKnowledgeFilter || '全部'}}</text>
       <van-icon name="{{showKnowledgeFilterDropdown ? 'arrow-up' : 'arrow-down'}}" size="14px" color="#2D5B27" />
@@ -200,7 +201,6 @@
       class="map"
       latitude="{{latitude}}"
       longitude="{{longitude}}"
-      scale="{{scale}}"
       min-scale="{{minScale}}"
       max-scale="{{maxScale}}"
       markers="{{markers}}"
@@ -229,13 +229,6 @@
         <text>卫星</text>
       </view>
     </view>
-    <!-- 右上角控制按钮组 -->
-    <view class="map-controls-right">
-      <!-- 定位按钮 -->
-      <view class="map-location-btn" bindtap="moveToCenter">
-        <van-icon name="location" size="20px" color="#2D5B27" />
-      </view>
-    </view>
 
     <!-- 左侧分类按钮 -->
     <view class="map-category-panel">
@@ -246,6 +239,12 @@
         bindtap="toggleMapCategory"
         data-id="{{item.id}}"
       >
+        <image
+          wx:if="{{item.active}}"
+          class="map-category-active-bg"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/标准选中.png"
+          mode="scaleToFill"
+        />
         <view wx:if="{{item.isCheckbox}}" class="map-category-check {{item.active ? 'checked' : ''}}">
           <text wx:if="{{item.active}}">✓</text>
         </view>
@@ -258,18 +257,22 @@
     <view class="map-bottom-panel">
       <view class="map-search-container">
         <view class="map-search-bar">
-          <van-icon name="search" size="16px" color="#999" />
+          <van-icon name="search" size="22px" color="#9AA0A6" />
           <input
             class="map-search-input"
-            placeholder="搜索景点 / 添加标注"
+            placeholder="搜索景点/添加标注"
+            placeholder-style="color:#9AA0A6;font-size:34rpx;"
             value="{{searchKeyword}}"
             bindinput="onMapSearchInput"
             bindfocus="onMapSearchFocus"
             bindblur="onMapSearchBlur"
           />
-          <view class="map-search-location" bindtap="moveToCenter">
-            <van-icon name="location" size="16px" color="#2D5B27" />
-          </view>
+          <image
+            class="map-search-location-icon"
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/我的位置图标.png"
+            mode="aspectFit"
+            bindtap="moveToCenter"
+          />
         </view>
         <scroll-view
           wx:if="{{showSuggestions}}"
@@ -302,9 +305,10 @@
               bindtap="selectTown"
               data-town="{{item}}"
             >
-              <image wx:if="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+              <image wx:if="{{townImageMap[item]}}" class="town-bg" src="{{townImageMap[item]}}" mode="aspectFill" />
+              <image wx:elif="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
               <view class="town-mask"></view>
-              <text class="town-name">{{item}}</text>
+              <text wx:if="{{!townImageMap[item]}}" class="town-name">{{item}}</text>
             </view>
           </view>
           <view class="town-row">
@@ -315,9 +319,10 @@
               bindtap="selectTown"
               data-town="{{item}}"
             >
-              <image wx:if="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+              <image wx:if="{{townImageMap[item]}}" class="town-bg" src="{{townImageMap[item]}}" mode="aspectFill" />
+              <image wx:elif="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
               <view class="town-mask"></view>
-              <text class="town-name">{{item}}</text>
+              <text wx:if="{{!townImageMap[item]}}" class="town-name">{{item}}</text>
             </view>
           </view>
         </view>
@@ -325,8 +330,40 @@
     </view>
   </view>
 
+  <!-- 列表模式二级分类 -->
+  <view wx:if="{{activeTab === 'list'}}" class="list-tabs-container">
+    <scroll-view scroll-x class="list-tabs-scroll" show-scrollbar="false">
+      <view class="list-tabs">
+        <view
+          wx:for="{{listTabs}}"
+          wx:key="type"
+          class="list-tab-item {{activeListTab === item.type ? 'active' : ''}}"
+          bindtap="listTabChange"
+          data-type="{{item.type}}"
+        >
+          <text class="list-tab-text">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="list-tabs-search-btn" bindtap="onSearchClick">
+      <van-icon name="search" size="18px" color="#7d7d7d" />
+    </view>
+  </view>
+
+  <view wx:if="{{activeTab === 'list' && showListSearchCapsule}}" class="list-search-capsule-wrap">
+    <view class="list-search-capsule">
+      <van-icon name="search" size="16px" color="#8f8f8f" />
+      <input
+        class="list-search-input"
+        placeholder="搜索列表内容"
+        value="{{searchKeyword}}"
+        bindinput="onListSearchInput"
+      />
+    </view>
+  </view>
+
   <!-- 列表模式 -->
-  <scroll-view wx:else scroll-y class="content-area">
+  <scroll-view wx:if="{{activeTab === 'list'}}" scroll-y class="content-area">
     <view wx:if="{{isLoading}}" class="loading-container">
       <van-loading type="spinner" color="#2D5B27" />
       <text class="loading-text">加载中...</text>
@@ -414,11 +451,20 @@
     </view>
   </scroll-view>
 
-  <!-- AR导览入口 -->
-  <view class="ar-float-btn" bindtap="arClick" wx:if="{{showARButton}}">
-    <view class="ar-icon">🔍</view>
-    <text class="ar-text">AR</text>
+  <!-- 地图页：AR导览入口 -->
+  <image 
+    class="ar-float-btn" 
+    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/AR图标.png" 
+    mode="aspectFit"
+    bindtap="arClick" 
+    wx:if="{{showARButton && activeTab === 'map'}}"
+  />
+
+  <!-- 列表页：开始定制行程 -->
+  <view class="plan-float-btn" bindtap="goTripPlanner" wx:if="{{activeTab === 'list'}}">
+    <text class="plan-float-text">开始定制行程</text>
   </view>
+
 </view>
 
 

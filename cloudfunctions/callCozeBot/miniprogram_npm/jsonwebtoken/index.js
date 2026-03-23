@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1765794688695, function(require, module, exports) {
+__DEFINE__(1774101902952, function(require, module, exports) {
 module.exports = {
   decode: require('./decode'),
   verify: require('./verify'),
@@ -14,8 +14,8 @@ module.exports = {
   TokenExpiredError: require('./lib/TokenExpiredError'),
 };
 
-}, function(modId) {var map = {"./decode":1765794688696,"./verify":1765794688697,"./sign":1765794688703,"./lib/JsonWebTokenError":1765794688698,"./lib/NotBeforeError":1765794688699,"./lib/TokenExpiredError":1765794688700}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688696, function(require, module, exports) {
+}, function(modId) {var map = {"./decode":1774101902953,"./verify":1774101902954,"./sign":1774101902960,"./lib/JsonWebTokenError":1774101902955,"./lib/NotBeforeError":1774101902956,"./lib/TokenExpiredError":1774101902957}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101902953, function(require, module, exports) {
 var jws = require('jws');
 
 module.exports = function (jwt, options) {
@@ -48,7 +48,7 @@ module.exports = function (jwt, options) {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688697, function(require, module, exports) {
+__DEFINE__(1774101902954, function(require, module, exports) {
 var JsonWebTokenError = require('./lib/JsonWebTokenError');
 var NotBeforeError    = require('./lib/NotBeforeError');
 var TokenExpiredError = require('./lib/TokenExpiredError');
@@ -275,8 +275,8 @@ module.exports = function (jwtString, secretOrPublicKey, options, callback) {
   });
 };
 
-}, function(modId) { var map = {"./lib/JsonWebTokenError":1765794688698,"./lib/NotBeforeError":1765794688699,"./lib/TokenExpiredError":1765794688700,"./decode":1765794688696,"./lib/timespan":1765794688701,"./lib/psSupported":1765794688702}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688698, function(require, module, exports) {
+}, function(modId) { var map = {"./lib/JsonWebTokenError":1774101902955,"./lib/NotBeforeError":1774101902956,"./lib/TokenExpiredError":1774101902957,"./decode":1774101902953,"./lib/timespan":1774101902958,"./lib/psSupported":1774101902959}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101902955, function(require, module, exports) {
 var JsonWebTokenError = function (message, error) {
   Error.call(this, message);
   if(Error.captureStackTrace) {
@@ -293,7 +293,7 @@ JsonWebTokenError.prototype.constructor = JsonWebTokenError;
 module.exports = JsonWebTokenError;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688699, function(require, module, exports) {
+__DEFINE__(1774101902956, function(require, module, exports) {
 var JsonWebTokenError = require('./JsonWebTokenError');
 
 var NotBeforeError = function (message, date) {
@@ -307,8 +307,8 @@ NotBeforeError.prototype = Object.create(JsonWebTokenError.prototype);
 NotBeforeError.prototype.constructor = NotBeforeError;
 
 module.exports = NotBeforeError;
-}, function(modId) { var map = {"./JsonWebTokenError":1765794688698}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688700, function(require, module, exports) {
+}, function(modId) { var map = {"./JsonWebTokenError":1774101902955}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101902957, function(require, module, exports) {
 var JsonWebTokenError = require('./JsonWebTokenError');
 
 var TokenExpiredError = function (message, expiredAt) {
@@ -322,8 +322,8 @@ TokenExpiredError.prototype = Object.create(JsonWebTokenError.prototype);
 TokenExpiredError.prototype.constructor = TokenExpiredError;
 
 module.exports = TokenExpiredError;
-}, function(modId) { var map = {"./JsonWebTokenError":1765794688698}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688701, function(require, module, exports) {
+}, function(modId) { var map = {"./JsonWebTokenError":1774101902955}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101902958, function(require, module, exports) {
 var ms = require('ms');
 
 module.exports = function (time, iat) {
@@ -343,13 +343,13 @@ module.exports = function (time, iat) {
 
 };
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688702, function(require, module, exports) {
+__DEFINE__(1774101902959, function(require, module, exports) {
 var semver = require('semver');
 
 module.exports = semver.satisfies(process.version, '^6.12.0 || >=8.0.0');
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688703, function(require, module, exports) {
+__DEFINE__(1774101902960, function(require, module, exports) {
 var timespan = require('./lib/timespan');
 var PS_SUPPORTED = require('./lib/psSupported');
 var jws = require('jws');
@@ -557,8 +557,8 @@ module.exports = function (payload, secretOrPrivateKey, options, callback) {
   }
 };
 
-}, function(modId) { var map = {"./lib/timespan":1765794688701,"./lib/psSupported":1765794688702}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1765794688695);
+}, function(modId) { var map = {"./lib/timespan":1774101902958,"./lib/psSupported":1774101902959}; return __REQUIRE__(map[modId], modId); })
+return __REQUIRE__(1774101902952);
 })()
 //miniprogram-npm-outsideDeps=["jws","ms","semver","lodash.includes","lodash.isboolean","lodash.isinteger","lodash.isnumber","lodash.isplainobject","lodash.isstring","lodash.once"]
 //# sourceMappingURL=index.js.map

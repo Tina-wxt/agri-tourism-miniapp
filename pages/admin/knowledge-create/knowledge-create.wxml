@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="card">
+    <view class="title">{{editId ? '编辑知识库' : '新增知识库'}}</view>
+
+    <view class="row">
+      <text class="label">标题</text>
+      <input class="input" placeholder="请输入标题" value="{{form.name}}" data-field="name" bindinput="onInputChange" />
+    </view>
+
+    <view class="row">
+      <text class="label">分类</text>
+      <input class="input" placeholder="如：民俗文化" value="{{form.category}}" data-field="category" bindinput="onInputChange" />
+    </view>
+
+    <view class="row">
+      <text class="label">封面图</text>
+      <input class="input" placeholder="可手输URL或点下方上传" value="{{form.img}}" data-field="img" bindinput="onInputChange" />
+    </view>
+
+    <view class="upload-row">
+      <button class="upload-btn" bindtap="chooseCover">上传封面</button>
+    </view>
+
+    <view class="row">
+      <text class="label">简介</text>
+      <textarea class="textarea" placeholder="请输入简介" value="{{form.desc}}" data-field="desc" bindinput="onInputChange" />
+    </view>
+
+    <view class="row">
+      <text class="label">正文</text>
+      <textarea class="textarea long" placeholder="请输入正文内容" value="{{form.content}}" data-field="content" bindinput="onInputChange" />
+    </view>
+
+    <button class="submit" bindtap="onSubmit">{{editId ? '更新知识库' : '新增知识库'}}</button>
+  </view>
+</view>

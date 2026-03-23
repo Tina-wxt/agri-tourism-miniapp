@@ -85,9 +85,6 @@ Page({
     // 近期活动数据（将从云数据库加载）
     activityList: [],
     
-    // 必游景点推荐（将从云数据库加载）
-    spotRecommend: [],
-    
     // 当季农产推荐（将从云数据库加载）
     goodsRecommend: []
   },
@@ -178,7 +175,6 @@ Page({
       this.setData({
         swiperList: bannersResult.data || [],
         activityList: activitiesResult.data || [],
-        spotRecommend: scenicResult.data || [],
         goodsRecommend: productsResult.data || [],
         loading: false
       })
@@ -223,7 +219,6 @@ Page({
           }
         ],
         activityList: appData.activities || [],
-        spotRecommend: appData.scenic.slice(0, 4) || [],
         goodsRecommend: appData.products.slice(0, 4) || [],
         loading: false
       })
@@ -255,14 +250,6 @@ Page({
     this.data.activityList.forEach(item => {
       if (item.img && item.img.startsWith('cloud://')) {
         cloudPaths.push(item.img)
-      }
-    })
-
-    // 收集景点图片的云存储路径
-    this.data.spotRecommend.forEach(item => {
-      const img = item.image || item.img
-      if (img && img.startsWith('cloud://')) {
-        cloudPaths.push(img)
       }
     })
 
@@ -319,7 +306,7 @@ Page({
           return item
         })
 
-        this.setData({ swiperList, activityList, spotRecommend, goodsRecommend })
+        this.setData({ swiperList, activityList, goodsRecommend })
       }
     })
   },
@@ -376,17 +363,22 @@ Page({
 
   // 新闻资讯更多
   openNewsMore() {
-    wx.showToast({
-      title: '新闻资讯开发中',
-      icon: 'none'
+    wx.navigateTo({
+      url: '/pages/tour-planner/tour-planner'
     })
   },
 
-  // 遇见普宁更多
-  openMeetMore() {
-    wx.showToast({
-      title: '内容开发中',
-      icon: 'none'
+  // 查看全部活动
+  goToAllActivities() {
+    wx.navigateTo({
+      url: '/pages/guide/guide?type=activity'
+    })
+  },
+
+  // 查看全部农产品
+  goToAllProducts() {
+    wx.switchTab({
+      url: '/pages/category/category'
     })
   },
 
@@ -419,14 +411,6 @@ Page({
     })
   },
 
-  openAiTools() {
-    wx.navigateTo({ url: '/pages/ai-recipe-intro/ai-recipe-intro' })
-  },
-
-  openAiPlan() {
-    wx.navigateTo({ url: '/pages/tour-planner/tour-planner' })
-  },
-
   openPublishPost() {
     this.setData({ showPublishModal: true })
   },
@@ -438,10 +422,6 @@ Page({
   onPublishNoteSuccess() {
     this.setData({ showPublishModal: false })
     this.refreshCommunityHotList()
-  },
-
-  openForum() {
-    wx.navigateTo({ url: '/pages/forum/forum' })
   },
 
   openCommunityPost(e) {
@@ -466,20 +446,6 @@ Page({
     })
   },
 
-  // 景点卡片点击
-  spotClick(e) {
-    const { link } = e.currentTarget.dataset
-    wx.navigateTo({
-      url: link,
-      fail: () => {
-        wx.showToast({
-          title: '景点详情开发中',
-          icon: 'none'
-        })
-      }
-    })
-  },
-  
   // 商品卡片点击
   goodsClick(e) {
     const { link } = e.currentTarget.dataset

@@ -1,1 +1,6 @@
 /* pages/admin/hotel-create/hotel-create.wxss */
+.upload-row {
+  display: flex;
+  gap: 16rpx;
+  padding: 12rpx 24rpx;
+}

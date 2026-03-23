@@ -35,7 +35,8 @@
       >
         <swiper-item 
           wx:for="{{swiperList}}" 
-          wx:key="id"
+          wx:for-index="swiperIdx"
+          wx:key="swiperIdx"
           bindtap="swiperClick"
           data-link="{{item.link}}"
           data-id="{{item.id}}"
@@ -59,11 +60,11 @@
     <!-- 新闻资讯 -->
     <view class="news-bar" bindtap="openNewsMore">
       <view class="news-left">
-        <text class="news-tag">新闻资讯</text>
-        <text class="news-title">不能错过的普宁游玩攻略</text>
+        <text class="news-tag">AI定制</text>
+        <text class="news-title">智能生成专属旅游行程</text>
       </view>
       <view class="news-right">
-        <text class="news-more-text">更多</text>
+        <text class="news-more-text">开始定制</text>
         <view class="news-more-btn">
           <van-icon name="arrow" size="14px" color="#64B5F6" />
         </view>
@@ -87,52 +88,12 @@
       </view>
     </view>
 
-    <!-- 遇见普宁 -->
-    <view class="meet-section">
-      <view class="meet-header">
-        <text class="meet-title">遇见普宁</text>
-        <text class="meet-more" bindtap="openMeetMore">了解更多</text>
-      </view>
-      <scroll-view scroll-x class="meet-scroll" show-scrollbar="{{false}}">
-        <view class="meet-list">
-          <view
-            wx:for="{{spotRecommend}}"
-            wx:key="id"
-            class="meet-card"
-            bindtap="spotClick"
-            data-link="{{item.link}}"
-          >
-            <image class="meet-image" src="{{item.image || item.img}}" mode="aspectFill" />
-            <view class="meet-card-mask"></view>
-            <text class="meet-card-title">{{item.name}}</text>
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- AI 入口大按钮 -->
-    <view class="ai-entry-section">
-      <view class="ai-entry-card" bindtap="openAiTools">
-        <view class="ai-entry-text">
-          <text class="ai-entry-title">AI小食谱</text>
-          <text class="ai-entry-desc">南溪美食怎么做</text>
-        </view>
-        <view class="ai-entry-action">快来玩一下</view>
-      </view>
-      <view class="ai-entry-card ai-entry-card-secondary" bindtap="openAiPlan">
-        <view class="ai-entry-text">
-          <text class="ai-entry-title">AI定制行程</text>
-          <text class="ai-entry-desc">一键生成可执行行程</text>
-        </view>
-        <view class="ai-entry-action">开始定制</view>
-      </view>
-    </view>
-
     <!-- 动态资讯栏 -->
     <view class="activity-section">
       <view class="section-header">
         <view class="section-line"></view>
         <text class="section-title">近期活动</text>
+        <text class="section-more" bindtap="goToAllActivities">全部</text>
       </view>
       <scroll-view scroll-x class="activity-scroll">
         <view class="activity-list">
@@ -159,38 +120,12 @@
       </scroll-view>
     </view>
 
-    <!-- 必游景点推荐 -->
-    <view class="recommend-section">
-      <view class="section-header">
-        <view class="section-line"></view>
-        <text class="section-title">必游景点</text>
-      </view>
-      <scroll-view scroll-x class="recommend-scroll">
-        <view class="recommend-list">
-          <view 
-            wx:for="{{spotRecommend}}" 
-            wx:key="id"
-            class="recommend-card"
-            bindtap="spotClick"
-            data-link="{{item.link}}"
-          >
-            <view class="card-image">
-              <image src="{{item.image || item.img}}" mode="aspectFill" />
-            </view>
-            <view class="card-info">
-              <text class="card-name">{{item.name}}</text>
-              <text class="card-desc">{{item.description || item.desc}}</text>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-
     <!-- 当季农产推荐 -->
     <view class="recommend-section">
       <view class="section-header">
         <view class="section-line"></view>
         <text class="section-title">当季农产</text>
+        <text class="section-more" bindtap="goToAllProducts">全部</text>
       </view>
       <scroll-view scroll-x class="recommend-scroll">
         <view class="recommend-list">
@@ -251,7 +186,6 @@
           </view>
         </view>
       </scroll-view>
-      <button class="community-entry-btn" bindtap="openForum">社区</button>
     </view>
 
     <publish-modal

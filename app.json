@@ -69,6 +69,7 @@
     "pages/admin/activity-create/activity-create",
     "pages/admin/hotel-create/hotel-create",
     "pages/admin/farm-create/farm-create",
+    "pages/admin/knowledge-create/knowledge-create",
     "pages/admin/manage-list/manage-list"
   ],
   "window": {

@@ -10,7 +10,13 @@
     <van-field label="价格" placeholder="请输入价格" value="{{form.price}}" bind:change="onInputChange" data-field="price" type="number" />
     <van-field label="原价" placeholder="请输入原价" value="{{form.originalPrice}}" bind:change="onInputChange" data-field="originalPrice" type="number" />
     <van-field label="库存" placeholder="请输入库存" value="{{form.stock}}" bind:change="onInputChange" data-field="stock" type="number" />
-    <van-field label="封面图" placeholder="云存储 fileID 或 图片URL" value="{{form.cover}}" bind:change="onInputChange" data-field="cover" />
+    <van-field label="封面图" placeholder="可手输URL或点下方上传" value="{{form.cover}}" bind:change="onInputChange" data-field="cover" />
+
+    <view class="upload-row">
+      <van-button size="small" type="primary" color="#2D5B27" bindtap="chooseCover">上传封面</van-button>
+      <van-button size="small" type="default" bindtap="addImages">追加图片</van-button>
+    </view>
+
     <van-field label="图片列表" placeholder="多个用逗号分隔" value="{{form.images}}" bind:change="onInputChange" data-field="images" />
     <van-field label="产地" placeholder="如：普宁" value="{{form.origin}}" bind:change="onInputChange" data-field="origin" />
     <van-field label="简介" type="textarea" autosize placeholder="请输入商品介绍" value="{{form.description}}" bind:change="onInputChange" data-field="description" />

@@ -1,6 +1,6 @@
 <view class="page">
   <view class="header">
-    <text class="title">新增农场</text>
+    <text class="title">{{editId ? '编辑农场' : '新增农场'}}</text>
     <text class="subtitle">填写信息后保存到云端</text>
   </view>
 
@@ -13,13 +13,19 @@
     <van-field label="纬度" placeholder="23.49" value="{{form.latitude}}" bind:change="onInputChange" data-field="latitude" type="number" />
     <van-field label="电话" placeholder="请输入电话" value="{{form.phone}}" bind:change="onInputChange" data-field="phone" />
     <van-field label="开放时间" placeholder="如：09:00-18:00" value="{{form.openTime}}" bind:change="onInputChange" data-field="openTime" />
-    <van-field label="封面图" placeholder="云存储 fileID 或 图片URL" value="{{form.cover}}" bind:change="onInputChange" data-field="cover" />
+    <van-field label="封面图" placeholder="可手输URL或点下方上传" value="{{form.cover}}" bind:change="onInputChange" data-field="cover" />
+
+    <view class="upload-row">
+      <van-button size="small" type="primary" color="#2D5B27" bindtap="chooseCover">上传封面</van-button>
+      <van-button size="small" type="default" bindtap="addImages">追加图片</van-button>
+    </view>
+
     <van-field label="图片列表" placeholder="多个用逗号分隔" value="{{form.images}}" bind:change="onInputChange" data-field="images" />
     <van-field label="标签" placeholder="多个用逗号分隔" value="{{form.tags}}" bind:change="onInputChange" data-field="tags" />
     <van-field label="简介" type="textarea" autosize placeholder="请输入农场介绍" value="{{form.description}}" bind:change="onInputChange" data-field="description" />
   </van-cell-group>
 
   <view class="footer">
-    <van-button type="primary" block bind:click="onSubmit">保存农场</van-button>
+    <van-button type="primary" block bind:click="onSubmit">{{editId ? '更新农场' : '保存农场'}}</van-button>
   </view>
 </view>

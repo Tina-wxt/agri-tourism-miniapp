@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1765794688838, function(require, module, exports) {
+__DEFINE__(1774101903095, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const Geo = require("./geo/index");
@@ -51,8 +51,8 @@ class Db {
 }
 exports.Db = Db;
 
-}, function(modId) {var map = {"./geo/index":1765794688839,"./collection":1765794688853,"./command":1765794688876,"./serverDate/index":1765794688844,"./regexp/index":1765794688877,"./transaction/index":1765794688878,"./commands/logic":1765794688860,"./commands/query":1765794688859,"./commands/update":1765794688857,"./query":1765794688873,"./document":1765794688854}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688839, function(require, module, exports) {
+}, function(modId) {var map = {"./geo/index":1774101903096,"./collection":1774101903110,"./command":1774101903133,"./serverDate/index":1774101903101,"./regexp/index":1774101903134,"./transaction/index":1774101903135,"./commands/logic":1774101903117,"./commands/query":1774101903116,"./commands/update":1774101903114,"./query":1774101903130,"./document":1774101903111}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903096, function(require, module, exports) {
 
 function __export(m) {
     for (var p in m) if (!exports.hasOwnProperty(p)) exports[p] = m[p];
@@ -65,8 +65,8 @@ __export(require("./multiPoint"));
 __export(require("./multiLineString"));
 __export(require("./multiPolygon"));
 
-}, function(modId) { var map = {"./point":1765794688840,"./lineString":1765794688848,"./polygon":1765794688849,"./multiPoint":1765794688850,"./multiLineString":1765794688851,"./multiPolygon":1765794688852}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688840, function(require, module, exports) {
+}, function(modId) { var map = {"./point":1774101903097,"./lineString":1774101903105,"./polygon":1774101903106,"./multiPoint":1774101903107,"./multiLineString":1774101903108,"./multiPolygon":1774101903109}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903097, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const validate_1 = require("../validate");
@@ -111,8 +111,8 @@ class Point {
 }
 exports.Point = Point;
 
-}, function(modId) { var map = {"../validate":1765794688841,"../helper/symbol":1765794688845,"../utils/type":1765794688847}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688841, function(require, module, exports) {
+}, function(modId) { var map = {"../validate":1774101903098,"../helper/symbol":1774101903102,"../utils/type":1774101903104}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903098, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const constant_1 = require("./constant");
@@ -170,8 +170,8 @@ class Validate {
 }
 exports.Validate = Validate;
 
-}, function(modId) { var map = {"./constant":1765794688842,"./util":1765794688843}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688842, function(require, module, exports) {
+}, function(modId) { var map = {"./constant":1774101903099,"./util":1774101903100}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903099, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 var ErrorCode;
@@ -247,7 +247,7 @@ var QueryType;
 exports.QueryType = QueryType;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688843, function(require, module, exports) {
+__DEFINE__(1774101903100, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const constant_1 = require("./constant");
@@ -363,8 +363,8 @@ Util.generateDocId = () => {
     return autoId;
 };
 
-}, function(modId) { var map = {"./constant":1765794688842,"./geo/index":1765794688839,"./serverDate/index":1765794688844}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688844, function(require, module, exports) {
+}, function(modId) { var map = {"./constant":1774101903099,"./geo/index":1774101903096,"./serverDate/index":1774101903101}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903101, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -389,8 +389,8 @@ function ServerDateConstructor(opt) {
 }
 exports.ServerDateConstructor = ServerDateConstructor;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688845, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903102, function(require, module, exports) {
 
 function __export(m) {
     for (var p in m) if (!exports.hasOwnProperty(p)) exports[p] = m[p];
@@ -411,8 +411,8 @@ exports.SYMBOL_GEO_MULTI_POLYGON = symbol_1.default.for('SYMBOL_GEO_MULTI_POLYGO
 exports.SYMBOL_SERVER_DATE = symbol_1.default.for('SERVER_DATE');
 exports.SYMBOL_REGEXP = symbol_1.default.for('REGEXP');
 
-}, function(modId) { var map = {"../utils/symbol":1765794688846}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688846, function(require, module, exports) {
+}, function(modId) { var map = {"../utils/symbol":1774101903103}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903103, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const _symbols = [];
@@ -454,7 +454,7 @@ exports.InternalSymbol = InternalSymbol;
 exports.default = InternalSymbol;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688847, function(require, module, exports) {
+__DEFINE__(1774101903104, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("./symbol");
@@ -478,8 +478,8 @@ exports.isPlainObject = (obj) => {
     return Object.getPrototypeOf(obj) === proto;
 };
 
-}, function(modId) { var map = {"./symbol":1765794688846}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688848, function(require, module, exports) {
+}, function(modId) { var map = {"./symbol":1774101903103}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903105, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -538,8 +538,8 @@ class LineString {
 }
 exports.LineString = LineString;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845,"./point":1765794688840,"../utils/type":1765794688847}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688849, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102,"./point":1774101903097,"../utils/type":1774101903104}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903106, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -611,8 +611,8 @@ class Polygon {
 }
 exports.Polygon = Polygon;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845,"../utils/type":1765794688847,"./lineString":1765794688848}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688850, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102,"../utils/type":1774101903104,"./lineString":1774101903105}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903107, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -664,8 +664,8 @@ class MultiPoint {
 }
 exports.MultiPoint = MultiPoint;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845,"./point":1765794688840,"../utils/type":1765794688847}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688851, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102,"./point":1774101903097,"../utils/type":1774101903104}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903108, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -723,8 +723,8 @@ class MultiLineString {
 }
 exports.MultiLineString = MultiLineString;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845,"../utils/type":1765794688847,"./lineString":1765794688848}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688852, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102,"../utils/type":1774101903104,"./lineString":1774101903105}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903109, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -788,8 +788,8 @@ class MultiPolygon {
 }
 exports.MultiPolygon = MultiPolygon;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845,"../utils/type":1765794688847,"./polygon":1765794688849}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688853, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102,"../utils/type":1774101903104,"./polygon":1774101903106}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903110, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const document_1 = require("./document");
@@ -818,8 +818,8 @@ class CollectionReference extends query_1.Query {
 }
 exports.CollectionReference = CollectionReference;
 
-}, function(modId) { var map = {"./document":1765794688854,"./query":1765794688873,"./aggregate":1765794688875}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688854, function(require, module, exports) {
+}, function(modId) { var map = {"./document":1774101903111,"./query":1774101903130,"./aggregate":1774101903132}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903111, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const util_1 = require("./lib/util");
@@ -1070,8 +1070,8 @@ class DocumentReference {
 }
 exports.DocumentReference = DocumentReference;
 
-}, function(modId) { var map = {"./lib/util":1765794688855,"./index":1765794688838,"./util":1765794688843,"./serializer/update":1765794688856,"./serializer/datatype":1765794688862,"./commands/update":1765794688857,"./realtime/websocket-client":1765794688863,"./constant":1765794688842}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688855, function(require, module, exports) {
+}, function(modId) { var map = {"./lib/util":1774101903112,"./index":1774101903095,"./util":1774101903100,"./serializer/update":1774101903113,"./serializer/datatype":1774101903119,"./commands/update":1774101903114,"./realtime/websocket-client":1774101903120,"./constant":1774101903099}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903112, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createPromiseCallback = () => {
@@ -1099,7 +1099,7 @@ exports.createPromiseCallback = () => {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688856, function(require, module, exports) {
+__DEFINE__(1774101903113, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const update_1 = require("../commands/update");
@@ -1238,8 +1238,8 @@ class UpdateSerializer {
 }
 exports.UpdateSerializer = UpdateSerializer;
 
-}, function(modId) { var map = {"../commands/update":1765794688857,"../helper/symbol":1765794688845,"../utils/type":1765794688847,"../operator-map":1765794688858,"./common":1765794688861}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688857, function(require, module, exports) {
+}, function(modId) { var map = {"../commands/update":1774101903114,"../helper/symbol":1774101903102,"../utils/type":1774101903104,"../operator-map":1774101903115,"./common":1774101903118}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903114, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -1290,8 +1290,8 @@ function isKnownUpdateCommand(object) {
 exports.isKnownUpdateCommand = isKnownUpdateCommand;
 exports.default = UpdateCommand;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688858, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903115, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const query_1 = require("./commands/query");
@@ -1316,8 +1316,8 @@ function operatorToString(operator) {
 }
 exports.operatorToString = operatorToString;
 
-}, function(modId) { var map = {"./commands/query":1765794688859,"./commands/logic":1765794688860,"./commands/update":1765794688857}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688859, function(require, module, exports) {
+}, function(modId) { var map = {"./commands/query":1774101903116,"./commands/logic":1774101903117,"./commands/update":1774101903114}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903116, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const logic_1 = require("./logic");
@@ -1459,8 +1459,8 @@ function isComparisonCommand(object) {
 exports.isComparisonCommand = isComparisonCommand;
 exports.default = QueryCommand;
 
-}, function(modId) { var map = {"./logic":1765794688860,"../helper/symbol":1765794688845,"../geo/index":1765794688839,"../utils/type":1765794688847}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688860, function(require, module, exports) {
+}, function(modId) { var map = {"./logic":1774101903117,"../helper/symbol":1774101903102,"../geo/index":1774101903096,"../utils/type":1774101903104}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903117, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -1541,8 +1541,8 @@ function isKnownLogicCommand(object) {
 exports.isKnownLogicCommand = isKnownLogicCommand;
 exports.default = LogicCommand;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845,"./query":1765794688859}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688861, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102,"./query":1774101903116}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903118, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const type_1 = require("../utils/type");
@@ -1636,8 +1636,8 @@ function decodeInternalDataType(object) {
 }
 exports.decodeInternalDataType = decodeInternalDataType;
 
-}, function(modId) { var map = {"../utils/type":1765794688847,"./datatype":1765794688862}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688862, function(require, module, exports) {
+}, function(modId) { var map = {"../utils/type":1774101903104,"./datatype":1774101903119}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903119, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -1736,8 +1736,8 @@ function deserialize(object) {
 }
 exports.deserialize = deserialize;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845,"../utils/type":1765794688847,"../geo/index":1765794688839,"../serverDate/index":1765794688844}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688863, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102,"../utils/type":1774101903104,"../geo/index":1774101903096,"../serverDate/index":1774101903101}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903120, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const virtual_websocket_client_1 = require("./virtual-websocket-client");
@@ -2306,8 +2306,8 @@ class RealtimeWebSocketClient {
 }
 exports.RealtimeWebSocketClient = RealtimeWebSocketClient;
 
-}, function(modId) { var map = {"./virtual-websocket-client":1765794688864,"../utils/utils":1765794688868,"./message":1765794688865,"./ws-event":1765794688872,"../utils/error":1765794688866,"./error":1765794688871,"../config/error.config":1765794688867,"../":1765794688838}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688864, function(require, module, exports) {
+}, function(modId) { var map = {"./virtual-websocket-client":1774101903121,"../utils/utils":1774101903125,"./message":1774101903122,"./ws-event":1774101903129,"../utils/error":1774101903123,"./error":1774101903128,"../config/error.config":1774101903124,"../":1774101903095}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903121, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const lodash_set_1 = require("lodash.set");
@@ -3045,8 +3045,8 @@ function getPublicEvent(event) {
     return e;
 }
 
-}, function(modId) { var map = {"./message":1765794688865,"../utils/error":1765794688866,"../config/error.config":1765794688867,"../utils/utils":1765794688868,"./listener":1765794688869,"./snapshot":1765794688870,"./error":1765794688871}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688865, function(require, module, exports) {
+}, function(modId) { var map = {"./message":1774101903122,"../utils/error":1774101903123,"../config/error.config":1774101903124,"../utils/utils":1774101903125,"./listener":1774101903126,"./snapshot":1774101903127,"./error":1774101903128}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903122, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 function genRequestId(prefix = '') {
@@ -3059,7 +3059,7 @@ function isInitEventMessage(msg) {
 exports.isInitEventMessage = isInitEventMessage;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688866, function(require, module, exports) {
+__DEFINE__(1774101903123, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const type_1 = require("./type");
@@ -3116,8 +3116,8 @@ class CancelledError extends Error {
 exports.CancelledError = CancelledError;
 exports.isCancelledError = (e) => e.type === 'cancelled';
 
-}, function(modId) { var map = {"./type":1765794688847,"../config/error.config":1765794688867}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688867, function(require, module, exports) {
+}, function(modId) { var map = {"./type":1774101903104,"../config/error.config":1774101903124}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903124, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ERR_CODE = {
@@ -3135,7 +3135,7 @@ exports.ERR_CODE = {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688868, function(require, module, exports) {
+__DEFINE__(1774101903125, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.sleep = (ms = 0) => new Promise(r => setTimeout(r, ms));
@@ -3148,7 +3148,7 @@ exports.autoCount = (domain = 'any') => {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688869, function(require, module, exports) {
+__DEFINE__(1774101903126, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 class RealtimeListener {
@@ -3168,7 +3168,7 @@ class RealtimeListener {
 exports.RealtimeListener = RealtimeListener;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688870, function(require, module, exports) {
+__DEFINE__(1774101903127, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 class Snapshot {
@@ -3213,7 +3213,7 @@ class Snapshot {
 exports.Snapshot = Snapshot;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688871, function(require, module, exports) {
+__DEFINE__(1774101903128, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 class RealtimeErrorMessageError extends Error {
@@ -3227,7 +3227,7 @@ exports.RealtimeErrorMessageError = RealtimeErrorMessageError;
 exports.isRealtimeErrorMessageError = (e) => e && e.isRealtimeErrorMessageError;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688872, function(require, module, exports) {
+__DEFINE__(1774101903129, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const error_1 = require("../utils/error");
@@ -3368,8 +3368,8 @@ exports.getWSCloseError = (code, reason) => {
     });
 };
 
-}, function(modId) { var map = {"../utils/error":1765794688866,"../config/error.config":1765794688867}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688873, function(require, module, exports) {
+}, function(modId) { var map = {"../utils/error":1774101903123,"../config/error.config":1774101903124}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903130, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const util_1 = require("./lib/util");
@@ -3605,8 +3605,8 @@ class Query {
 }
 exports.Query = Query;
 
-}, function(modId) { var map = {"./lib/util":1765794688855,"./constant":1765794688842,"./index":1765794688838,"./validate":1765794688841,"./util":1765794688843,"./serializer/query":1765794688874,"./serializer/update":1765794688856,"./realtime/websocket-client":1765794688863}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688874, function(require, module, exports) {
+}, function(modId) { var map = {"./lib/util":1774101903112,"./constant":1774101903099,"./index":1774101903095,"./validate":1774101903098,"./util":1774101903100,"./serializer/query":1774101903131,"./serializer/update":1774101903113,"./realtime/websocket-client":1774101903120}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903131, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const query_1 = require("../commands/query");
@@ -3828,8 +3828,8 @@ class QueryEncoder {
     }
 }
 
-}, function(modId) { var map = {"../commands/query":1765794688859,"../commands/logic":1765794688860,"../helper/symbol":1765794688845,"../utils/type":1765794688847,"../operator-map":1765794688858,"./common":1765794688861}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688875, function(require, module, exports) {
+}, function(modId) { var map = {"../commands/query":1774101903116,"../commands/logic":1774101903117,"../helper/symbol":1774101903102,"../utils/type":1774101903104,"../operator-map":1774101903115,"./common":1774101903118}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903132, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const index_1 = require("./index");
@@ -3928,8 +3928,8 @@ class Aggregation {
 }
 exports.default = Aggregation;
 
-}, function(modId) { var map = {"./index":1765794688838,"./serializer/query":1765794688874}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688876, function(require, module, exports) {
+}, function(modId) { var map = {"./index":1774101903095,"./serializer/query":1774101903131}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903133, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const query_1 = require("./commands/query");
@@ -4203,8 +4203,8 @@ class ProjectionOperator {
 }
 exports.default = exports.Command;
 
-}, function(modId) { var map = {"./commands/query":1765794688859,"./commands/logic":1765794688860,"./commands/update":1765794688857,"./utils/type":1765794688847,"./aggregate":1765794688875}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688877, function(require, module, exports) {
+}, function(modId) { var map = {"./commands/query":1774101903116,"./commands/logic":1774101903117,"./commands/update":1774101903114,"./utils/type":1774101903104,"./aggregate":1774101903132}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903134, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const symbol_1 = require("../helper/symbol");
@@ -4232,8 +4232,8 @@ function RegExpConstructor(param) {
 }
 exports.RegExpConstructor = RegExpConstructor;
 
-}, function(modId) { var map = {"../helper/symbol":1765794688845}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688878, function(require, module, exports) {
+}, function(modId) { var map = {"../helper/symbol":1774101903102}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903135, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const index_1 = require("../index");
@@ -4340,8 +4340,8 @@ async function runTransaction(callback, times = 3) {
 }
 exports.runTransaction = runTransaction;
 
-}, function(modId) { var map = {"../index":1765794688838,"./collection":1765794688879,"../const/code":1765794688881}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688879, function(require, module, exports) {
+}, function(modId) { var map = {"../index":1774101903095,"./collection":1774101903136,"../const/code":1774101903138}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903136, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const document_1 = require("./document");
@@ -4370,8 +4370,8 @@ class CollectionReference extends query_1.Query {
 }
 exports.CollectionReference = CollectionReference;
 
-}, function(modId) { var map = {"./document":1765794688880,"./query":1765794688882}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688880, function(require, module, exports) {
+}, function(modId) { var map = {"./document":1774101903137,"./query":1774101903139}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903137, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 const bson_1 = require("bson");
@@ -4479,8 +4479,8 @@ class DocumentReference {
 }
 exports.DocumentReference = DocumentReference;
 
-}, function(modId) { var map = {"../const/code":1765794688881,"../serializer/update":1765794688856,"../serializer/datatype":1765794688862,"../util":1765794688843}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688881, function(require, module, exports) {
+}, function(modId) { var map = {"../const/code":1774101903138,"../serializer/update":1774101903113,"../serializer/datatype":1774101903119,"../util":1774101903100}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903138, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ERRORS = {
@@ -4515,7 +4515,7 @@ exports.ERRORS = {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688882, function(require, module, exports) {
+__DEFINE__(1774101903139, function(require, module, exports) {
 
 Object.defineProperty(exports, "__esModule", { value: true });
 class Query {
@@ -4527,7 +4527,7 @@ class Query {
 exports.Query = Query;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1765794688838);
+return __REQUIRE__(1774101903095);
 })()
 //miniprogram-npm-outsideDeps=["lodash.set","lodash.unset","lodash.clonedeep","bson"]
 //# sourceMappingURL=index.js.map

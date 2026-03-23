@@ -61,3 +61,7 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# WeChat Mini Program project config is machine/environment specific.
+# Keep local version on merge to avoid JSON conflict markers breaking IDE parsing.
+project.config.json merge=ours
