@@ -1,5 +1,6 @@
 Page({
   data: {
+    editId: '',
     uploading: false,
     form: {
       name: '',
@@ -14,73 +15,108 @@ Page({
     }
   },
 
+  onLoad(options) {
+    if (options && options.id) {
+      this.setData({ editId: options.id })
+      this.loadDetail(options.id)
+    }
+  },
+
+  async loadDetail(id) {
+    try {
+      wx.showLoading({ title: '加载中...' })
+      const res = await wx.cloud.callFunction({
+        name: 'getData',
+        data: { collection: 'products', action: 'detail', id }
+      })
+      const data = res.result && res.result.data
+      if (!data) {
+        wx.hideLoading()
+        wx.showToast({ title: '未找到数据', icon: 'none' })
+        return
+      }
+      this.setData({
+        form: {
+          name: data.name || '',
+          category: data.category || '',
+          price: String(data.price || ''),
+          originalPrice: String(data.originalPrice || ''),
+          stock: String(data.stock || ''),
+          cover: data.cover || data.image || data.img || '',
+          images: Array.isArray(data.images) ? data.images.join(',') : '',
+          origin: data.origin || '',
+          description: data.description || data.desc || ''
+        }
+      })
+      wx.hideLoading()
+    } catch (error) {
+      wx.hideLoading()
+      wx.showToast({ title: '加载失败', icon: 'none' })
+    }
+  },
+
   onInputChange(e) {
-    const field = e.currentTarget.dataset.field;
-    const value = e.detail && e.detail.value !== undefined ? e.detail.value : e.detail;
-    this.setData({
-      [`form.${field}`]: value
-    });
+    const field = e.currentTarget.dataset.field
+    const value = e.detail && e.detail.value !== undefined ? e.detail.value : e.detail
+    this.setData({ [`form.${field}`]: value })
   },
 
   uploadImage(filePath) {
-    const cloudPath = `admin/products/${Date.now()}_${Math.random().toString(16).slice(2)}.jpg`;
+    const cloudPath = `admin/products/${Date.now()}_${Math.random().toString(16).slice(2)}.jpg`
     return new Promise((resolve, reject) => {
       wx.cloud.uploadFile({
         cloudPath,
         filePath,
         success: (res) => resolve(res.fileID),
         fail: reject
-      });
-    });
+      })
+    })
   },
 
   async chooseCover() {
-    if (this.data.uploading) return;
-    const res = await wx.chooseImage({ count: 1, sizeType: ['compressed'] });
-    const filePath = (res.tempFilePaths || [])[0];
-    if (!filePath) return;
+    if (this.data.uploading) return
+    const res = await wx.chooseImage({ count: 1, sizeType: ['compressed'] })
+    const filePath = (res.tempFilePaths || [])[0]
+    if (!filePath) return
 
-    this.setData({ uploading: true });
+    this.setData({ uploading: true })
     try {
-      const fileID = await this.uploadImage(filePath);
-      this.setData({ 'form.cover': fileID });
+      const fileID = await this.uploadImage(filePath)
+      this.setData({ 'form.cover': fileID })
     } catch (error) {
-      wx.showToast({ title: '上传失败', icon: 'none' });
+      wx.showToast({ title: '上传失败', icon: 'none' })
     } finally {
-      this.setData({ uploading: false });
+      this.setData({ uploading: false })
     }
   },
 
   async addImages() {
-    if (this.data.uploading) return;
-    const res = await wx.chooseImage({ count: 6, sizeType: ['compressed'] });
-    const files = res.tempFilePaths || [];
-    if (!files.length) return;
+    if (this.data.uploading) return
+    const res = await wx.chooseImage({ count: 6, sizeType: ['compressed'] })
+    const files = res.tempFilePaths || []
+    if (!files.length) return
 
-    this.setData({ uploading: true });
+    this.setData({ uploading: true })
     try {
-      const uploaded = await Promise.all(files.map((p) => this.uploadImage(p)));
-      const current = (this.data.form.images || '').split(',').map(item => item.trim()).filter(Boolean);
-      this.setData({ 'form.images': [...current, ...uploaded].join(',') });
+      const uploaded = await Promise.all(files.map((p) => this.uploadImage(p)))
+      const current = (this.data.form.images || '').split(',').map(item => item.trim()).filter(Boolean)
+      this.setData({ 'form.images': [...current, ...uploaded].join(',') })
     } catch (error) {
-      wx.showToast({ title: '上传失败', icon: 'none' });
+      wx.showToast({ title: '上传失败', icon: 'none' })
     } finally {
-      this.setData({ uploading: false });
+      this.setData({ uploading: false })
     }
   },
 
   async onSubmit() {
-    const { form } = this.data;
+    const { form, editId } = this.data
 
     if (!form.name || !form.price) {
-      wx.showToast({
-        title: '请填写名称和价格',
-        icon: 'none'
-      });
-      return;
+      wx.showToast({ title: '请填写名称和价格', icon: 'none' })
+      return
     }
 
-    wx.showLoading({ title: '保存中...' });
+    wx.showLoading({ title: editId ? '更新中...' : '保存中...' })
 
     try {
       const payload = {
@@ -93,39 +129,47 @@ Page({
         images: form.images ? form.images.split(',').map(item => item.trim()).filter(Boolean) : [],
         origin: form.origin.trim(),
         description: form.description.trim(),
-        createdAt: Date.now()
-      };
+        updatedAt: Date.now()
+      }
 
-      await wx.cloud.callFunction({
-        name: 'adminCreateProduct',
-        data: payload
-      });
-
-      wx.hideLoading();
-      wx.showToast({
-        title: '保存成功',
-        icon: 'success'
-      });
-
-      this.setData({
-        form: {
-          name: '',
-          category: '',
-          price: '',
-          originalPrice: '',
-          stock: '',
-          cover: '',
-          images: '',
-          origin: '',
-          description: ''
+      if (editId) {
+        const updateRes = await wx.cloud.callFunction({
+          name: 'adminUpdateItem',
+          data: { collection: 'products', id: editId, data: payload }
+        })
+        if (!(updateRes.result && updateRes.result.success)) {
+          throw new Error((updateRes.result && updateRes.result.message) || '更新失败')
         }
-      });
+      } else {
+        await wx.cloud.callFunction({
+          name: 'adminCreateProduct',
+          data: { ...payload, createdAt: Date.now() }
+        })
+      }
+
+      wx.hideLoading()
+      wx.showToast({ title: editId ? '更新成功' : '保存成功', icon: 'success' })
+
+      if (!editId) {
+        this.setData({
+          form: {
+            name: '',
+            category: '',
+            price: '',
+            originalPrice: '',
+            stock: '',
+            cover: '',
+            images: '',
+            origin: '',
+            description: ''
+          }
+        })
+      }
     } catch (error) {
-      wx.hideLoading();
-      wx.showToast({
-        title: '保存失败',
-        icon: 'none'
-      });
+      wx.hideLoading()
+      const msg = (error && (error.message || error.errMsg)) ? String(error.message || error.errMsg).slice(0, 18) : (editId ? '更新失败' : '保存失败')
+      wx.showToast({ title: msg, icon: 'none' })
+      console.error('product-create 提交失败:', { editId, error })
     }
   }
-});
+})

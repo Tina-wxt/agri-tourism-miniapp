@@ -361,3 +361,14 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# WeChat Mini Program local/private configs
+project.private.config.json
+project.local.config.json
+
+# Common IDE local files
+.vscode/
+.idea/
+*.iml
+*.swp
+.DS_Store

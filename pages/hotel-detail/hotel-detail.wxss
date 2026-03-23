@@ -88,7 +88,7 @@
   align-items: center;
   gap: 4rpx;
   padding: 8rpx 20rpx;
-  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+  background-color: #F0F9F2;
   border-radius: 24rpx;
   transition: all 0.3s;
 }

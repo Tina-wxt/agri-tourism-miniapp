@@ -135,8 +135,10 @@ Page({
             this.setData({
               hotel: {
                 ...hotel,
-                coverImg: hotel.image || hotel.coverImg,
-                images: hotel.images || [hotel.image]
+                coverImg: hotel.coverImg || hotel.cover || hotel.image || hotel.img || '',
+                images: Array.isArray(hotel.images) && hotel.images.length
+                  ? hotel.images
+                  : (hotel.coverImg || hotel.cover || hotel.image || hotel.img ? [hotel.coverImg || hotel.cover || hotel.image || hotel.img] : [])
               }
             })
             this.loadRoomTypesFromHotel(hotel)

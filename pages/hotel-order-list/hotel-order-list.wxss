@@ -76,7 +76,7 @@
 /* 待支付订单特殊样式 */
 .order-card.pending-order {
   border: 2rpx solid #FF9800;
-  background: linear-gradient(to bottom, #FFFBF0 0%, #FFFFFF 10%);
+  background-color: #FFFFFF;
   box-shadow: 0 4rpx 16rpx rgba(255, 152, 0, 0.15);
 }
 

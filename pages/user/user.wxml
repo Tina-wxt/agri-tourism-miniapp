@@ -5,10 +5,10 @@
 <view class="container">
   <!-- 自定义导航栏 -->
   <view class="custom-nav-bar">
-    <view class="nav-left">
+    <view class="nav-center">
     </view>
     <view class="nav-center">
-      <text class="custom-nav-title">个人</text>
+      <text class="custom-nav-title"></text>
     </view>
     <view class="nav-right">
     </view>
