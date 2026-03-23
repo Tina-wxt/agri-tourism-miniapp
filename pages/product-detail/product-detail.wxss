@@ -120,6 +120,13 @@
 .product-tags {
   display: flex;
   gap: 12rpx;
+  align-items: center;
+}
+
+.product-tag-img {
+  width: 90rpx;
+  height: 40rpx;
+  flex-shrink: 0;
 }
 
 /* 规格信息 */

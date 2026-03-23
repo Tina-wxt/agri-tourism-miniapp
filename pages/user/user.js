@@ -57,7 +57,12 @@ Page({
     ],
     couponCount: 2, // 优惠券数量
     myPostsCount: 0, // 我发布的笔记数量
-    isAdminMode: false // 管理员模式状态
+    isAdminMode: false, // 管理员模式状态
+    showEditModal: false, // 编辑资料弹窗显示状态
+    editForm: { // 编辑表单数据
+      nickName: '',
+      signature: ''
+    }
   },
 
   onLoad() {
@@ -129,6 +134,10 @@ Page({
         // 降级：使用本地存储
         const localUserInfo = wx.getStorageSync('userInfo')
         if (localUserInfo && localUserInfo.nickName) {
+          // 确保localUserInfo有signature字段
+          if (!localUserInfo.signature) {
+            localUserInfo.signature = '今天真开心开心';
+          }
           this.setData({
             userInfo: localUserInfo,
             points: localUserInfo.points || 0,
@@ -150,6 +159,7 @@ Page({
     const newUser = {
       nickName: '微信用户',
       avatarUrl: '/images/default-avatar.png',
+      signature: '今天真开心开心',
       points: 0,
       level: 1,
       createTime: new Date(),
@@ -884,12 +894,12 @@ Page({
     }, 1000);
   },
 
-  // 跳转到商城使用优惠券
+  // 跳转到优惠券使用
   goToShop() {
-    wx.switchTab({
-      url: '/pages/search/search',
+    wx.navigateTo({
+      url: '/pages/coupon/coupon',
       fail: (err) => {
-        console.error('跳转商城失败:', err);
+        console.error('跳转优惠券页面失败:', err);
         wx.showToast({
           title: '跳转失败',
           icon: 'none'
@@ -987,6 +997,110 @@ Page({
         })
       }
     })
+  },
+
+  // 处理优惠券点击
+  handleCouponClick() {
+    if (this.data.couponClaimed) {
+      this.goToShop();
+    } else {
+      this.claimCoupon();
+    }
+  },
+
+  // 打开编辑资料弹窗
+  editProfile() {
+    const userInfo = this.data.userInfo || {};
+    
+    // 初始化编辑表单数据
+    this.setData({
+      editForm: {
+        nickName: userInfo.nickName || '',
+        signature: userInfo.signature || ''
+      },
+      showEditModal: true
+    });
+  },
+  
+  // 关闭编辑资料弹窗
+  closeEditModal() {
+    this.setData({ showEditModal: false });
+  },
+  
+  // 昵称输入
+  onNickNameInput(e) {
+    this.setData({
+      'editForm.nickName': e.detail.value
+    });
+  },
+  
+  // 个性签名输入
+  onSignatureInput(e) {
+    this.setData({
+      'editForm.signature': e.detail.value
+    });
+  },
+  
+  // 保存个人资料
+  saveProfile() {
+    const { nickName, signature } = this.data.editForm;
+    const userInfo = this.data.userInfo || {};
+    
+    // 验证输入
+    if (!nickName.trim()) {
+      wx.showToast({
+        title: '请输入昵称',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    wx.showLoading({ title: '保存中...' });
+    
+    // 更新用户信息
+    const updatedUserInfo = {
+      ...userInfo,
+      nickName: nickName.trim(),
+      signature: signature.trim(),
+      updateTime: new Date()
+    };
+    
+    // 保存到数据库
+    const db = wx.cloud.database();
+    db.collection('userProfiles')
+      .where({ _openid: wx.cloud.getOpenId || '{auto}' })
+      .update({
+        data: {
+          nickName: nickName.trim(),
+          signature: signature.trim(),
+          updateTime: new Date()
+        }
+      })
+      .then(res => {
+        wx.hideLoading();
+        
+        // 保存到本地存储
+        wx.setStorageSync('userInfo', updatedUserInfo);
+        
+        // 更新页面数据
+        this.setData({ 
+          userInfo: updatedUserInfo,
+          showEditModal: false 
+        });
+        
+        wx.showToast({
+          title: '资料更新成功',
+          icon: 'success'
+        });
+      })
+      .catch(err => {
+        wx.hideLoading();
+        console.error('更新资料失败:', err);
+        wx.showToast({
+          title: '更新失败',
+          icon: 'none'
+        });
+      });
   }
 })
 

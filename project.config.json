@@ -50,8 +50,13 @@
         "type": "folder"
       },
       {
+<<<<<<< HEAD
         "value": ".git",
         "type": "folder"
+=======
+        "type": "folder",
+        "value": ".git"
+>>>>>>> 3.19无敌版
       },
       {
         "value": ".vscode",

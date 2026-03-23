@@ -3,58 +3,124 @@
 <ai-float-button show="{{showAIFloat}}" />
 
 <view class="container">
-  <!-- 顶部导航栏 -->
-  <view class="top-nav">
-    <view class="nav-left" bindtap="openScan">
-      <van-icon name="scan" size="20px" color="#333" />
+  <!-- 自定义导航栏 -->
+  <view class="custom-nav-bar">
+    <view class="nav-left">
+    </view>
+    <view class="nav-center">
+      <text class="custom-nav-title">个人</text>
     </view>
     <view class="nav-right">
-      <view class="gift-box" bindtap="onGiftClick">
-        <image src="/images/农产品.png" class="gift-icon" />
-        <text class="gift-text">+50</text>
+    </view>
+  </view>
+
+  <!-- 编辑资料弹窗 -->
+  <view class="edit-profile-modal" wx:if="{{showEditModal}}">
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">编辑个人资料</text>
+        <view class="modal-close" bindtap="closeEditModal">
+          <text class="close-icon">×</text>
+        </view>
       </view>
-      <view class="settings-icon" bindtap="goToSettings">
-        <van-icon name="setting-o" size="20px" color="#333" />
-        <view class="red-dot"></view>
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label">昵称</text>
+          <input 
+            type="text" 
+            class="form-input" 
+            placeholder="请输入昵称" 
+            value="{{editForm.nickName}}" 
+            bindinput="onNickNameInput"
+          />
+        </view>
+        <view class="form-item">
+          <text class="form-label">个性签名</text>
+          <textarea 
+            class="form-textarea" 
+            placeholder="请输入个性签名" 
+            value="{{editForm.signature}}" 
+            bindinput="onSignatureInput"
+            placeholder-style="color: #999; font-size: 28rpx;"
+          />
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="closeEditModal">取消</button>
+        <button class="confirm-btn" bindtap="saveProfile">保存</button>
       </view>
     </view>
   </view>
 
+
   <!-- 个人信息总区域 -->
   <view class="personal-info-container">
+    <image
+      class="personal-info-bg"
+      mode="scaleToFill"
+      src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/头图背景.png"
+    />
     <!-- 用户信息区域 -->
     <view class="user-profile-section">
       <view wx:if="{{isLogin}}" class="profile-content">
-        <!-- 使用button获取头像 -->
-        <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-          <image src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="profile-avatar" />
-        </button>
+        <view class="avatar-wrap">
+          <image mode="aspectFill" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="profile-avatar" />
+          <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar"></button>
+        </view>
         <view class="profile-info">
           <view class="profile-header">
-            <!-- 使用input type="nickname"获取昵称 -->
-            <input 
-              type="nickname" 
-              class="profile-nickname"
-              placeholder="点击设置昵称"
-              value="{{userInfo.nickName}}"
-              bindblur="onNicknameChange"
-            />
+            <view class="nickname-container">
+              <input
+                type="text"
+                class="profile-nickname"
+                placeholder="点击设置昵称"
+                placeholder-class="profile-nickname-placeholder"
+                value="{{userInfo.nickName}}"
+                bindblur="onNicknameChange"
+              />
+              <view class="edit-icon-wrapper" bindtap="editProfile">
+                <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/编辑头像.png" class="edit-icon" />
+              </view>
+            </view>
+            <view class="profile-actions">
+              <view class="action-button" bindtap="openScan">
+                <view class="button-bg"></view>
+                <image class="action-icon" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/扫描图标.png" />
+                <text class="action-text">扫描</text>
+              </view>
+              <view class="action-button" bindtap="goToSettings">
+                <view class="button-bg"></view>
+                <view class="icon-wrapper">
+                  <image class="action-icon" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/设置图标.png" />
+                  <view class="red-dot"></view>
+                </view>
+                <text class="action-text">设置</text>
+              </view>
+            </view>
+          </view>
+          <view class="profile-signature-container">
+            <text class="signature-text">{{userInfo.signature || '今天真开心开心'}}</text>
             <view class="badges">
-              <view class="badge badge-grey">
+              <view class="grass-box-container">
+                <image class="grass-box" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/草框.png" />
+                <view class="gift-box" bindtap="onGiftClick">
+                  <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/草图标.png" class="gift-icon" />
+                  <text class="gift-text">+50</text>
+                </view>
+              </view>
+              <view class="badge badge-aurora">
+                <image class="badge-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/极光框.png" />
                 <van-icon name="leaf-o" size="10px" color="#666" />
                 <text class="badge-text">极光Lv1</text>
               </view>
-              <view class="badge badge-grey">
+              <view class="badge badge-points">
+                <image class="badge-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/积分框.png" />
                 <text class="badge-text">积分</text>
               </view>
             </view>
           </view>
-          <view class="profile-signature">
-            <text class="signature-text">{{userInfo.signature || '未设置签名'}}</text>
-          </view>
         </view>
       </view>
-      
       <view wx:else class="login-tip" bindtap="quickLogin">
         <image src="/images/default-avatar.png" class="profile-avatar" />
         <view class="profile-info">
@@ -83,77 +149,57 @@
       </view>
     </view>
 
-    <!-- 优惠券横幅 -->
-    <view class="coupon-banner">
-      <view class="banner-left">
-        <text class="banner-title">随心省Pro</text>
-      </view>
-      <view class="banner-center">
-        <text class="banner-text">领</text>
-        <text class="banner-amount">125</text>
-        <text class="banner-text">元通用券</text>
-      </view>
-      <view class="banner-btn" bindtap="{{couponClaimed ? 'goToShop' : 'claimCoupon'}}">
-        <text class="btn-text">{{couponClaimed ? '去使用' : '立即领取'}}</text>
+    <!-- 广告横幅 -->
+    <view class="ad-banner">
+      <image class="ad-banner-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/广告.png" />
+      <view class="ad-btn" bindtap="{{couponClaimed ? 'goToShop' : 'claimCoupon'}}">
+        <image class="ad-btn-img" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/广告按钮.png" />
+        <text class="ad-btn-text">立即领取</text>
       </view>
     </view>
   </view>
 
   <!-- 交互区域 -->
   <view class="interactive-section">
-    <view class="interactive-item" bindtap="goToWant">
+    <view class="interactive-item interactive-item-cart" bindtap="goToWant">
+      <image class="interactive-item-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/购物车图标.png" />
       <view class="item-left">
-        <van-icon name="like-o" size="24px" color="#ff6b6b" />
         <text class="item-label">购物车</text>
       </view>
       <view class="item-right">
         <text class="item-count">{{interactiveCounts.want || 0}}</text>
-        <van-icon name="arrow" size="14px" color="#999" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/右箭头.png" class="arrow-icon" />
       </view>
     </view>
-    <view class="interactive-item" bindtap="goToHave">
+    <view class="interactive-item interactive-item-have" bindtap="goToHave">
+      <image class="interactive-item-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/我有图标.png" />
       <view class="item-left">
-        <van-icon name="passed" size="24px" color="#4CAF50" />
         <text class="item-label">我有</text>
       </view>
       <view class="item-right">
         <text class="item-count">{{interactiveCounts.have || 0}}</text>
-        <van-icon name="arrow" size="14px" color="#999" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/右箭头.png" class="arrow-icon" />
       </view>
     </view>
-    <view class="interactive-item" bindtap="goToFootprint">
+    <view class="interactive-item interactive-item-footprint" bindtap="goToFootprint">
+      <image class="interactive-item-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/打卡足迹图标.png" />
       <view class="item-left">
-        <van-icon name="location-o" size="24px" color="#2196F3" />
         <text class="item-label">打卡足迹</text>
       </view>
       <view class="item-right">
         <text class="item-count">{{interactiveCounts.footprint || 0}}</text>
-        <van-icon name="arrow" size="14px" color="#999" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/右箭头.png" class="arrow-icon" />
       </view>
     </view>
-    <view class="interactive-item" bindtap="goToFollowedBrands">
+    <view class="interactive-item interactive-item-favorite" bindtap="goToFollowedBrands">
+      <image class="interactive-item-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/我的收藏图标.png" />
       <view class="item-left">
-        <view class="brand-icon">
-          <van-icon name="plus" size="16px" color="#666" />
-        </view>
         <text class="item-label">我的收藏</text>
       </view>
       <view class="item-right">
         <text class="item-count">{{interactiveCounts.brands || 0}}</text>
-        <van-icon name="arrow" size="14px" color="#999" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/右箭头.png" class="arrow-icon" />
       </view>
-    </view>
-  </view>
-
-  <!-- 快捷操作按钮 -->
-  <view class="quick-actions">
-    <view class="action-btn" bindtap="goToMyPosts">
-      <van-icon name="edit" size="20px" color="#FF9800" />
-      <text class="btn-text">我发布的笔记</text>
-    </view>
-    <view class="action-btn" bindtap="goToAdmin">
-      <van-icon name="manager-o" size="20px" color="#E91E63" />
-      <text class="btn-text">管理员模式</text>
     </view>
   </view>
 
@@ -163,14 +209,14 @@
       <text class="section-title">我的订单</text>
       <view class="all-orders" bindtap="goToOrders" data-tab="0">
         <text>全部订单</text>
-        <van-icon name="arrow" size="14px" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/右箭头.png" class="all-orders-arrow" />
       </view>
     </view>
 
     <view class="order-tabs">
       <view class="order-tab" bindtap="goToOrders" data-tab="1">
         <view class="tab-icon">
-          <van-icon name="pending-payment" size="24px" color="#ff9800" />
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/待支付图标.png" class="order-icon" />
           <van-badge wx:if="{{orderCounts.pending > 0}}" content="{{orderCounts.pending}}" />
         </view>
         <text class="tab-name">待支付</text>
@@ -178,7 +224,7 @@
 
       <view class="order-tab" bindtap="goToOrders" data-tab="2">
         <view class="tab-icon">
-          <van-icon name="tosend" size="24px" color="#4CAF50" />
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/待发货图标.png" class="order-icon" />
           <van-badge wx:if="{{orderCounts.paid > 0}}" content="{{orderCounts.paid}}" />
         </view>
         <text class="tab-name">待发货</text>
@@ -186,18 +232,30 @@
 
       <view class="order-tab" bindtap="goToOrders" data-tab="3">
         <view class="tab-icon">
-          <van-icon name="logistics" size="24px" color="#2196F3" />
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/待收货图标.png" class="order-icon" />
           <van-badge wx:if="{{orderCounts.shipped > 0}}" content="{{orderCounts.shipped}}" />
         </view>
-        <text class="tab-name">配送中</text>
+        <text class="tab-name">待收货</text>
       </view>
 
       <view class="order-tab" bindtap="goToOrders" data-tab="4">
         <view class="tab-icon">
-          <van-icon name="completed" size="24px" color="#999" />
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/已完成图标.png" class="order-icon" />
         </view>
         <text class="tab-name">已完成</text>
       </view>
+    </view>
+  </view>
+
+  <!-- 快捷操作按钮 -->
+  <view class="quick-actions">
+    <view class="action-btn" bindtap="goToMyPosts">
+      <image class="action-btn-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/我发布的内容图标.png" />
+      <text class="btn-text">我发布的笔记</text>
+    </view>
+    <view class="action-btn" bindtap="goToAdmin">
+      <image class="action-btn-bg" mode="scaleToFill" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/管理员模式图标.png" />
+      <text class="btn-text">管理员模式</text>
     </view>
   </view>
 
@@ -216,10 +274,20 @@
           data-item="{{menuItem}}"
         >
           <view slot="icon" class="cell-icon-wrapper">
-            <van-icon name="{{menuItem.icon}}" color="#2D5B27" size="20px" />
+            <image wx:if="{{menuItem.name === '交通指南'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/交通指南图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '天气预报'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/天气预报图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '景区电话'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/景区电话图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '百事通'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/百事通图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '收货地址'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/收货地址图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '售后服务'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/售后服务图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '帮助中心'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/帮助中心图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '二维码生成'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/二维码生成图标.png" class="menu-icon" />
+            <image wx:elif="{{menuItem.name === '门票验证'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/门票验证图标.png" class="menu-icon" />
+            <van-icon wx:else name="{{menuItem.icon}}" color="#2D5B27" size="20px" />
             <van-badge wx:if="{{menuItem.showBadge && cartCount > 0}}" content="{{cartCount}}" />
             <van-badge wx:if="{{menuItem.showCouponBadge && couponCount > 0}}" content="{{couponCount}}" />
           </view>
+          <image slot="right-icon" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/右箭头.png" class="menu-arrow-icon" />
         </van-cell>
       </view>
     </view>

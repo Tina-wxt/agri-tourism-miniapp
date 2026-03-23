@@ -57,8 +57,8 @@
 
       <!-- 标签 -->
       <view class="product-tags">
-        <van-tag type="success" wx:if="{{product.isNew}}">新品</van-tag>
-        <van-tag type="danger" wx:if="{{product.isHot}}">热销</van-tag>
+        <image wx:if="{{product.isNew}}" class="product-tag-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/新品标签.png" mode="aspectFit" />
+        <image wx:if="{{product.isHot}}" class="product-tag-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的界面图标/热销标签.png" mode="aspectFit" />
         <van-tag type="primary" wx:if="{{product.isFresh}}">新鲜</van-tag>
       </view>
     </view>
