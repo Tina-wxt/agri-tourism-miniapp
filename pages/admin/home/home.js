@@ -7,7 +7,9 @@ Page({
       { id: 'scenic', name: '景点' },
       { id: 'activities', name: '活动' },
       { id: 'farms', name: '农场' },
-      { id: 'products', name: '商品' }
+      { id: 'products', name: '商品' },
+      { id: 'hotels', name: '酒店' },
+      { id: 'knowledge', name: '知识库' }
     ],
     createTitle: '新增景点',
     createDesc: '填写名称、坐标、图文、视频',
@@ -88,6 +90,16 @@ Page({
         createTitle: '新增商品',
         createDesc: '填写商品名称、价格、库存、图片',
         listTitle: '商品列表'
+      },
+      hotels: {
+        createTitle: '新增酒店',
+        createDesc: '填写酒店名称、价格、地址、配图',
+        listTitle: '酒店列表'
+      },
+      knowledge: {
+        createTitle: '新增知识库',
+        createDesc: '填写标题、封面、简介、正文内容',
+        listTitle: '知识库列表'
       }
     }
 
@@ -120,11 +132,8 @@ Page({
       })
 
       const list = (res.result && res.result.data) || []
-
-      // 1) 按当前分类做一次前端兜底过滤，避免历史脏数据串类型
       const typedList = list.filter(item => this.isItemMatchType(item, type))
 
-      // 2) 去重：同名+同地址只保留一条，解决你提到的“搜索结果重复”
       const dedupMap = new Map()
       typedList.forEach(item => {
         const name = String(item.name || item.title || '').trim()
@@ -142,17 +151,9 @@ Page({
         img: item.cover || item.image || item.img || (item.images && item.images[0]) || '/images/default.png'
       }))
 
-      this.setData({
-        rows,
-        filteredRows: rows,
-        isLoading: false
-      })
+      this.setData({ rows, filteredRows: rows, isLoading: false })
     } catch (e) {
-      this.setData({
-        rows: [],
-        filteredRows: [],
-        isLoading: false
-      })
+      this.setData({ rows: [], filteredRows: [], isLoading: false })
       wx.showToast({ title: '列表加载失败', icon: 'none' })
     }
   },
@@ -160,7 +161,6 @@ Page({
   isItemMatchType(item, type) {
     if (!item || !type) return false
 
-    // 优先使用显式类型字段
     const explicitType = item.type || item.contentType || item.categoryType
     if (explicitType) {
       const t = String(explicitType).toLowerCase()
@@ -170,18 +170,12 @@ Page({
       if (type === 'scenic') return t.includes('scenic') || t.includes('spot') || t.includes('景点')
     }
 
-    // 无显式类型时用字段特征兜底判断
-    if (type === 'activities') {
-      return !!(item.time || item.startTime || item.place || item.enrollCount)
-    }
-    if (type === 'products') {
-      return !!(item.price || item.sales || item.stock)
-    }
-    if (type === 'farms') {
-      return !!(item.farmType || item.farmName || item.area)
-    }
+    if (type === 'activities') return !!(item.time || item.startTime || item.place || item.enrollCount)
+    if (type === 'products') return !!(item.price || item.sales || item.stock)
+    if (type === 'hotels') return !!(item.type || item.price || item.originalPrice || item.address)
+    if (type === 'farms') return !!(item.farmType || item.farmName || item.area || item.town)
+    if (type === 'knowledge') return !!(item.name || item.title || item.content || item.desc || item.description)
 
-    // scenic 默认放宽，避免漏掉原有景点数据
     return true
   },
 
@@ -191,28 +185,18 @@ Page({
     const type = this.data.currentType
 
     if (!keyword) {
-      this.setData({
-        searchKeyword: '',
-        filteredRows: rows
-      })
+      this.setData({ searchKeyword: '', filteredRows: rows })
       return
     }
 
     const lowerKeyword = keyword.toLowerCase()
-
-    // 景点搜索只按名称优先匹配，避免地址字段过宽导致“搜什么都命中”
     const matched = rows.filter(item => {
       const name = String(item.name || '').toLowerCase()
       const location = String(item.location || '').toLowerCase()
-
-      if (type === 'scenic') {
-        return name.includes(lowerKeyword)
-      }
-
+      if (type === 'scenic') return name.includes(lowerKeyword)
       return name.includes(lowerKeyword) || location.includes(lowerKeyword)
     })
 
-    // 再做一次去重，避免渲染层出现重复
     const uniq = []
     const seen = new Set()
     matched.forEach(item => {
@@ -225,10 +209,7 @@ Page({
       }
     })
 
-    this.setData({
-      searchKeyword: keyword,
-      filteredRows: uniq
-    })
+    this.setData({ searchKeyword: keyword, filteredRows: uniq })
   },
 
   getCreatePage(type) {
@@ -236,7 +217,9 @@ Page({
       scenic: '/pages/admin/spot-create/spot-create',
       activities: '/pages/admin/activity-create/activity-create',
       farms: '/pages/admin/farm-create/farm-create',
-      products: '/pages/admin/product-create/product-create'
+      products: '/pages/admin/product-create/product-create',
+      hotels: '/pages/admin/hotel-create/hotel-create',
+      knowledge: '/pages/admin/knowledge-create/knowledge-create'
     }
     return pathMap[type] || pathMap.scenic
   },
@@ -256,19 +239,22 @@ Page({
         if (!res.confirm) return
         wx.showLoading({ title: '删除中...' })
         try {
-          await wx.cloud.callFunction({
-            name: 'adminDeleteItem',
-            data: {
-              collection: this.data.currentType,
-              id
-            }
+          const delRes = await wx.cloud.callFunction({
+            name: 'adminDeleteItemV2',
+            data: { collection: this.data.currentType, id }
           })
           wx.hideLoading()
-          wx.showToast({ title: '已删除', icon: 'success' })
-          this.fetchListByType(this.data.currentType)
+          if (delRes.result && delRes.result.success) {
+            wx.showToast({ title: '已删除', icon: 'success' })
+            this.fetchListByType(this.data.currentType)
+          } else {
+            wx.showToast({ title: (delRes.result && delRes.result.message) || '删除失败', icon: 'none' })
+          }
         } catch (error) {
           wx.hideLoading()
-          wx.showToast({ title: '删除失败', icon: 'none' })
+          const msg = (error && (error.errMsg || error.message)) ? String(error.errMsg || error.message).slice(0, 18) : '删除失败'
+          wx.showToast({ title: msg, icon: 'none' })
+          console.error('adminDeleteItem 调用失败:', { collection: this.data.currentType, id, error })
         }
       }
     })

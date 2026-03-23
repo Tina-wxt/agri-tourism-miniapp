@@ -132,6 +132,19 @@ class DataService {
   // ========== 活动相关 ==========
   
   /**
+   * 获取农场列表
+   */
+  static async getFarms(options = {}) {
+    return callGetData({
+      collection: 'farms',
+      action: 'list',
+      filter: options.filter || {},
+      page: options.page || 1,
+      pageSize: options.pageSize || 20
+    })
+  }
+
+  /**
    * 获取活动列表
    */
   static async getActivities(options = {}) {

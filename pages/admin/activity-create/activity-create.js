@@ -141,10 +141,13 @@ Page({
       }
 
       if (editId) {
-        await wx.cloud.callFunction({
+        const updateRes = await wx.cloud.callFunction({
           name: 'adminUpdateItem',
           data: { collection: 'activities', id: editId, data: payload }
         })
+        if (!(updateRes.result && updateRes.result.success)) {
+          throw new Error((updateRes.result && updateRes.result.message) || '更新失败')
+        }
       } else {
         await wx.cloud.callFunction({
           name: 'adminCreateActivity',
@@ -173,7 +176,9 @@ Page({
       }
     } catch (error) {
       wx.hideLoading()
-      wx.showToast({ title: editId ? '更新失败' : '保存失败', icon: 'none' })
+      const msg = (error && (error.message || error.errMsg)) ? String(error.message || error.errMsg).slice(0, 18) : (editId ? '更新失败' : '保存失败')
+      wx.showToast({ title: msg, icon: 'none' })
+      console.error('activity-create 提交失败:', { editId, error })
     }
   }
 })

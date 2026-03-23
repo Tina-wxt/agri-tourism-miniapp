@@ -36,8 +36,8 @@
           <view class="create-title">{{createTitle}}</view>
           <view class="create-desc">{{createDesc}}</view>
         </view>
-        <view class="create-btn" bindtap="onCreateTap">立即新增</view>
-        </view>
+        <view class="create-btn" bindtap="onCreateTap">新增</view>
+      </view>
 
       <view class="list-header">
         <view class="list-title">{{listTitle}}</view>

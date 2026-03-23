@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1765794688812, function(require, module, exports) {
+__DEFINE__(1774101903069, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 var Key = require('./key');
@@ -46,8 +46,8 @@ module.exports = {
 	CertificateParseError: errs.CertificateParseError
 };
 
-}, function(modId) {var map = {"./key":1765794688813,"./fingerprint":1765794688815,"./signature":1765794688818,"./private-key":1765794688817,"./certificate":1765794688832,"./identity":1765794688833,"./errors":1765794688816}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688813, function(require, module, exports) {
+}, function(modId) {var map = {"./key":1774101903070,"./fingerprint":1774101903072,"./signature":1774101903075,"./private-key":1774101903074,"./certificate":1774101903089,"./identity":1774101903090,"./errors":1774101903073}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903070, function(require, module, exports) {
 // Copyright 2018 Joyent, Inc.
 
 module.exports = Key;
@@ -343,8 +343,8 @@ Key._oldVersionDetect = function (obj) {
 	return ([1, 0]);
 };
 
-}, function(modId) { var map = {"./algs":1765794688814,"./fingerprint":1765794688815,"./signature":1765794688818,"./dhe":1765794688821,"./errors":1765794688816,"./utils":1765794688819,"./private-key":1765794688817,"./ed-compat":1765794688822,"./formats/auto":1765794688823,"./formats/pem":1765794688824,"./formats/pkcs1":1765794688825,"./formats/pkcs8":1765794688826,"./formats/rfc4253":1765794688828,"./formats/ssh":1765794688829,"./formats/ssh-private":1765794688827,"./formats/dnssec":1765794688830,"./formats/putty":1765794688831}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688814, function(require, module, exports) {
+}, function(modId) { var map = {"./algs":1774101903071,"./fingerprint":1774101903072,"./signature":1774101903075,"./dhe":1774101903078,"./errors":1774101903073,"./utils":1774101903076,"./private-key":1774101903074,"./ed-compat":1774101903079,"./formats/auto":1774101903080,"./formats/pem":1774101903081,"./formats/pkcs1":1774101903082,"./formats/pkcs8":1774101903083,"./formats/rfc4253":1774101903085,"./formats/ssh":1774101903086,"./formats/ssh-private":1774101903084,"./formats/dnssec":1774101903087,"./formats/putty":1774101903088}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903071, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 var Buffer = require('safer-buffer').Buffer;
@@ -515,7 +515,7 @@ module.exports = {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688815, function(require, module, exports) {
+__DEFINE__(1774101903072, function(require, module, exports) {
 // Copyright 2018 Joyent, Inc.
 
 module.exports = Fingerprint;
@@ -737,8 +737,8 @@ Fingerprint._oldVersionDetect = function (obj) {
 	return ([1, 0]);
 };
 
-}, function(modId) { var map = {"./algs":1765794688814,"./errors":1765794688816,"./key":1765794688813,"./private-key":1765794688817,"./certificate":1765794688832,"./utils":1765794688819}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688816, function(require, module, exports) {
+}, function(modId) { var map = {"./algs":1774101903071,"./errors":1774101903073,"./key":1774101903070,"./private-key":1774101903074,"./certificate":1774101903089,"./utils":1774101903076}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903073, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 var assert = require('assert-plus');
@@ -825,7 +825,7 @@ module.exports = {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688817, function(require, module, exports) {
+__DEFINE__(1774101903074, function(require, module, exports) {
 // Copyright 2017 Joyent, Inc.
 
 module.exports = PrivateKey;
@@ -1074,8 +1074,8 @@ PrivateKey._oldVersionDetect = function (obj) {
 	return ([1, 0]);
 };
 
-}, function(modId) { var map = {"./algs":1765794688814,"./fingerprint":1765794688815,"./signature":1765794688818,"./errors":1765794688816,"./utils":1765794688819,"./dhe":1765794688821,"./ed-compat":1765794688822,"./key":1765794688813,"./formats/auto":1765794688823,"./formats/pem":1765794688824,"./formats/pkcs1":1765794688825,"./formats/pkcs8":1765794688826,"./formats/rfc4253":1765794688828,"./formats/ssh-private":1765794688827,"./formats/dnssec":1765794688830,"./formats/putty":1765794688831}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688818, function(require, module, exports) {
+}, function(modId) { var map = {"./algs":1774101903071,"./fingerprint":1774101903072,"./signature":1774101903075,"./errors":1774101903073,"./utils":1774101903076,"./dhe":1774101903078,"./ed-compat":1774101903079,"./key":1774101903070,"./formats/auto":1774101903080,"./formats/pem":1774101903081,"./formats/pkcs1":1774101903082,"./formats/pkcs8":1774101903083,"./formats/rfc4253":1774101903085,"./formats/ssh-private":1774101903084,"./formats/dnssec":1774101903087,"./formats/putty":1774101903088}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903075, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = Signature;
@@ -1391,8 +1391,8 @@ Signature._oldVersionDetect = function (obj) {
 	return ([1, 0]);
 };
 
-}, function(modId) { var map = {"./algs":1765794688814,"./errors":1765794688816,"./utils":1765794688819,"./ssh-buffer":1765794688820}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688819, function(require, module, exports) {
+}, function(modId) { var map = {"./algs":1774101903071,"./errors":1774101903073,"./utils":1774101903076,"./ssh-buffer":1774101903077}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903076, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = {
@@ -1798,8 +1798,8 @@ function opensshCipherInfo(cipher) {
 	return (inf);
 }
 
-}, function(modId) { var map = {"./private-key":1765794688817,"./key":1765794688813,"./algs":1765794688814}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688820, function(require, module, exports) {
+}, function(modId) { var map = {"./private-key":1774101903074,"./key":1774101903070,"./algs":1774101903071}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903077, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = SSHBuffer;
@@ -1951,7 +1951,7 @@ SSHBuffer.prototype.write = function (buf) {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688821, function(require, module, exports) {
+__DEFINE__(1774101903078, function(require, module, exports) {
 // Copyright 2017 Joyent, Inc.
 
 module.exports = {
@@ -2350,8 +2350,8 @@ function generateECDSA(curve) {
 	}
 }
 
-}, function(modId) { var map = {"./algs":1765794688814,"./utils":1765794688819,"./key":1765794688813,"./private-key":1765794688817}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688822, function(require, module, exports) {
+}, function(modId) { var map = {"./algs":1774101903071,"./utils":1774101903076,"./key":1774101903070,"./private-key":1774101903074}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903079, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = {
@@ -2445,8 +2445,8 @@ Signer.prototype.sign = function () {
 	return (sigObj);
 };
 
-}, function(modId) { var map = {"./signature":1765794688818}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688823, function(require, module, exports) {
+}, function(modId) { var map = {"./signature":1774101903075}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903080, function(require, module, exports) {
 // Copyright 2018 Joyent, Inc.
 
 module.exports = {
@@ -2572,8 +2572,8 @@ function write(key, options) {
 	throw (new Error('"auto" format cannot be used for writing'));
 }
 
-}, function(modId) { var map = {"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./pem":1765794688824,"./ssh":1765794688829,"./rfc4253":1765794688828,"./dnssec":1765794688830,"./putty":1765794688831}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688824, function(require, module, exports) {
+}, function(modId) { var map = {"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./pem":1774101903081,"./ssh":1774101903086,"./rfc4253":1774101903085,"./dnssec":1774101903087,"./putty":1774101903088}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903081, function(require, module, exports) {
 // Copyright 2018 Joyent, Inc.
 
 module.exports = {
@@ -2865,8 +2865,8 @@ function write(key, options, type) {
 	return (buf.slice(0, o));
 }
 
-}, function(modId) { var map = {"../algs":1765794688814,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./pkcs1":1765794688825,"./pkcs8":1765794688826,"./ssh-private":1765794688827,"./rfc4253":1765794688828,"../errors":1765794688816}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688825, function(require, module, exports) {
+}, function(modId) { var map = {"../algs":1774101903071,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./pkcs1":1774101903082,"./pkcs8":1774101903083,"./ssh-private":1774101903084,"./rfc4253":1774101903085,"../errors":1774101903073}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903082, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = {
@@ -3241,8 +3241,8 @@ function writePkcs1EdDSAPublic(der, key) {
 	throw (new Error('Public keys are not supported for EdDSA PKCS#1'));
 }
 
-}, function(modId) { var map = {"../algs":1765794688814,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./pem":1765794688824,"./pkcs8":1765794688826}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688826, function(require, module, exports) {
+}, function(modId) { var map = {"../algs":1774101903071,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./pem":1774101903081,"./pkcs8":1774101903083}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903083, function(require, module, exports) {
 // Copyright 2018 Joyent, Inc.
 
 module.exports = {
@@ -3887,8 +3887,8 @@ function writePkcs8EdDSAPrivate(key, der) {
 	utils.writeBitString(der, key.part.A.data, asn1.Ber.Context | 1);
 }
 
-}, function(modId) { var map = {"../algs":1765794688814,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./pem":1765794688824}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688827, function(require, module, exports) {
+}, function(modId) { var map = {"../algs":1774101903071,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./pem":1774101903081}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903084, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = {
@@ -4152,8 +4152,8 @@ function write(key, options) {
 	return (buf.slice(0, o));
 }
 
-}, function(modId) { var map = {"../algs":1765794688814,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./pem":1765794688824,"./rfc4253":1765794688828,"../ssh-buffer":1765794688820,"../errors":1765794688816}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688828, function(require, module, exports) {
+}, function(modId) { var map = {"../algs":1774101903071,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./pem":1774101903081,"./rfc4253":1774101903085,"../ssh-buffer":1774101903077,"../errors":1774101903073}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903085, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = {
@@ -4321,8 +4321,8 @@ function write(key, options) {
 	return (buf.toBuffer());
 }
 
-}, function(modId) { var map = {"../algs":1765794688814,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"../ssh-buffer":1765794688820}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688829, function(require, module, exports) {
+}, function(modId) { var map = {"../algs":1774101903071,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"../ssh-buffer":1774101903077}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903086, function(require, module, exports) {
 // Copyright 2015 Joyent, Inc.
 
 module.exports = {
@@ -4439,8 +4439,8 @@ function write(key, options) {
 	return (Buffer.from(parts.join(' ')));
 }
 
-}, function(modId) { var map = {"./rfc4253":1765794688828,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./ssh-private":1765794688827}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688830, function(require, module, exports) {
+}, function(modId) { var map = {"./rfc4253":1774101903085,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./ssh-private":1774101903084}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903087, function(require, module, exports) {
 // Copyright 2017 Joyent, Inc.
 
 module.exports = {
@@ -4729,8 +4729,8 @@ function write(key, options) {
 	}
 }
 
-}, function(modId) { var map = {"../key":1765794688813,"../private-key":1765794688817,"../utils":1765794688819,"../ssh-buffer":1765794688820,"../dhe":1765794688821}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688831, function(require, module, exports) {
+}, function(modId) { var map = {"../key":1774101903070,"../private-key":1774101903074,"../utils":1774101903076,"../ssh-buffer":1774101903077,"../dhe":1774101903078}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903088, function(require, module, exports) {
 // Copyright 2018 Joyent, Inc.
 
 module.exports = {
@@ -4926,8 +4926,8 @@ function wrap(txt, len) {
 	return (lines);
 }
 
-}, function(modId) { var map = {"./rfc4253":1765794688828,"../key":1765794688813,"../ssh-buffer":1765794688820,"../private-key":1765794688817,"../errors":1765794688816}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688832, function(require, module, exports) {
+}, function(modId) { var map = {"./rfc4253":1774101903085,"../key":1774101903070,"../ssh-buffer":1774101903077,"../private-key":1774101903074,"../errors":1774101903073}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903089, function(require, module, exports) {
 // Copyright 2016 Joyent, Inc.
 
 module.exports = Certificate;
@@ -5339,8 +5339,8 @@ Certificate._oldVersionDetect = function (obj) {
 	return ([1, 0]);
 };
 
-}, function(modId) { var map = {"./algs":1765794688814,"./fingerprint":1765794688815,"./signature":1765794688818,"./errors":1765794688816,"./utils":1765794688819,"./key":1765794688813,"./private-key":1765794688817,"./identity":1765794688833,"./formats/openssh-cert":1765794688834,"./formats/x509":1765794688835,"./formats/x509-pem":1765794688836}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688833, function(require, module, exports) {
+}, function(modId) { var map = {"./algs":1774101903071,"./fingerprint":1774101903072,"./signature":1774101903075,"./errors":1774101903073,"./utils":1774101903076,"./key":1774101903070,"./private-key":1774101903074,"./identity":1774101903090,"./formats/openssh-cert":1774101903091,"./formats/x509":1774101903092,"./formats/x509-pem":1774101903093}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903090, function(require, module, exports) {
 // Copyright 2017 Joyent, Inc.
 
 module.exports = Identity;
@@ -5715,8 +5715,8 @@ Identity._oldVersionDetect = function (obj) {
 	return ([1, 0]);
 };
 
-}, function(modId) { var map = {"./algs":1765794688814,"./fingerprint":1765794688815,"./signature":1765794688818,"./errors":1765794688816,"./utils":1765794688819}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688834, function(require, module, exports) {
+}, function(modId) { var map = {"./algs":1774101903071,"./fingerprint":1774101903072,"./signature":1774101903075,"./errors":1774101903073,"./utils":1774101903076}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903091, function(require, module, exports) {
 // Copyright 2017 Joyent, Inc.
 
 module.exports = {
@@ -6070,8 +6070,8 @@ function getCertType(key) {
 	throw (new Error('Unsupported key type ' + key.type));
 }
 
-}, function(modId) { var map = {"../ssh-buffer":1765794688820,"../algs":1765794688814,"../key":1765794688813,"../private-key":1765794688817,"../identity":1765794688833,"./rfc4253":1765794688828,"../signature":1765794688818,"../utils":1765794688819,"../certificate":1765794688832}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688835, function(require, module, exports) {
+}, function(modId) { var map = {"../ssh-buffer":1774101903077,"../algs":1774101903071,"../key":1774101903070,"../private-key":1774101903074,"../identity":1774101903090,"./rfc4253":1774101903085,"../signature":1774101903075,"../utils":1774101903076,"../certificate":1774101903089}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903092, function(require, module, exports) {
 // Copyright 2017 Joyent, Inc.
 
 module.exports = {
@@ -6825,8 +6825,8 @@ function writeBitField(setBits, bitIndex) {
 	return (bits);
 }
 
-}, function(modId) { var map = {"../algs":1765794688814,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./pem":1765794688824,"../identity":1765794688833,"../signature":1765794688818,"../certificate":1765794688832,"./pkcs8":1765794688826}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1765794688836, function(require, module, exports) {
+}, function(modId) { var map = {"../algs":1774101903071,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./pem":1774101903081,"../identity":1774101903090,"../signature":1774101903075,"../certificate":1774101903089,"./pkcs8":1774101903083}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774101903093, function(require, module, exports) {
 // Copyright 2016 Joyent, Inc.
 
 var x509 = require('./x509');
@@ -6916,8 +6916,8 @@ function write(cert, options) {
 	return (buf.slice(0, o));
 }
 
-}, function(modId) { var map = {"./x509":1765794688835,"../algs":1765794688814,"../utils":1765794688819,"../key":1765794688813,"../private-key":1765794688817,"./pem":1765794688824,"../identity":1765794688833,"../signature":1765794688818,"../certificate":1765794688832}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1765794688812);
+}, function(modId) { var map = {"./x509":1774101903092,"../algs":1774101903071,"../utils":1774101903076,"../key":1774101903070,"../private-key":1774101903074,"./pem":1774101903081,"../identity":1774101903090,"../signature":1774101903075,"../certificate":1774101903089}; return __REQUIRE__(map[modId], modId); })
+return __REQUIRE__(1774101903069);
 })()
 //miniprogram-npm-outsideDeps=["assert-plus","crypto","safer-buffer","util","tweetnacl","asn1","ecc-jsbn/lib/ec","jsbn","ecc-jsbn","stream","bcrypt-pbkdf"]
 //# sourceMappingURL=index.js.map

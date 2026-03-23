@@ -84,19 +84,29 @@ Page({
         if (!res.confirm) return
         wx.showLoading({ title: '删除中...' })
         try {
-          await wx.cloud.callFunction({
-            name: 'adminDeleteItem',
+          const res = await wx.cloud.callFunction({
+            name: 'adminDeleteItemV2',
             data: {
               collection: this.data.type,
               id
             }
           })
           wx.hideLoading()
-          wx.showToast({ title: '已删除', icon: 'success' })
-          this.fetchList()
+          if (res.result && res.result.success) {
+            wx.showToast({ title: '已删除', icon: 'success' })
+            this.fetchList()
+          } else {
+            wx.showToast({ title: (res.result && res.result.message) || '删除失败', icon: 'none' })
+          }
         } catch (error) {
           wx.hideLoading()
-          wx.showToast({ title: '删除失败', icon: 'none' })
+          const msg = (error && (error.errMsg || error.message)) ? String(error.errMsg || error.message).slice(0, 18) : '删除失败'
+          wx.showToast({ title: msg, icon: 'none' })
+          console.error('adminDeleteItem 调用失败:', {
+            collection: this.data.type,
+            id,
+            error
+          })
         }
       }
     })

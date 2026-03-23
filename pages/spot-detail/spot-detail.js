@@ -31,10 +31,19 @@ Page({
       const res = await DataService.getScenicDetail(id)
       let spot = res && res.data ? res.data : null
 
+      // 兜底保护：如果详情接口返回的不是当前请求ID，按列表精确匹配一次，避免串详情
+      const requestId = String(id)
+      if (spot) {
+        const detailId = String(spot._id || spot.id || spot.legacyId || '')
+        if (!detailId || detailId !== requestId) {
+          spot = null
+        }
+      }
+
       if (!spot) {
         const listRes = await DataService.getScenic({ pageSize: 200 })
         const list = listRes.data || []
-        spot = list.find(item => String(item._id || item.id || item.legacyId) === String(id)) || null
+        spot = list.find(item => String(item._id || item.id || item.legacyId) === requestId) || null
       }
 
       if (!spot) {
@@ -63,7 +72,7 @@ Page({
       })
 
       this.loadRecommendedHotels()
-      this.loadSpotReviews(id)
+      this.loadSpotReviews(requestId)
     } catch (error) {
       console.error('加载景点详情失败:', error)
       this.setData({ loading: false, spot: null })

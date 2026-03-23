@@ -14,13 +14,17 @@ Page({
     // 分类标签配置
     tabs: [
       { type: "map", name: "地图" },
+      { type: "list", name: "列表" }
+    ],
+    activeTab: "map", // 顶层：地图/列表
+    listTabs: [
       { type: "all", name: "全部" },
       { type: "spot", name: "景点" },
       { type: "farm", name: "农场" },
       { type: "activity", name: "活动" },
       { type: "knowledge", name: "知识库" }
     ],
-    activeTab: "map", // 默认选中地图
+    activeListTab: "all", // 列表页二级分类
     
     // 筛选条件配置
     filterShow: false, // 筛选面板默认隐藏
@@ -93,6 +97,7 @@ Page({
     // 搜索相关
     searchKeyword: '', // 搜索关键词
     originalContentList: [], // 原始内容列表（用于搜索）
+    showListSearchCapsule: false, // 列表页搜索胶囊
 
     // AR 相关
     showARButton: true, // 显示 AR 按钮
@@ -105,7 +110,7 @@ Page({
     latitude: 23.298, // 地图中心点（将在初始化时计算为所有景点的中心）
     longitude: 116.093, // 地图中心点（将在初始化时计算为所有景点的中心）
     scale: 14, // 地图缩放级别（卫星图建议使用16-18）
-    minScale: 8, // 最小缩放级别
+    minScale: 5, // 最小缩放级别（调低以支持普宁全域视角）
     maxScale: 20, // 最大缩放级别
     enable3D: true, // 启用3D楼块显示
     enableOverlooking: true, // 启用俯视
@@ -155,12 +160,19 @@ Page({
     selectedTown: '南溪镇',
     townRows: [[], []],
     townCardBg: '',
+    townImageMap: {
+      '南溪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/南溪镇.png',
+      '大坝镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/大坝镇.png',
+      '广太镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/广太镇.png',
+      '洪阳镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/洪阳镇.png',
+      '赤岗镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/赤岗镇.png'
+    },
     mapCategoryFilters: [
       { id: 'spot', name: '景点', icon: '/images/景点.png', color: '#8B3A2B', active: true },
       { id: 'farm', name: '农场', icon: '/images/农产品.png', color: '#2D5B27', active: true },
-      { id: 'food', name: '餐饮', icon: '/images/导航.png', color: '#D97706', active: true },
-      { id: 'stay', name: '民宿', icon: '/images/历史记录.png', color: '#2563EB', active: true },
-      { id: 'service', name: '服务', icon: '/images/复制.png', color: '#6B7280', active: true },
+      { id: 'food', name: '餐饮', icon: '/images/导航.png', color: '#D97706', active: false },
+      { id: 'stay', name: '民宿', icon: '/images/历史记录.png', color: '#2563EB', active: false },
+      { id: 'service', name: '服务', icon: '/images/复制.png', color: '#6B7280', active: false },
       { id: 'ugc', name: '用户标注', icon: '', color: '#A16207', active: true, isCheckbox: true }
     ],
     mapCategoryMap: {
@@ -212,7 +224,8 @@ Page({
     enableAdminSpotManage: false,
 
     // 路线数据 - 彩绘风格路线
-    routeLines: []
+    routeLines: [],
+    mapInitialized: false
   },
 
   // 占位：管理员后续可追加景点
@@ -224,17 +237,24 @@ Page({
   
   // 页面加载时执行
   onLoad(options) {
-    // 若从首页携带类型参数，直接切换对应分类
+    // 若从首页携带类型参数，映射到顶层（地图/列表）与列表二级分类
     if (options.type) {
-      this.setData({ activeTab: options.type });
+      if (options.type === 'map') {
+        this.setData({ activeTab: 'map' });
+      } else {
+        this.setData({
+          activeTab: 'list',
+          activeListTab: options.type
+        });
+      }
     }
     // 加载对应分类内容
     const activeTab = this.data.activeTab;
     if (activeTab === 'map') {
-      // 地图模式，初始化地图
-      this.initMap();
+      // 地图模式，初始化地图（仅首次）
+      this.ensureMapInitialized();
     } else {
-      this.loadContent(activeTab);
+      this.loadContent(this.data.activeListTab);
     }
   },
 
@@ -258,47 +278,65 @@ Page({
     // 检查是否有从首页传递过来的参数
     if (app.globalData.navigationParams && app.globalData.navigationParams.type) {
       const type = app.globalData.navigationParams.type;
-      // 如果当前分类与传递的参数不一致，则切换分类
-      if (this.data.activeTab !== type) {
-        this.setData({ activeTab: type });
-        if (type === 'map') {
-          this.initMap();
+      const targetTopTab = type === 'map' ? 'map' : 'list'
+      const targetListTab = type === 'map' ? this.data.activeListTab : type
+
+      if (this.data.activeTab !== targetTopTab || (targetTopTab === 'list' && this.data.activeListTab !== targetListTab)) {
+        this.setData({
+          activeTab: targetTopTab,
+          activeListTab: targetListTab
+        });
+        if (targetTopTab === 'map') {
+          this.ensureMapInitialized();
         } else {
-          this.loadContent(type);
+          this.loadContent(targetListTab);
         }
       }
       // 清除参数，避免重复触发
       app.globalData.navigationParams = null;
     } else if (this.data.activeTab === 'map') {
-      // 如果当前是地图模式，确保地图已初始化
-      this.initMap();
+      // 如果当前是地图模式，仅确保地图已初始化，避免反复重置
+      this.ensureMapInitialized();
     }
   },
   
-  // 切换分类标签
+  // 顶层切换：地图 / 列表
   tabChange(e) {
     const type = e.currentTarget.dataset.type;
-    // 切换分类时，如果有搜索关键词，先清空搜索
     this.setData({ 
       activeTab: type,
-      searchKeyword: '', // 清空搜索关键词
-      showSpotFilterDropdown: false, // 关闭景点筛选下拉菜单
-      selectedSpotFilter: '全部景点', // 重置景点筛选条件
-      showKnowledgeFilterDropdown: false, // 关闭知识库筛选下拉菜单
-      selectedKnowledgeFilter: '全部', // 重置知识库筛选条件
-      showActivityFilterDropdown: false, // 关闭活动筛选下拉菜单
-      selectedActivityFilter: '全部活动', // 重置活动筛选条件
-      showFarmFilterDropdown: false, // 关闭农场筛选下拉菜单
-      selectedFarmFilter: '全部农场' // 重置农场筛选条件
+      searchKeyword: '',
+      showListSearchCapsule: false,
+      showSpotFilterDropdown: false,
+      showKnowledgeFilterDropdown: false,
+      showActivityFilterDropdown: false,
+      showFarmFilterDropdown: false
     });
-    // 根据类型加载对应内容
+
     if (type === 'map') {
-      // 地图模式，初始化地图
-      this.initMap();
+      this.ensureMapInitialized();
     } else {
-      // 列表模式，加载列表内容
-    this.loadContent(type);
+      this.loadContent(this.data.activeListTab || 'all');
     }
+  },
+
+  // 列表模式下二级分类切换
+  listTabChange(e) {
+    const type = e.currentTarget.dataset.type;
+    if (!type) return;
+    this.setData({
+      activeListTab: type,
+      searchKeyword: '',
+      showSpotFilterDropdown: false,
+      selectedSpotFilter: '全部景点',
+      showKnowledgeFilterDropdown: false,
+      selectedKnowledgeFilter: '全部',
+      showActivityFilterDropdown: false,
+      selectedActivityFilter: '全部活动',
+      showFarmFilterDropdown: false,
+      selectedFarmFilter: '全部农场'
+    });
+    this.loadContent(type);
   },
 
   // 选择镇
@@ -307,15 +345,12 @@ Page({
     if (!town || town === this.data.selectedTown) {
       return;
     }
-    this.setData({ selectedTown: town, isAutoAdjusting: true });
+    this.setData({ selectedTown: town });
     this.updateMarkersByTown();
     const center = this.getTownCenter(town)
     if (center) {
       this.updateMapCenter(center.latitude, center.longitude)
     }
-    setTimeout(() => {
-      this.setData({ isAutoAdjusting: false });
-    }, 200);
   },
 
   // 切换景点筛选下拉菜单
@@ -390,6 +425,15 @@ Page({
     this.loadContent('farm');
   },
   
+  // 确保地图仅初始化一次，避免反复重置导致缩放抖动
+  async ensureMapInitialized() {
+    if (this.data.mapInitialized) {
+      return
+    }
+    await this.initMap()
+    this.setData({ mapInitialized: true })
+  },
+  
   // 初始化地图
   async initMap() {
     // 禁用自动调整视野，保持用户设置的缩放级别
@@ -405,8 +449,69 @@ Page({
     // 先显示默认镇的标注
     this.updateMarkersByTown();
 
-    // 再定位到用户当前位置
-    this.locateUserOnMap();
+    // 默认打开普宁市全域视角（覆盖17个镇）
+    this.setDefaultPuningView();
+  },
+
+  // 默认展示普宁市全域视角（覆盖17个镇）
+  setDefaultPuningView() {
+    const centers = this.data.townCenters || {}
+    const towns = Object.keys(centers)
+    const allSpots = [...(this.data.officialSpots || []), ...(this.data.userSpots || [])]
+    const spotPoints = allSpots
+      .filter(item => item.latitude && item.longitude)
+      .map(item => ({ latitude: item.latitude, longitude: item.longitude }))
+
+    const points = spotPoints.length
+      ? spotPoints
+      : towns.map((town) => ({
+          latitude: centers[town].latitude,
+          longitude: centers[town].longitude
+        }))
+
+    if (!points.length) {
+      return
+    }
+
+    let minLat = Number.MAX_VALUE
+    let maxLat = -Number.MAX_VALUE
+    let minLng = Number.MAX_VALUE
+    let maxLng = -Number.MAX_VALUE
+
+    points.forEach((point) => {
+      minLat = Math.min(minLat, point.latitude)
+      maxLat = Math.max(maxLat, point.latitude)
+      minLng = Math.min(minLng, point.longitude)
+      maxLng = Math.max(maxLng, point.longitude)
+    })
+
+    const latitude = (minLat + maxLat) / 2
+    const longitude = (minLng + maxLng) / 2
+
+    this.setData({
+      latitude,
+      longitude,
+      isAutoAdjusting: true,
+      selectedTown: ''
+    })
+
+    // 用 includePoints 一次性自适应到全域范围，确保看到全部标注
+    const mapCtx = wx.createMapContext('guide-map', this)
+    if (mapCtx && mapCtx.includePoints) {
+      setTimeout(() => {
+        mapCtx.includePoints({
+          points,
+          padding: [60, 40, 300, 40],
+          complete: () => {
+            this.setData({ isAutoAdjusting: false })
+            this.updateMarkersByTown()
+          }
+        })
+      }, 80)
+    } else {
+      this.setData({ isAutoAdjusting: false })
+      this.updateMarkersByTown()
+    }
   },
 
   locateUserOnMap() {
@@ -416,13 +521,9 @@ Page({
         this.setData({
           latitude: res.latitude,
           longitude: res.longitude,
-          scale: this.data.scale || 14,
           isAutoAdjusting: true
         })
         this.ensureTownSelectionByLocation(res.latitude, res.longitude)
-        setTimeout(() => {
-          this.setData({ isAutoAdjusting: false })
-        }, 200)
       },
       fail: () => {
         const fallbackTown = '南溪镇'
@@ -431,10 +532,11 @@ Page({
         const fallbackCenter = this.getTownCenter(fallbackTown)
         if (fallbackCenter) {
           this.updateMapCenter(fallbackCenter.latitude, fallbackCenter.longitude)
-        }
+        } else {
         setTimeout(() => {
           this.setData({ isAutoAdjusting: false })
         }, 200)
+        }
       }
     })
   },
@@ -459,10 +561,11 @@ Page({
       const center = this.getTownCenter(nearestTown)
       if (center) {
         this.updateMapCenter(center.latitude, center.longitude)
-      }
+      } else {
       setTimeout(() => {
         this.setData({ isAutoAdjusting: false })
       }, 200)
+      }
     }
   },
   
@@ -534,9 +637,17 @@ Page({
 
   mergeSpots(localList, remoteList) {
     const merged = [...(localList || [])]
-    const exists = new Set(merged.map(item => `${item.id || ''}-${item.name || ''}-${item.latitude}-${item.longitude}`))
+    const toKey = (item = {}) => {
+      const name = String(item.name || '').trim().toLowerCase()
+      const town = String(item.town || '').trim().toLowerCase()
+      const lat = Number(item.latitude || item.lat || 0).toFixed(6)
+      const lng = Number(item.longitude || item.lng || 0).toFixed(6)
+      return `${name}|${town}|${lat}|${lng}`
+    }
+
+    const exists = new Set(merged.map(toKey))
     ;(remoteList || []).forEach(item => {
-      const key = `${item.id || ''}-${item.name || ''}-${item.latitude}-${item.longitude}`
+      const key = toKey(item)
       if (!exists.has(key)) {
         merged.push(item)
         exists.add(key)
@@ -554,16 +665,13 @@ Page({
     return `${trimmed}镇`
   },
 
-  // 根据选中镇更新地图标注
+  // 根据选中镇更新地图标注（未选镇时展示全域）
   updateMarkersByTown() {
     const { officialSpots, userSpots, selectedTown, mapCategoryFilters } = this.data;
-    if (!selectedTown) {
-      return
-    }
 
     const activeIds = (mapCategoryFilters || []).filter(item => item.active).map(item => item.id)
-    const official = officialSpots.filter(spot => spot.town === selectedTown);
-    const user = userSpots.filter(spot => spot.town === selectedTown);
+    const official = selectedTown ? officialSpots.filter(spot => spot.town === selectedTown) : officialSpots;
+    const user = selectedTown ? userSpots.filter(spot => spot.town === selectedTown) : userSpots;
 
     const officialMarkers = official
       .filter(spot => this.isCategoryVisible(spot, activeIds, false))
@@ -625,14 +733,11 @@ Page({
       });
 
     const markers = [...officialMarkers, ...userMarkers];
-    const spotCount = markers.length;
 
     this.setData({
       markers,
       baseMarkers: markers
     });
-
-    this.updateScaleBySpotCount(spotCount);
   },
 
   resolveSpotCategory(spot) {
@@ -1310,7 +1415,80 @@ Page({
     });
   },
 
-  
+  // 列表页搜索：点击右侧图标展开/收起小胶囊
+  onSearchClick() {
+    if (this.data.activeTab !== 'list') {
+      return
+    }
+    const nextShow = !this.data.showListSearchCapsule
+    this.setData({
+      showListSearchCapsule: nextShow,
+      searchKeyword: nextShow ? this.data.searchKeyword : ''
+    })
+    if (!nextShow) {
+      this.setData({ contentList: this.data.originalContentList || [] })
+    }
+  },
+
+  // 列表页搜索输入（实时筛选）
+  onListSearchInput(e) {
+    const keyword = (e.detail.value || '').trim()
+    this.setData({ searchKeyword: keyword })
+    this.performSearch(keyword)
+  },
+
+  // 执行列表内容搜索（按相关度排序：名称 > 地点 > 描述）
+  performSearch(keyword) {
+    const source = this.data.originalContentList || []
+    const raw = String(keyword || '').trim()
+    if (!raw) {
+      this.setData({ contentList: source })
+      return
+    }
+
+    const lower = raw.toLowerCase()
+    const terms = lower.split(/\s+/).filter(Boolean)
+
+    const scored = source
+      .map((item) => {
+        const name = String(item.name || '').toLowerCase()
+        const desc = String(item.desc || '').toLowerCase()
+        const place = String(item.place || item.address || item.origin || '').toLowerCase()
+        const full = `${name} ${place} ${desc}`
+
+        // 多关键词时要求全部命中，减少“看起来不相关”的结果
+        const allMatched = terms.every(term => full.includes(term))
+        if (!allMatched) return null
+
+        let score = 0
+        // 名称匹配权重最高
+        if (name === lower) score += 120
+        else if (name.startsWith(lower)) score += 90
+        else if (name.includes(lower)) score += 60
+
+        // 地点次高
+        if (place === lower) score += 80
+        else if (place.startsWith(lower)) score += 55
+        else if (place.includes(lower)) score += 35
+
+        // 描述最低（避免描述里一个字导致结果太乱）
+        if (desc.includes(lower)) score += raw.length <= 1 ? 8 : 18
+
+        // 关键词分别命中名称再加分
+        terms.forEach(term => {
+          if (name.includes(term)) score += 12
+          if (place.includes(term)) score += 8
+          if (desc.includes(term)) score += 3
+        })
+
+        return { item, score }
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.score - a.score)
+      .map(entry => entry.item)
+
+    this.setData({ contentList: scored })
+  },
   
   // 地图搜索输入（实时提示）
   onMapSearchInput(e) {
@@ -1409,19 +1587,13 @@ Page({
   
   // 地图区域变化事件
   onRegionChange(e) {
-    // 拖动过程中不做 setData，避免频繁渲染导致卡顿
-    if (this.data.isAutoAdjusting) {
+    if (e.type !== 'end') {
       return;
     }
     
-    if (e.type === 'end') {
-      const scale = e.detail.scale;
-      if (scale && scale !== this.data.scale) {
-        const validScale = Math.max(this.data.minScale, Math.min(this.data.maxScale, scale));
-        this.setData({ 
-          scale: validScale
-        });
-      }
+    // 仅释放自动调整状态，不再回写 scale，避免手势缩放被回拉
+    if (this.data.isAutoAdjusting) {
+      this.setData({ isAutoAdjusting: false })
     }
   },
   
@@ -1444,7 +1616,6 @@ Page({
         this.setData({ isAutoAdjusting: true });
         
         // 仅移动中心点，不改变缩放级别
-        // moveToLocation 会移动中心点但可能改变缩放，我们需要保持当前缩放级别
         this.setData({
           latitude: res.latitude,
           longitude: res.longitude,
@@ -1460,6 +1631,10 @@ Page({
           latitude: res.latitude,
           longitude: res.longitude
         });
+
+        setTimeout(() => {
+          this.setData({ isAutoAdjusting: false });
+        }, 200);
         
         wx.showToast({
           title: '已定位到当前位置',
@@ -1478,6 +1653,10 @@ Page({
           latitude: this.data.latitude,
           longitude: this.data.longitude
         });
+
+        setTimeout(() => {
+          this.setData({ isAutoAdjusting: false });
+        }, 200);
         
         wx.showToast({
           title: '已定位到南溪',
@@ -1932,6 +2111,19 @@ Page({
       fail: () => {
         wx.showToast({
           title: '打开 AR 失败',
+          icon: 'none'
+        })
+      }
+    })
+  },
+
+  // 列表页：开始定制行程
+  goTripPlanner() {
+    wx.navigateTo({
+      url: '/pages/tour-planner/tour-planner',
+      fail: () => {
+        wx.showToast({
+          title: '页面打开失败',
           icon: 'none'
         })
       }

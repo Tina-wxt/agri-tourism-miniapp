@@ -144,14 +144,21 @@ async function getList(collection, filter, page, pageSize, orderBy) {
  */
 async function getDetail(collection, id) {
   try {
-    // 尝试多种ID字段
-    const idFields = ['id', '_id', 'legacyId']
-    
+    // 先按 _id 精确查，避免把字符串ID误转为数字导致命中错误数据
+    const idFields = ['_id', 'id', 'legacyId']
+    const idStr = String(id)
+    const isNumericId = /^\d+$/.test(idStr)
+
     for (const field of idFields) {
       try {
+        let queryValue = idStr
+        if (field !== '_id' && isNumericId) {
+          queryValue = Number(idStr)
+        }
+
         const result = await db.collection(collection)
           .where({
-            [field]: field === '_id' ? id : parseInt(id) || id
+            [field]: queryValue
           })
           .limit(1)
           .get()
