@@ -1,7 +1,26 @@
 {
   "libVersion": "3.15.0",
   "projectname": "farm-shop",
-  "condition": {},
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {
+          "name": "pages/test-char/test-char",
+          "pathName": "pages/test-char/test-char",
+          "query": "",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
+          "name": "pages/ai-assistant/ai-assistant",
+          "pathName": "pages/ai-assistant/ai-assistant",
+          "query": "fromFloat=1",
+          "launchMode": "default",
+          "scene": null
+        }
+      ]
+    }
+  },
   "setting": {
     "urlCheck": true,
     "coverView": true,
