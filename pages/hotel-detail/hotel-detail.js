@@ -525,7 +525,7 @@ Page({
           { icon: 'bag-o', name: '行李寄存', available: true },
           { icon: 'certificate', name: '叫醒服务', available: true },
           { icon: 'wechat', name: '免费WiFi', available: true },
-          { icon: 'flower-o', name: '餐厅', available: true },
+          { icon: 'flower-o', name: '洗衣服务', available: true },
           { icon: 'friends-o', name: '健身房', available: true },
           { icon: 'orders-o', name: '会议室', available: true }
         ] : [
@@ -533,7 +533,7 @@ Page({
           { icon: 'weapp-nav', name: '免费停车', available: true },
           { icon: 'bag-o', name: '行李寄存', available: true },
           { icon: 'wechat', name: '免费WiFi', available: true },
-          { icon: 'flower-o', name: '农家餐厅', available: true },
+          { icon: 'flower-o', name: '洗衣服务', available: true },
           { icon: 'friends-o', name: '农耕体验', available: true },
           { icon: 'location-o', name: '庭院茶座', available: true },
           { icon: 'photo-o', name: '观景露台', available: true }
@@ -542,7 +542,7 @@ Page({
           { title: '入住时间', content: '14:00后' },
           { title: '离店时间', content: '12:00前' },
           { title: '押金', content: '入住时需支付押金¥200' },
-          { title: '儿童政策', content: '1.2米以下儿童免费，1.2-1.5米加收半价' },
+          { title: '儿童政策', content: '1.2米以下儿童免费' },
           { title: '宠物政策', content: isHotel ? '不接待宠物' : '可携带小型宠物' },
           { title: '取消政策', content: '入住前1天18:00前可免费取消' }
         ]
@@ -1173,6 +1173,13 @@ Page({
     }).catch(err => {
       console.error('更新积分失败:', err)
     })
+  },
+  
+  // 返回上一页
+  navigateBack() {
+    wx.navigateBack({
+      delta: 1
+    });
   }
 });
 

@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "住宿预订",
+  "navigationStyle": "custom",
   "usingComponents": {
     "van-icon": "@vant/weapp/icon/index",
     "van-loading": "@vant/weapp/loading/index",
