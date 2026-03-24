@@ -245,8 +245,8 @@ Page({
           })
           wx.hideLoading()
           if (delRes.result && delRes.result.success) {
-            wx.showToast({ title: '已删除', icon: 'success' })
-            this.fetchListByType(this.data.currentType)
+          wx.showToast({ title: '已删除', icon: 'success' })
+          this.fetchListByType(this.data.currentType)
           } else {
             wx.showToast({ title: (delRes.result && delRes.result.message) || '删除失败', icon: 'none' })
           }
