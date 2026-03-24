@@ -418,12 +418,28 @@
   background-color: #E53935;
 }
 
+.type-farm {
+  background-color: #16A34A;
+}
+
 .type-knowledge {
   background-color: #9C27B0;
 }
 
 .card-content {
   padding: 20rpx;
+}
+
+.card-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.card-top-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .card-name {
@@ -439,16 +455,64 @@
 .card-desc {
   font-size: 26rpx;
   color: #666;
-  margin-bottom: 16rpx;
+  margin-bottom: 14rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.add-trip-btn {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 50%;
+  background: #60A5FA;
+  border: 1rpx solid #3B82F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.add-trip-btn.added {
+  background: #2563EB;
+  border-color: #2563EB;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 12rpx;
+}
+
+.tag-chip {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #F3F4F6;
+  font-size: 22rpx;
+  color: #666;
+}
+
+.tag-town {
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+
+.tag-free {
+  background: #ECFDF3;
+  color: #067647;
+}
+
+.tag-fee {
+  background: #FFF4ED;
+  color: #C2410C;
 }
 
 .card-meta {
   display: flex;
   align-items: center;
   gap: 20rpx;
+  flex-wrap: wrap;
 }
 
 .meta-item {

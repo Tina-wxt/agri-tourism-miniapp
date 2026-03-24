@@ -4,17 +4,17 @@
   <!-- 顶部标题栏 -->
   <view class="topbar">
     <view class="topbar-left">
-      <text class="topbar-title">我的行程</text>
+      <text class="topbar-title">行程管理</text>
       <text class="topbar-sub">AI攻略 · 全程管理</text>
     </view>
-    <view class="topbar-ai-btn" bindtap="openAIChat">
+    <view class="topbar-ai-btn" bindtap="openPlanConfirm">
       <text class="topbar-ai-icon">✦</text>
-      <text class="topbar-ai-text">AI调整</text>
+      <text class="topbar-ai-text">AI定制</text>
     </view>
   </view>
 
   <!-- 加载中 -->
-  <view wx:if="{{loading}}" class="center-state">
+  <view wx:if="{{loading && !currentTrip}}" class="center-state">
     <van-loading size="32px" color="#2D5B27" />
     <text class="state-text">加载行程中...</text>
   </view>
@@ -30,31 +30,8 @@
   <!-- 行程主体 -->
   <view wx:else class="trip-body">
 
-    <!-- 行程概览卡 -->
-    <view class="overview-card">
-      <view class="overview-left">
-        <text class="overview-title">{{currentTrip.title || '我的行程'}}</text>
-        <view class="overview-meta">
-          <view class="overview-badge {{currentTrip.source === 'ai' ? 'badge-ai' : 'badge-manual'}}">
-            {{currentTrip.source === 'ai' ? '✦ AI攻略' : '手动行程'}}
-          </view>
-          <text class="overview-date">{{currentTrip.date || ''}}</text>
-        </view>
-      </view>
-      <view class="overview-days">
-        <text class="overview-days-num">{{currentTrip.days.length}}</text>
-        <text class="overview-days-label">天</text>
-      </view>
-    </view>
-
-    <!-- 攻略简介 -->
-    <view class="guide-banner" wx:if="{{currentTrip.guideText}}">
-      <text class="guide-icon">✦</text>
-      <text class="guide-content">{{currentTrip.guideText}}</text>
-    </view>
-
-    <!-- Day 标签页 -->
-    <scroll-view scroll-x class="day-tabs-scroll" show-scrollbar="false">
+    <!-- 多天才显示 Day 切换，单天不重复展示 -->
+    <scroll-view wx:if="{{currentTrip.days.length > 1}}" scroll-x class="day-tabs-scroll" show-scrollbar="false">
       <view class="day-tabs">
         <view
           wx:for="{{currentTrip.days}}"
@@ -69,11 +46,47 @@
       </view>
     </scroll-view>
 
+    <!-- 已加入候选池（横向） -->
+    <view class="pool-section">
+      <view class="section-head">
+        <view class="section-title-wrap">
+          <text class="section-title">已加入</text>
+          <text class="section-sub">{{(currentTrip.poolItems && currentTrip.poolItems.length) || 0}}项</text>
+        </view>
+        <view class="section-add" bindtap="goToGuide">+ 添加</view>
+      </view>
+
+      <view wx:if="{{currentTrip.poolItems && currentTrip.poolItems.length}}" class="pool-list-horizontal-wrap">
+        <scroll-view scroll-x class="pool-list-horizontal" show-scrollbar="false">
+          <view class="pool-horizontal-inner">
+            <view wx:for="{{currentTrip.poolItems}}" wx:key="id" class="pool-chip-card">
+              <view class="pool-chip-name" catchtap="openItem" data-item="{{item}}">{{item.name}}</view>
+              <view class="pool-chip-town">{{item.town || '南溪镇'}}</view>
+              <view class="pool-chip-actions">
+                <view class="pool-chip-btn add" bindtap="movePoolItemToPlan" data-id="{{item.id}}">加入今日</view>
+                <view class="pool-chip-btn del" bindtap="deletePoolItem" data-id="{{item.id}}">删除</view>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+      <view wx:else class="pool-empty-card">
+        <text class="pool-empty-title">还没有加入行程点</text>
+      </view>
+    </view>
+
     <!-- 当日行程列表 -->
     <view class="items-list" wx:if="{{currentTrip.days[activeDayIndex]}}">
       <view class="items-day-title">
         <text>{{currentTrip.days[activeDayIndex].title || '今日行程'}}</text>
         <text class="drag-hint">长按拖拽排序</text>
+      </view>
+
+      <view wx:if="{{!(currentTrip.days[activeDayIndex].items && currentTrip.days[activeDayIndex].items.length)}}" class="plan-empty">
+        <text class="plan-empty-title">还没有今日计划</text>
+        <view class="plan-empty-actions">
+          <view class="plan-empty-btn" bindtap="openPlanConfirm">AI定制</view>
+        </view>
       </view>
 
       <view
@@ -82,7 +95,6 @@
         wx:for-index="idx"
         class="item-row {{idx === dragFromIndex ? 'item-row-dragging' : ''}} {{idx === dragToIndex && dragging && idx !== dragFromIndex ? 'item-row-target' : ''}}"
       >
-        <!-- 时间轴 -->
         <view class="timeline">
           <view class="timeline-dot {{idx === currentItemIndex ? 'dot-active' : idx < currentItemIndex ? 'dot-done' : ''}}">
             <text wx:if="{{idx < currentItemIndex}}">✓</text>
@@ -92,7 +104,6 @@
           <view class="timeline-line" wx:if="{{idx < currentTrip.days[activeDayIndex].items.length - 1}}"></view>
         </view>
 
-        <!-- 行程卡片 -->
         <view
           class="item-card {{idx === currentItemIndex ? 'item-card-active' : ''}}"
           data-index="{{idx}}"
@@ -104,11 +115,11 @@
           <view class="item-main">
             <view class="item-left">
               <view class="item-type-icon">
-                <text wx:if="{{item.type === 'spot'}}">🏛</text>
-                <text wx:elif="{{item.type === 'food'}}">🍜</text>
-                <text wx:elif="{{item.type === 'hotel'}}">🏨</text>
-                <text wx:elif="{{item.type === 'activity'}}">🎭</text>
-                <text wx:else>📍</text>
+                <van-icon wx:if="{{item.type === 'spot'}}" name="location-o" size="22px" color="#2563EB" />
+                <van-icon wx:elif="{{item.type === 'food'}}" name="shop-o" size="22px" color="#2563EB" />
+                <van-icon wx:elif="{{item.type === 'hotel'}}" name="home-o" size="22px" color="#2563EB" />
+                <van-icon wx:elif="{{item.type === 'activity'}}" name="flag-o" size="22px" color="#2563EB" />
+                <van-icon wx:else name="location-o" size="22px" color="#2563EB" />
               </view>
               <view class="item-info">
                 <text class="item-name">{{item.name}}</text>
@@ -126,10 +137,12 @@
             </view>
           </view>
 
-          <!-- 展开详情 -->
           <view class="item-expanded" wx:if="{{expandedIndex === idx}}">
             <text class="item-desc" wx:if="{{item.description}}">{{item.description}}</text>
-            <text class="item-addr" wx:if="{{item.address}}">📍 {{item.address}}</text>
+            <view class="item-addr" wx:if="{{item.address}}">
+              <van-icon name="location-o" size="14px" color="#6B7280" />
+              <text> {{item.address}}</text>
+            </view>
             <view class="item-actions">
               <view class="act-btn act-detail" catchtap="openItem" data-item="{{item}}">查看详情</view>
               <view class="act-btn act-nav" catchtap="openNavigation" data-item="{{item}}">导航</view>
@@ -141,15 +154,14 @@
       </view>
     </view>
 
-    <!-- 底部操作 -->
     <view class="bottom-actions">
       <view class="bottom-btn btn-delete" bindtap="confirmDeleteTrip">
         <text class="btn-icon">🗑</text>
         <text>删除行程</text>
       </view>
-      <view class="bottom-btn btn-add" bindtap="openAddSpot">
-        <text class="btn-icon">＋</text>
-        <text>添加旅游行程</text>
+      <view class="bottom-btn btn-secondary" bindtap="openPlanConfirm">
+        <text class="btn-icon">✦</text>
+        <text>AI调整后续</text>
       </view>
     </view>
 
@@ -169,7 +181,6 @@
       <view class="ai-panel-close" bindtap="closeAddSpot">✕</view>
     </view>
 
-    <!-- 搜索框 -->
     <view class="spot-search-bar">
       <input
         class="spot-search-input"
@@ -179,7 +190,6 @@
       />
     </view>
 
-    <!-- 景点列表 -->
     <scroll-view scroll-y class="spot-pick-list" style="flex:1;min-height:0;">
       <view wx:if="{{spotPickLoading}}" class="spot-pick-loading">
         <van-loading size="24px" color="#2D5B27" />
@@ -204,25 +214,90 @@
       <view wx:if="{{filteredSpots.length === 0 && !spotPickLoading}}" class="spot-pick-empty">暂无景点数据</view>
     </scroll-view>
 
-    <!-- 底部确认 -->
     <view class="spot-pick-footer">
       <text class="spot-pick-count">已选 {{selectedSpotCount}} 个</text>
       <view
         class="spot-pick-confirm {{selectedSpotCount > 0 ? 'confirm-active' : ''}}"
         bindtap="confirmAddSpots"
       >
-        <text>AI重新规划</text>
+        <text>加入候选池</text>
       </view>
     </view>
   </view>
 </view>
 
-<!-- AI对话浮层（放在最外层，避免层级问题） -->
+<!-- AI定制确认流弹层 -->
+<view wx:if="{{showPlanConfirm}}" class="ai-overlay">
+  <view class="ai-mask" bindtap="closePlanConfirm"></view>
+  <view class="ai-panel" catchtap="noop">
+    <view class="ai-panel-header">
+      <view class="ai-panel-title">
+        <text class="ai-panel-icon">✦</text>
+        <text>{{planStep === 'select' ? '选择待选计划' : '确认AI行程'}}</text>
+      </view>
+      <view class="ai-panel-close" bindtap="closePlanConfirm">✕</view>
+    </view>
+
+    <scroll-view scroll-y class="spot-pick-list" style="flex:1;min-height:0;" wx:if="{{planStep === 'select'}}">
+      <view
+        wx:for="{{currentTrip.poolItems}}"
+        wx:key="id"
+        class="spot-pick-item {{selectedPlanPoolIds[item.id] ? 'spot-pick-selected' : ''}}"
+        bindtap="togglePlanPoolSelect"
+        data-id="{{item.id}}"
+        data-item="{{item}}"
+      >
+        <view class="spot-pick-info">
+          <text class="spot-pick-name">{{item.name}}</text>
+          <text class="spot-pick-tag">{{item.town || ''}} {{item.type || ''}}</text>
+        </view>
+        <view class="spot-pick-check {{selectedPlanPoolIds[item.id] ? 'checked' : ''}}">
+          <text wx:if="{{selectedPlanPoolIds[item.id]}}">✓</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <scroll-view scroll-y class="spot-pick-list" style="flex:1;min-height:0;" wx:elif="{{planStep === 'preview'}}">
+      <view wx:if="{{planConflicts && planConflicts.length}}" class="conflict-box">
+        <view class="conflict-title">发现 {{planConflicts.length}} 个冲突</view>
+        <view wx:for="{{planConflicts}}" wx:key="index" class="conflict-item">{{item.message}}</view>
+        <view class="conflict-fix-btn" bindtap="oneClickFixDraftConflicts">一键修复时间</view>
+      </view>
+      <view wx:for="{{planDraft}}" wx:key="index" class="spot-pick-item">
+        <view class="spot-pick-info">
+          <text class="spot-pick-name">{{index + 1}}. {{item.name}}</text>
+          <text class="spot-pick-tag">{{item.time || '时间待定'}} · {{item.type || 'spot'}}</text>
+          <text class="spot-pick-tag" wx:if="{{item.description}}">{{item.description}}</text>
+        </view>
+        <view class="draft-actions">
+          <view class="draft-act" bindtap="moveDraftItemUp" data-index="{{index}}">上移</view>
+          <view class="draft-act" bindtap="moveDraftItemDown" data-index="{{index}}">下移</view>
+          <view class="draft-act draft-act-del" bindtap="removeDraftItem" data-index="{{index}}">删除</view>
+        </view>
+      </view>
+      <view wx:if="{{planDraft.length === 0}}" class="spot-pick-empty">草案为空，请返回重新选择</view>
+    </scroll-view>
+
+    <view class="spot-pick-footer" wx:if="{{planStep === 'select'}}">
+      <text class="spot-pick-count">已选 {{selectedPlanPoolCount}} 个</text>
+      <view class="spot-pick-confirm {{selectedPlanPoolCount > 0 ? 'confirm-active' : ''}}" bindtap="generatePlanDraft">
+        <text>{{planGenerating ? '生成中...' : 'AI生成草案'}}</text>
+      </view>
+    </view>
+
+    <view class="spot-pick-footer" wx:elif="{{planStep === 'preview'}}">
+      <view class="pool-btn pool-btn-del" bindtap="backToPlanSelect">返回选择</view>
+      <view class="spot-pick-confirm confirm-active" bindtap="confirmPlanDraft">
+        <text>确认加入行程</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- AI对话浮层 -->
 <view wx:if="{{showAIChat}}" class="ai-overlay">
-  <!-- 半透明遮罩 -->
   <view class="ai-mask" bindtap="closeAIChat"></view>
 
-  <!-- 弹窗主体 -->
   <view class="ai-panel" catchtap="noop">
     <view class="ai-panel-header">
       <view class="ai-panel-title">
@@ -252,7 +327,6 @@
     </scroll-view>
 
     <view class="ai-input-bar">
-      <!-- 语音输入按钮 -->
       <view
         class="ai-voice-icon-btn {{isRecording ? 'ai-voice-icon-recording' : ''}}"
         bindtouchstart="onVoiceStart"
@@ -262,7 +336,6 @@
         <text class="ai-voice-icon-text">🎙</text>
       </view>
 
-      <!-- 文字输入框 -->
       <input
         class="ai-input"
         placeholder="输入您的问题..."
@@ -273,7 +346,6 @@
         adjust-position="{{true}}"
       />
 
-      <!-- 发送按钮 -->
       <view class="ai-send-btn {{aiInput ? 'ai-send-active' : ''}}" bindtap="sendAIMessage">
         <text>发送</text>
       </view>
