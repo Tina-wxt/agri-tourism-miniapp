@@ -65,3 +65,5 @@
 # WeChat Mini Program project config is machine/environment specific.
 # Keep local version on merge to avoid JSON conflict markers breaking IDE parsing.
 project.config.json merge=ours
+project.private.config.json merge=ours
+project.local.config.json merge=ours

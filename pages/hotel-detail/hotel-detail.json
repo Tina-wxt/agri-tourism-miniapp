@@ -1,7 +1,6 @@
 {
   "navigationBarTitleText": "住宿详情",
-  "navigationBarBackgroundColor": "#2D5B27",
-  "navigationBarTextStyle": "white",
+  "navigationStyle": "custom",
   "enablePullDownRefresh": false,
   "usingComponents": {
     "van-icon": "@vant/weapp/icon/index",

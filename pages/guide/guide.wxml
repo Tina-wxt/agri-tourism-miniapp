@@ -381,21 +381,41 @@
         <view class="card-image">
           <image src="{{item.img}}" mode="aspectFill" />
           <view wx:if="{{item.type}}" class="type-badge type-{{item.type}}">
-            {{item.type === 'spot' ? '景点' : item.type === 'goods' ? '农产' : item.type === 'activity' ? '活动' : '知识库'}}
+            {{item.type === 'spot' ? '景点' : item.type === 'farm' ? '农场' : item.type === 'goods' ? '农产' : item.type === 'activity' ? '活动' : '知识库'}}
           </view>
         </view>
+
         <view class="card-content">
-          <view class="card-name">{{item.name}}</view>
-          <view class="card-desc">{{item.desc}}</view>
+          <view class="card-top-row">
+            <view class="card-top-main">
+              <view class="card-name">{{item.name}}</view>
+              <view class="card-desc">{{item.desc}}</view>
+            </view>
+            <view
+              wx:if="{{item.type === 'spot' || item.type === 'activity' || item.type === 'farm'}}"
+              class="add-trip-btn {{addedTripRefIds[item.id] ? 'added' : ''}}"
+              catchtap="addToTripPool"
+              data-item="{{item}}"
+            >
+              <van-icon wx:if="{{!addedTripRefIds[item.id]}}" name="plus" size="20px" color="#fff" />
+              <van-icon wx:else name="success" size="18px" color="#fff" />
+            </view>
+          </view>
+
+          <view class="card-tags" wx:if="{{item.type === 'spot' || item.type === 'activity' || item.type === 'farm'}}">
+            <view class="tag-chip tag-town" wx:if="{{item.town}}">{{item.town}}</view>
+            <view class="tag-chip {{item.isFree ? 'tag-free' : 'tag-fee'}}">{{item.feeText || '费用待定'}}</view>
+            <view class="tag-chip" wx:if="{{item.type === 'activity' && item.time}}">{{item.time}}</view>
+          </view>
+
           <view class="card-meta">
-            <!-- 景点元信息 -->
             <block wx:if="{{item.type === 'spot'}}">
               <view class="meta-item">
                 <van-icon name="like-o" size="14px" color="#999" />
                 <text class="meta-text">{{item.checkIns}}人打卡</text>
               </view>
             </block>
-            <!-- 农产元信息 -->
+
             <block wx:if="{{item.price}}">
               <view class="meta-price">
                 <text class="price-symbol">¥</text>
@@ -407,18 +427,18 @@
                 <text class="meta-text">已售{{item.sales}}</text>
               </view>
             </block>
-            <!-- 活动元信息 -->
-            <block wx:if="{{item.time}}">
-              <view class="meta-item">
-                <van-icon name="clock-o" size="14px" color="#999" />
-                <text class="meta-text">{{item.time}}</text>
+
+            <block wx:if="{{item.type === 'activity'}}">
+              <view class="meta-item" wx:if="{{item.place}}">
+                <van-icon name="location-o" size="14px" color="#999" />
+                <text class="meta-text">{{item.place}}</text>
               </view>
               <view class="meta-item">
                 <van-icon name="friends-o" size="14px" color="#999" />
                 <text class="meta-text">{{item.enrollCount}}人报名</text>
               </view>
             </block>
-            <!-- 知识库元信息 -->
+
             <block wx:if="{{item.type === 'knowledge'}}">
               <view class="meta-item">
                 <van-icon name="eye-o" size="14px" color="#999" />
@@ -431,7 +451,7 @@
             </block>
           </view>
         </view>
-        <!-- 农产加入购物车按钮 -->
+
         <view 
           wx:if="{{item.price}}" 
           class="add-cart-btn"

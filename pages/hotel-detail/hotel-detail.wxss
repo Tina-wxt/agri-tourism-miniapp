@@ -1,15 +1,83 @@
 /* pages/hotel-detail/hotel-detail.wxss */
 
+/* 自定义导航栏 */
+.custom-nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 160rpx;
+  z-index: 1000;
+}
+
+.nav-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 160rpx;
+  width: 100%;
+}
+
+.nav-content {
+  position: relative;
+  height: 160rpx;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 30rpx;
+  padding-top: 70rpx;
+  box-sizing: border-box;
+  padding-bottom: 20rpx;
+  padding-left: 10rpx;
+}
+
+.back-btn {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  margin-bottom: -20rpx;
+}
+
+.back-btn-image {
+  width: 60rpx;
+  height: 60rpx;
+  display: block;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: left;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: black;
+  margin-left: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-right {
+  width: 60rpx;
+  height: 60rpx;
+}
+
 .container {
   min-height: 100vh;
   background-color: #f5f5f5;
+  padding-top: 160rpx;
   padding-bottom: 140rpx;
+  padding-left: 0rpx;
+  padding-right: 0rpx;
 }
 
 /* 封面轮播 */
 .cover-swiper {
   width: 100%;
   height: 500rpx;
+  margin-bottom: 20rpx;
 }
 
 .cover-image {
@@ -20,52 +88,96 @@
 /* 基本信息区 */
 .info-section {
   background-color: #fff;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
+  padding: 10rpx 30rpx;
+  margin: 0 40rpx 20rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
 }
 
 .hotel-header {
-  margin-bottom: 16rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10rpx;
+  margin-top: 4rpx;
 }
 
 .hotel-name {
   font-size: 36rpx;
   font-weight: bold;
   color: #333;
-  display: block;
-  margin-bottom: 12rpx;
+  flex: 1;
+  margin-right: 20rpx;
 }
 
 .hotel-rating {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8rpx;
 }
 
+.rating-star {
+  width: 50rpx;
+  height: 50rpx;
+  display: block;
+}
+
 .rating-value {
-  font-size: 28rpx;
+  font-size: 40rpx;
   font-weight: 600;
   color: #FF9800;
 }
 
 .rating-count {
-  font-size: 24rpx;
+  font-size: 26rpx;
   color: #999;
+  margin-top: 10rpx;
 }
 
 .hotel-tags {
   display: flex;
-  gap: 12rpx;
-  flex-wrap: wrap;
-  margin-bottom: 20rpx;
+  flex-wrap: nowrap;
+  margin-bottom: 10rpx;
+  overflow-x: auto;
+  padding: 0;
+  align-items: center;
+  margin-left: -20rpx;
+  margin-top: 20rpx;
+}
+
+.basic-tag-item {
+  margin-right: -15rpx;
+}
+
+.other-tag-item {
+  margin-right: 10rpx;
 }
 
 .tag {
   padding: 8rpx 20rpx;
   border-radius: 20rpx;
-  background-color: #F0F9F2;
-  color: #2D5B27;
+  background-color: #FFF3E0;
+  color: #FF9800;
   font-size: 24rpx;
+}
+
+.tag-image {
+  width: 120rpx;
+  height: 40rpx;
+  border-radius: 20rpx;
+  object-fit: contain;
+}
+
+.wifi-tag {
+}
+
+.hot-water-tag {
+  width: 150rpx;
+  height: 55rpx;
+  margin-top: -5rpx;
+}
+
+.pick-tag {
 }
 
 .hotel-address {
@@ -73,7 +185,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8rpx;
-  margin-bottom: 24rpx;
+  margin-bottom: 4rpx;
+  margin-top: 4rpx;
 }
 
 .address-info {
@@ -86,22 +199,21 @@
 .nav-btn {
   display: flex;
   align-items: center;
-  gap: 4rpx;
-  padding: 8rpx 20rpx;
-  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+  justify-content: center;
+  padding: 8rpx;
   border-radius: 24rpx;
   transition: all 0.3s;
+  background-color: transparent;
 }
 
 .nav-btn:active {
   transform: scale(0.95);
-  background: linear-gradient(135deg, #C8E6C9 0%, #A5D6A7 100%);
 }
 
-.nav-text {
-  font-size: 24rpx;
-  color: #2D5B27;
-  font-weight: 500;
+.nav-btn-image {
+  width: 90rpx;
+  height: 40rpx;
+  border-radius: 20rpx;
 }
 
 .address-text {
@@ -115,46 +227,37 @@
   color: #2D5B27;
 }
 
-.price-section {
-  padding-top: 24rpx;
-  border-top: 1rpx solid #f0f0f0;
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
 
-.original-price {
-  font-size: 24rpx;
-  color: #999;
-  text-decoration: line-through;
-}
-
-.current-price {
-  display: flex;
-  align-items: baseline;
-  color: #E53935;
-  font-weight: 600;
-}
-
-.price-symbol {
-  font-size: 26rpx;
-}
-
-.price-value {
-  font-size: 52rpx;
-}
-
-.price-unit {
-  font-size: 26rpx;
-  color: #999;
-  margin-left: 8rpx;
-}
 
 /* 详情区块 */
 .detail-section {
   background-color: #fff;
   padding: 30rpx;
-  margin-bottom: 20rpx;
+  margin: 0 40rpx 20rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.room-section {
+  border-radius: 0 0 20rpx 20rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin: 0 30rpx 12rpx 45rpx;
+}
+
+.section-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.section-header-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
 }
 
 .section-title {
@@ -164,6 +267,18 @@
   margin-bottom: 24rpx;
   padding-left: 16rpx;
   border-left: 6rpx solid #2D5B27;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.section-title::before {
+  content: '';
+  width: 16rpx;
+  height: 16rpx;
+  background-color: #2D5B27;
+  border-radius: 50%;
+  margin-left: -16rpx;
 }
 
 .description-text {
@@ -179,18 +294,53 @@
   gap: 24rpx;
 }
 
+.room-promo {
+  background-color: #FFDED2;
+  padding: 16rpx 30rpx;
+  border-radius: 16rpx 16rpx 0 0;
+  margin: 0 40rpx 0;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.promo-text {
+  display: flex;
+  align-items: center;
+}
+
+.promo-main {
+  font-size: 30rpx;
+  color: #6C1D00;
+  font-weight: 600;
+}
+
+.promo-sub {
+  font-size: 24rpx;
+  color: #6C1D00;
+  font-weight: 500;
+  margin-left: 20rpx;
+  margin-top: -4rpx;
+}
+
+.promo-icon {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+}
+
 .room-card {
   display: flex;
   background-color: #fff;
-  border-radius: 16rpx;
+  border-radius: 20rpx;
   overflow: hidden;
-  border: 2rpx solid #f0f0f0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
   transition: all 0.3s;
   min-height: 180rpx;
+  margin-bottom: 24rpx;
 }
 
 .room-card.selected {
-  border-color: #2D5B27;
   box-shadow: 0 4rpx 16rpx rgba(45, 91, 39, 0.2);
 }
 
@@ -201,7 +351,7 @@
   display: block;
   background-color: #f5f5f5;
   object-fit: cover;
-  border-radius: 12rpx 0 0 12rpx;
+  border-radius: 20rpx 0 0 20rpx;
 }
 
 .room-info {
@@ -250,10 +400,8 @@
 }
 
 .room-details {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
   margin-bottom: 16rpx;
+  margin-top: -20rpx;
 }
 
 .room-detail-item {
@@ -276,7 +424,7 @@
 
 .feature-tag {
   padding: 4rpx 12rpx;
-  background-color: #F0F9F2;
+  background-color: #E8F5E9;
   color: #2D5B27;
   font-size: 22rpx;
   border-radius: 12rpx;
@@ -288,28 +436,46 @@
   align-items: center;
   padding-top: 16rpx;
   border-top: 1rpx solid #f0f0f0;
-  gap: 20rpx;
+  gap: -5rpx;
+  padding-right: 88rpx;
+  width: 100%;
 }
 
 .room-price {
   display: flex;
   align-items: baseline;
-  color: #E53935;
+}
+
+.price-value {
+  font-size: 50rpx;
+  font-weight: bold;
+  color: #FF0000;
+}
+
+.price-unit {
+  font-size: 30rpx;
+  color: #000000;
+  margin-left: 8rpx;
 }
 
 .select-btn {
-  padding: 12rpx 32rpx;
-  background-color: #f5f5f5;
-  color: #666;
-  font-size: 26rpx;
+  padding: 0;
+  background-color: transparent;
   border-radius: 24rpx;
   transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .select-btn.selected {
-  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
-  color: #fff;
-  font-weight: 600;
+  transform: scale(0.95);
+}
+
+.select-btn-image {
+  width: 150rpx;
+  height: 75rpx;
+  border-radius: 24rpx;
 }
 
 /* 设施服务 */
@@ -332,6 +498,13 @@
   text-align: center;
 }
 
+.facility-icon {
+  width: 48rpx;
+  height: 48rpx;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
 /* 入住政策 */
 .policy-list {
   display: flex;
@@ -344,13 +517,47 @@
   line-height: 1.6;
 }
 
+.policy-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.policy-spacer {
+  margin-left: 40rpx;
+}
+
+.policy-icon {
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
+  margin-right: 12rpx;
+}
+
+.policy-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.policy-content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .policy-title {
   color: #333;
   font-weight: 600;
+  white-space: nowrap;
+  margin-right: 8rpx;
 }
 
 .policy-content {
   color: #666;
+  flex: 1;
+  min-width: 0;
 }
 
 /* 底部占位 */
@@ -369,14 +576,14 @@
   padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
   box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.08);
   display: flex;
-  justify-content: space-between;
   align-items: center;
   z-index: 100;
+  justify-content: flex-end;
 }
 
 .action-buttons {
   display: flex;
-  gap: 24rpx;
+  gap: 10rpx;
 }
 
 .action-btn {
@@ -386,33 +593,66 @@
   gap: 6rpx;
   padding: 10rpx 16rpx;
   border-radius: 12rpx;
-  background-color: #f5f5f5;
+  background-color: transparent;
   font-size: 22rpx;
   color: #666;
   transition: all 0.3s;
 }
 
 .action-btn:active {
-  background-color: #e0e0e0;
+  transform: scale(0.95);
+}
+
+.action-btn-image {
+  width: 50rpx;
+  height: 50rpx;
+  display: block;
+}
+
+.map-btn {
+  margin-left: 5rpx;
 }
 
 .book-btn {
   flex: 1;
-  margin-left: 30rpx;
-  height: 80rpx;
-  line-height: 80rpx;
+  max-width: 500rpx;
+  margin-left: 15rpx;
+  height: 95rpx;
+  line-height: 95rpx;
   text-align: center;
-  border-radius: 40rpx;
-  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
+  border-radius: 30rpx;
+  background-color: transparent;
   color: #fff;
-  font-size: 32rpx;
+  font-size: 28rpx;
   font-weight: 600;
-  box-shadow: 0 4rpx 12rpx rgba(45, 91, 39, 0.4);
   transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
 }
 
 .book-btn:active {
-  box-shadow: 0 2rpx 8rpx rgba(45, 91, 39, 0.3);
+  transform: scale(0.95);
+}
+
+.book-btn-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 30rpx;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.book-btn-text {
+  position: relative;
+  z-index: 1;
+  color: white;
+  font-size: 32rpx;
+  font-weight: 600;
 }
 
 /* 预订弹窗 */

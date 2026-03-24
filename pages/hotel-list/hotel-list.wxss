@@ -1,10 +1,75 @@
 /* pages/hotel-list/hotel-list.wxss */
 
+/* 自定义导航栏 */
+.custom-nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 160rpx;
+  z-index: 1000;
+}
+
+.nav-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 160rpx;
+  width: 100%;
+}
+
+.nav-content {
+  position: relative;
+  height: 160rpx;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 30rpx;
+  padding-top: 70rpx;
+  box-sizing: border-box;
+  padding-bottom: 20rpx;
+  padding-left: 10rpx;
+}
+
+.back-btn {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  margin-bottom: -20rpx;
+}
+
+.back-btn-image {
+  width: 60rpx;
+  height: 60rpx;
+  display: block;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: left;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: black;
+  margin-left: 10rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-right {
+  width: 60rpx;
+  height: 60rpx;
+}
+
 .container {
   display: flex;
   flex-direction: column;
   height: 100vh;
   background-color: #f5f5f5;
+  padding-top: 160rpx;
 }
 
 /* 推荐住宿轮播 */
@@ -297,6 +362,13 @@
   white-space: nowrap;
 }
 
+.rating-star {
+  width: 30rpx;
+  height: 30rpx;
+  display: block;
+  margin-right: 6rpx;
+}
+
 .rating-value {
   font-size: 28rpx;
   font-weight: 600;
@@ -334,7 +406,7 @@
 
 .hotel-tags {
   display: flex;
-  gap: 12rpx;
+  gap: -10rpx;
   flex-wrap: wrap;
   margin-bottom: 20rpx;
 }
@@ -345,6 +417,28 @@
   background-color: #F0F9F2;
   color: #2D5B27;
   font-size: 22rpx;
+}
+
+.tag-image {
+  width: 100rpx;
+  height: 35rpx;
+  border-radius: 18rpx;
+  object-fit: contain;
+}
+
+.wifi-tag {
+  margin-right: 0rpx;
+}
+
+.hot-water-tag {
+  width: 150rpx;
+  height: 65rpx;
+  margin-right: -4rpx;
+  margin-top: -15rpx;
+}
+
+.pick-tag {
+  margin-right: -10rpx;
 }
 
 .hotel-footer {
@@ -394,7 +488,7 @@
 .book-btn {
   padding: 16rpx 32rpx;
   border-radius: 28rpx;
-  background-color: #2D5B27;
+  background-color: #4A7C47;
   color: #fff;
   font-size: 26rpx;
   font-weight: 500;
@@ -404,7 +498,7 @@
 }
 
 .book-btn:active {
-  background-color: #1F4019;
+  background-color: #3A6535;
 }
 
 /* 空状态 */

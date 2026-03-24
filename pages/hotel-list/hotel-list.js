@@ -168,9 +168,25 @@ Page({
       console.log('查询住宿成功:', result.data.length)
       
       if (result.data && result.data.length > 0) {
+        const normalizedList = result.data.map((item) => {
+          const cover = item.img || item.image || item.cover || item.coverImg || (Array.isArray(item.images) ? item.images[0] : '') || 'https://dummyimage.com/600x400/f5f5f5/999999&text=%E6%9A%82%E6%97%A0%E5%9B%BE%E7%89%87'
+          const tags = Array.isArray(item.tags)
+            ? item.tags
+            : String(item.tags || '').split(/[,，]/).map(t => t.trim()).filter(Boolean)
+          return {
+            ...item,
+            img: cover,
+            tags,
+            reviews: item.reviews || item.reviewCount || 0,
+            rating: item.rating || 4.5,
+            distance: item.distance || '',
+            type: item.type || 'hotel'
+          }
+        })
+
         this.setData({ 
-          hotelList: result.data,
-          allHotels: result.data, // 保存原始数据用于筛选
+          hotelList: normalizedList,
+          allHotels: normalizedList, // 保存原始数据用于筛选
           isLoading: false 
         });
       } else {
@@ -246,6 +262,13 @@ Page({
           icon: 'none'
         });
       }
+    });
+  },
+  
+  // 返回上一页
+  navigateBack() {
+    wx.navigateBack({
+      delta: 1
     });
   }
 });

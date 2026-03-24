@@ -24,7 +24,15 @@ Page({
     spotSearchKey: '',
     selectedSpotIds: {},
     selectedSpotCount: 0,
-    spotPickLoading: false
+    spotPickLoading: false,
+    showPlanConfirm: false,
+    planStep: 'select',
+    selectedPlanPoolIds: {},
+    selectedPlanPoolCount: 0,
+    planDraft: [],
+    planGenerating: false,
+    planConflicts: [],
+    poolCollapsed: false
   },
 
   onLoad() { this.loadCurrentTrip() },
@@ -36,11 +44,63 @@ Page({
     }
   },
 
+  ensureTripShape(trip) {
+    if (!trip) return null
+    const t = JSON.parse(JSON.stringify(trip))
+    if (!Array.isArray(t.days)) t.days = []
+    t.days = t.days.map((day, idx) => ({
+      day: day && day.day ? day.day : idx + 1,
+      title: day && day.title ? day.title : '',
+      items: day && Array.isArray(day.items) ? day.items : []
+    }))
+    if (!Array.isArray(t.poolItems)) t.poolItems = []
+    return t
+  },
+
   async loadCurrentTrip() {
-    this.setData({ loading: true })
+    this.setData({ loading: !this.data.currentTrip })
     try {
+      const pendingKey = 'tripPendingPool'
+      const pendingPool = wx.getStorageSync(pendingKey) || []
+
       const res = await db.collection('trips').where({ status: 'active' }).orderBy('createdAt', 'desc').limit(1).get()
-      const currentTrip = res.data && res.data.length > 0 ? res.data[0] : null
+      let rawTrip = res.data && res.data.length > 0 ? res.data[0] : null
+
+      if (!rawTrip && pendingPool.length > 0) {
+        const createRes = await db.collection('trips').add({
+          data: {
+            title: '我的行程',
+            source: 'manual',
+            status: 'active',
+            createdAt: new Date(),
+            days: [{ day: 1, title: 'Day 1', items: [] }],
+            poolItems: pendingPool
+          }
+        })
+        rawTrip = {
+          _id: createRes._id,
+          title: '我的行程',
+          source: 'manual',
+          status: 'active',
+          days: [{ day: 1, title: 'Day 1', items: [] }],
+          poolItems: pendingPool
+        }
+        wx.removeStorageSync(pendingKey)
+      }
+
+      if (rawTrip && pendingPool.length > 0) {
+        const basePool = Array.isArray(rawTrip.poolItems) ? rawTrip.poolItems : []
+        const existingRef = new Set(basePool.map(it => it.refId))
+        const append = pendingPool.filter(it => !existingRef.has(it.refId))
+        if (append.length > 0) {
+          const merged = [...basePool, ...append]
+          await db.collection('trips').doc(rawTrip._id).update({ data: { poolItems: merged } })
+          rawTrip.poolItems = merged
+        }
+        wx.removeStorageSync(pendingKey)
+      }
+
+      const currentTrip = this.ensureTripShape(rawTrip)
       const currentItemIndex = currentTrip ? this.detectCurrentItem(currentTrip) : -1
       this.setData({ currentTrip, loading: false, activeDayIndex: 0, currentItemIndex })
     } catch (e) {
@@ -61,11 +121,18 @@ Page({
     return m
   },
 
-  goToGuide() { wx.switchTab({ url: '/pages/guide/guide' }) },
+  goToGuide() {
+    app.globalData.navigationParams = { type: 'spot' }
+    wx.switchTab({ url: '/pages/guide/guide' })
+  },
 
   switchDay(e) {
     const i = Number(e.currentTarget.dataset.index)
     if (!Number.isNaN(i)) this.setData({ activeDayIndex: i, expandedIndex: -1 })
+  },
+
+  togglePoolCollapsed() {
+    this.setData({ poolCollapsed: !this.data.poolCollapsed })
   },
 
   toggleItem(e) {
@@ -125,7 +192,7 @@ Page({
   onDragEnd() {
     if (!this.data.dragging) return
     this.setData({ dragging: false, dragFromIndex: -1, dragToIndex: -1 })
-    this.saveTripOrder(this.data.currentTrip)
+    this.saveTrip(this.data.currentTrip)
     wx.vibrateShort()
   },
 
@@ -140,10 +207,14 @@ Page({
     this.setData({ currentTrip: t })
   },
 
-  async saveTripOrder(trip) {
+  async saveTrip(trip) {
     if (!trip || !trip._id) return
-    try { await db.collection('trips').doc(trip._id).update({ data: { days: trip.days } }) }
-    catch (e) { console.error('保存行程顺序失败:', e) }
+    try {
+      await db.collection('trips').doc(trip._id).update({ data: { days: trip.days, poolItems: trip.poolItems || [] } })
+    } catch (e) {
+      console.error('保存行程失败:', e)
+      wx.showToast({ title: '保存失败', icon: 'none' })
+    }
   },
 
   deleteItem(e) {
@@ -156,37 +227,301 @@ Page({
         const t = JSON.parse(JSON.stringify(currentTrip))
         t.days[activeDayIndex].items.splice(i, 1)
         this.setData({ currentTrip: t, expandedIndex: -1 })
-        this.saveTripOrder(t)
+        this.saveTrip(t)
         wx.showToast({ title: '已删除', icon: 'success' })
       }
     })
   },
 
+  deletePoolItem(e) {
+    const id = e.currentTarget.dataset.id
+    const { currentTrip } = this.data
+    if (!currentTrip || !id) return
+    const t = JSON.parse(JSON.stringify(currentTrip))
+    t.poolItems = (t.poolItems || []).filter(it => it.id !== id)
+    this.setData({ currentTrip: t })
+    this.saveTrip(t)
+    wx.showToast({ title: '已从候选池移除', icon: 'none' })
+  },
+
+  movePoolItemToPlan(e) {
+    const id = e.currentTarget.dataset.id
+    const { currentTrip, activeDayIndex } = this.data
+    if (!currentTrip || !id) return
+    const t = JSON.parse(JSON.stringify(currentTrip))
+    const pool = t.poolItems || []
+    const idx = pool.findIndex(it => it.id === id)
+    if (idx < 0) return
+    const target = pool[idx]
+    const planItem = {
+      id: target.id,
+      refId: target.refId || '',
+      name: target.name || '未命名景点',
+      type: target.type || 'spot',
+      time: '',
+      description: target.description || '',
+      source: 'manual',
+      status: 'planned'
+    }
+    if (!t.days[activeDayIndex]) {
+      t.days[activeDayIndex] = { day: activeDayIndex + 1, title: '', items: [] }
+    }
+    t.days[activeDayIndex].items = t.days[activeDayIndex].items || []
+    t.days[activeDayIndex].items.push(planItem)
+    t.poolItems.splice(idx, 1)
+
+    this.setData({ currentTrip: t })
+    this.saveTrip(t)
+    wx.showToast({ title: '已加入今日行程', icon: 'success' })
+  },
+
   openAIChat() {
+    if (!this.data.currentTrip) {
+      wx.showToast({ title: '请先添加行程', icon: 'none' })
+      return
+    }
     this.setData({
       showAIChat: true,
-      aiMessages: [{ role: 'assistant', content: '你好！我是AI行程助手，可以帮你调整优化行程。\n\n试试说：\n• "把下午景点换轻松一点的"\n• "加一个午餐推荐"\n• "第3项移到最后"' }]
+      aiMessages: [{ role: 'assistant', content: `你好！我是AI行程助手，可以帮你优化后续行程。\n\n试试说：\n• "把下午景点换轻松一点的"\n• "加一个午餐推荐"\n• "第3项移到最后"` }]
     })
   },
 
-  closeAIChat() { this.setData({ showAIChat: false }) },
+  openPlanConfirm() {
+    const { currentTrip } = this.data
+    if (!currentTrip || !currentTrip.poolItems || currentTrip.poolItems.length === 0) {
+      wx.showToast({ title: '请先添加待选计划', icon: 'none' })
+      return
+    }
+    this.setData({
+      showPlanConfirm: true,
+      planStep: 'select',
+      selectedPlanPoolIds: {},
+      selectedPlanPoolCount: 0,
+      planDraft: [],
+      planConflicts: []
+    })
+  },
+
+  closePlanConfirm() {
+    this.setData({
+      showPlanConfirm: false,
+      planStep: 'select',
+      selectedPlanPoolIds: {},
+      selectedPlanPoolCount: 0,
+      planDraft: [],
+      planGenerating: false,
+      planConflicts: []
+    })
+  },
+
+  togglePlanPoolSelect(e) {
+    const id = e.currentTarget.dataset.id
+    const item = e.currentTarget.dataset.item
+    const ids = { ...this.data.selectedPlanPoolIds }
+    if (ids[id]) delete ids[id]
+    else ids[id] = item
+    this.setData({ selectedPlanPoolIds: ids, selectedPlanPoolCount: Object.keys(ids).length })
+  },
+
+  parseTimeToMinutes(time) {
+    if (!time || typeof time !== 'string' || !time.includes(':')) return null
+    const [h, m] = time.split(':').map(n => Number(n))
+    if (Number.isNaN(h) || Number.isNaN(m)) return null
+    return h * 60 + m
+  },
+
+  detectPlanConflicts(draft = []) {
+    const conflicts = []
+    let prevTime = null
+    const timeMap = {}
+    draft.forEach((it, idx) => {
+      const t = this.parseTimeToMinutes(it.time)
+      if (t === null) {
+        conflicts.push({ type: 'missing_time', index: idx, message: `第${idx + 1}项未设置时间` })
+        return
+      }
+      if (timeMap[t] !== undefined) {
+        conflicts.push({ type: 'duplicate_time', index: idx, message: `第${idx + 1}项与第${timeMap[t] + 1}项时间重复` })
+      } else {
+        timeMap[t] = idx
+      }
+      if (prevTime !== null && t < prevTime) {
+        conflicts.push({ type: 'time_reverse', index: idx, message: `第${idx + 1}项时间早于前一项` })
+      }
+      prevTime = t
+    })
+    return conflicts
+  },
+
+  oneClickFixDraftConflicts() {
+    const draft = [...(this.data.planDraft || [])]
+    if (!draft.length) return
+    let start = 9 * 60
+    draft.sort((a, b) => {
+      const ta = this.parseTimeToMinutes(a.time)
+      const tb = this.parseTimeToMinutes(b.time)
+      if (ta === null && tb === null) return 0
+      if (ta === null) return 1
+      if (tb === null) return -1
+      return ta - tb
+    })
+    const fixed = draft.map((it, idx) => {
+      const minutes = start + idx * 90
+      const hh = String(Math.floor(minutes / 60)).padStart(2, '0')
+      const mm = String(minutes % 60).padStart(2, '0')
+      return { ...it, time: `${hh}:${mm}` }
+    })
+    const conflicts = this.detectPlanConflicts(fixed)
+    this.setData({ planDraft: fixed, planConflicts: conflicts })
+    wx.showToast({ title: conflicts.length ? '已部分修复' : '已自动修复', icon: 'success' })
+  },
+
+  async generatePlanDraft() {
+    const { selectedPlanPoolIds, currentTrip, activeDayIndex, currentItemIndex } = this.data
+    const selected = Object.values(selectedPlanPoolIds || {})
+    if (!selected.length || !currentTrip) {
+      wx.showToast({ title: '请选择要定制的项目', icon: 'none' })
+      return
+    }
+
+    this.setData({ planGenerating: true })
+    wx.showLoading({ title: 'AI定制中...' })
+    try {
+      const dayItems = (currentTrip.days[activeDayIndex] && currentTrip.days[activeDayIndex].items) || []
+      const lockedCount = Math.max(0, currentItemIndex + 1)
+      const lockedItems = dayItems.slice(0, lockedCount)
+      const selectedText = selected.map((s, i) => `${i + 1}. ${s.name}（${s.type || 'spot'}）`).join('\n')
+      const lockedText = lockedItems.length
+        ? lockedItems.map((s, i) => `${i + 1}. ${s.time || ''} ${s.name}`).join('\n')
+        : '无'
+
+      const prompt = `当前Day${activeDayIndex + 1}已锁定行程（不可改动）：\n${lockedText}\n\n待选计划中本次选中：\n${selectedText}\n\n要求：仅生成后续项草案，不覆盖已锁定项。输出JSON数组，字段包含name,time,type,description,refId。仅输出JSON数组。`
+      const res = await wx.cloud.callFunction({
+        name: 'aiChat',
+        data: { messages: [{ role: 'system', content: '你是行程规划助手。必须保留已锁定安排，仅规划后续项。' }, { role: 'user', content: prompt }] }
+      })
+
+      const reply = (res.result && res.result.reply) || ''
+      const match = reply.match(/\[[\s\S]*\]/)
+      let draft = []
+      if (match) {
+        try { draft = JSON.parse(match[0]) } catch (e) {}
+      }
+
+      if (!Array.isArray(draft) || draft.length === 0) {
+        draft = selected.map((s) => ({
+          name: s.name,
+          time: '',
+          type: s.type || 'spot',
+          description: s.description || '待安排',
+          refId: s.refId || s.id,
+          sourcePoolId: s.id,
+          status: 'planned'
+        }))
+      } else {
+        draft = draft.map((d, i) => {
+          const fallback = selected.find(s => (d.refId && (s.refId === d.refId || s.id === d.refId)) || s.name === d.name) || selected[i] || {}
+          return {
+            name: d.name || fallback.name || '未命名行程',
+            time: d.time || '',
+            type: d.type || fallback.type || 'spot',
+            description: d.description || fallback.description || '',
+            refId: d.refId || fallback.refId || fallback.id || '',
+            sourcePoolId: fallback.id || '',
+            status: 'planned'
+          }
+        })
+      }
+
+      const planConflicts = this.detectPlanConflicts(draft)
+      this.setData({ planDraft: draft, planConflicts, planStep: 'preview', planGenerating: false })
+      wx.hideLoading()
+    } catch (e) {
+      this.setData({ planGenerating: false })
+      wx.hideLoading()
+      wx.showToast({ title: 'AI定制失败', icon: 'none' })
+    }
+  },
+
+  async confirmPlanDraft() {
+    const { currentTrip, activeDayIndex, selectedPlanPoolIds } = this.data
+    if (!currentTrip || !Array.isArray(this.data.planDraft) || !this.data.planDraft.length) return
+
+    let draft = [...this.data.planDraft]
+    let conflicts = this.detectPlanConflicts(draft)
+    if (conflicts.length > 0) {
+      this.oneClickFixDraftConflicts()
+      draft = [...this.data.planDraft]
+      conflicts = this.detectPlanConflicts(draft)
+      if (conflicts.length > 0) {
+        wx.showToast({ title: '仍有冲突，请先调整草案', icon: 'none' })
+        return
+      }
+    }
+
+    const selected = Object.values(selectedPlanPoolIds || {})
+    const selectedIds = new Set(selected.map(s => s.id))
+    const t = JSON.parse(JSON.stringify(currentTrip))
+
+    if (!t.days[activeDayIndex]) t.days[activeDayIndex] = { day: activeDayIndex + 1, title: '', items: [] }
+    t.days[activeDayIndex].items = [...(t.days[activeDayIndex].items || []), ...draft]
+    t.poolItems = (t.poolItems || []).filter(it => !selectedIds.has(it.id))
+
+    this.setData({ currentTrip: t })
+    await this.saveTrip(t)
+    this.closePlanConfirm()
+    wx.showToast({ title: '已确认并加入行程', icon: 'success' })
+  },
+
+  backToPlanSelect() {
+    this.setData({ planStep: 'select', planDraft: [], planConflicts: [] })
+  },
+
+  removeDraftItem(e) {
+    const index = Number(e.currentTarget.dataset.index)
+    if (Number.isNaN(index)) return
+    const draft = [...(this.data.planDraft || [])]
+    draft.splice(index, 1)
+    this.setData({ planDraft: draft, planConflicts: this.detectPlanConflicts(draft) })
+  },
+
+  moveDraftItemUp(e) {
+    const index = Number(e.currentTarget.dataset.index)
+    if (Number.isNaN(index) || index <= 0) return
+    const draft = [...(this.data.planDraft || [])]
+    const tmp = draft[index - 1]
+    draft[index - 1] = draft[index]
+    draft[index] = tmp
+    this.setData({ planDraft: draft, planConflicts: this.detectPlanConflicts(draft) })
+  },
+
+  moveDraftItemDown(e) {
+    const index = Number(e.currentTarget.dataset.index)
+    const draft = [...(this.data.planDraft || [])]
+    if (Number.isNaN(index) || index < 0 || index >= draft.length - 1) return
+    const tmp = draft[index + 1]
+    draft[index + 1] = draft[index]
+    draft[index] = tmp
+    this.setData({ planDraft: draft, planConflicts: this.detectPlanConflicts(draft) })
+  },
 
   onAIInputChange(e) { this.setData({ aiInput: e.detail.value }) },
 
   async sendAIMessage() {
     const { aiInput, aiMessages, currentTrip, activeDayIndex } = this.data
-    if (!aiInput.trim() || this.data.aiLoading) return
+    if (!aiInput.trim() || this.data.aiLoading || !currentTrip) return
     const userMsg = { role: 'user', content: aiInput.trim() }
     const msgs = [...aiMessages, userMsg]
     this.setData({ aiMessages: msgs, aiInput: '', aiLoading: true })
     try {
-      const ctx = currentTrip
-        ? `行程《${currentTrip.title || '我的行程'}》Day${activeDayIndex + 1}:\n` +
-          (currentTrip.days[activeDayIndex].items || []).map((it, i) => `${i+1}. ${it.time||''} ${it.name}（${it.type||'景点'}）`).join('\n')
-        : '暂无行程'
+      const dayItems = (currentTrip.days[activeDayIndex] && currentTrip.days[activeDayIndex].items) || []
+      const ctx = `行程《${currentTrip.title || '我的行程'}》Day${activeDayIndex + 1}:
+` +
+        dayItems.map((it, i) => `${i + 1}. ${it.time || ''} ${it.name}（${it.type || '景点'}）`).join('\n')
+      const rule = '仅优化后续未完成项，不修改已完成项；如需调整行程，回复末尾输出：[ACTION]:[{"name":"...","time":"...","type":"..."}]'
       const res = await wx.cloud.callFunction({
         name: 'aiChat',
-        data: { messages: [{ role: 'system', content: `你是旅行行程助手。${ctx}\n如需调整行程，回复末尾输出：[ACTION]:[{"name":"...","time":"...","type":"..."}]` }, ...msgs] }
+        data: { messages: [{ role: 'system', content: `你是旅行行程助手。${ctx}\n${rule}` }, ...msgs] }
       })
       const reply = (res.result && res.result.reply) || 'AI暂时无法响应'
       const m = reply.match(/\[ACTION\]:(\[.*?\])/s)
@@ -195,7 +530,7 @@ Page({
           const t = JSON.parse(JSON.stringify(currentTrip))
           t.days[activeDayIndex].items = JSON.parse(m[1])
           this.setData({ currentTrip: t })
-          this.saveTripOrder(t)
+          this.saveTrip(t)
         } catch (e) {}
       }
       this.setData({ aiMessages: [...msgs, { role: 'assistant', content: reply.replace(/\[ACTION\]:.*$/s, '').trim() }], aiLoading: false })
@@ -206,7 +541,6 @@ Page({
 
   addTripItem() { wx.navigateTo({ url: '/pages/guide/guide?type=spot' }) },
 
-  // ========== 删除行程 ==========
   confirmDeleteTrip() {
     const { currentTrip } = this.data
     if (!currentTrip) return
@@ -228,12 +562,16 @@ Page({
     })
   },
 
-  // ========== 添加景点弹窗 ==========
   async openAddSpot() {
     this.setData({ showAddSpot: true, selectedSpotIds: {}, selectedSpotCount: 0, spotSearchKey: '', spotPickLoading: true })
     try {
       const res = await db.collection('spots').limit(50).get()
-      const spots = (res.data || []).map(s => ({ id: s._id, name: s.name, category: s.category || s.type || '景点', cover: s.cover || s.image || '' }))
+      const spots = (res.data || []).map(s => ({
+        id: s._id,
+        name: s.name,
+        category: s.category || s.type || '景点',
+        cover: s.cover || s.image || ''
+      }))
       this.setData({ spotList: spots, filteredSpots: spots, spotPickLoading: false })
     } catch (e) {
       this.setData({ spotPickLoading: false })
@@ -263,35 +601,38 @@ Page({
   },
 
   async confirmAddSpots() {
-    const { selectedSpotIds, currentTrip, activeDayIndex } = this.data
+    const { selectedSpotIds, currentTrip } = this.data
     if (!Object.keys(selectedSpotIds).length) return
-    this.setData({ showAddSpot: false })
+    if (!currentTrip) {
+      wx.showToast({ title: '请先创建行程', icon: 'none' })
+      return
+    }
+
     const selected = Object.values(selectedSpotIds)
-    wx.showLoading({ title: 'AI规划中...' })
-    try {
-      const existItems = currentTrip ? (currentTrip.days[activeDayIndex].items || []) : []
-      const newItems = selected.map(s => ({ name: s.name, type: s.category === '餐饮' ? 'food' : s.category === '住宿' ? 'hotel' : 'spot', time: '', description: '', refId: s.id }))
-      const allItems = [...existItems, ...newItems]
-      const ctx = `当前行程Day${activeDayIndex + 1}已有：${existItems.map(i => i.name).join('、')}。\n新增：${selected.map(s => s.name).join('、')}。\n请合理安排时间顺序，输出JSON数组：[{"name":"...","time":"HH:MM","type":"spot/food/hotel/activity","description":"简短描述"}]`
-      const res = await wx.cloud.callFunction({
-        name: 'aiChat',
-        data: { messages: [{ role: 'system', content: '你是行程规划助手，只输出JSON数组，不要其他文字。' }, { role: 'user', content: ctx }] }
-      })
-      wx.hideLoading()
-      const reply = res.result && res.result.reply ? res.result.reply : ''
-      const m = reply.match(/\[.*\]/s)
-      let items = allItems
-      if (m) {
-        try { items = JSON.parse(m[0]) } catch (pe) {}
-      }
-      const t = JSON.parse(JSON.stringify(currentTrip))
-      t.days[activeDayIndex].items = items
-      this.setData({ currentTrip: t })
-      this.saveTripOrder(t)
-      wx.showToast({ title: 'AI已重新规划', icon: 'success' })
-    } catch (e) {
-      wx.hideLoading()
-      wx.showToast({ title: 'AI规划失败', icon: 'none' })
+    const t = JSON.parse(JSON.stringify(currentTrip))
+    const pool = Array.isArray(t.poolItems) ? t.poolItems : []
+    const existingRef = new Set(pool.map(it => it.refId))
+
+    const appendItems = selected
+      .filter(s => !existingRef.has(s.id))
+      .map((s, i) => ({
+        id: `pool_${Date.now()}_${i}`,
+        refId: s.id,
+        name: s.name,
+        type: s.category === '餐饮' ? 'food' : s.category === '住宿' ? 'hotel' : 'spot',
+        description: '',
+        source: 'manual',
+        status: 'pool'
+      }))
+
+    t.poolItems = [...pool, ...appendItems]
+    this.setData({ currentTrip: t, showAddSpot: false, selectedSpotIds: {}, selectedSpotCount: 0 })
+    await this.saveTrip(t)
+
+    if (appendItems.length > 0) {
+      wx.showToast({ title: `已加入候选池 ${appendItems.length} 个`, icon: 'success' })
+    } else {
+      wx.showToast({ title: '候选池中已存在', icon: 'none' })
     }
   },
 

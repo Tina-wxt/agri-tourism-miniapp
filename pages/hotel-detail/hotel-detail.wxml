@@ -2,6 +2,18 @@
 <!-- AI悬浮按钮 -->
 <ai-float-button show="{{showAIFloat}}" />
 
+<!-- 自定义导航栏 -->
+<view class="custom-nav-bar">
+  <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/顶部背景.png" mode="aspectFill" class="nav-bg" />
+  <view class="nav-content">
+    <view class="back-btn" bindtap="navigateBack">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/右箭头.png" mode="aspectFit" class="back-btn-image" />
+    </view>
+    <view class="nav-title">{{hotel ? hotel.name : '酒店详情'}}</view>
+    <view class="nav-right"></view>
+  </view>
+</view>
+
 <view class="container" wx:if="{{hotel}}">
   <!-- 图片轮播 -->
   <swiper
@@ -23,14 +35,29 @@
     <view class="hotel-header">
       <text class="hotel-name">{{hotel.name}}</text>
       <view class="hotel-rating">
-        <van-icon name="star" size="18px" color="#FFD700" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/评分.png" mode="aspectFit" class="rating-star" />
         <text class="rating-value">{{hotel.rating}}</text>
         <text class="rating-count">({{hotel.reviews}}条评价)</text>
       </view>
     </view>
     
     <view class="hotel-tags">
-      <text wx:for="{{hotel.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+      <view wx:for="{{hotel.tags}}" wx:for-item="tag" wx:key="*this" class="{{['早餐', '停车', '空调', 'WiFi', '24小时热水'].includes(tag) ? 'basic-tag-item' : 'other-tag-item'}}">
+        <image wx:if="{{tag === '早餐'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/早餐标签.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '停车'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/停车标签.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '空调'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/空调标签.png" mode="aspectFit" />
+        <image wx:elif="{{tag === 'WiFi'}}" class="tag-image wifi-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/WiFi标签.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '24小时热水'}}" class="tag-image hot-water-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/24小时热水标签.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '田园风光'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/田园风光.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '有机早餐'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/有机早餐.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '免费停车'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/免费停车标签.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '传统建筑'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/传统建筑.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '文化体验'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/文化体验.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '农家餐'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/农家餐.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '采摘'}}" class="tag-image pick-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/采摘.png" mode="aspectFit" />
+        <image wx:elif="{{tag === '垂钓'}}" class="tag-image fish-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/垂钓.png" mode="aspectFit" />
+        <text wx:else class="tag">{{tag}}</text>
+      </view>
     </view>
     
     <view class="hotel-address">
@@ -40,30 +67,35 @@
         <text class="distance-text">{{hotel.distance}}</text>
       </view>
       <view class="nav-btn" bindtap="openNavigation">
-        <van-icon name="guide-o" size="14px" color="#2D5B27" />
-        <text class="nav-text">导航</text>
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/导航按钮.png" mode="aspectFit" class="nav-btn-image" />
       </view>
     </view>
     
-    <view class="price-section">
-      <text wx:if="{{hotel.originalPrice > hotel.price}}" class="original-price">¥{{hotel.originalPrice}}</text>
-      <view class="current-price">
-        <text class="price-symbol">¥</text>
-        <text class="price-value">{{hotel.price}}</text>
-        <text class="price-unit">/晚起</text>
-      </view>
-    </view>
+
   </view>
 
   <!-- 酒店介绍 -->
+  <view class="section-header">
+    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/介绍图标.png" mode="aspectFit" class="section-icon" />
+    <text class="section-header-title">酒店介绍</text>
+  </view>
   <view class="detail-section">
-    <view class="section-title">酒店介绍</view>
     <text class="description-text">{{hotel.description}}</text>
   </view>
 
   <!-- 房型选择 -->
-  <view class="detail-section">
-    <view class="section-title">房型选择</view>
+  <view class="section-header">
+    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/介绍图标.png" mode="aspectFit" class="section-icon" />
+    <text class="section-header-title">房型选择</text>
+  </view>
+  <view class="room-promo">
+    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/猜你喜欢图标.png" mode="aspectFit" class="promo-icon" />
+    <text class="promo-text">
+      <text class="promo-main">猜你喜欢</text>
+      <text class="promo-sub"> 今天最低价，手慢无！</text>
+    </text>
+  </view>
+  <view class="detail-section room-section">
     <view class="room-list">
       <view 
         wx:for="{{hotel.roomTypes}}" 
@@ -90,26 +122,18 @@
           </view>
           <view class="room-description">{{item.description}}</view>
           <view class="room-details">
-            <view class="room-detail-item">
-              <van-icon name="hotel-o" size="14px" color="#666" />
-              <text class="detail-text">{{item.bedType}}</text>
-            </view>
-            <view class="room-detail-item">
-              <van-icon name="records" size="14px" color="#666" />
-              <text class="detail-text">{{item.area}}平方米</text>
-            </view>
+            <text class="detail-text">{{item.area}}平方米 | {{item.bedType}} | 有早餐</text>
           </view>
           <view class="room-features">
             <text wx:for="{{item.features}}" wx:for-item="feature" wx:key="*this" class="feature-tag">{{feature}}</text>
           </view>
           <view class="room-footer">
             <view class="room-price">
-              <text class="price-symbol">¥</text>
               <text class="price-value">{{item.price}}</text>
               <text class="price-unit">/晚</text>
             </view>
-            <view class="select-btn {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}">
-              {{selectedRoom && selectedRoom.id === item.id ? '✓ 已选择' : '选择'}}
+            <view class="select-btn {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}" bindtap="selectRoom" data-room="{{item}}">
+              <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/订房按钮.png" mode="aspectFit" class="select-btn-image" />
             </view>
           </view>
         </view>
@@ -118,23 +142,54 @@
   </view>
 
   <!-- 设施服务 -->
+  <view class="section-header">
+    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/介绍图标.png" mode="aspectFit" class="section-icon" />
+    <text class="section-header-title">设施服务</text>
+  </view>
   <view class="detail-section">
-    <view class="section-title">设施服务</view>
     <view class="facilities-grid">
       <view wx:for="{{hotel.facilities}}" wx:key="name" class="facility-item">
-        <van-icon name="{{item.icon}}" size="24px" color="{{item.available ? '#2D5B27' : '#ccc'}}" />
-        <text class="facility-name">{{item.name}}</text>
+        <image wx:if="{{item.name === '24小时前台'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/24小时前台.png" mode="aspectFit" class="facility-icon" />
+        <image wx:elif="{{item.name === '免费停车'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/设施服务免费停车.png" mode="aspectFit" class="facility-icon" />
+        <image wx:elif="{{item.name === '行李寄存'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/行李寄存.png" mode="aspectFit" class="facility-icon" />
+        <image wx:elif="{{item.name === '叫醒服务'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/叫醒服务.png" mode="aspectFit" class="facility-icon" />
+        <image wx:elif="{{item.name === '免费WiFi'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/设施服务免费WiFi.png" mode="aspectFit" class="facility-icon" />
+        <image wx:elif="{{item.name === '健身房'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/健身房.png" mode="aspectFit" class="facility-icon" />
+        <image wx:elif="{{item.name === '会议室'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/会议室.png" mode="aspectFit" class="facility-icon" />
+        <image wx:elif="{{item.name === '洗衣服务' || item.name === '餐厅'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/洗衣服务.png" mode="aspectFit" class="facility-icon" />
+        <van-icon wx:else name="{{item.icon}}" size="24px" color="{{item.available ? '#2D5B27' : '#ccc'}}" />
+        <text class="facility-name">{{item.name === '餐厅' ? '洗衣服务' : item.name}}</text>
       </view>
     </view>
   </view>
 
   <!-- 入住政策 -->
+  <view class="section-header">
+    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/介绍图标.png" mode="aspectFit" class="section-icon" />
+    <text class="section-header-title">入住政策</text>
+  </view>
   <view class="detail-section">
-    <view class="section-title">入住政策</view>
     <view class="policy-list">
-      <view wx:for="{{hotel.policies}}" wx:key="title" class="policy-item">
-        <text class="policy-title">{{item.title}}：</text>
-        <text class="policy-content">{{item.content}}</text>
+      <!-- 入住时间和离店时间放在同一行 -->
+      <view class="policy-item policy-row">
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/时间.png" mode="aspectFit" class="policy-icon" />
+        <view class="policy-content-wrapper">
+          <text class="policy-title">入住时间：</text>
+          <text class="policy-content">{{hotel.policies[0].content}}</text>
+          <text class="policy-title policy-spacer">离店时间：</text>
+          <text class="policy-content">{{hotel.policies[1].content}}</text>
+        </view>
+      </view>
+      <!-- 其他政策项 -->
+      <view wx:for="{{hotel.policies}}" wx:key="title" class="policy-item" wx:if="{{index > 1}}">
+        <image wx:if="{{item.title === '押金'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/押金.png" mode="aspectFit" class="policy-icon" />
+        <image wx:elif="{{item.title === '儿童政策'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/儿童.png" mode="aspectFit" class="policy-icon" />
+        <image wx:elif="{{item.title === '宠物政策'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/宠物.png" mode="aspectFit" class="policy-icon" />
+        <image wx:elif="{{item.title === '取消政策'}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/会议室.png" mode="aspectFit" class="policy-icon" />
+        <view class="policy-content-wrapper">
+          <text class="policy-title">{{item.title}}：</text>
+          <text class="policy-content">{{item.title === '儿童政策' ? '1.2米以下儿童免费' : item.content}}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -146,16 +201,18 @@
   <view class="action-bar">
     <view class="action-buttons">
       <view class="action-btn" bindtap="callPhone">
-        <van-icon name="phone-o" size="20px" color="#2D5B27" />
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/电话.png" mode="aspectFit" class="action-btn-image" />
         <text>电话</text>
-      </view>
-      <view class="action-btn" bindtap="viewMap">
-        <van-icon name="location-o" size="20px" color="#2D5B27" />
-        <text>地图</text>
       </view>
     </view>
     <view class="book-btn {{hasBooked ? 'booked' : ''}}" bindtap="{{hasBooked ? 'viewBookingOrder' : 'openBookModal'}}">
-      {{hasBooked ? '已预订' : '立即预订'}}
+      <image wx:if="{{!hasBooked}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/预定按钮.png" mode="aspectFit" class="book-btn-image" />
+      <text wx:if="{{!hasBooked}}" class="book-btn-text">立即按钮</text>
+      <text wx:else>已预订</text>
+    </view>
+    <view class="action-btn map-btn" bindtap="viewMap">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/地图.png" mode="aspectFit" class="action-btn-image" />
+      <text>地图</text>
     </view>
   </view>
 

@@ -98,6 +98,7 @@ Page({
     searchKeyword: '', // 搜索关键词
     originalContentList: [], // 原始内容列表（用于搜索）
     showListSearchCapsule: false, // 列表页搜索胶囊
+    addedTripRefIds: {}, // 已加入待选/候选池的项目ID映射
 
     // AR 相关
     showARButton: true, // 显示 AR 按钮
@@ -274,6 +275,8 @@ Page({
     this.setData({
       showAIFloat: app.globalData.showAIFloat
     });
+
+    this.refreshAddedTripRefIds();
     
     // 检查是否有从首页传递过来的参数
     if (app.globalData.navigationParams && app.globalData.navigationParams.type) {
@@ -1171,6 +1174,16 @@ Page({
     return candidates.some(item => source.includes(String(item || '').toLowerCase()))
   },
 
+  inferTownFromItem(item = {}) {
+    const towns = this.data.towns || []
+    const rawTown = this.normalizeTownName(item.town || '')
+    if (rawTown) return rawTown
+
+    const text = `${item.address || ''} ${item.place || ''} ${item.location || ''} ${item.desc || ''} ${item.name || ''}`
+    const matched = towns.find(t => text.includes(t) || text.includes(t.replace('镇', '')))
+    return matched || '南溪镇'
+  },
+
   // 加载分类内容
   async loadContent(type) {
     // 显示骨架屏
@@ -1180,16 +1193,24 @@ Page({
       let list = []
       if (type === 'spot') {
         const res = await DataService.getScenic({ pageSize: 200 })
-        list = (res.data || []).map(item => ({
-          id: item._id || item.id,
-          name: item.name,
-          desc: item.desc || item.description || '',
-          img: item.image || item.img || item.cover || '',
-          distance: item.distance || '',
-          checkIns: item.checkIns || 0,
-          category: item.category || '其他',
-          link: `/pages/spot-detail/spot-detail?id=${item.legacyId || item.id || item._id}`
-        }))
+        list = (res.data || []).map(item => {
+          const ticketPrice = Number(item.ticketPrice || item.price || item.fee || 0)
+          const isFree = !ticketPrice || ticketPrice <= 0
+          return {
+            type: 'spot',
+            id: item._id || item.id,
+            name: item.name,
+            desc: item.desc || item.description || '',
+            img: item.image || item.img || item.cover || '',
+            distance: item.distance || '',
+            checkIns: item.checkIns || 0,
+            category: item.category || '其他',
+            town: this.inferTownFromItem(item),
+            isFree,
+            feeText: isFree ? '免费' : `¥${ticketPrice}起`,
+            link: `/pages/spot-detail/spot-detail?id=${item.legacyId || item.id || item._id}`
+          }
+        })
 
         if (this.data.selectedSpotFilter && this.data.selectedSpotFilter !== '全部景点') {
           const spotFilterMap = {
@@ -1202,17 +1223,25 @@ Page({
         }
       } else if (type === 'activity') {
         const res = await DataService.getActivities({ pageSize: 200 })
-        list = (res.data || []).map(item => ({
-          id: item._id || item.id,
-          name: item.name,
-          desc: item.desc || item.description || '',
-          img: item.img || item.image || item.cover || '',
-          time: item.time || item.startTime || '',
-          place: item.place || item.location || '',
-          enrollCount: item.enrollCount || 0,
-          category: item.category || '其他',
-          link: `/pages/activity-detail/activity-detail?id=${item._id || item.id}`
-        }))
+        list = (res.data || []).map(item => {
+          const fee = Number(item.price || item.fee || 0)
+          const isFree = !fee || fee <= 0
+          return {
+            type: 'activity',
+            id: item._id || item.id,
+            name: item.name,
+            desc: item.desc || item.description || '',
+            img: item.img || item.image || item.cover || '',
+            time: item.time || item.startTime || '',
+            place: item.place || item.location || '',
+            town: this.inferTownFromItem(item),
+            enrollCount: item.enrollCount || 0,
+            category: item.category || '其他',
+            isFree,
+            feeText: isFree ? '免费' : `¥${fee}起`,
+            link: `/pages/activity-detail/activity-detail?id=${item._id || item.id}`
+          }
+        })
 
         if (this.data.selectedActivityFilter && this.data.selectedActivityFilter !== '全部活动') {
           const activityFilterMap = {
@@ -1225,17 +1254,25 @@ Page({
         }
       } else if (type === 'farm') {
         const res = await DataService.getFarms({ pageSize: 200 })
-        list = (res.data || []).map(item => ({
-          id: item._id || item.id,
-          name: item.name,
-          desc: item.desc || item.description || '',
-          img: item.image || item.img || item.cover || '',
-          address: item.address || item.location || '',
-          area: item.area || '',
-          farmType: item.farmType || item.type || '',
-          category: item.category || '其他',
-          link: `/pages/farm-detail/farm-detail?id=${item._id || item.id}`
-        }))
+        list = (res.data || []).map(item => {
+          const fee = Number(item.fee || item.price || 0)
+          const isFree = !fee || fee <= 0
+          return {
+            type: 'farm',
+            id: item._id || item.id,
+            name: item.name,
+            desc: item.desc || item.description || '',
+            img: item.image || item.img || item.cover || '',
+            address: item.address || item.location || '',
+            town: this.inferTownFromItem(item),
+            area: item.area || '',
+            farmType: item.farmType || item.type || '',
+            category: item.category || '其他',
+            isFree,
+            feeText: isFree ? '免费' : `¥${fee}起`,
+            link: `/pages/farm-detail/farm-detail?id=${item._id || item.id}`
+          }
+        })
 
         if (this.data.selectedFarmFilter && this.data.selectedFarmFilter !== '全部农场') {
           const farmFilterMap = {
@@ -1287,35 +1324,67 @@ Page({
           link: `/pages/product-detail/product-detail?id=${item._id || item.id}`
         }))
       } else {
-        const [spotRes, activityRes] = await Promise.all([
+        const [spotRes, activityRes, farmRes] = await Promise.all([
           DataService.getScenic({ pageSize: 50 }),
-          DataService.getActivities({ pageSize: 50 })
+          DataService.getActivities({ pageSize: 50 }),
+          DataService.getFarms({ pageSize: 50 })
         ])
 
-        const spotList = (spotRes.data || []).map(item => ({
-          type: 'spot',
-          id: item._id || item.id,
-          name: item.name,
-          img: item.image || item.img || item.cover || '',
-          desc: item.desc || item.description || '',
-          distance: item.distance || '',
-          checkIns: item.checkIns || 0,
-          link: `/pages/spot-detail/spot-detail?id=${item._id || item.id}`
-        }))
+        const spotList = (spotRes.data || []).map(item => {
+          const ticketPrice = Number(item.ticketPrice || item.price || item.fee || 0)
+          const isFree = !ticketPrice || ticketPrice <= 0
+          return {
+            type: 'spot',
+            id: item._id || item.id,
+            name: item.name,
+            img: item.image || item.img || item.cover || '',
+            desc: item.desc || item.description || '',
+            town: this.inferTownFromItem(item),
+            distance: item.distance || '',
+            checkIns: item.checkIns || 0,
+            isFree,
+            feeText: isFree ? '免费' : `¥${ticketPrice}起`,
+            link: `/pages/spot-detail/spot-detail?id=${item._id || item.id}`
+          }
+        })
 
-        const activityList = (activityRes.data || []).map(item => ({
-          type: 'activity',
-          id: item._id || item.id,
-          name: item.name,
-          img: item.img || item.image || item.cover || '',
-          desc: item.desc || item.description || '',
-          time: item.time || item.startTime || '',
-          place: item.place || item.location || '',
-          enrollCount: item.enrollCount || 0,
-          link: `/pages/activity-detail/activity-detail?id=${item._id || item.id}`
-        }))
+        const activityList = (activityRes.data || []).map(item => {
+          const fee = Number(item.price || item.fee || 0)
+          const isFree = !fee || fee <= 0
+          return {
+            type: 'activity',
+            id: item._id || item.id,
+            name: item.name,
+            img: item.img || item.image || item.cover || '',
+            desc: item.desc || item.description || '',
+            time: item.time || item.startTime || '',
+            place: item.place || item.location || '',
+            town: this.inferTownFromItem(item),
+            enrollCount: item.enrollCount || 0,
+            isFree,
+            feeText: isFree ? '免费' : `¥${fee}起`,
+            link: `/pages/activity-detail/activity-detail?id=${item._id || item.id}`
+          }
+        })
 
-        list = [...spotList, ...activityList]
+        const farmList = (farmRes.data || []).map(item => {
+          const fee = Number(item.fee || item.price || 0)
+          const isFree = !fee || fee <= 0
+          return {
+            type: 'farm',
+            id: item._id || item.id,
+            name: item.name,
+            img: item.image || item.img || item.cover || '',
+            desc: item.desc || item.description || '',
+            address: item.address || item.location || '',
+            town: this.inferTownFromItem(item),
+            isFree,
+            feeText: isFree ? '免费' : `¥${fee}起`,
+            link: `/pages/farm-detail/farm-detail?id=${item._id || item.id}`
+          }
+        })
+
+        list = [...spotList, ...activityList, ...farmList]
       }
 
       this.setData({
@@ -1378,7 +1447,81 @@ Page({
   // 内容卡片点击事件
   contentClick(e) {
     const link = e.currentTarget.dataset.link;
+    if (!link) {
+      wx.showToast({ title: '详情页建设中', icon: 'none' })
+      return
+    }
     wx.navigateTo({ url: link });
+  },
+
+  buildTripPoolItem(item) {
+    const kind = item.type === 'activity' ? 'activity' : item.type === 'farm' ? 'farm' : 'spot'
+    return {
+      id: `pool_${Date.now()}_${item.id}`,
+      refId: item.id,
+      name: item.name,
+      type: kind,
+      description: item.desc || '',
+      source: 'manual',
+      status: 'pool',
+      town: this.inferTownFromItem(item)
+    }
+  },
+
+  async refreshAddedTripRefIds() {
+    const pendingPool = wx.getStorageSync('tripPendingPool') || []
+    const map = {}
+    pendingPool.forEach(it => { if (it && it.refId) map[it.refId] = true })
+
+    try {
+      const db = wx.cloud.database()
+      const res = await db.collection('trips').where({ status: 'active' }).orderBy('createdAt', 'desc').limit(1).get()
+      const trip = res.data && res.data.length ? res.data[0] : null
+      if (trip) {
+        const poolItems = Array.isArray(trip.poolItems) ? trip.poolItems : []
+        const dayItems = Array.isArray(trip.days)
+          ? trip.days.flatMap(d => (Array.isArray(d.items) ? d.items : []))
+          : []
+        ;[...poolItems, ...dayItems].forEach(it => {
+          if (it && it.refId) map[it.refId] = true
+        })
+      }
+    } catch (e) {}
+
+    this.setData({ addedTripRefIds: map })
+  },
+
+  async addToTripPool(e) {
+    const item = e.currentTarget.dataset.item
+    if (!item || !item.id || !item.name) {
+      wx.showToast({ title: '数据异常，无法加入', icon: 'none' })
+      return
+    }
+
+    try {
+      wx.showLoading({ title: '加入中...' })
+      const pendingKey = 'tripPendingPool'
+      const pendingPool = wx.getStorageSync(pendingKey) || []
+      const existsInPending = pendingPool.some(p => p.refId === item.id)
+      if (existsInPending) {
+        wx.hideLoading()
+        wx.showToast({ title: '已在待选计划', icon: 'none' })
+        return
+      }
+
+      const newItem = this.buildTripPoolItem(item)
+      const nextPending = [...pendingPool, newItem]
+      wx.setStorageSync(pendingKey, nextPending)
+
+      const nextAdded = { ...(this.data.addedTripRefIds || {}), [item.id]: true }
+      this.setData({ addedTripRefIds: nextAdded })
+
+      wx.hideLoading()
+      wx.showToast({ title: '已加入待选计划', icon: 'success' })
+    } catch (error) {
+      wx.hideLoading()
+      wx.showToast({ title: '加入失败', icon: 'none' })
+    }
   },
   
   // 农产加入购物车事件

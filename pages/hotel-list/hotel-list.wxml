@@ -2,6 +2,18 @@
 <!-- AI悬浮按钮 -->
 <ai-float-button show="{{showAIFloat}}" />
 
+<!-- 自定义导航栏 -->
+<view class="custom-nav-bar">
+  <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/顶部背景.png" mode="aspectFill" class="nav-bg" />
+  <view class="nav-content">
+    <view class="back-btn" bindtap="navigateBack">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/右箭头.png" mode="aspectFit" class="back-btn-image" />
+    </view>
+    <view class="nav-title">住宿预订</view>
+    <view class="nav-right"></view>
+  </view>
+</view>
+
 <view class="container">
   <!-- 推荐住宿轮播 -->
   <view class="recommend-banner">
@@ -63,10 +75,10 @@
           <view class="hotel-header">
             <text class="hotel-name">{{item.name}}</text>
             <view class="hotel-rating">
-              <van-icon name="star" size="16px" color="#FFD700" />
-              <text class="rating-value">{{item.rating}}</text>
-              <text class="rating-count">({{item.reviews}})</text>
-            </view>
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/评分.png" mode="aspectFit" class="rating-star" />
+          <text class="rating-value">{{item.rating}}</text>
+          <text class="rating-count">({{item.reviews}})</text>
+        </view>
           </view>
           <view class="hotel-address">
             <van-icon name="location-o" size="14px" color="#999" />
@@ -74,7 +86,22 @@
             <text class="distance-text">{{item.distance}}</text>
           </view>
           <view class="hotel-tags">
-            <text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+            <view wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">
+              <image wx:if="{{tag === '早餐'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/早餐标签.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '停车'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/停车标签.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '空调'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/空调标签.png" mode="aspectFit" />
+              <image wx:elif="{{tag === 'WiFi'}}" class="tag-image wifi-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/WiFi标签.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '24小时热水'}}" class="tag-image hot-water-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/24小时热水标签.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '田园风光'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/田园风光.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '有机早餐'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/有机早餐.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '免费停车'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/免费停车标签.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '传统建筑'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/传统建筑.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '文化体验'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/文化体验.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '农家餐'}}" class="tag-image" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/农家餐.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '采摘'}}" class="tag-image pick-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/采摘.png" mode="aspectFit" />
+              <image wx:elif="{{tag === '垂钓'}}" class="tag-image fish-tag" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/垂钓.png" mode="aspectFit" />
+              <text wx:else class="tag">{{tag}}</text>
+            </view>
           </view>
           <view class="hotel-footer">
             <view class="price-section">
