@@ -8,7 +8,7 @@
     <scroll-view scroll-y class="form-scroll">
       <view class="form-card">
         <view class="form-row">
-          <view class="form-lbl"><text class="flbl-icon">📍</text><text class="flbl-txt">出发地</text></view>
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/出发地图标.png" mode="aspectFit"/><text class="flbl-txt">出发地</text></view>
           <view class="form-val">
             <picker bindchange="onDepart" value="{{departIdx}}" range="{{departList}}">
               <view class="fval-select">
@@ -22,20 +22,20 @@
         <view class="row-div"></view>
 
         <view class="form-row">
-          <view class="form-lbl"><text class="flbl-icon">🗺️</text><text class="flbl-txt">目的地</text></view>
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/目的地图标.png" mode="aspectFit"/><text class="flbl-txt">目的地</text></view>
           <view class="form-val">
             <text class="fval-txt dest-fixed">广东 · 普宁</text>
           </view>
         </view>
         <view class="row-div"></view>
 
-        <view class="form-row">
-          <view class="form-lbl"><text class="flbl-icon">👥</text><text class="flbl-txt">出行人数</text></view>
+        <view class="form-row mod-people-head">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/出行人数图标.png" mode="aspectFit"/><text class="flbl-txt">出行人数</text></view>
           <view class="form-val">
             <text class="fval-txt">{{form.adults}}成人、{{form.children}}儿童</text>
           </view>
         </view>
-        <view class="people-ctrl-row">
+        <view class="people-ctrl-row mod-people-body">
           <view class="ptype-block">
             <text class="ptype-lbl">成人</text>
             <view class="stepper">
@@ -56,10 +56,10 @@
         </view>
         <view class="row-div"></view>
 
-        <view class="form-row">
-          <view class="form-lbl"><text class="flbl-icon">📅</text><text class="flbl-txt">出行日期</text></view>
+        <view class="form-row mod-date-head">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/出行日期图标.png" mode="aspectFit"/><text class="flbl-txt">出行日期</text></view>
         </view>
-        <view class="date-row">
+        <view class="date-row mod-date-body">
           <picker mode="date" value="{{form.startDate}}" bindchange="onStartDate">
             <view class="date-pick">
               <text class="date-tag">出发</text>
@@ -76,16 +76,16 @@
         </view>
         <view class="row-div"></view>
 
-        <view class="form-row">
-          <view class="form-lbl"><text class="flbl-icon">💰</text><text class="flbl-txt">预算（元/人）</text></view>
+        <view class="form-row budget-title-row mod-budget-head">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/预算.png" mode="aspectFit"/><text class="flbl-txt">预算（元/人）</text></view>
+          <text wx:if="{{form.noBudget}}" class="budget-nolimit-inline">不限预算，为你推荐最优体验</text>
         </view>
-        <view class="budget-row" wx:if="{{!form.noBudget}}">
+        <view class="budget-row mod-budget-mid" wx:if="{{!form.noBudget}}">
           <input class="budget-inp" type="number" placeholder="最低" value="{{form.budgetMin}}" bindinput="onBudgetMin"/>
           <text class="budget-dash">—</text>
           <input class="budget-inp" type="number" placeholder="最高" value="{{form.budgetMax}}" bindinput="onBudgetMax"/>
         </view>
-        <view wx:else class="budget-nolimit">💚 不限预算，为你推荐最优体验</view>
-        <view class="mini-ck-row">
+        <view class="mini-ck-row mod-budget-tail">
           <view class="mini-ck {{form.noBudget?'mini-ck-on':''}}" bindtap="toggleNoBudget">
             <text wx:if="{{form.noBudget}}" class="mini-ck-check">✓</text>
           </view>

@@ -12,6 +12,13 @@
           "launchMode": "default"
         },
         {
+          "name": "pages/tour-planner/tour-planner",
+          "pathName": "pages/tour-planner/tour-planner",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "pages/test-char/test-char",
           "pathName": "pages/test-char/test-char",
           "query": "",
