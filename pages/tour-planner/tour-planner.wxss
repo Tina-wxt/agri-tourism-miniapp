@@ -3,7 +3,7 @@
 /* ── 根容器 ── */
 .tp-wrap {
   min-height: 100vh;
-  background: #f2f6f2;
+  background: transparent;
   font-family: -apple-system, 'PingFang SC', sans-serif;
 }
 
@@ -14,7 +14,17 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: #f2f6f2;
+  background: transparent;
+  position: relative;
+}
+
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
 }
 
 /* 欢迎气泡 */
@@ -109,9 +119,12 @@
 /* 表单滚动区 */
 .form-scroll {
   flex: 1;
+  position: relative;
+  z-index: 1;
 }
 .form-card {
   margin: 24rpx 24rpx 0;
+  margin-top: 360rpx;
   background: #fff;
   border-radius: 24rpx;
   overflow: hidden;
@@ -318,13 +331,36 @@
 }
 .free-count { font-size: 22rpx; color: #bbb; text-align: right; }
 
+/* 左上角返回按键 */
+.home-back-btn {
+  position: fixed;
+  top: 58rpx;
+  left: 24rpx;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+.home-back-img {
+  width: 48rpx;
+  height: 48rpx;
+  margin-top: 40rpx;
+}
+
 /* 底部按钮 */
 .home-footer {
   position: sticky;
   bottom: 0;
   padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: #fff;
-  box-shadow: 0 -4rpx 16rpx rgba(0,0,0,0.06);
+  background: transparent;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-plan-img {
+  width: 600rpx;
+  height: 120rpx;
+  opacity: 1 !important;
 }
 .btn-plan {
   display: flex;

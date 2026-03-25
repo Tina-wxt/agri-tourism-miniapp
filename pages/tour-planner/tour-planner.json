@@ -1,7 +1,8 @@
 {
-  "navigationBarTitleText": "定制旅游攻略",
-  "navigationBarBackgroundColor": "#1a4016",
+  "navigationBarTitleText": "",
+  "navigationBarBackgroundColor": "#00000000",
   "navigationBarTextStyle": "white",
   "backgroundColor": "#f2f6f2",
+  "navigationStyle": "custom",
   "usingComponents": {}
 }

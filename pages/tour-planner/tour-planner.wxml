@@ -3,22 +3,7 @@
 
   <!-- PAGE 0: 首页表单 -->
   <view wx:if="{{currentPage===0}}" class="page-home">
-    <view class="welcome-bar">
-      <view class="robot-wrap">
-        <image class="robot-img" src="{{aiAvatar}}" mode="aspectFit" />
-        <view class="robot-pulse"></view>
-      </view>
-      <view class="bubble">
-        <text class="bubble-title">普宁文旅 AI 旅行小助理</text>
-        <text class="bubble-body">你好！告诉我你的想法，我来帮你规划普宁专属行程 🌿</text>
-      </view>
-    </view>
-
-    <view class="tab-bar">
-      <view class="tab-item tab-on">
-        <text class="tab-icon">✨</text><text>AI 定制</text>
-      </view>
-    </view>
+    <image class="page-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/背景图.jpg" mode="aspectFill"></image>
 
     <scroll-view scroll-y class="form-scroll">
       <view class="form-card">
@@ -111,11 +96,18 @@
     </scroll-view>
 
 
+    <!-- 左上角返回按键 -->
+    <view class="home-back-btn" bindtap="goBackHome">
+      <image class="home-back-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/右箭头.png" mode="aspectFit"></image>
+    </view>
+
     <view class="home-footer">
-      <view class="btn-plan {{formReady?'':'btn-disabled'}}" bindtap="goPref">
-        <text class="btn-plan-text">规划行程</text>
-        <text class="btn-plan-arrow">🗺️</text>
-      </view>
+      <image
+        class="btn-plan-img"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/规划行程按钮.png"
+        mode="aspectFit"
+        bindtap="goPref"
+      ></image>
     </view>
   </view>
 
@@ -201,11 +193,7 @@
 
   <!-- PAGE 2: 行程生成/展示 -->
   <view wx:if="{{currentPage===2}}" class="page-result">
-    <view class="result-header">
-      <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>
-      <text class="result-title">普宁南溪 · {{pref.days}}天专属攻略</text>
-      <view class="share-btn" bindtap="onShare"><text class="share-icon">↑</text></view>
-    </view>
+
 
     <!-- 加载中 -->
     <view wx:if="{{generating}}" class="gen-loading">
@@ -231,17 +219,7 @@
     </view>
 
     <scroll-view wx:if="{{!generating&&showAiResult}}" scroll-y class="result-scroll">
-      <view class="ai-result-hero">
-        <view class="ai-hero-badge">✨ AI 专属定制</view>
-        <text class="ai-hero-dest">🌿 广东普宁 · 南溪水乡</text>
-        <view class="ai-hero-meta">
-          <text class="ai-meta-item">{{pref.days}}天行程</text>
-          <text class="ai-meta-sep">·</text>
-          <text class="ai-meta-item">{{form.adults}}成人</text>
-          <text class="ai-meta-sep">·</text>
-          <text class="ai-meta-item">{{form.depart||'出发'}}</text>
-        </view>
-      </view>
+
 
       <view class="ai-guide-card">
         <view class="ai-guide-header">
@@ -289,14 +267,7 @@
         <view class="result-btn primary" bindtap="saveTripToPlan">生成我的行程</view>
         <view class="result-btn" bindtap="onRestart">重新定制行程</view>
       </view>
-      <view class="trip-manage-card">
-        <image class="trip-manage-avatar" src="{{aiAvatar}}" mode="aspectFit" />
-        <view class="trip-manage-info">
-          <text class="trip-manage-title">需要调整行程？</text>
-          <text class="trip-manage-sub">用对话的方式告诉溪小柚，我来帮你改</text>
-        </view>
-        <view class="trip-manage-btn" bindtap="goTripManage">去管理</view>
-      </view>
+
       <view style="height:120rpx"></view>
     </scroll-view>
   </view>

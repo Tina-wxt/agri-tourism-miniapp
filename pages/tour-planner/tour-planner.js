@@ -482,5 +482,6 @@ Page({
     })
   },
   closePosterModal(){this.setData({showPosterModal:false,posterImgPath:''})},
-  onRestart(){this.setData({currentPage:0,aiGuide:'',aiError:'',showAiResult:false,generating:false,guideDays:[],guideTips:[],aiFromFallback:false,aiIsReal:false,form:{depart:'',dest:'普宁',destOnly:true,adults:2,children:0,startDate:'',endDate:'',noBudget:true,budgetMin:'',budgetMax:'',freeText:''},formReady:false,departIdx:-1,freeTextLen:0})}
+  onRestart(){this.setData({currentPage:0,aiGuide:'',aiError:'',showAiResult:false,generating:false,guideDays:[],guideTips:[],aiFromFallback:false,aiIsReal:false,form:{depart:'',dest:'普宁',destOnly:true,adults:2,children:0,startDate:'',endDate:'',noBudget:true,budgetMin:'',budgetMax:'',freeText:''},formReady:false,departIdx:-1,freeTextLen:0})},
+  goBackHome(){wx.switchTab({url:'/pages/index/index'})},
 })
