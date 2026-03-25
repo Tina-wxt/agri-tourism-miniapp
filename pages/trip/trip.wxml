@@ -4,18 +4,24 @@
   <!-- 顶部标题栏 -->
   <view class="topbar">
     <view class="topbar-left">
-      <text class="topbar-title">行程管理</text>
+      <text class="topbar-title">我的行程</text>
       <text class="topbar-sub">AI攻略 · 全程管理</text>
     </view>
-    <view class="topbar-ai-btn" bindtap="openPlanConfirm">
-      <text class="topbar-ai-icon">✦</text>
-      <text class="topbar-ai-text">AI定制</text>
+    <view class="topbar-actions">
+      <view class="topbar-ai-btn" bindtap="openPlanConfirm">
+        <text class="topbar-ai-icon">✦</text>
+        <text class="topbar-ai-text">AI定制</text>
+      </view>
+      <view class="topbar-ai-btn" bindtap="openAIChat">
+        <text class="topbar-ai-icon">✦</text>
+        <text class="topbar-ai-text">AI调整</text>
+      </view>
     </view>
   </view>
 
   <!-- 加载中 -->
   <view wx:if="{{loading && !currentTrip}}" class="center-state">
-    <van-loading size="32px" color="#2D5B27" />
+    <van-loading size="32px" color="#3B82F6" />
     <text class="state-text">加载行程中...</text>
   </view>
 
@@ -154,12 +160,29 @@
       </view>
     </view>
 
+    <view class="extra-section" wx:if="{{currentTrip.days[activeDayIndex].extraItems && currentTrip.days[activeDayIndex].extraItems.length}}">
+      <view class="extra-head">
+        <text class="extra-title">打卡推荐与特产</text>
+      </view>
+      <view class="extra-list">
+        <view wx:for="{{currentTrip.days[activeDayIndex].extraItems}}" wx:key="index" class="extra-item" catchtap="openItem" data-item="{{item}}">
+          <view class="extra-item-icon">
+            <van-icon name="records" size="16px" color="#2563EB" />
+          </view>
+          <view class="extra-item-main">
+            <text class="extra-item-name">{{item.name}}</text>
+            <text class="extra-item-desc" wx:if="{{item.description}}">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <view class="bottom-actions">
       <view class="bottom-btn btn-delete" bindtap="confirmDeleteTrip">
         <text class="btn-icon">🗑</text>
         <text>删除行程</text>
       </view>
-      <view class="bottom-btn btn-secondary" bindtap="openPlanConfirm">
+      <view class="bottom-btn btn-secondary" bindtap="openAIChat">
         <text class="btn-icon">✦</text>
         <text>AI调整后续</text>
       </view>
@@ -192,7 +215,7 @@
 
     <scroll-view scroll-y class="spot-pick-list" style="flex:1;min-height:0;">
       <view wx:if="{{spotPickLoading}}" class="spot-pick-loading">
-        <van-loading size="24px" color="#2D5B27" />
+        <van-loading size="24px" color="#3B82F6" />
       </view>
       <view
         wx:for="{{filteredSpots}}"
@@ -229,16 +252,18 @@
 <!-- AI定制确认流弹层 -->
 <view wx:if="{{showPlanConfirm}}" class="ai-overlay">
   <view class="ai-mask" bindtap="closePlanConfirm"></view>
-  <view class="ai-panel" catchtap="noop">
+  <view class="ai-panel plan-confirm-panel" catchtap="noop">
     <view class="ai-panel-header">
       <view class="ai-panel-title">
         <text class="ai-panel-icon">✦</text>
         <text>{{planStep === 'select' ? '选择待选计划' : '确认AI行程'}}</text>
       </view>
-      <view class="ai-panel-close" bindtap="closePlanConfirm">✕</view>
+      <view class="ai-panel-actions">
+        <view class="ai-panel-close" bindtap="closePlanConfirm">✕</view>
+      </view>
     </view>
 
-    <scroll-view scroll-y class="spot-pick-list" style="flex:1;min-height:0;" wx:if="{{planStep === 'select'}}">
+    <scroll-view scroll-y class="spot-pick-list plan-step-list" style="flex:1;min-height:0;" wx:if="{{planStep === 'select'}}">
       <view
         wx:for="{{currentTrip.poolItems}}"
         wx:key="id"
@@ -257,7 +282,7 @@
       </view>
     </scroll-view>
 
-    <scroll-view scroll-y class="spot-pick-list" style="flex:1;min-height:0;" wx:elif="{{planStep === 'preview'}}">
+    <scroll-view scroll-y class="spot-pick-list plan-step-list" style="flex:1;min-height:0;" wx:elif="{{planStep === 'preview'}}">
       <view wx:if="{{planConflicts && planConflicts.length}}" class="conflict-box">
         <view class="conflict-title">发现 {{planConflicts.length}} 个冲突</view>
         <view wx:for="{{planConflicts}}" wx:key="index" class="conflict-item">{{item.message}}</view>
@@ -278,17 +303,16 @@
       <view wx:if="{{planDraft.length === 0}}" class="spot-pick-empty">草案为空，请返回重新选择</view>
     </scroll-view>
 
-    <view class="spot-pick-footer" wx:if="{{planStep === 'select'}}">
-      <text class="spot-pick-count">已选 {{selectedPlanPoolCount}} 个</text>
-      <view class="spot-pick-confirm {{selectedPlanPoolCount > 0 ? 'confirm-active' : ''}}" bindtap="generatePlanDraft">
-        <text>{{planGenerating ? '生成中...' : 'AI生成草案'}}</text>
+    <view class="spot-pick-footer plan-step-footer single-next-footer" wx:if="{{planStep === 'select'}}">
+      <view class="single-next-btn {{selectedPlanPoolCount > 0 ? 'active' : 'disabled'}}" bindtap="goToAiCustomizePage">
+        <text>{{selectedPlanPoolCount > 0 ? '进入AI定制行程' : '请选择'}}</text>
       </view>
     </view>
 
-    <view class="spot-pick-footer" wx:elif="{{planStep === 'preview'}}">
-      <view class="pool-btn pool-btn-del" bindtap="backToPlanSelect">返回选择</view>
+    <view class="spot-pick-footer plan-step-footer" wx:elif="{{planStep === 'preview'}}">
+      <view class="pool-btn pool-btn-del" bindtap="backToPlanSelect">上一步</view>
       <view class="spot-pick-confirm confirm-active" bindtap="confirmPlanDraft">
-        <text>确认加入行程</text>
+        <text>完成并加入行程</text>
       </view>
     </view>
   </view>

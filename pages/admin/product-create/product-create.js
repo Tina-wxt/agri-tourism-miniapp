@@ -141,8 +141,8 @@ Page({
           throw new Error((updateRes.result && updateRes.result.message) || '更新失败')
         }
       } else {
-        await wx.cloud.callFunction({
-          name: 'adminCreateProduct',
+      await wx.cloud.callFunction({
+        name: 'adminCreateProduct',
           data: { ...payload, createdAt: Date.now() }
         })
       }
@@ -151,18 +151,18 @@ Page({
       wx.showToast({ title: editId ? '更新成功' : '保存成功', icon: 'success' })
 
       if (!editId) {
-        this.setData({
-          form: {
-            name: '',
-            category: '',
-            price: '',
-            originalPrice: '',
-            stock: '',
-            cover: '',
-            images: '',
-            origin: '',
-            description: ''
-          }
+      this.setData({
+        form: {
+          name: '',
+          category: '',
+          price: '',
+          originalPrice: '',
+          stock: '',
+          cover: '',
+          images: '',
+          origin: '',
+          description: ''
+        }
         })
       }
     } catch (error) {

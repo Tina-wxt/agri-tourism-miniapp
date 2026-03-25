@@ -44,15 +44,37 @@ Page({
     }
   },
 
+  isExtraItem(item = {}) {
+    const name = String(item.name || '')
+    const desc = String(item.description || '')
+    const combined = `${name} ${desc}`
+    return /打卡点|推荐特产|特产|购物建议|温馨提示|注意事项/.test(combined)
+  },
+
+  splitDayItems(day = {}) {
+    const list = Array.isArray(day.items) ? day.items : []
+    const items = []
+    const extraItems = []
+    list.forEach((it) => {
+      if (this.isExtraItem(it)) extraItems.push(it)
+      else items.push(it)
+    })
+    return { items, extraItems }
+  },
+
   ensureTripShape(trip) {
     if (!trip) return null
     const t = JSON.parse(JSON.stringify(trip))
     if (!Array.isArray(t.days)) t.days = []
-    t.days = t.days.map((day, idx) => ({
-      day: day && day.day ? day.day : idx + 1,
-      title: day && day.title ? day.title : '',
-      items: day && Array.isArray(day.items) ? day.items : []
-    }))
+    t.days = t.days.map((day, idx) => {
+      const split = this.splitDayItems(day || {})
+      return {
+        day: day && day.day ? day.day : idx + 1,
+        title: day && day.title ? day.title : '',
+        items: split.items,
+        extraItems: Array.isArray(day.extraItems) ? day.extraItems : split.extraItems
+      }
+    })
     if (!Array.isArray(t.poolItems)) t.poolItems = []
     return t
   },
@@ -286,6 +308,17 @@ Page({
     })
   },
 
+  closeAIChat() {
+    this.setData({
+      showAIChat: false,
+      aiLoading: false,
+      isRecording: false,
+      aiInput: '',
+      aiMessages: [],
+      inputMode: 'text'
+    })
+  },
+
   openPlanConfirm() {
     const { currentTrip } = this.data
     if (!currentTrip || !currentTrip.poolItems || currentTrip.poolItems.length === 0) {
@@ -374,6 +407,30 @@ Page({
     const conflicts = this.detectPlanConflicts(fixed)
     this.setData({ planDraft: fixed, planConflicts: conflicts })
     wx.showToast({ title: conflicts.length ? '已部分修复' : '已自动修复', icon: 'success' })
+  },
+
+  goToAiCustomizePage() {
+    if (!this.data.selectedPlanPoolCount) {
+      wx.showToast({ title: '请先选择至少1个', icon: 'none' })
+      return
+    }
+
+    const selected = Object.values(this.data.selectedPlanPoolIds || {})
+    app.globalData.tripPlanSelectedPool = selected
+
+    this.closePlanConfirm()
+
+    wx.navigateTo({
+      url: '/pages/tour-planner/tour-planner?from=trip',
+      fail: () => {
+        wx.redirectTo({
+          url: '/pages/tour-planner/tour-planner?from=trip',
+          fail: () => {
+            wx.showToast({ title: '跳转失败，请重试', icon: 'none' })
+          }
+        })
+      }
+    })
   },
 
   async generatePlanDraft() {
