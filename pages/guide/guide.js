@@ -162,11 +162,14 @@ Page({
     townRows: [[], []],
     townCardBg: '',
     townImageMap: {
-      '南溪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/南溪镇.png',
-      '大坝镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/大坝镇.png',
-      '广太镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/广太镇.png',
-      '洪阳镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/洪阳镇.png',
-      '赤岗镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/赤岗镇.png'
+      '南径镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/南径镇.png',
+      '南溪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/南溪镇.png',
+      '占陇镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/占陇镇.png',
+      '大坝镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/大坝镇.png',
+      '广太镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/广太镇.png',
+      '洪阳镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/洪阳镇.png',
+      '赤岗镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/赤岗镇.png',
+      '麒麟镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/麒麟镇.png'
     },
     mapCategoryFilters: [
       { id: 'spot', name: '景点', icon: '/images/景点.png', color: '#8B3A2B', active: true },
