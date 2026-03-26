@@ -202,6 +202,38 @@
   margin-top: 14rpx;
 }
 
+/* 出发地补充输入 */
+.addr-detail-row,
+.city-quick-row {
+  background: #FFFFFF;
+  margin: 0 26rpx;
+  padding: 0 20rpx 12rpx;
+}
+.addr-detail-input {
+  width: 100%;
+  height: 64rpx;
+  line-height: 64rpx;
+  background: #F7FAF7;
+  border: 1rpx solid #E6EFE6;
+  border-radius: 10rpx;
+  padding: 0 16rpx;
+  box-sizing: border-box;
+  font-size: 24rpx;
+  color: #333;
+}
+.city-quick-btn {
+  width: 100%;
+  height: 60rpx;
+  line-height: 60rpx;
+  border-radius: 10rpx;
+  background: #F7FAF7;
+  border: 1rpx dashed #CFE3CF;
+  color: #6B7C6B;
+  font-size: 23rpx;
+  padding: 0 16rpx;
+  box-sizing: border-box;
+}
+
 /* 目的地复选 */
 .dest-only-row, .mini-ck-row {
   display: flex;

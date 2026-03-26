@@ -275,6 +275,14 @@ Page({
   },
   switchTab(e){this.setData({activeTab:+e.currentTarget.dataset.i},()=>this._checkFormReady())},
   onDepart(e){var i=+e.detail.value;this.setData({departIdx:i,'form.depart':DL[i]},()=>this._checkFormReady())},
+  onDepartRegionChange(e){
+    var v=(e&&e.detail&&e.detail.value)||[]
+    var txt=v.filter(Boolean).join(' · ')
+    this.setData({'form.departRegion':v,'form.depart':txt,departIdx:-1},()=>this._checkFormReady())
+  },
+  onDepartDetailInput(e){
+    this.setData({'form.departDetail':(e&&e.detail&&e.detail.value)||''})
+  },
   useLocation(){
     var self=this
     wx.getLocation({
