@@ -3,25 +3,55 @@
 <ai-float-button show="{{showAIFloat}}" />
 
 <view class="container">
-  <!-- 顶部导航栏 -->
-  <view class="nav-bar">
-    <view class="nav-left">
-      <text class="app-name">南溪水乡农文旅</text>
-    </view>
-    <view class="nav-center">
-      <view class="search-box" bindtap="onSearchClick">
-        <van-icon name="search" size="10px" color="#4CAF50" />
-        <text class="search-placeholder">搜索景点、农产、活动</text>
-      </view>
-    </view>
-    <view class="nav-right">
-      <view class="map-icon" bindtap="mapClick">
-        <van-icon name="location-o" size="20px" color="#4CAF50" />
+  <!-- 顶部导航栏：初始大栏（半透明，滚动时渐隐） -->
+  <view class="top-bar-full" style="padding-top: {{statusBarHeight}}px; opacity: {{fullBarOpacity}}; transform: translateY({{fullBarTranslateY}}px);">
+    <view class="top-bar-full-main">
+      <view class="top-left" bindtap="goHomeTop">
+        <view class="brand-logo">
+          <image wx:if="{{logoUrl}}" class="brand-logo-img" src="{{logoUrl}}" mode="aspectFill" />
+          <text wx:else class="brand-logo-text">田</text>
+        </view>
+        <view class="brand-info">
+          <text class="brand-name">普宁农文旅融合数字化乡村服务平台</text>
+          <text class="weather-text">{{weatherText}}</text>
+        </view>
       </view>
     </view>
   </view>
 
-  <view class="content-wrapper">
+  <!-- 顶部导航栏：滚动后小栏（由透明到实体） -->
+  <view class="top-bar-mini" style="padding-top: {{statusBarHeight}}px; opacity: {{miniBarOpacity}};">
+    <view class="top-bar-mini-main">
+      <view class="mini-side mini-left" bindtap="goHomeTop">
+        <view class="brand-logo brand-logo-mini">
+          <image wx:if="{{logoUrl}}" class="brand-logo-img" src="{{logoUrl}}" mode="aspectFill" />
+          <text wx:else class="brand-logo-text">田</text>
+        </view>
+      </view>
+
+      <view class="mini-center" bindtap="onSearchClick" style="right: {{miniCenterRightPx}}px;">
+        <view class="mini-search">
+          <van-icon name="search" size="14px" color="#6FA58B" />
+          <text class="mini-search-text">搜索</text>
+        </view>
+      </view>
+
+      <view class="mini-right-group" style="right: {{miniRightOffsetPx}}px;">
+        <view class="mini-side mini-right ai-btn" bindtap="openAiAssistant">
+          <image wx:if="{{aiAvatar}}" class="ai-avatar ai-avatar-mini" src="{{aiAvatar}}" mode="aspectFill" />
+          <text wx:else class="ai-fallback">AI</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="content-wrapper" style="padding-top: {{topBarFullHeight}}px;">
+    <view class="content-search-section">
+      <view class="search-box" bindtap="onSearchClick">
+        <van-icon name="search" size="14px" color="#6FA58B" />
+        <text class="search-placeholder">搜索景点、农产、活动</text>
+      </view>
+    </view>
     <!-- 轮播图区域 -->
     <view class="swiper-section">
       <swiper
@@ -75,7 +105,7 @@
     <view class="quick-entry-section">
       <view
         wx:for="{{quickEntryList}}"
-        wx:key="text"
+        wx:key="index"
         class="quick-entry-item"
         bindtap="quickEntryClick"
         data-link="{{item.link}}"
@@ -99,7 +129,7 @@
         <view class="activity-list">
           <view 
             wx:for="{{activityList}}" 
-            wx:key="id"
+            wx:key="index"
             class="activity-item"
             bindtap="activityClick"
             data-link="{{item.link}}"
@@ -131,7 +161,7 @@
         <view class="recommend-list">
           <view 
             wx:for="{{goodsRecommend}}" 
-            wx:key="id"
+            wx:key="index"
             class="recommend-card"
             bindtap="goodsClick"
             data-link="{{item.link}}"
@@ -167,7 +197,7 @@
             <view
               class="hot-card"
               wx:for="{{page}}"
-              wx:key="id"
+              wx:key="index"
               wx:for-item="card"
               bindtap="openCommunityPost"
               data-id="{{card.id}}"
@@ -194,7 +224,12 @@
       bind:success="onPublishNoteSuccess"
     />
 
-    <!-- 底部占位（避免被TabBar遮挡） -->
+    <!-- 固定标语 -->
+    <view class="fixed-slogan">
+      <text class="fixed-slogan-text">漫步普宁乡村・体验田园农场・助力乡村振兴</text>
+    </view>
+
+    <!-- 底部占位（避免被TabBar和固定标语遮挡） -->
     <view class="bottom-placeholder"></view>
   </view>
 </view>

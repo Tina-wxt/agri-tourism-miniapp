@@ -110,7 +110,9 @@ App({
     statusBarHeight: 0,
     cart: [], // 购物车数据
     showAIFloat: false, // AI悬浮按钮显示状态（启动时不显示，只有离开AI页面后才显示）
-    navigationParams: null // TabBar页面跳转参数（用于传递type等参数）
+    navigationParams: null, // TabBar页面跳转参数（用于传递type等参数）
+    currentFilter: null,
+    currentTripId: ''
   },
 
   // 获取购物车数量

@@ -8,13 +8,13 @@
       <text class="topbar-sub">AI攻略 · 全程管理</text>
     </view>
     <view class="topbar-actions">
-      <view class="topbar-ai-btn" bindtap="openPlanConfirm">
+      <view class="topbar-ai-btn" bindtap="goToAiCustomizePageDirect">
         <text class="topbar-ai-icon">✦</text>
-        <text class="topbar-ai-text">AI定制</text>
+        <text class="topbar-ai-text">新建AI行程</text>
       </view>
-      <view class="topbar-ai-btn" bindtap="openAIChat">
+      <view class="topbar-ai-btn" bindtap="startAIAdjust">
         <text class="topbar-ai-icon">✦</text>
-        <text class="topbar-ai-text">AI调整</text>
+        <text class="topbar-ai-text">调整已有行程</text>
       </view>
     </view>
   </view>
@@ -36,6 +36,27 @@
   <!-- 行程主体 -->
   <view wx:else class="trip-body">
 
+    <view class="trip-status-row">
+      <text class="trip-status-badge {{currentTrip.status==='draft'?'badge-draft':'badge-active'}}">{{currentTrip.status==='draft'?'草稿':'已加入'}}</text>
+      <text wx:if="{{currentTrip.mode==='adjust'}}" class="trip-status-badge badge-adjust">调整版</text>
+      <text class="trip-status-tip">{{currentTrip.title||'我的行程'}}</text>
+    </view>
+
+    <scroll-view wx:if="{{tripList && tripList.length>1}}" scroll-x class="trip-switch-scroll" show-scrollbar="false">
+      <view class="trip-switch-row">
+        <view
+          wx:for="{{tripList}}"
+          wx:key="_id"
+          class="trip-switch-chip {{currentTripId===item._id?'trip-switch-chip-on':''}}"
+          bindtap="switchTrip"
+          data-id="{{item._id}}"
+        >
+          <text class="trip-switch-chip-title">{{item.title||'我的行程'}}</text>
+          <text class="trip-switch-chip-tag">{{item.status==='draft'?'草稿':'已加入'}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
     <!-- 多天才显示 Day 切换，单天不重复展示 -->
     <scroll-view wx:if="{{currentTrip.days.length > 1}}" scroll-x class="day-tabs-scroll" show-scrollbar="false">
       <view class="day-tabs">
@@ -51,6 +72,18 @@
         </view>
       </view>
     </scroll-view>
+
+    <view class="trip-map-wrap" wx:if="{{tripMarkers.length}}">
+      <map
+        class="trip-map"
+        latitude="{{tripMapCenter.latitude}}"
+        longitude="{{tripMapCenter.longitude}}"
+        scale="12"
+        markers="{{tripMarkers}}"
+        polyline="{{tripPolyline}}"
+        show-location="true"
+      />
+    </view>
 
     <!-- 已加入候选池（横向） -->
     <view class="pool-section">
@@ -91,7 +124,7 @@
       <view wx:if="{{!(currentTrip.days[activeDayIndex].items && currentTrip.days[activeDayIndex].items.length)}}" class="plan-empty">
         <text class="plan-empty-title">还没有今日计划</text>
         <view class="plan-empty-actions">
-          <view class="plan-empty-btn" bindtap="openPlanConfirm">AI定制</view>
+          <view class="plan-empty-btn" bindtap="goToAiCustomizePageDirect">新建AI行程</view>
         </view>
       </view>
 
@@ -182,9 +215,9 @@
         <text class="btn-icon">🗑</text>
         <text>删除行程</text>
       </view>
-      <view class="bottom-btn btn-secondary" bindtap="openAIChat">
+      <view class="bottom-btn btn-secondary" bindtap="startAIAdjust">
         <text class="btn-icon">✦</text>
-        <text>AI调整后续</text>
+        <text>调整已有行程</text>
       </view>
     </view>
 

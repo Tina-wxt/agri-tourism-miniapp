@@ -9,7 +9,7 @@
  */
 
 // 高德地图小程序ID
-const AMAP_KEY = 'b753ea97fdf5956651fddfe39e382558';
+const AMAP_KEY = 'e80f42b8cfa255a9069b3f8dc6f2f721';
 
 /**
  * 高德地图服务类

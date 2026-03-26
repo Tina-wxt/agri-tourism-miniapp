@@ -1,0 +1,180 @@
+<!--pages/activity-detail/activity-detail.wxml-->
+<!-- AI悬浮按钮 -->
+<ai-float-button show="{{showAIFloat}}" />
+
+<view class="container" wx:if="{{activity}}">
+  <!-- 图片轮播 -->
+  <swiper
+    wx:if="{{activity.images && activity.images.length}}"
+    autoplay
+    interval="3000"
+    circular
+    indicator-dots
+    indicator-color="rgba(255, 255, 255, 0.5)"
+    indicator-active-color="#2D5B27"
+    class="cover-swiper"
+  >
+    <swiper-item wx:for="{{activity.images}}" wx:key="*this">
+      <image src="{{item}}" mode="aspectFill" class="cover-image" bindtap="previewImage" data-current="{{item}}" />
+    </swiper-item>
+  </swiper>
+  <image wx:else src="{{activity.coverImg}}" mode="aspectFill" class="cover-image" />
+
+  <!-- 活动基本信息 -->
+  <view class="info-section">
+    <view class="activity-header">
+      <text class="activity-name">{{activity.name}}</text>
+      <view class="activity-tags">
+        <text wx:for="{{activity.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
+      </view>
+    </view>
+    
+    <view class="activity-meta">
+      <view class="meta-item">
+        <van-icon name="clock-o" size="16px" color="#2D5B27" />
+        <text class="meta-text">{{activity.time}}</text>
+      </view>
+      <view class="meta-item location-meta">
+        <view class="meta-info">
+          <van-icon name="location-o" size="16px" color="#2D5B27" />
+          <text class="meta-text">{{activity.place}}</text>
+        </view>
+        <view class="nav-btn" bindtap="openNavigation">
+          <van-icon name="guide-o" size="14px" color="#2D5B27" />
+          <text class="nav-text">导航</text>
+        </view>
+      </view>
+      <view class="meta-item">
+        <van-icon name="manager-o" size="16px" color="#2D5B27" />
+        <text class="meta-text">{{activity.organizer}}</text>
+      </view>
+      <view class="meta-item">
+        <van-icon name="friends-o" size="16px" color="#2D5B27" />
+        <text class="meta-text">已报名 {{activity.participants}}/{{activity.maxParticipants}} 人</text>
+      </view>
+    </view>
+    
+    <view class="price-section">
+      <view wx:if="{{activity.price === 0}}" class="free-tag">免费活动</view>
+      <block wx:else>
+        <text class="price-label">活动费用</text>
+        <text class="price-symbol">¥</text>
+        <text class="price-value">{{activity.price}}</text>
+        <text class="price-unit">/人</text>
+      </block>
+    </view>
+  </view>
+
+  <!-- 活动描述 -->
+  <view class="detail-section">
+    <view class="section-title">活动介绍</view>
+    <text class="description-text">{{activity.description}}</text>
+  </view>
+
+  <!-- 活动流程 -->
+  <view class="detail-section">
+    <view class="section-title">活动流程</view>
+    <view class="schedule-list">
+      <view wx:for="{{activity.schedule}}" wx:key="time" class="schedule-item">
+        <view class="schedule-time">{{item.time}}</view>
+        <view class="schedule-content">{{item.content}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 费用包含 -->
+  <view class="detail-section">
+    <view class="section-title">费用包含</view>
+    <view class="list-box">
+      <view wx:for="{{activity.included}}" wx:key="*this" class="list-item">
+        <van-icon name="success" size="16px" color="#2D5B27" />
+        <text>{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 注意事项 -->
+  <view class="detail-section">
+    <view class="section-title">注意事项</view>
+    <view class="list-box">
+      <view wx:for="{{activity.notes}}" wx:key="*this" class="list-item">
+        <van-icon name="warning-o" size="16px" color="#FF9800" />
+        <text>{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部占位 -->
+  <view class="bottom-placeholder"></view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar">
+    <view class="action-buttons">
+      <view class="action-btn icon-btn" bindtap="toggleFavorite">
+        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="20px" color="{{isFavorite ? '#FFD700' : '#2D5B27'}}" />
+        <text style="color: {{isFavorite ? '#FFD700' : '#666'}}">{{isFavorite ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="action-btn icon-btn" bindtap="callPhone">
+        <van-icon name="phone-o" size="20px" color="#2D5B27" />
+        <text>咨询</text>
+      </view>
+      <view 
+        class="enroll-btn {{activity.status !== 'enrolling' || hasEnrolled ? 'disabled' : ''}}"
+        bindtap="handleEnrollButtonTap"
+      >
+        <text wx:if="{{hasEnrolled}}">已报名</text>
+        <text wx:elif="{{activity.status === 'full'}}">已满员</text>
+        <text wx:elif="{{activity.status === 'ended'}}">已结束</text>
+        <text wx:else>立即报名</text>
+      </view>
+    </view>
+    <button class="action-btn icon-btn share-btn" open-type="share">
+      <van-icon name="share-o" size="14px" color="#2D5B27" />
+      <text>分享</text>
+    </button>
+  </view>
+
+  <!-- 报名弹窗 -->
+  <van-popup 
+    show="{{ showEnrollModal }}" 
+    position="bottom" 
+    round
+    custom-style="height: 60%;"
+    bind:close="closeEnrollModal"
+  >
+    <view class="enroll-modal">
+      <view class="modal-header">
+        <text class="modal-title">活动报名</text>
+        <van-icon name="cross" size="20px" bindtap="closeEnrollModal" />
+      </view>
+      <scroll-view scroll-y class="modal-content">
+        <view class="form-item">
+          <text class="form-label">报名人数</text>
+          <van-stepper value="{{ enrollCount }}" min="1" max="5" bind:change="onCountChange" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">联系电话</text>
+          <input 
+            class="form-input" 
+            type="number" 
+            placeholder="请输入手机号" 
+            value="{{contactPhone}}"
+            bindinput="onPhoneInput"
+          />
+        </view>
+        <view class="total-price">
+          <text class="total-label">合计:</text>
+          <text class="total-value">¥{{activity.price * enrollCount}}</text>
+        </view>
+      </scroll-view>
+      <view class="modal-footer">
+        <view class="cancel-btn" bindtap="closeEnrollModal">取消</view>
+        <view class="confirm-btn" bindtap="confirmEnroll">确认报名</view>
+      </view>
+    </view>
+  </van-popup>
+</view>
+<view wx:if="{{!activity}}" class="loading-wrapper">
+  <text class="loading-text">加载中...</text>
+</view>
+

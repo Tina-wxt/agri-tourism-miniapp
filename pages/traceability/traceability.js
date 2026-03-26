@@ -1,24 +1,93 @@
-// pages/traceability/traceability.js
 const app = getApp()
 
 Page({
   data: {
     showAIFloat: false,
-    loading: true,
-    product: null,
-    currentImageIndex: 0
+    bgImage: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场背景图.png',
+    canvasWidth: 640,
+    canvasHeight: 220,
+    selectedFarmId: 'f1',
+    currentFilter: 'all',
+    farms: [
+      {
+        id: 'f1',
+        name: '南溪智慧一号农场',
+        intro: '数字孪生温室与露天地块协同管理，实时感知环境并自动联动灌溉。',
+        isFav: true,
+        metrics: { temp: 26.8, humidity: 68, soil: 42, light: 2.5 },
+        trend: [132, 118, 150, 146, 126, 112, 158, 188, 166, 184],
+        aiAdvice: [
+          '今日午后光照偏强，建议 14:00-16:00 开启 30% 遮阳并保持微喷。',
+          '土壤含水率低于目标值 45%，建议夜间补灌 12 分钟。'
+        ],
+        activities: [
+          { id: 'a1', title: '智慧温室讲解', time: '周六 10:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif' },
+          { id: 'a2', title: '亲子采摘体验', time: '周日 09:30', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif' }
+        ],
+        products: [
+          { id: 'p1', name: '有机番茄', sub: '现摘直发', price: 39, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/番茄.avif' },
+          { id: 'p2', name: '鲜嫩生菜', sub: '无土栽培', price: 26, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/蓝莓.avif' },
+          { id: 'p3', name: '田园胡萝卜', sub: '脆甜可口', price: 22, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/彩椒.avif' },
+          { id: 'p4', name: '生态青瓜', sub: '日采日发', price: 29, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/青瓜.avif' }
+        ],
+        comments: [
+          { id: 'c1', user: '溪南游客', text: '环境很棒，数据看板很直观，体验活动也很有趣。' },
+          { id: 'c2', user: '果蔬爱好者', text: '买到的番茄很新鲜，甜度高，物流也快。' }
+        ]
+      },
+      {
+        id: 'f2',
+        name: '云岭生态示范农场',
+        intro: '以生态循环农业为核心，结合物联网传感器进行全链路监测。',
+        isFav: false,
+        metrics: { temp: 24.2, humidity: 72, soil: 55, light: 1.8 },
+        trend: [142, 138, 136, 132, 140, 149, 152, 161, 158, 166],
+        aiAdvice: [
+          '空气湿度偏高，建议适度通风，降低病害风险。',
+          '土壤水分充足，今日可暂停灌溉，维持自然蒸散。'
+        ],
+        activities: [
+          { id: 'a3', title: '生态堆肥课堂', time: '周六 14:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif' },
+          { id: 'a4', title: '农耕研学营', time: '周日 15:30', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif' }
+        ],
+        products: [
+          { id: 'p5', name: '生态南瓜', sub: '自然熟成', price: 35, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/番茄.avif' },
+          { id: 'p6', name: '高山甜椒', sub: '口感清甜', price: 32, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/蓝莓.avif' }
+        ],
+        comments: [
+          { id: 'c3', user: '周末亲子团', text: '孩子很喜欢农耕体验，老师讲得特别好。' }
+        ]
+      },
+      {
+        id: 'f3',
+        name: '普宁智控果蔬农场',
+        intro: '集成气象站、土壤传感器和虫情监测，实现精细化生产管理。',
+        isFav: false,
+        metrics: { temp: 27.1, humidity: 65, soil: 47, light: 3.2 },
+        trend: [126, 128, 130, 133, 129, 136, 142, 151, 148, 156],
+        aiAdvice: [
+          '当前温度略高，建议午间加强通风并补充叶面水分。',
+          '光照条件优秀，可安排高光作物的追肥窗口。'
+        ],
+        activities: [
+          { id: 'a5', title: '果蔬采后分级体验', time: '周五 16:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif' }
+        ],
+        products: [
+          { id: 'p7', name: '樱桃番茄', sub: '糖酸平衡', price: 45, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/番茄.avif' },
+          { id: 'p8', name: '水果黄瓜', sub: '爽脆多汁', price: 36, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/青瓜.avif' }
+        ],
+        comments: [
+          { id: 'c4', user: '小程序用户', text: '页面设计高级，数据展示很有科技感。' }
+        ]
+      }
+    ],
+    currentFarm: null,
+    displayActivities: [],
+    displayProducts: []
   },
 
-  onLoad(options) {
-    const code = options.code
-    if (code) {
-      this.loadTraceabilityData(code)
-    } else {
-      wx.showToast({
-        title: '无效的溯源码',
-        icon: 'none'
-      })
-    }
+  onLoad() {
+    this.syncCurrentFarmData()
   },
 
   onShow() {
@@ -27,133 +96,162 @@ Page({
     })
   },
 
-  // 加载溯源数据
-  loadTraceabilityData(code) {
-    wx.showLoading({ title: '查询中...' })
-    
-    // 模拟溯源数据
-    setTimeout(() => {
-      const mockData = {
-        productCode: code,
-        name: '登峰村红松茸',
-        category: '菌类',
-        origin: '广东省云浮市郁南县登峰村',
-        farm: '南溪生态农场',
-        farmLicense: '粤农认字2024001号',
-        planting: {
-          date: '2024-03-15',
-          location: '洪山洞自然保护区松茸培育基地',
-          variety: '云南红松茸优选品种',
-          area: '5亩',
-          expectedYield: '500kg'
-        },
-        fertilization: [
-          { 
-            date: '2024-04-01', 
-            type: '有机肥', 
-            amount: '50kg',
-            operator: '张师傅',
-            remark: '基肥施用，增强土壤有机质'
-          },
-          { 
-            date: '2024-05-10', 
-            type: '生物菌肥', 
-            amount: '30kg',
-            operator: '李师傅',
-            remark: '促进菌丝生长，增强抗病性'
-          },
-          { 
-            date: '2024-06-15', 
-            type: '微量元素肥', 
-            amount: '10kg',
-            operator: '王师傅',
-            remark: '补充微量元素，提升品质'
-          }
-        ],
-        pestControl: [
-          {
-            date: '2024-05-20',
-            method: '生物防治',
-            agent: '枯草芽孢杆菌',
-            operator: '张师傅',
-            remark: '预防病害，无化学农药'
-          }
-        ],
-        harvest: {
-          date: '2024-07-20',
-          operator: '采摘小组',
-          weight: '480kg',
-          grade: 'A级',
-          remark: '品质优良，符合有机标准'
-        },
-        inspection: {
-          date: '2024-07-22',
-          agency: '广东省农产品质量检测中心',
-          number: 'GDNJ2024-0722-001',
-          result: '合格',
-          items: [
-            { name: '农药残留', result: '未检出', standard: '≤0.01mg/kg' },
-            { name: '重金属（铅）', result: '0.05mg/kg', standard: '≤0.2mg/kg' },
-            { name: '重金属（镉）', result: '0.02mg/kg', standard: '≤0.1mg/kg' },
-            { name: '大肠菌群', result: '<10CFU/g', standard: '≤100CFU/g' }
-          ],
-          certificate: 'https://via.placeholder.com/800x600/4CAF50/FFFFFF?text=质检证书'
-        },
-        photos: [
-          'https://via.placeholder.com/800x600/D2691E/FFFFFF?text=播种期',
-          'https://via.placeholder.com/800x600/8B4513/FFFFFF?text=生长期',
-          'https://via.placeholder.com/800x600/A0522D/FFFFFF?text=成熟期',
-          'https://via.placeholder.com/800x600/CD853F/FFFFFF?text=采摘期'
-        ],
-        certifications: [
-          { name: '有机认证', code: 'CN-ORG-001-2024', date: '2024-01-15' },
-          { name: '绿色食品认证', code: 'LB-02-2401001', date: '2024-02-20' },
-          { name: 'GAP认证', code: 'GAP-GD-2024-001', date: '2024-03-10' }
-        ]
+  onReady() {
+    this.initCanvasSize()
+  },
+
+  initCanvasSize() {
+    var query = wx.createSelectorQuery().in(this)
+    query.select('.trend-canvas').boundingClientRect()
+    query.exec(function(res) {
+      if (res && res[0] && res[0].width && res[0].height) {
+        this.setData({
+          canvasWidth: Math.round(res[0].width),
+          canvasHeight: Math.round(res[0].height)
+        }, function() {
+          this.renderTrendChart()
+        }.bind(this))
+      } else {
+        this.renderTrendChart()
       }
-      
-      wx.hideLoading()
-      this.setData({
-        product: mockData,
-        loading: false
+    }.bind(this))
+  },
+
+  syncCurrentFarmData() {
+    var currentFarm = this.data.farms.find(function(farm) {
+      return farm.id === this.data.selectedFarmId
+    }.bind(this)) || this.data.farms[0]
+
+    var displayActivities = this.getDisplayActivities(currentFarm, this.data.currentFilter)
+    var displayProducts = this.getDisplayProducts(currentFarm, this.data.currentFilter)
+
+    this.setData({
+      currentFarm: currentFarm,
+      displayActivities: displayActivities,
+      displayProducts: displayProducts
+    }, function() {
+      this.renderTrendChart()
+    }.bind(this))
+  },
+
+  getDisplayActivities(farm, filter) {
+    if (filter === 'product') return []
+    return farm.activities || []
+  },
+
+  getDisplayProducts(farm, filter) {
+    if (filter === 'activity') return []
+    return farm.products || []
+  },
+
+  switchFarm(e) {
+    var id = e.currentTarget.dataset.id
+    if (!id || id === this.data.selectedFarmId) return
+
+    this.setData({ selectedFarmId: id }, function() {
+      this.syncCurrentFarmData()
+    }.bind(this))
+  },
+
+  setFilter(e) {
+    var filter = e.currentTarget.dataset.filter
+    if (!filter || filter === this.data.currentFilter) return
+
+    var currentFarm = this.data.currentFarm
+    this.setData({
+      currentFilter: filter,
+      displayActivities: this.getDisplayActivities(currentFarm, filter),
+      displayProducts: this.getDisplayProducts(currentFarm, filter)
+    })
+  },
+
+  toggleFarmFav() {
+    var selectedFarmId = this.data.selectedFarmId
+    var farms = this.data.farms
+    var nextFarms = farms.map(function(farm) {
+      if (farm.id === selectedFarmId) {
+        return Object.assign({}, farm, { isFav: !farm.isFav })
+      }
+      return farm
+    })
+
+    this.setData({ farms: nextFarms }, function() {
+      this.syncCurrentFarmData()
+      wx.showToast({
+        title: this.data.currentFarm.isFav ? '已收藏' : '已取消',
+        icon: 'none'
       })
-    }, 1000)
+    }.bind(this))
   },
 
-  // 预览图片
-  previewImage(e) {
-    const { index } = e.currentTarget.dataset
-    wx.previewImage({
-      current: this.data.product.photos[index],
-      urls: this.data.product.photos
+  renderTrendChart() {
+    var farm = this.data.currentFarm
+    if (!farm || !farm.trend || !farm.trend.length) return
+
+    var ctx = wx.createCanvasContext('trendCanvas', this)
+    var points = farm.trend
+    var width = this.data.canvasWidth || 640
+    var height = this.data.canvasHeight || 220
+    var topPadding = 30
+    var bottomPadding = 32
+    var leftPadding = 10
+    var rightPadding = 10
+    var chartHeight = height - topPadding - bottomPadding
+    var chartWidth = width - leftPadding - rightPadding
+
+    var max = Math.max.apply(null, points)
+    var min = Math.min.apply(null, points)
+    var safeRange = max === min ? 1 : max - min
+
+    ctx.clearRect(0, 0, width, height)
+
+    ctx.setStrokeStyle('rgba(45, 91, 39, 0.15)')
+    ctx.setLineWidth(1)
+    for (var i = 0; i <= 3; i++) {
+      var y = topPadding + (chartHeight / 3) * i
+      ctx.beginPath()
+      ctx.moveTo(leftPadding, y)
+      ctx.lineTo(width - rightPadding, y)
+      ctx.stroke()
+    }
+
+    var stepX = chartWidth / (points.length - 1)
+    var mapped = points.map(function(value, index) {
+      var x = leftPadding + stepX * index
+      var y = topPadding + (max - value) / safeRange * chartHeight
+      return { x: x, y: y }
     })
-  },
 
-  // 查看证书
-  viewCertificate() {
-    wx.previewImage({
-      urls: [this.data.product.inspection.certificate]
-    })
-  },
+    ctx.beginPath()
+    ctx.moveTo(mapped[0].x, mapped[0].y)
+    mapped.forEach(function(p) { ctx.lineTo(p.x, p.y) })
+    ctx.lineTo(mapped[mapped.length - 1].x, height - bottomPadding)
+    ctx.lineTo(mapped[0].x, height - bottomPadding)
+    ctx.closePath()
+    var gradient = ctx.createLinearGradient(0, topPadding, 0, height - bottomPadding)
+    gradient.addColorStop(0, 'rgba(95, 190, 88, 0.24)')
+    gradient.addColorStop(1, 'rgba(95, 190, 88, 0.02)')
+    ctx.setFillStyle(gradient)
+    ctx.fill()
 
-  // 联系农场
-  contactFarm() {
-    wx.makePhoneCall({
-      phoneNumber: '0766-7594321',
-      fail: () => {
-        wx.showToast({
-          title: '拨号失败',
-          icon: 'none'
-        })
+    ctx.beginPath()
+    ctx.moveTo(mapped[0].x, mapped[0].y)
+    mapped.forEach(function(p) { ctx.lineTo(p.x, p.y) })
+    ctx.setStrokeStyle('#28A745')
+    ctx.setLineWidth(4)
+    ctx.setLineJoin('round')
+    ctx.setLineCap('round')
+    ctx.stroke()
+
+    mapped.forEach(function(p, index) {
+      if (index === mapped.length - 1 || index % 2 === 0) {
+        ctx.beginPath()
+        ctx.setFillStyle('#28A745')
+        ctx.arc(p.x, p.y, 5, 0, Math.PI * 2)
+        ctx.fill()
       }
     })
-  },
 
-  // 前往购买
-  goToBuy() {
-    wx.switchTab({
-      url: '/pages/category/category'
-    })
+    ctx.draw()
   }
 })
-

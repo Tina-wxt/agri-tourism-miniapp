@@ -1,4 +1,4 @@
-﻿<!--pages/spot-detail/spot-detail.wxml-->
+<!--pages/spot-detail/spot-detail.wxml-->
 <view class="container">
   <!-- AI悬浮按钮 -->
   <ai-float-button wx:if="{{showAIFloat}}" />
@@ -24,72 +24,72 @@
         </swiper-item>
       </swiper>
       <view class="image-indicator">{{currentImageIndex + 1}} / {{spot.images.length}}</view>
-      <view class="favorite-btn" bindtap="toggleFavorite">
-        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="24px" color="{{isFavorite ? '#FFD700' : '#fff'}}" />
+      <view class="header-actions">
+        <view class="action-icon share-btn" bindtap="onShareClick">
+          <van-icon name="share-o" size="22px" color="#2D5A27" />
+        </view>
+        <view class="action-icon favorite-btn" bindtap="toggleFavorite">
+          <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="22px" color="{{isFavorite ? '#FFD700' : '#2D5A27'}}" />
+        </view>
       </view>
     </view>
 
-    <!-- 基本信息 -->
+    <!-- 基本信息卡片（叠在轮播下方，白卡圆角） -->
     <view class="info-section">
       <view class="spot-header">
         <text class="spot-name">{{spot.name}}</text>
-        <view class="spot-tag">{{spot.category}}</view>
+        <view class="spot-tag">{{spot.category || '古镇景观'}}</view>
       </view>
-      
-      <view class="price-row" wx:if="{{spot.price > 0}}">
+
+      <view class="info-row">
+        <van-icon name="location-o" size="18px" color="#2D5A27" />
+        <text class="info-text">{{spot.address || '广东省揭阳市普宁市南溪镇'}}</text>
+      </view>
+
+      <view class="info-row">
+        <van-icon name="clock-o" size="18px" color="#2D5A27" />
+        <text class="info-text">开放时间：{{spot.openTime || '全天开放'}}</text>
+      </view>
+
+      <view class="info-row">
+        <van-icon name="phone-o" size="18px" color="#2D5A27" />
+        <text class="info-text" bindtap="callPhone">联系电话：{{spot.phone || '0663-2788888'}}</text>
+      </view>
+
+      <view class="free-open-btn" wx:if="{{!spot.price || spot.price <= 0}}" bindtap="onFreeOpenClick">
+        <text>免费开放</text>
+      </view>
+      <view class="price-row" wx:elif="{{spot.price > 0}}">
         <view class="price-box">
           <text class="price-symbol">¥</text>
           <text class="price-value">{{spot.price}}</text>
           <text class="price-unit">/人</text>
-          <text class="original-price" wx:if="{{spot.originalPrice > spot.price}}">¥{{spot.originalPrice}}</text>
         </view>
-        <view class="check-ins">
-          <van-icon name="location-o" size="14px" color="#999" />
-          <text>{{spot.checkIns}}人打卡</text>
-        </view>
-      </view>
-      
-      <view class="free-tag" wx:else>
-        <van-icon name="coupon-o" size="16px" color="#2D5B27" />
-        <text>免费开放</text>
-      </view>
-
-      <view class="info-row">
-        <van-icon name="clock-o" size="16px" color="#666" />
-        <text class="info-text">{{spot.openTime}}</text>
-      </view>
-
-      <view class="info-row location-row">
-        <view class="location-info">
-          <van-icon name="location-o" size="16px" color="#666" />
-          <text class="info-text">{{spot.address}}</text>
-        </view>
-        <view class="nav-btn" bindtap="openNavigation">
-          <van-icon name="guide-o" size="16px" color="#2D5B27" />
-          <text class="nav-text">导航</text>
-        </view>
-      </view>
-
-      <view class="info-row">
-        <van-icon name="phone-o" size="16px" color="#666" />
-        <text class="info-text" bindtap="callPhone">{{spot.phone}}</text>
       </view>
     </view>
 
-    <!-- 360全景浏览 -->
-    <view class="panorama-section">
-      <view class="panorama-btn" bindtap="openPanorama">
-        <text class="panorama-desc">360°全景</text>
-        <text class="panorama-text">360°全景浏览</text>
-      </view>
+    <!-- 推荐住宿 -->
+    <view class="detail-section" wx:if="{{recommendedHotels && recommendedHotels.length > 0}}">
+      <view class="section-pill section-pill-hotel">推荐住宿</view>
+      <scroll-view scroll-x class="hotel-scroll" show-scrollbar="{{false}}">
+        <view class="hotel-list">
+          <view class="hotel-card" wx:for="{{recommendedHotels}}" wx:key="id" bindtap="goHotelDetail" data-id="{{item.id}}">
+            <view class="hotel-card-image-wrap">
+              <image class="hotel-card-image" src="{{item.image}}" mode="aspectFill" />
+              <view class="hotel-card-overlay">
+                <text class="hotel-card-name-overlay">{{item.name}}</text>
+                <text class="hotel-card-price-overlay">¥ {{item.price}}</text>
+              </view>
+              <view class="hotel-card-rating">评分:{{item.rating || '4.9'}}</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
     </view>
 
     <!-- 景点介绍 -->
     <view class="detail-section">
-      <view class="section-title">
-        <van-icon name="info-o" size="18px" color="#2D5B27" />
-        <text>景点介绍</text>
-      </view>
+      <view class="section-pill section-pill-intro">景点介绍</view>
       <text class="description">{{spot.description}}</text>
     </view>
 
@@ -167,13 +167,10 @@
       </scroll-view>
     </view>
 
-    <!-- 讨论区域 -->
+    <!-- 用户评论 -->
     <view class="detail-section" id="discussion-section">
+      <view class="section-pill section-pill-review">用户评论</view>
       <view class="section-header">
-        <view class="section-title">
-          <van-icon name="comment-o" size="18px" color="#2D5B27" />
-          <text>讨论</text>
-        </view>
         <view class="write-review-btn" bindtap="openReviewModal">
           <van-icon name="edit" size="16px" color="#2D5B27" />
           <text>发表讨论</text>
@@ -248,31 +245,20 @@
     <view class="bottom-placeholder"></view>
   </view>
 
-  <!-- 底部操作栏 -->
-  <view class="bottom-bar" wx:if="{{!loading}}">
+  <!-- 底部操作栏：导航、电话、返回 -->
+  <view class="bottom-bar" wx:if="{{!loading && spot}}">
     <view class="bottom-actions">
-      <!-- 付费景点显示购票按钮 -->
-      <view wx:if="{{spot.price > 0}}" class="action-item" bindtap="{{hasBooked ? 'viewTicketOrder' : 'openBookingModal'}}">
-        <van-icon name="{{hasBooked ? 'passed' : 'shopping-cart-o'}}" size="24px" color="{{hasBooked ? '#2D5B27' : '#666'}}" />
-        <text class="action-text" style="color: {{hasBooked ? '#2D5B27' : '#666'}}">{{hasBooked ? '已购票' : '购票'}}</text>
+      <view class="action-item" bindtap="openNavigation">
+        <van-icon name="guide-o" size="24px" color="#2D5B27" />
+        <text class="action-text">导航</text>
       </view>
-      
-      <!-- 打卡按钮 -->
-      <view class="action-item" bindtap="onCheckInClick">
-        <van-icon name="{{hasCheckedIn ? 'success' : 'location'}}" size="24px" color="{{hasCheckedIn ? '#2D5B27' : '#666'}}" />
-        <text class="action-text" style="color: {{hasCheckedIn ? '#2D5B27' : '#666'}}">{{hasCheckedIn ? '已打卡' : '打卡'}}</text>
+      <view class="action-item" bindtap="callPhone">
+        <van-icon name="phone-o" size="24px" color="#2D5B27" />
+        <text class="action-text">电话</text>
       </view>
-      
-      <!-- 讨论按钮 -->
-      <view class="action-item" bindtap="scrollToDiscussion">
-        <van-icon name="comment-o" size="24px" color="#666" />
-        <text class="action-text">讨论</text>
-      </view>
-      
-      <!-- 收藏按钮 -->
-      <view class="action-item" bindtap="toggleFavorite">
-        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="24px" color="{{isFavorite ? '#FFD700' : '#666'}}" />
-        <text class="action-text" style="color: {{isFavorite ? '#FFD700' : '#666'}}">{{isFavorite ? '已收藏' : '收藏'}}</text>
+      <view class="action-item" bindtap="navigateBack">
+        <van-icon name="arrow-left" size="24px" color="#2D5B27" />
+        <text class="action-text">返回</text>
       </view>
     </view>
   </view>

@@ -6,11 +6,33 @@ const app = getApp()
 const appData = require('../../utils/appData')
 const DataService = require('../../utils/dataService')
 const localNotes = require('../../utils/localNotes')
+const amapService = require('../../utils/amapService')
 
 Page({
   data: {
     // AI悬浮按钮显示状态
     showAIFloat: true,
+
+    // 顶部栏滚动折叠与动画状态
+    isNavCompact: false,
+    navCompactThreshold: 120,
+    navCompactFadeRange: 140,
+    fullBarOpacity: 1,
+    fullBarTranslateY: 0,
+    miniBarOpacity: 0,
+    miniBarBgOpacity: 0,
+
+    // 顶部安全区与语言/天气
+    statusBarHeight: 20,
+    topBarFullHeight: 144,
+    topBarMiniHeight: 88,
+    miniRightOffsetPx: 0,
+    miniCenterRightPx: 96,
+    weatherText: '多云 22℃ 东风 2级',
+    logoCloud: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/logo.png',
+    logoUrl: '',
+    aiAvatarCloud: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png',
+    aiAvatar: '',
     
     // 搜索关键词
     searchValue: '',
@@ -70,9 +92,9 @@ Page({
     // 首页四大入口（按UI稿展示，内容逻辑尽量复用现有能力）
     quickEntryList: [
       { text: "文化知识库", icon: "notes-o", bgClass: "qbg-green", iconColor: "#2E7D32", textColor: "#2E7D32", action: "quiz" },
-      { text: "住宿推荐", icon: "hotel-o", bgClass: "qbg-purple", iconColor: "#5E35B1", textColor: "#5E35B1", link: "/pages/hotel-list/hotel-list" },
+      { text: "行程管理", icon: "calendar-o", bgClass: "qbg-purple", iconColor: "#5E35B1", textColor: "#5E35B1", link: "/pages/trip/trip" },
       { text: "普宁游戏", icon: "play-circle-o", bgClass: "qbg-pink", iconColor: "#C62828", textColor: "#C62828", link: "/pages/planting-game/planting-game" },
-      { text: "AR全景", icon: "eye-o", bgClass: "qbg-orange", iconColor: "#F9A825", textColor: "#E65100", action: "ar" }
+      { text: "AR互动", icon: "eye-o", bgClass: "qbg-orange", iconColor: "#F9A825", textColor: "#E65100", action: "ar" }
     ],
 
     // 热门推荐：2×2 分页横向滑动（数据来自本地合并 + 默认笔记）
@@ -92,6 +114,9 @@ Page({
   // 页面加载时执行
   onLoad(options) {
     console.log('首页加载')
+    this.initTopBarMetrics()
+    this.resolveTopBarImages()
+    this.fetchPuningWeather()
     // 初始化显示的功能列表（默认显示前5个）
     this.updateDisplayFuncList()
     // 加载首页数据
@@ -101,6 +126,120 @@ Page({
 
   onShow() {
     this.refreshCommunityHotList()
+  },
+
+  onPageScroll(e) {
+    const scrollTop = e.scrollTop || 0
+    const { navCompactThreshold, navCompactFadeRange } = this.data
+
+    const fadeStart = Math.max(navCompactThreshold - navCompactFadeRange, 0)
+    const fadeProgress = Math.min(Math.max((scrollTop - fadeStart) / navCompactFadeRange, 0), 1)
+
+    const fullBarOpacity = 1 - fadeProgress
+    const fullBarTranslateY = -fadeProgress * 10
+    const miniBarOpacity = Math.min(Math.max(fadeProgress * 1.1, 0), 1)
+    const miniBarBgOpacity = Math.min(0.35 + fadeProgress * 0.65, 1)
+    const isNavCompact = scrollTop >= navCompactThreshold
+
+    // 减少高频滚动 setData 导致的重复渲染与 wx:key 告警刷屏
+    if (this._lastScrollSync && Math.abs(scrollTop - this._lastScrollSync) < 3) {
+      return
+    }
+    this._lastScrollSync = scrollTop
+
+    this.setData({
+      fullBarOpacity,
+      fullBarTranslateY,
+      miniBarOpacity,
+      miniBarBgOpacity,
+      isNavCompact
+    })
+  },
+
+  openAiAssistant() {
+    wx.navigateTo({
+      url: '/pages/ai-assistant/ai-assistant'
+    })
+  },
+
+
+  initTopBarMetrics() {
+    try {
+      const deviceInfo = wx.getDeviceInfo ? wx.getDeviceInfo() : null
+      const windowInfo = wx.getWindowInfo ? wx.getWindowInfo() : null
+      const menuRect = wx.getMenuButtonBoundingClientRect ? wx.getMenuButtonBoundingClientRect() : null
+
+      const statusBarHeight = (windowInfo && windowInfo.statusBarHeight) || (deviceInfo && deviceInfo.statusBarHeight) || 20
+
+      let topBarFullHeight = statusBarHeight + 96
+      let topBarMiniHeight = statusBarHeight + 62
+
+      if (menuRect && menuRect.height) {
+        const verticalGap = Math.max(menuRect.top - statusBarHeight, 4) * 2
+        topBarFullHeight = statusBarHeight + menuRect.height + verticalGap + 30
+        topBarMiniHeight = statusBarHeight + menuRect.height + verticalGap + 8
+      }
+
+      let miniRightOffsetPx = 0
+      let miniCenterRightPx = 160
+      if (menuRect && menuRect.width) {
+        miniRightOffsetPx = Math.max((windowInfo ? windowInfo.windowWidth : 375) - menuRect.left + 20, 0)
+        miniCenterRightPx = Math.max(menuRect.width + 20, 60)
+      }
+
+      this.setData({
+        statusBarHeight,
+        topBarFullHeight,
+        topBarMiniHeight,
+        miniRightOffsetPx,
+        miniCenterRightPx
+      })
+    } catch (error) {
+      console.warn('读取顶部安全区信息失败，使用默认值', error)
+    }
+  },
+
+  resolveTopBarImages() {
+    const fileList = []
+    if (this.data.logoCloud) fileList.push(this.data.logoCloud)
+    if (this.data.aiAvatarCloud) fileList.push(this.data.aiAvatarCloud)
+    if (!fileList.length || !wx.cloud) return
+
+    wx.cloud.getTempFileURL({
+      fileList,
+      success: (res) => {
+        const fileMap = {}
+        ;(res.fileList || []).forEach((file) => {
+          if (file && file.status === 0 && file.tempFileURL) {
+            fileMap[file.fileID] = file.tempFileURL
+          }
+        })
+        this.setData({
+          logoUrl: fileMap[this.data.logoCloud] || '',
+          aiAvatar: fileMap[this.data.aiAvatarCloud] || ''
+        })
+      },
+      fail: () => {
+        this.setData({ logoUrl: '', aiAvatar: '' })
+      }
+    })
+  },
+
+  async fetchPuningWeather() {
+    try {
+      const res = await amapService.request('/weather/weatherInfo', {
+        city: '445281',
+        extensions: 'base'
+      })
+
+      const live = res.lives && res.lives[0]
+      if (!live) return
+
+      const weatherText = `${live.weather} ${live.temperature}℃ ${live.winddirection}风 ${live.windpower}级`
+      this.setData({ weatherText })
+    } catch (error) {
+      console.warn('天气获取失败，展示默认天气文案', error)
+    }
   },
 
   /** 首页热门推荐：合并用户发布 + 默认笔记，并解析云图 */
@@ -330,12 +469,15 @@ Page({
     })
   },
 
-  // 地图图标点击
-  mapClick() {
-    wx.navigateTo({
-      url: '/pages/guide/guide?tab=map'
+  // 点击左侧Logo回到页面顶部
+  goHomeTop() {
+    wx.pageScrollTo({
+      scrollTop: 0,
+      duration: 300
     })
   },
+
+
 
   // 功能入口点击
   funcClick(e) {
@@ -364,7 +506,7 @@ Page({
   // 新闻资讯更多
   openNewsMore() {
     wx.navigateTo({
-      url: '/pages/tour-planner/tour-planner'
+      url: '/pages/tour-planner/tour-planner?mode=customize&from=index'
     })
   },
 

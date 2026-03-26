@@ -5,6 +5,8 @@ const db = wx.cloud.database()
 Page({
   data: {
     loading: true,
+    tripList: [],
+    currentTripId: '',
     currentTrip: null,
     activeDayIndex: 0,
     currentItemIndex: -1,
@@ -32,7 +34,10 @@ Page({
     planDraft: [],
     planGenerating: false,
     planConflicts: [],
-    poolCollapsed: false
+    poolCollapsed: false,
+    tripMapCenter: { latitude: 23.299, longitude: 116.159 },
+    tripMarkers: [],
+    tripPolyline: []
   },
 
   onLoad() { this.loadCurrentTrip() },
@@ -85,50 +90,83 @@ Page({
       const pendingKey = 'tripPendingPool'
       const pendingPool = wx.getStorageSync(pendingKey) || []
 
-      const res = await db.collection('trips').where({ status: 'active' }).orderBy('createdAt', 'desc').limit(1).get()
-      let rawTrip = res.data && res.data.length > 0 ? res.data[0] : null
+      const res = await db.collection('trips').where({ status: db.command.in(['active', 'draft']) }).orderBy('createdAt', 'desc').limit(20).get()
+      let list = (res.data || []).map(t => this.ensureTripShape(t))
+      list.sort((a, b) => {
+        const pa = a.status === 'active' ? 0 : 1
+        const pb = b.status === 'active' ? 0 : 1
+        if (pa !== pb) return pa - pb
+        const ta = new Date(a.updatedAt || a.createdAt || 0).getTime()
+        const tb = new Date(b.updatedAt || b.createdAt || 0).getTime()
+        return tb - ta
+      })
 
-      if (!rawTrip && pendingPool.length > 0) {
+      if (list.length === 0 && pendingPool.length > 0) {
         const createRes = await db.collection('trips').add({
           data: {
             title: '我的行程',
             source: 'manual',
             status: 'active',
             createdAt: new Date(),
+            updatedAt: new Date(),
             days: [{ day: 1, title: 'Day 1', items: [] }],
             poolItems: pendingPool
           }
         })
-        rawTrip = {
+        list = [this.ensureTripShape({
           _id: createRes._id,
           title: '我的行程',
           source: 'manual',
           status: 'active',
           days: [{ day: 1, title: 'Day 1', items: [] }],
           poolItems: pendingPool
-        }
+        })]
         wx.removeStorageSync(pendingKey)
       }
 
-      if (rawTrip && pendingPool.length > 0) {
-        const basePool = Array.isArray(rawTrip.poolItems) ? rawTrip.poolItems : []
+      if (list.length > 0 && pendingPool.length > 0) {
+        const first = list[0]
+        const basePool = Array.isArray(first.poolItems) ? first.poolItems : []
         const existingRef = new Set(basePool.map(it => it.refId))
         const append = pendingPool.filter(it => !existingRef.has(it.refId))
         if (append.length > 0) {
           const merged = [...basePool, ...append]
-          await db.collection('trips').doc(rawTrip._id).update({ data: { poolItems: merged } })
-          rawTrip.poolItems = merged
+          await db.collection('trips').doc(first._id).update({ data: { poolItems: merged, updatedAt: new Date() } })
+          first.poolItems = merged
         }
         wx.removeStorageSync(pendingKey)
       }
 
-      const currentTrip = this.ensureTripShape(rawTrip)
+      const currentTripId = this.data.currentTripId || (list[0] && list[0]._id) || ''
+      const currentTrip = list.find(t => t._id === currentTripId) || list[0] || null
+      const finalTripId = currentTrip ? currentTrip._id : ''
       const currentItemIndex = currentTrip ? this.detectCurrentItem(currentTrip) : -1
-      this.setData({ currentTrip, loading: false, activeDayIndex: 0, currentItemIndex })
+      this.setData({ tripList: list, currentTripId: finalTripId, currentTrip, loading: false, activeDayIndex: 0, currentItemIndex }, () => {
+        this.updateTripMap(currentTrip, 0)
+      })
+      getApp().globalData.currentTripId = finalTripId
+      if (finalTripId) {
+        wx.setStorageSync('currentTripId', finalTripId)
+      } else {
+        wx.removeStorageSync('currentTripId')
+      }
     } catch (e) {
       this.setData({ loading: false })
       wx.showToast({ title: '行程加载失败', icon: 'none' })
     }
+  },
+
+  switchTrip(e) {
+    const id = e.currentTarget.dataset.id
+    const list = this.data.tripList || []
+    const trip = list.find(t => t._id === id)
+    if (!trip) return
+    const currentItemIndex = this.detectCurrentItem(trip)
+    this.setData({ currentTripId: id, currentTrip: trip, activeDayIndex: 0, expandedIndex: -1, currentItemIndex }, () => {
+      this.updateTripMap(trip, 0)
+    })
+    getApp().globalData.currentTripId = id
+    wx.setStorageSync('currentTripId', id)
   },
 
   detectCurrentItem(trip) {
@@ -143,6 +181,74 @@ Page({
     return m
   },
 
+  updateTripMap(trip = this.data.currentTrip, dayIndex = this.data.activeDayIndex) {
+    if (!trip) {
+      this.setData({ tripMarkers: [], tripPolyline: [] })
+      return
+    }
+
+    const day = (trip.days && trip.days[dayIndex]) || { items: [] }
+    const items = Array.isArray(day.items) ? day.items : []
+
+    const startLoc = trip.meta && trip.meta.departLocation
+    const markers = []
+    const polylinePoints = []
+
+    if (startLoc && startLoc.latitude && startLoc.longitude) {
+      markers.push({
+        id: 0,
+        latitude: Number(startLoc.latitude),
+        longitude: Number(startLoc.longitude),
+        width: 28,
+        height: 28,
+        callout: {
+          content: '起点：' + ((trip.meta && trip.meta.depart) || '出发地'),
+          color: '#ffffff',
+          bgColor: '#2563EB',
+          borderRadius: 8,
+          padding: 6,
+          display: 'ALWAYS'
+        }
+      })
+      polylinePoints.push({ latitude: Number(startLoc.latitude), longitude: Number(startLoc.longitude) })
+    }
+
+    items.forEach((item, idx) => {
+      if (!item || !item.latitude || !item.longitude) return
+      const lat = Number(item.latitude)
+      const lng = Number(item.longitude)
+      markers.push({
+        id: idx + 1,
+        latitude: lat,
+        longitude: lng,
+        width: 24,
+        height: 24,
+        callout: {
+          content: `${idx + 1}. ${item.name || '行程点'}`,
+          color: '#111827',
+          bgColor: '#ffffff',
+          borderRadius: 8,
+          padding: 6,
+          display: 'BYCLICK'
+        }
+      })
+      polylinePoints.push({ latitude: lat, longitude: lng })
+    })
+
+    let center = this.data.tripMapCenter
+    if (markers.length > 0) {
+      center = { latitude: markers[0].latitude, longitude: markers[0].longitude }
+    }
+
+    const polyline = polylinePoints.length >= 2 ? [{ points: polylinePoints, color: '#2563EB', width: 4, dottedLine: false }] : []
+
+    this.setData({
+      tripMarkers: markers,
+      tripPolyline: polyline,
+      tripMapCenter: center
+    })
+  },
+
   goToGuide() {
     app.globalData.navigationParams = { type: 'spot' }
     wx.switchTab({ url: '/pages/guide/guide' })
@@ -150,7 +256,9 @@ Page({
 
   switchDay(e) {
     const i = Number(e.currentTarget.dataset.index)
-    if (!Number.isNaN(i)) this.setData({ activeDayIndex: i, expandedIndex: -1 })
+    if (!Number.isNaN(i)) this.setData({ activeDayIndex: i, expandedIndex: -1 }, () => {
+      this.updateTripMap(this.data.currentTrip, i)
+    })
   },
 
   togglePoolCollapsed() {
@@ -421,13 +529,42 @@ Page({
     this.closePlanConfirm()
 
     wx.navigateTo({
-      url: '/pages/tour-planner/tour-planner?from=trip',
+      url: '/pages/tour-planner/tour-planner?mode=customize&from=trip',
       fail: () => {
         wx.redirectTo({
-          url: '/pages/tour-planner/tour-planner?from=trip',
+          url: '/pages/tour-planner/tour-planner?mode=customize&from=trip',
           fail: () => {
             wx.showToast({ title: '跳转失败，请重试', icon: 'none' })
           }
+        })
+      }
+    })
+  },
+
+  goToAiCustomizePageDirect() {
+    wx.navigateTo({
+      url: '/pages/tour-planner/tour-planner?mode=customize&from=trip',
+      fail: () => {
+        wx.redirectTo({
+          url: '/pages/tour-planner/tour-planner?mode=customize&from=trip',
+          fail: () => wx.showToast({ title: '跳转失败，请重试', icon: 'none' })
+        })
+      }
+    })
+  },
+
+  startAIAdjust() {
+    const trip = this.data.currentTrip
+    if (!trip || !trip._id) {
+      wx.showToast({ title: '请先新建AI行程', icon: 'none' })
+      return
+    }
+    wx.navigateTo({
+      url: `/pages/tour-planner/tour-planner?mode=adjust&from=trip&tripId=${trip._id}`,
+      fail: () => {
+        wx.redirectTo({
+          url: `/pages/tour-planner/tour-planner?mode=adjust&from=trip&tripId=${trip._id}`,
+          fail: () => wx.showToast({ title: '跳转失败，请重试', icon: 'none' })
         })
       }
     })

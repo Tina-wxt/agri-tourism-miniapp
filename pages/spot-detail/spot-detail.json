@@ -1,11 +1,12 @@
 {
   "navigationBarTitleText": "景点详情",
-  "navigationBarBackgroundColor": "#2D5B27",
-  "navigationBarTextStyle": "white",
+  "navigationBarBackgroundColor": "#C8F7E9",
+  "navigationBarTextStyle": "black",
   "enablePullDownRefresh": false,
   "usingComponents": {
     "panorama-viewer": "/components/panorama-viewer/panorama-viewer",
     "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup",
+    "van-icon": "@vant/weapp/icon/index",
     "van-datetime-picker": "@vant/weapp/datetime-picker/index",
     "van-picker": "@vant/weapp/picker/index"
   }

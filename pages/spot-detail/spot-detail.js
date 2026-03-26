@@ -58,7 +58,6 @@ Page({
     reviewStats: {
       averageScore: 0,
       totalCount: 0
-
     },
     showReviewModal: false,
     userReview: {
@@ -80,7 +79,9 @@ Page({
     currentPanoramaIndex: 0,
     
     // 推荐景点
-    recommendSpots: []
+    recommendSpots: [],
+    // 推荐住宿
+    recommendedHotels: []
   },
 
   onLoad(options) {
@@ -165,8 +166,9 @@ Page({
         panoramaHotspots: spot.panoramaHotspots || []
       })
       
-      // 加载推荐景点
+      // 加载推荐景点与推荐住宿
       this.loadRecommendSpots(id)
+      this.loadRecommendedHotels()
     } else {
       // 如果 appData 中没有，调用云数据库查询景点（使用 legacyId 字段查询）
       const db = wx.cloud.database()
@@ -192,8 +194,9 @@ Page({
               panoramaHotspots: spot.panoramaHotspots || []
             })
             
-            // 加载推荐景点
+            // 加载推荐景点与推荐住宿
             this.loadRecommendSpots(id)
+            this.loadRecommendedHotels()
           } else {
             // 如果数据库中没有数据，尝试使用默认数据（针对新增景点）
             const defaultSpot = this.getDefaultSpotData(String(id))
@@ -205,8 +208,9 @@ Page({
                 panoramaImages: defaultSpot.panoramaImages || [],
                 panoramaHotspots: defaultSpot.panoramaHotspots || []
               })
-              // 加载推荐景点
+              // 加载推荐景点与推荐住宿
               this.loadRecommendSpots(id)
+              this.loadRecommendedHotels()
             } else {
               this.setData({ 
                 loading: false,
@@ -234,6 +238,7 @@ Page({
               panoramaHotspots: defaultSpot.panoramaHotspots || []
             })
             this.loadRecommendSpots(id)
+            this.loadRecommendedHotels()
           } else {
             this.setData({ loading: false })
             wx.showToast({
@@ -757,12 +762,26 @@ Page({
     })
   },
 
+  onShareClick() {
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    })
+    wx.showToast({ title: '点击右上角分享', icon: 'none' })
+  },
+
+  onFreeOpenClick() {
+    wx.showToast({ title: '免费开放', icon: 'success' })
+  },
+
   // 拨打电话
   callPhone() {
-    const { spot } = this.data
-    wx.makePhoneCall({
-      phoneNumber: spot.phone
-    })
+    const phone = (this.data.spot && this.data.spot.phone) || '0663-2788888'
+    if (!phone) {
+      wx.showToast({ title: '暂无联系电话', icon: 'none' })
+      return
+    }
+    wx.makePhoneCall({ phoneNumber: String(phone) })
   },
 
   // 查看已购票订单
@@ -1385,29 +1404,6 @@ Page({
     return `${year}-${month}-${day}`
   },
 
-  // 打开360全景浏览
-  openPanorama() {
-    if (this.data.panoramaImages.length === 0) {
-      wx.showToast({
-        title: '暂无全景图',
-        icon: 'none'
-      })
-      return
-    }
-    
-    this.setData({
-      showPanorama: true,
-      currentPanoramaIndex: 0
-    })
-  },
-
-  // 关闭全景浏览
-  closePanorama() {
-    this.setData({
-      showPanorama: false
-    })
-  },
-
   // 全景图切换
   onPanoramaChange(e) {
     this.setData({
@@ -1585,6 +1581,66 @@ Page({
         url: ''
       }
     ]
+  },
+
+  async loadRecommendedHotels() {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getHotels',
+        data: { page: 1, pageSize: 3, type: 'all' }
+      })
+      const list = (res.result && res.result.success && res.result.data && res.result.data.list) || []
+      const recommendedHotels = list.map(item => ({
+        id: item._id || item.id,
+        name: item.name || '精选住宿',
+        image: item.coverImg || item.image || item.img || '/images/default.png',
+        price: item.price || 0,
+        rating: item.rating || 0,
+        address: item.address || item.location || ''
+      }))
+      this.setData({ recommendedHotels })
+    } catch (e) {
+      // 云函数失败时使用默认住宿
+      const defaults = [
+        { id: 'default1', name: '登峰生态民宿', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg', price: 288, rating: 4.9 },
+        { id: 'default2', name: '南溪水乡客栈', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png', price: 198, rating: 4.7 }
+      ]
+      this.setData({ recommendedHotels: defaults })
+    }
+  },
+
+  async loadSpotReviews(spotId) {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getSpotReviews',
+        data: { spotId: String(spotId), pageNum: 1, pageSize: 20 }
+      })
+      const data = (res.result && res.result.success && res.result.data) || {}
+      this.setData({
+        reviews: data.reviews || [],
+        reviewStats: data.stats || { averageScore: 0, totalCount: 0 }
+      })
+    } catch (e) {
+      this.setData({
+        reviews: [],
+        reviewStats: { averageScore: 0, totalCount: 0 }
+      })
+    }
+  },
+
+  goHotelDetail(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    wx.navigateTo({ url: `/pages/hotel-detail/hotel-detail?id=${id}` })
+  },
+
+  callPhone() {
+    const phone = (this.data.spot && this.data.spot.phone) || ''
+    if (!phone) {
+      wx.showToast({ title: '暂无联系电话', icon: 'none' })
+      return
+    }
+    wx.makePhoneCall({ phoneNumber: String(phone) })
   },
 
   // ========== 打卡论坛功能 ==========

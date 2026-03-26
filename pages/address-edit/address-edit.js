@@ -1,25 +1,17 @@
 // pages/address-edit/address-edit.js
 const app = getApp()
-// 导入省市区数据（优先使用本地文件，避免 npm 构建问题）
+// 导入省市区数据（固定使用本地文件，避免 npm 依赖解析异常）
 let areaList = {}
 try {
-  // 优先尝试从 npm 包导入（如果已构建 npm）
-  const npmData = require('@vant/area-data')
-  areaList = npmData.areaList || npmData.default || npmData
+  const areaData = require('../../utils/area-data.js')
+  areaList = areaData.areaList || areaData.default || areaData
+  console.log('使用本地省市区数据文件')
 } catch (e) {
-  // 如果 npm 包导入失败，使用本地数据文件
-  try {
-    const areaData = require('../../utils/area-data.js')
-    areaList = areaData.areaList || areaData.default || areaData
-    console.log('使用本地省市区数据文件')
-  } catch (e2) {
-    console.error('无法加载省市区数据', e2)
-    // 如果都失败，使用空数据
-    areaList = {
-      province_list: {},
-      city_list: {},
-      county_list: {}
-    }
+  console.error('无法加载省市区数据', e)
+  areaList = {
+    province_list: {},
+    city_list: {},
+    county_list: {}
   }
 }
 

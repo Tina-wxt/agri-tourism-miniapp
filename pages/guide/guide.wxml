@@ -2,7 +2,7 @@
 <!-- AI悬浮按钮 -->
 <ai-float-button show="{{showAIFloat}}" />
 
-<view class="container {{activeTab === 'map' ? 'map-mode' : 'list-mode'}}">
+<view class="container {{activeTab === 'map' ? 'map-mode' : 'list-mode'}} {{viewFadeClass}}">
   <image
     wx:if="{{activeTab === 'list'}}"
     class="list-top-bg"
@@ -295,7 +295,7 @@
           </view>
         </scroll-view>
       </view>
-      <scroll-view class="town-scroll" scroll-x show-scrollbar="false">
+      <scroll-view class="town-scroll unified-shell" scroll-x show-scrollbar="false">
         <view class="town-rows">
           <view class="town-row">
             <view
@@ -331,7 +331,7 @@
   </view>
 
   <!-- 列表模式二级分类 -->
-  <view wx:if="{{activeTab === 'list'}}" class="list-tabs-container">
+  <view wx:if="{{activeTab === 'list'}}" class="list-tabs-container unified-shell">
     <scroll-view scroll-x class="list-tabs-scroll" show-scrollbar="false">
       <view class="list-tabs">
         <view
@@ -381,7 +381,7 @@
         <view class="card-image">
           <image src="{{item.img}}" mode="aspectFill" />
           <view wx:if="{{item.type}}" class="type-badge type-{{item.type}}">
-            {{item.type === 'spot' ? '景点' : item.type === 'farm' ? '农场' : item.type === 'goods' ? '农产' : item.type === 'activity' ? '活动' : '知识库'}}
+            {{item.type === 'spot' ? '景点' : item.type === 'stay' ? '住宿' : item.type === 'goods' ? '农产' : item.type === 'activity' ? '活动' : '知识库'}}
           </view>
         </view>
 
@@ -392,7 +392,7 @@
               <view class="card-desc">{{item.desc}}</view>
             </view>
             <view
-              wx:if="{{item.type === 'spot' || item.type === 'activity' || item.type === 'farm'}}"
+              wx:if="{{item.type === 'spot' || item.type === 'activity' || item.type === 'stay'}}"
               class="add-trip-btn {{addedTripRefIds[item.id] ? 'added' : ''}}"
               catchtap="addToTripPool"
               data-item="{{item}}"

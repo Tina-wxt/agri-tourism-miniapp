@@ -19,6 +19,13 @@
 
 .trip-body { padding: 12rpx 28rpx 24rpx; }
 
+.trip-status-row { display:flex; align-items:center; gap:10rpx; margin-bottom:12rpx; }
+.trip-status-badge { font-size:20rpx; padding:4rpx 12rpx; border-radius:999rpx; font-weight:600; }
+.badge-active { background:#dcfce7; color:#166534; }
+.badge-draft { background:#fef3c7; color:#92400e; }
+.badge-adjust { background:#dbeafe; color:#1d4ed8; }
+.trip-status-tip { font-size:22rpx; color:#6b7280; }
+
 .trip-info-strip { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 18rpx; padding: 20rpx 22rpx; margin-bottom: 14rpx; box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.04); }
 .trip-info-left { min-width: 0; }
 .trip-info-title { display: block; font-size: 30rpx; font-weight: 700; color: #111827; }
@@ -29,6 +36,8 @@
 .guide-tip-text { font-size: 22rpx; color: #1D4ED8; line-height: 1.5; }
 
 .day-tabs-scroll { margin-bottom: 16rpx; white-space: nowrap; }
+.trip-map-wrap { margin-bottom: 16rpx; border-radius: 18rpx; overflow: hidden; box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.08); }
+.trip-map { width: 100%; height: 300rpx; }
 .day-tabs { display: inline-flex; gap: 16rpx; padding: 4rpx 2rpx; }
 .day-tab { display: inline-flex; flex-direction: column; align-items: center; padding: 14rpx 28rpx; background: #fff; border-radius: 16rpx; min-width: 100rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05); }
 .day-tab-active { background: #3B82F6; box-shadow: 0 4rpx 16rpx rgba(59,130,246,0.3); }

@@ -4,76 +4,73 @@
 
 <view class="container" wx:if="{{activity}}">
   <!-- 图片轮播 -->
-  <swiper
-    autoplay
-    interval="3000"
-    circular
-    indicator-dots
-    indicator-color="rgba(255, 255, 255, 0.5)"
-    indicator-active-color="#2D5B27"
-    class="cover-swiper"
-  >
-    <swiper-item wx:for="{{activity.images}}" wx:key="*this">
-      <image src="{{item}}" mode="aspectFill" class="cover-image" bindtap="previewImage" data-current="{{item}}" />
-    </swiper-item>
-  </swiper>
+  <view class="swiper-container">
+    <swiper
+      autoplay
+      interval="3000"
+      circular
+      indicator-dots
+      indicator-color="rgba(255, 255, 255, 0.5)"
+      indicator-active-color="#ffffff"
+      class="cover-swiper"
+    >
+      <swiper-item wx:for="{{activity.images}}" wx:key="*this">
+        <image src="{{item}}" mode="aspectFill" class="cover-image" bindtap="previewImage" data-current="{{item}}" />
+      </swiper-item>
+    </swiper>
+  </view>
 
   <!-- 活动基本信息 -->
   <view class="info-section">
     <view class="activity-header">
       <text class="activity-name">{{activity.name}}</text>
-      <view class="activity-tags">
+      <view class="activity-tags activity-tags-inline">
         <text wx:for="{{activity.tags}}" wx:for-item="tag" wx:key="*this" class="tag">{{tag}}</text>
       </view>
     </view>
     
     <view class="activity-meta">
       <view class="meta-item">
-        <van-icon name="clock-o" size="16px" color="#2D5B27" />
+        <van-icon name="clock-o" size="18px" color="#2E7D32" />
         <text class="meta-text">{{activity.time}}</text>
       </view>
       <view class="meta-item location-meta">
         <view class="meta-info">
-          <van-icon name="location-o" size="16px" color="#2D5B27" />
+          <van-icon name="location-o" size="18px" color="#2E7D32" />
           <text class="meta-text">{{activity.place}}</text>
         </view>
         <view class="nav-btn" bindtap="openNavigation">
-          <van-icon name="guide-o" size="14px" color="#2D5B27" />
+          <van-icon name="guide-o" size="14px" color="#2E7D32" />
           <text class="nav-text">导航</text>
         </view>
       </view>
       <view class="meta-item">
-        <van-icon name="manager-o" size="16px" color="#2D5B27" />
+        <van-icon name="manager-o" size="18px" color="#2E7D32" />
         <text class="meta-text">{{activity.organizer}}</text>
       </view>
       <view class="meta-item">
-        <van-icon name="friends-o" size="16px" color="#2D5B27" />
+        <van-icon name="friends-o" size="18px" color="#2E7D32" />
         <text class="meta-text">已报名 {{activity.participants}}/{{activity.maxParticipants}} 人</text>
       </view>
-    </view>
-    
-    <view class="price-section">
-      <view wx:if="{{activity.price === 0}}" class="free-tag">免费活动</view>
-      <block wx:else>
-        <text class="price-label">活动费用</text>
-        <text class="price-symbol">¥</text>
-        <text class="price-value">{{activity.price}}</text>
-        <text class="price-unit">/人</text>
-      </block>
     </view>
   </view>
 
   <!-- 活动描述 -->
-  <view class="detail-section">
-    <view class="section-title">活动介绍</view>
+  <view class="detail-section detail-card">
+    <view class="section-heading">
+      <text class="section-heading-text">活动介绍</text>
+    </view>
     <text class="description-text">{{activity.description}}</text>
   </view>
 
   <!-- 活动流程 -->
-  <view class="detail-section">
-    <view class="section-title">活动流程</view>
+  <view class="detail-section detail-card">
+    <view class="section-heading">
+      <text class="section-heading-text">活动流程</text>
+    </view>
     <view class="schedule-list">
       <view wx:for="{{activity.schedule}}" wx:key="time" class="schedule-item">
+        <view class="schedule-gradient-pill"></view>
         <view class="schedule-time">{{item.time}}</view>
         <view class="schedule-content">{{item.content}}</view>
       </view>
@@ -81,22 +78,30 @@
   </view>
 
   <!-- 费用包含 -->
-  <view class="detail-section">
-    <view class="section-title">费用包含</view>
+  <view class="detail-section detail-card">
+    <view class="section-heading">
+      <text class="section-heading-text">费用包含</text>
+    </view>
     <view class="list-box">
       <view wx:for="{{activity.included}}" wx:key="*this" class="list-item">
-        <van-icon name="success" size="16px" color="#2D5B27" />
+        <view class="list-icon-radio">
+          <view class="list-icon-radio-inner"></view>
+        </view>
         <text>{{item}}</text>
       </view>
     </view>
   </view>
 
   <!-- 注意事项 -->
-  <view class="detail-section">
-    <view class="section-title">注意事项</view>
+  <view class="detail-section detail-card">
+    <view class="section-heading">
+      <text class="section-heading-text">注意事项</text>
+    </view>
     <view class="list-box">
       <view wx:for="{{activity.notes}}" wx:key="*this" class="list-item">
-        <van-icon name="warning-o" size="16px" color="#FF9800" />
+        <view class="list-icon-note">
+          <van-icon name="warning-o" size="14px" color="#E65100" />
+        </view>
         <text>{{item}}</text>
       </view>
     </view>
@@ -109,11 +114,11 @@
   <view class="action-bar">
     <view class="action-buttons">
       <view class="action-btn icon-btn" bindtap="toggleFavorite">
-        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="20px" color="{{isFavorite ? '#FFD700' : '#2D5B27'}}" />
+        <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="20px" color="{{isFavorite ? '#FFD700' : '#2E7D32'}}" />
         <text style="color: {{isFavorite ? '#FFD700' : '#666'}}">{{isFavorite ? '已收藏' : '收藏'}}</text>
       </view>
       <view class="action-btn icon-btn" bindtap="callPhone">
-        <van-icon name="phone-o" size="20px" color="#2D5B27" />
+        <van-icon name="phone-o" size="20px" color="#2E7D32" />
         <text>咨询</text>
       </view>
       <view 
@@ -127,7 +132,7 @@
       </view>
     </view>
     <button class="action-btn icon-btn share-btn" open-type="share">
-      <van-icon name="share-o" size="14px" color="#2D5B27" />
+      <van-icon name="share-o" size="14px" color="#2E7D32" />
       <text>分享</text>
     </button>
   </view>
@@ -160,10 +165,6 @@
             bindinput="onPhoneInput"
           />
         </view>
-        <view class="total-price">
-          <text class="total-label">合计:</text>
-          <text class="total-value">¥{{activity.price * enrollCount}}</text>
-        </view>
       </scroll-view>
       <view class="modal-footer">
         <view class="cancel-btn" bindtap="closeEnrollModal">取消</view>
@@ -175,7 +176,7 @@
 
 <!-- 加载状态 -->
 <view wx:else class="loading-wrapper">
-  <van-loading type="spinner" color="#2D5B27" />
+  <van-loading type="spinner" color="#2E7D32" />
   <text class="loading-text">加载中...</text>
 </view>
 

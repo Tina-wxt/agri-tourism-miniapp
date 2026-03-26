@@ -10,14 +10,22 @@
         <view class="form-row">
           <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/出发地图标.png" mode="aspectFit"/><text class="flbl-txt">出发地</text></view>
           <view class="form-val">
-            <picker bindchange="onDepart" value="{{departIdx}}" range="{{departList}}">
+            <picker mode="region" bindchange="onDepartRegionChange" value="{{form.departRegion}}">
               <view class="fval-select">
-                <text class="fval-txt {{form.depart?'':'ph'}}">{{form.depart||'选择城市'}}</text>
+                <text class="fval-txt {{form.depart?'':'ph'}}">{{form.depart||'选择省/市/区'}}</text>
                 <text class="fval-arr">›</text>
               </view>
             </picker>
             <view class="loc-btn" bindtap="useLocation">定位</view>
           </view>
+        </view>
+        <view class="addr-detail-row">
+          <input class="addr-detail-input" placeholder="补充镇/街道/小区/门牌号（选填）" value="{{form.departDetail}}" bindinput="onDepartDetailInput"/>
+        </view>
+        <view class="city-quick-row">
+          <picker bindchange="onDepart" value="{{departIdx}}" range="{{departList}}">
+            <view class="city-quick-btn">没有找到？点此按城市快速选择</view>
+          </picker>
         </view>
         <view class="row-div"></view>
 

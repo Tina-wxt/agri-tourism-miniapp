@@ -5,6 +5,9 @@
 
 const DataService = require('../../utils/dataService')
 
+const FILTER_CACHE_KEY = 'guideCurrentFilter'
+const CURRENT_TRIP_ID_KEY = 'currentTripId'
+
 Page({
   data: {
     // 调试模式
@@ -17,10 +20,11 @@ Page({
       { type: "list", name: "列表" }
     ],
     activeTab: "map", // 顶层：地图/列表
+    viewFadeClass: 'fade-in',
     listTabs: [
       { type: "all", name: "全部" },
       { type: "spot", name: "景点" },
-      { type: "farm", name: "农场" },
+      { type: "stay", name: "住宿" },
       { type: "activity", name: "活动" },
       { type: "knowledge", name: "知识库" }
     ],
@@ -162,14 +166,24 @@ Page({
     townRows: [[], []],
     townCardBg: '',
     townImageMap: {
-      '南径镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/南径镇.png',
-      '南溪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/南溪镇.png',
-      '占陇镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/占陇镇.png',
-      '大坝镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/大坝镇.png',
-      '广太镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/广太镇.png',
-      '洪阳镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/洪阳镇.png',
-      '赤岗镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/赤岗镇.png',
-      '麒麟镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/地点/麒麟镇.png'
+      '赤岗镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/赤岗镇.png',
+      '大坝镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/大坝镇.png',
+      '洪阳镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/洪阳镇.png',
+      '南溪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/南溪镇.png',
+      '广太镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/广太镇.png',
+      '麒麟镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/麒麟镇.png',
+      '南径镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/南径镇.png',
+      '占陇镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/占陇镇.png',
+      '军埠镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/军埠镇.png',
+      '下架山镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/下架山镇.png',
+      '高埔镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/高埔镇.png',
+      '云落镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/云落镇.png',
+      '大坪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/大坪镇.png',
+      '船埔镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/船埔镇.png',
+      '梅林镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/梅林镇.png',
+      '里湖镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/里湖镇.png',
+      '梅塘镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/梅塘镇.png',
+      '普侨镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/普侨镇.png'
     },
     mapCategoryFilters: [
       { id: 'spot', name: '景点', icon: '/images/景点.png', color: '#8B3A2B', active: true },
@@ -187,6 +201,7 @@ Page({
       service: '服务',
       ugc: '用户'
     },
+    currentTripId: '',
     isMapReady: false,
     officialSpots: [
       { id: 1, name: '南溪古镇', town: '南溪镇', latitude: 23.49, longitude: 116.25 },
@@ -241,17 +256,7 @@ Page({
   
   // 页面加载时执行
   onLoad(options) {
-    // 若从首页携带类型参数，映射到顶层（地图/列表）与列表二级分类
-    if (options.type) {
-      if (options.type === 'map') {
-        this.setData({ activeTab: 'map' });
-      } else {
-        this.setData({
-          activeTab: 'list',
-          activeListTab: options.type
-        });
-      }
-    }
+    this.restoreViewFilterFromCache(options)
     // 加载对应分类内容
     const activeTab = this.data.activeTab;
     if (activeTab === 'map') {
@@ -279,6 +284,7 @@ Page({
       showAIFloat: app.globalData.showAIFloat
     });
 
+    this.refreshCurrentTripState();
     this.refreshAddedTripRefIds();
     
     // 检查是否有从首页传递过来的参数
@@ -297,6 +303,7 @@ Page({
         } else {
           this.loadContent(targetListTab);
         }
+        this.triggerViewFade();
       }
       // 清除参数，避免重复触发
       app.globalData.navigationParams = null;
@@ -304,6 +311,111 @@ Page({
       // 如果当前是地图模式，仅确保地图已初始化，避免反复重置
       this.ensureMapInitialized();
     }
+  },
+  
+  restoreViewFilterFromCache(options = {}) {
+    const app = getApp()
+    const cache = wx.getStorageSync(FILTER_CACHE_KEY) || app.globalData.currentFilter || {}
+    const optionType = options && options.type
+    const next = {
+      activeTab: cache.viewType === 'list' ? 'list' : 'map',
+      activeListTab: cache.category || 'all',
+      selectedTown: cache.currentTown || this.data.selectedTown,
+      mapCategoryFilters: (this.data.mapCategoryFilters || []).map(item => {
+        if (item.id === 'ugc') {
+          return { ...item, active: cache.showUserMark !== false }
+        }
+        return item
+      })
+    }
+
+    if (optionType) {
+      if (optionType === 'map') {
+        next.activeTab = 'map'
+      } else {
+        next.activeTab = 'list'
+        next.activeListTab = optionType
+      }
+    }
+
+    this.setData(next)
+    this.persistCurrentFilter()
+  },
+
+  persistCurrentFilter() {
+    const app = getApp()
+    const mapFilters = this.data.mapCategoryFilters || []
+    const currentFilter = {
+      viewType: this.data.activeTab,
+      category: this.data.activeListTab || 'all',
+      showUserMark: ((mapFilters.find(item => item.id === 'ugc') || {}).active) !== false,
+      currentTown: this.data.selectedTown || ''
+    }
+    app.globalData.currentFilter = currentFilter
+    wx.setStorageSync(FILTER_CACHE_KEY, currentFilter)
+  },
+
+  triggerViewFade() {
+    this.setData({ viewFadeClass: 'fade-out' })
+    setTimeout(() => {
+      this.setData({ viewFadeClass: 'fade-in' })
+    }, 120)
+  },
+
+  async refreshCurrentTripState() {
+    try {
+      const db = wx.cloud.database()
+      const res = await db.collection('trips').where({ status: 'active' }).orderBy('updatedAt', 'desc').limit(1).get()
+      const trip = (res.data && res.data[0]) || null
+      const tripId = trip ? trip._id : ''
+      this.setData({ currentTripId: tripId })
+      if (tripId) {
+        wx.setStorageSync(CURRENT_TRIP_ID_KEY, tripId)
+      } else {
+        wx.removeStorageSync(CURRENT_TRIP_ID_KEY)
+      }
+      if (this.data.activeTab === 'map') {
+        this.applyTripRoute(trip)
+      }
+    } catch (e) {
+      const cachedTripId = wx.getStorageSync(CURRENT_TRIP_ID_KEY) || ''
+      this.setData({ currentTripId: cachedTripId })
+      if (!cachedTripId && this.data.activeTab === 'map') {
+        this.setData({ polyline: this.data.routeLines || [], showRoute: false })
+      }
+    }
+  },
+
+  applyTripRoute(trip) {
+    if (!trip || !Array.isArray(trip.days)) {
+      this.setData({ polyline: this.data.routeLines || [], showRoute: false })
+      return
+    }
+    const points = []
+    trip.days.forEach(day => {
+      const items = Array.isArray(day.items) ? day.items : []
+      items.forEach(item => {
+        const lat = Number(item.latitude || item.lat)
+        const lng = Number(item.longitude || item.lng)
+        if (lat && lng) {
+          points.push({ latitude: lat, longitude: lng })
+        }
+      })
+    })
+    if (points.length < 2) {
+      this.setData({ polyline: this.data.routeLines || [], showRoute: false })
+      return
+    }
+    const tripLine = [{
+      points,
+      color: '#2563EB',
+      width: 5,
+      arrowLine: true
+    }]
+    this.setData({
+      polyline: [...(this.data.routeLines || []), ...tripLine],
+      showRoute: true
+    })
   },
   
   // 顶层切换：地图 / 列表
@@ -321,9 +433,12 @@ Page({
 
     if (type === 'map') {
       this.ensureMapInitialized();
+      this.refreshCurrentTripState();
     } else {
       this.loadContent(this.data.activeListTab || 'all');
     }
+    this.persistCurrentFilter();
+    this.triggerViewFade();
   },
 
   // 列表模式下二级分类切换
@@ -343,6 +458,8 @@ Page({
       selectedFarmFilter: '全部农场'
     });
     this.loadContent(type);
+    this.persistCurrentFilter();
+    this.triggerViewFade();
   },
 
   // 选择镇
@@ -357,6 +474,7 @@ Page({
     if (center) {
       this.updateMapCenter(center.latitude, center.longitude)
     }
+    this.persistCurrentFilter();
   },
 
   // 切换景点筛选下拉菜单
@@ -428,7 +546,7 @@ Page({
       showFarmFilterDropdown: false
     });
     // 重新加载内容（应用筛选）
-    this.loadContent('farm');
+    this.loadContent('stay');
   },
   
   // 确保地图仅初始化一次，避免反复重置导致缩放抖动
@@ -787,6 +905,7 @@ Page({
     })
     this.setData({ mapCategoryFilters: filters })
     this.updateMarkersByTown()
+    this.persistCurrentFilter()
   },
 
 
@@ -1255,38 +1374,25 @@ Page({
           const candidates = activityFilterMap[this.data.selectedActivityFilter] || [this.data.selectedActivityFilter]
           list = list.filter(item => this.matchByCategory(item.category, candidates) || this.matchByCategory(item.name, candidates) || this.matchByCategory(item.desc, candidates) || this.matchByCategory(item.place, candidates))
         }
-      } else if (type === 'farm') {
-        const res = await DataService.getFarms({ pageSize: 200 })
+      } else if (type === 'stay') {
+        const res = await DataService.getHotels({ pageSize: 200 })
         list = (res.data || []).map(item => {
-          const fee = Number(item.fee || item.price || 0)
+          const fee = Number(item.price || item.fee || 0)
           const isFree = !fee || fee <= 0
           return {
-            type: 'farm',
+            type: 'stay',
             id: item._id || item.id,
             name: item.name,
             desc: item.desc || item.description || '',
             img: item.image || item.img || item.cover || '',
             address: item.address || item.location || '',
             town: this.inferTownFromItem(item),
-            area: item.area || '',
-            farmType: item.farmType || item.type || '',
-            category: item.category || '其他',
+            category: item.category || '住宿',
             isFree,
             feeText: isFree ? '免费' : `¥${fee}起`,
-            link: `/pages/farm-detail/farm-detail?id=${item._id || item.id}`
+            link: `/pages/hotel-detail/hotel-detail?id=${item._id || item.id}`
           }
         })
-
-        if (this.data.selectedFarmFilter && this.data.selectedFarmFilter !== '全部农场') {
-          const farmFilterMap = {
-            '果园农场': ['果园', '果树', '水果', '苹果', '梨', '桃', '柑橘', '荔枝'],
-            '蔬菜农场': ['蔬菜', '青菜', '萝卜', '白菜', '番茄', '辣椒', '茄子'],
-            '花卉农场': ['花卉', '花', '玫瑰', '菊花', '兰花', '观赏'],
-            '生态农场': ['生态', '有机', '绿色', '环保', '循环']
-          }
-          const candidates = farmFilterMap[this.data.selectedFarmFilter] || [this.data.selectedFarmFilter]
-          list = list.filter(item => this.matchByCategory(item.category, candidates) || this.matchByCategory(item.name, candidates) || this.matchByCategory(item.desc, candidates) || this.matchByCategory(item.farmType, candidates))
-        }
       } else if (type === 'knowledge') {
         const res = await DataService.getKnowledge({ pageSize: 200 })
         list = (res.data || []).map(item => ({
@@ -1327,10 +1433,10 @@ Page({
           link: `/pages/product-detail/product-detail?id=${item._id || item.id}`
         }))
       } else {
-        const [spotRes, activityRes, farmRes] = await Promise.all([
+        const [spotRes, activityRes, hotelRes] = await Promise.all([
           DataService.getScenic({ pageSize: 50 }),
           DataService.getActivities({ pageSize: 50 }),
-          DataService.getFarms({ pageSize: 50 })
+          DataService.getHotels({ pageSize: 50 })
         ])
 
         const spotList = (spotRes.data || []).map(item => {
@@ -1347,7 +1453,7 @@ Page({
             checkIns: item.checkIns || 0,
             isFree,
             feeText: isFree ? '免费' : `¥${ticketPrice}起`,
-            link: `/pages/spot-detail/spot-detail?id=${item._id || item.id}`
+            link: `/pages/spot-detail/spot-detail?id=${item.legacyId || item.id || item._id}`
           }
         })
 
@@ -1370,11 +1476,11 @@ Page({
           }
         })
 
-        const farmList = (farmRes.data || []).map(item => {
-          const fee = Number(item.fee || item.price || 0)
+        const stayList = (hotelRes.data || []).map(item => {
+          const fee = Number(item.price || item.fee || 0)
           const isFree = !fee || fee <= 0
           return {
-            type: 'farm',
+            type: 'stay',
             id: item._id || item.id,
             name: item.name,
             img: item.image || item.img || item.cover || '',
@@ -1383,11 +1489,19 @@ Page({
             town: this.inferTownFromItem(item),
             isFree,
             feeText: isFree ? '免费' : `¥${fee}起`,
-            link: `/pages/farm-detail/farm-detail?id=${item._id || item.id}`
+            link: `/pages/hotel-detail/hotel-detail?id=${item._id || item.id}`
           }
         })
 
-        list = [...spotList, ...activityList, ...farmList]
+        list = [...spotList, ...activityList, ...stayList]
+      }
+
+      if (this.data.selectedTown) {
+        list = list.filter(item => {
+          if (!item || !item.type) return false
+          if (item.type === 'knowledge') return true
+          return !item.town || item.town === this.data.selectedTown
+        })
       }
 
       this.setData({
@@ -1458,7 +1572,7 @@ Page({
   },
 
   buildTripPoolItem(item) {
-    const kind = item.type === 'activity' ? 'activity' : item.type === 'farm' ? 'farm' : 'spot'
+    const kind = item.type === 'activity' ? 'activity' : item.type === 'stay' ? 'hotel' : 'spot'
     return {
       id: `pool_${Date.now()}_${item.id}`,
       refId: item.id,
@@ -1506,9 +1620,23 @@ Page({
       const pendingKey = 'tripPendingPool'
       const pendingPool = wx.getStorageSync(pendingKey) || []
       const existsInPending = pendingPool.some(p => p.refId === item.id)
-      if (existsInPending) {
+      const tripId = this.data.currentTripId || wx.getStorageSync(CURRENT_TRIP_ID_KEY) || ''
+      let existsInTrip = false
+      if (tripId) {
+        try {
+          const db = wx.cloud.database()
+          const res = await db.collection('trips').doc(tripId).get()
+          const trip = res.data || null
+          if (trip) {
+            const poolItems = Array.isArray(trip.poolItems) ? trip.poolItems : []
+            const dayItems = Array.isArray(trip.days) ? trip.days.flatMap(d => (Array.isArray(d.items) ? d.items : [])) : []
+            existsInTrip = [...poolItems, ...dayItems].some(it => it && it.refId === item.id)
+          }
+        } catch (err) {}
+      }
+      if (existsInPending || existsInTrip) {
         wx.hideLoading()
-        wx.showToast({ title: '已在待选计划', icon: 'none' })
+        wx.showToast({ title: '已在当前行程中', icon: 'none' })
         return
       }
 
@@ -2068,18 +2196,6 @@ Page({
     }
     // 地图更新完成后可以执行一些操作
     // 例如：标记点加载完成提示
-  },
-
-  toggleMapCategory(e) {
-    const id = e.currentTarget.dataset.id
-    const filters = (this.data.mapCategoryFilters || []).map(item => {
-      if (item.id === id) {
-        return { ...item, active: !item.active }
-      }
-      return item
-    })
-    this.setData({ mapCategoryFilters: filters })
-    this.updateMarkersByTown()
   },
   
   // POI点击事件
