@@ -89,13 +89,57 @@ Page({
       }
     ],
 
-    // 首页四大入口（按UI稿展示，内容逻辑尽量复用现有能力）
+    // 首页功能入口（单行）
     quickEntryList: [
-      { text: "文化知识库", icon: "notes-o", bgClass: "qbg-green", iconColor: "#2E7D32", textColor: "#2E7D32", action: "quiz" },
-      { text: "行程管理", icon: "calendar-o", bgClass: "qbg-purple", iconColor: "#5E35B1", textColor: "#5E35B1", link: "/pages/trip/trip" },
-      { text: "普宁游戏", icon: "play-circle-o", bgClass: "qbg-pink", iconColor: "#C62828", textColor: "#C62828", link: "/pages/planting-game/planting-game" },
-      { text: "AR互动", icon: "eye-o", bgClass: "qbg-orange", iconColor: "#F9A825", textColor: "#E65100", action: "ar" }
+      { text: "住宿预订", icon: "hotel-o", bgClass: "qbg-green", iconColor: "#2E7D32", textColor: "#2E7D32", action: "hotel" },
+      { text: "AR互动", icon: "eye-o", bgClass: "qbg-purple", iconColor: "#5E35B1", textColor: "#5E35B1", action: "ar" },
+      { text: "农产商城", icon: "shop-o", bgClass: "qbg-pink", iconColor: "#C62828", textColor: "#C62828", action: "mall" },
+      { text: "趣味小游戏", icon: "play-circle-o", bgClass: "qbg-orange", iconColor: "#F9A825", textColor: "#E65100", action: "game" }
     ],
+
+    // 导览分镇直达（首页快捷跳转到导览地图指定镇）
+    guideTownList: [
+      { name: "赤岗镇", action: "guideTown" },
+      { name: "大坝镇", action: "guideTown" },
+      { name: "洪阳镇", action: "guideTown" },
+      { name: "南溪镇", action: "guideTown" },
+      { name: "广太镇", action: "guideTown" },
+      { name: "麒麟镇", action: "guideTown" },
+      { name: "南径镇", action: "guideTown" },
+      { name: "占陇镇", action: "guideTown" },
+      { name: "军埠镇", action: "guideTown" },
+      { name: "下架山镇", action: "guideTown" },
+      { name: "高埔镇", action: "guideTown" },
+      { name: "云落镇", action: "guideTown" },
+      { name: "大坪镇", action: "guideTown" },
+      { name: "船埔镇", action: "guideTown" },
+      { name: "梅林镇", action: "guideTown" },
+      { name: "里湖镇", action: "guideTown" },
+      { name: "梅塘镇", action: "guideTown" },
+      { name: "普侨镇", action: "guideTown" }
+    ],
+    guideTownRows: [[], []],
+    townCardBg: '',
+    townImageMap: {
+      '赤岗镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/赤岗镇.png',
+      '大坝镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/大坝镇.png',
+      '洪阳镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/洪阳镇.png',
+      '南溪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/南溪镇.png',
+      '广太镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/广太镇.png',
+      '麒麟镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/麒麟镇.png',
+      '南径镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/南径镇.png',
+      '占陇镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/占陇镇.png',
+      '军埠镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/军埠镇.png',
+      '下架山镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/下架山镇.png',
+      '高埔镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/高埔镇.png',
+      '云落镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/云落镇.png',
+      '大坪镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/大坪镇.png',
+      '船埔镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/船埔镇.png',
+      '梅林镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/梅林镇.png',
+      '里湖镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/里湖镇.png',
+      '梅塘镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/梅塘镇.png',
+      '普侨镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/普侨镇.png'
+    },
 
     // 热门推荐：2×2 分页横向滑动（数据来自本地合并 + 默认笔记）
     hotRecommendPages: [],
@@ -122,6 +166,7 @@ Page({
     // 加载首页数据
     this.loadHomeData()
     this.refreshCommunityHotList()
+    this.buildGuideTownRows()
   },
 
   onShow() {
@@ -290,6 +335,22 @@ Page({
     return pages.length ? pages : [[]]
   },
 
+  buildGuideTownRows() {
+    const towns = this.data.guideTownList || []
+    const row1 = []
+    const row2 = []
+
+    towns.forEach((town, index) => {
+      if (index % 2 === 0) {
+        row1.push(town)
+      } else {
+        row2.push(town)
+      }
+    })
+
+    this.setData({ guideTownRows: [row1, row2] })
+  },
+
   // 加载首页数据
   async loadHomeData() {
     try {
@@ -454,12 +515,55 @@ Page({
   swiperClick(e) {
     const { link, id, url } = e.currentTarget.dataset
     if (link) {
-      wx.navigateTo({ url: link })
-    } else if (id === 3 && url) {
+      this.navigateByBannerLink(link)
+      return
+    }
+
+    if (id === 3 && url) {
       wx.previewImage({
         urls: [url]
       })
     }
+  },
+
+  // 按 banner 配置的链接类型智能跳转
+  navigateByBannerLink(link) {
+    if (!link || typeof link !== 'string') return
+
+    const rawLink = link.trim()
+    const normalizedLink = rawLink.startsWith('/') ? rawLink : `/${rawLink}`
+    const normalizedNoSlash = normalizedLink.replace(/^\//, '').split('?')[0]
+
+    const tabPages = [
+      'pages/index/index',
+      'pages/trip/trip',
+      'pages/guide/guide',
+      'pages/traceability/traceability',
+      'pages/user/user'
+    ]
+
+    if (tabPages.includes(normalizedNoSlash)) {
+      wx.switchTab({
+        url: `/${normalizedNoSlash}`,
+        fail: () => {
+          wx.showToast({
+            title: 'Tab页面跳转失败',
+            icon: 'none'
+          })
+        }
+      })
+      return
+    }
+
+    wx.navigateTo({
+      url: normalizedLink,
+      fail: () => {
+        wx.showToast({
+          title: '页面暂不可用',
+          icon: 'none'
+        })
+      }
+    })
   },
 
   // 搜索框点击
@@ -526,22 +630,60 @@ Page({
 
   // 四大入口点击
   quickEntryClick(e) {
-    const { link, action } = e.currentTarget.dataset
+    const { link, action, town } = e.currentTarget.dataset
     if (link) {
       wx.navigateTo({ url: link })
       return
     }
 
-    if (action === 'ar') {
-      wx.navigateTo({ url: '/pages/ar-view/ar-view' })
+    if (action === 'trip') {
+      wx.switchTab({ url: '/pages/trip/trip' })
       return
     }
 
-    if (action === 'quiz') {
-      wx.showToast({
-        title: '问答功能开发中',
-        icon: 'none'
-      })
+    if (action === 'guide') {
+      wx.switchTab({ url: '/pages/guide/guide' })
+      return
+    }
+
+    if (action === 'guideTown') {
+      app.globalData.navigationParams = { type: 'map', town: town || '' }
+      wx.switchTab({ url: '/pages/guide/guide' })
+      return
+    }
+
+    if (action === 'farm') {
+      wx.switchTab({ url: '/pages/traceability/traceability' })
+      return
+    }
+
+    if (action === 'activity') {
+      wx.navigateTo({ url: '/pages/guide/guide?type=activity' })
+      return
+    }
+
+    if (action === 'hotel') {
+      wx.navigateTo({ url: '/pages/hotel-list/hotel-list' })
+      return
+    }
+
+    if (action === 'game') {
+      wx.navigateTo({ url: '/pages/planting-game/planting-game' })
+      return
+    }
+
+    if (action === 'knowledge') {
+      wx.navigateTo({ url: '/pages/culture-knowledge/culture-knowledge' })
+      return
+    }
+
+    if (action === 'mall') {
+      wx.navigateTo({ url: '/pages/category/category' })
+      return
+    }
+
+    if (action === 'ar') {
+      wx.navigateTo({ url: '/pages/ar-view/ar-view' })
       return
     }
   },

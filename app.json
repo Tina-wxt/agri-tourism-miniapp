@@ -91,16 +91,16 @@
         "text": "首页"
       },
       {
+        "pagePath": "pages/trip/trip",
+        "text": "AI攻略"
+      },
+      {
         "pagePath": "pages/guide/guide",
         "text": "导览"
       },
       {
         "pagePath": "pages/traceability/traceability",
         "text": "智慧农场"
-      },
-      {
-        "pagePath": "pages/category/category",
-        "text": "商城"
       },
       {
         "pagePath": "pages/user/user",

@@ -22,7 +22,11 @@
 
 .nav-left {
   flex-shrink: 0;
-  width: 0rpx;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nav-center {

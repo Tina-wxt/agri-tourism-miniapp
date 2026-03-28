@@ -301,7 +301,7 @@
             <view
               wx:for="{{townRows[0]}}"
               wx:key="*this"
-              class="town-card {{selectedTown === item ? 'active' : ''}}"
+              class="town-card {{selectedTown === item ? 'active' : ''}} {{!townImageMap[item] ? 'no-image' : ''}}"
               bindtap="selectTown"
               data-town="{{item}}"
             >
@@ -315,7 +315,7 @@
             <view
               wx:for="{{townRows[1]}}"
               wx:key="*this"
-              class="town-card {{selectedTown === item ? 'active' : ''}}"
+              class="town-card {{selectedTown === item ? 'active' : ''}} {{!townImageMap[item] ? 'no-image' : ''}}"
               bindtap="selectTown"
               data-town="{{item}}"
             >
@@ -347,6 +347,34 @@
     </scroll-view>
     <view class="list-tabs-search-btn" bindtap="onSearchClick">
       <van-icon name="search" size="18px" color="#7d7d7d" />
+    </view>
+  </view>
+
+  <!-- 列表页景点快捷筛选条 -->
+  <view wx:if="{{activeTab === 'list' && activeListTab === 'spot'}}" class="spot-quick-filter">
+    <scroll-view scroll-x class="spot-filter-scroll" show-scrollbar="false">
+      <view class="spot-filter-row">
+        <view
+          wx:for="{{spotFilterCategories}}"
+          wx:key="*this"
+          class="spot-filter-chip {{spotQuickFilters.category === item ? 'active' : ''}}"
+          bindtap="onSpotCategoryChange"
+          data-category="{{item}}"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="spot-filter-actions">
+      <view class="spot-filter-toggle {{spotQuickFilters.onlyFree ? 'active' : ''}}" bindtap="toggleSpotFreeFilter">
+        <text>免费</text>
+      </view>
+      <view class="spot-filter-toggle {{spotQuickFilters.onlyWithImage ? 'active' : ''}}" bindtap="toggleSpotImageFilter">
+        <text>有图</text>
+      </view>
+      <view class="spot-filter-toggle {{spotQuickFilters.sortByNearest ? 'active' : ''}}" bindtap="toggleSpotNearestSort">
+        <text>最近</text>
+      </view>
     </view>
   </view>
 
@@ -479,6 +507,42 @@
     bindtap="arClick" 
     wx:if="{{showARButton && activeTab === 'map'}}"
   />
+
+  <!-- 列表页底部镇筛选 -->
+  <view wx:if="{{activeTab === 'list'}}" class="list-town-panel unified-shell">
+    <scroll-view class="town-scroll" scroll-x show-scrollbar="false">
+      <view class="town-rows">
+        <view class="town-row">
+          <view
+            wx:for="{{townRows[0]}}"
+            wx:key="*this"
+            class="town-card {{selectedTown === item ? 'active' : ''}} {{!townImageMap[item] ? 'no-image' : ''}}"
+            bindtap="selectTown"
+            data-town="{{item}}"
+          >
+            <image wx:if="{{townImageMap[item]}}" class="town-bg" src="{{townImageMap[item]}}" mode="aspectFill" />
+            <image wx:elif="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+            <view class="town-mask"></view>
+            <text wx:if="{{!townImageMap[item]}}" class="town-name">{{item}}</text>
+          </view>
+        </view>
+        <view class="town-row">
+          <view
+            wx:for="{{townRows[1]}}"
+            wx:key="*this"
+            class="town-card {{selectedTown === item ? 'active' : ''}} {{!townImageMap[item] ? 'no-image' : ''}}"
+            bindtap="selectTown"
+            data-town="{{item}}"
+          >
+            <image wx:if="{{townImageMap[item]}}" class="town-bg" src="{{townImageMap[item]}}" mode="aspectFill" />
+            <image wx:elif="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+            <view class="town-mask"></view>
+            <text wx:if="{{!townImageMap[item]}}" class="town-name">{{item}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
 
   <!-- 列表页：开始定制行程 -->
   <view class="plan-float-btn" bindtap="goTripPlanner" wx:if="{{activeTab === 'list'}}">

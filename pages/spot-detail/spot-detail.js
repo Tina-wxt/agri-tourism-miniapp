@@ -4,6 +4,7 @@
 
 const app = getApp()
 const appData = require('../../utils/appData')
+const DataService = require('../../utils/dataService')
 const { XI_XIAOYOU_IMAGES } = require('../../utils/xiXiaoyouConfig')
 
 Page({
@@ -81,7 +82,9 @@ Page({
     // 推荐景点
     recommendSpots: [],
     // 推荐住宿
-    recommendedHotels: []
+    recommendedHotels: [],
+    // 行程计划状态
+    inTripPlan: false
   },
 
   onLoad(options) {
@@ -123,6 +126,7 @@ Page({
       this.checkFavoriteStatus(spotId)
       this.checkBookingStatus(spotId)
       this.checkCheckinStatus(spotId)
+      this.checkTripPlanStatus(spotId)
     }
   },
 
@@ -137,120 +141,210 @@ Page({
     if (spotId) {
       this.checkBookingStatus(spotId)
       this.checkCheckinStatus(spotId)
+      this.checkTripPlanStatus(spotId)
+    }
+  },
+
+  async checkTripPlanStatus(spotId) {
+    try {
+      const db = wx.cloud.database()
+      const res = await db.collection('trip_plans')
+        .where({
+          spotId: String(spotId),
+          status: db.command.in(['active', 'planned'])
+        })
+        .limit(1)
+        .get()
+
+      this.setData({ inTripPlan: !!(res.data && res.data.length) })
+    } catch (e) {
+      this.setData({ inTripPlan: false })
+    }
+  },
+
+  async toggleTripPlan() {
+    const { spotId, spot, inTripPlan } = this.data
+    if (!spotId || !spot) {
+      wx.showToast({ title: '景点信息未就绪', icon: 'none' })
+      return
+    }
+
+    const db = wx.cloud.database()
+
+    try {
+      if (inTripPlan) {
+        const res = await db.collection('trip_plans')
+          .where({ spotId: String(spotId), status: db.command.in(['active', 'planned']) })
+          .limit(1)
+          .get()
+
+        if (res.data && res.data.length > 0) {
+          await db.collection('trip_plans').doc(res.data[0]._id).update({
+            data: {
+              status: 'cancelled',
+              updatedAt: new Date()
+            }
+          })
+        }
+
+        this.setData({ inTripPlan: false })
+        wx.showToast({ title: '已移出计划', icon: 'none' })
+        return
+      }
+
+      const images = Array.isArray(spot.images) ? spot.images : []
+      await db.collection('trip_plans').add({
+        data: {
+          spotId: String(spotId),
+          spotRefId: String(spot.id || spot._id || spotId),
+          name: spot.name || '未命名景点',
+          town: spot.town || '',
+          category: spot.category || spot.type || '景点',
+          address: spot.address || '',
+          latitude: Number(spot.lat || spot.latitude || 0),
+          longitude: Number(spot.lng || spot.longitude || 0),
+          image: images[0] || spot.img || spot.cover || '',
+          intro: spot.intro || spot.description || '',
+          source: 'spot_detail',
+          status: 'active',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      })
+
+      this.setData({ inTripPlan: true })
+      wx.showToast({ title: '已加入计划', icon: 'success' })
+    } catch (e) {
+      console.error('更新行程计划失败:', e)
+      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
     }
   },
 
   // 加载景点详情
-  loadSpotDetail(id) {
+  async loadSpotDetail(id) {
     wx.showLoading({ title: '加载中...' })
-    
-    // 首先从统一数据源获取景点数据
-    const spotFromAppData = appData.scenic.find(item => item.id === parseInt(id))
-    
+
+    try {
+      // 优先从云端 posts/scenic 获取（DataService 已做兼容）
+      const res = await DataService.getScenicDetail(id)
+      const spot = res.data || null
+
+      if (spot) {
+        const images = spot.images && spot.images.length > 0
+          ? spot.images
+          : (spot.img ? [spot.img] : [])
+
+        wx.hideLoading()
+        this.setData({
+          spot: this.normalizeSpotForDetail({
+            ...spot,
+            images
+          }),
+          loading: false,
+          bookingDate: this.formatDate(new Date()),
+          panoramaImages: spot.panoramaImages || [],
+          panoramaHotspots: spot.panoramaHotspots || []
+        })
+
+        this.loadRecommendSpots(id)
+        this.loadRecommendedHotels()
+        return
+      }
+    } catch (err) {
+      console.error('加载云端景点失败，尝试本地与默认数据:', err)
+    }
+
+    // 兜底：本地appData
+    const spotFromAppData = appData.scenic.find(item => String(item.id) === String(id))
     if (spotFromAppData) {
-      // 从 appData 获取景点完整数据（已包含所有详细信息，无需硬编码）
       const spot = {
-        ...spotFromAppData,  // 使用展开运算符获取所有字段
-        // 确保 images 数组存在
-        images: spotFromAppData.images && spotFromAppData.images.length > 0 
-          ? spotFromAppData.images 
+        ...spotFromAppData,
+        images: spotFromAppData.images && spotFromAppData.images.length > 0
+          ? spotFromAppData.images
           : [spotFromAppData.img]
       }
-      
+
       wx.hideLoading()
       this.setData({
-        spot: spot,
+        spot: this.normalizeSpotForDetail(spot),
         loading: false,
         bookingDate: this.formatDate(new Date()),
         panoramaImages: spot.panoramaImages || [],
         panoramaHotspots: spot.panoramaHotspots || []
       })
-      
-      // 加载推荐景点与推荐住宿
+
       this.loadRecommendSpots(id)
       this.loadRecommendedHotels()
-    } else {
-      // 如果 appData 中没有，调用云数据库查询景点（使用 legacyId 字段查询）
-      const db = wx.cloud.database()
-      db.collection('scenic')
-        .where({ legacyId: Number(id) })  // 使用 legacyId 字段查询
-        .get()
-        .then(res => {
-          wx.hideLoading()
-          
-          if (res.data && res.data.length > 0) {
-            const spot = res.data[0]
-            
-            // 确保 images 数组存在（移除硬编码）
-            if (!spot.images || spot.images.length === 0) {
-              spot.images = spot.img ? [spot.img] : []
-            }
-            
-            this.setData({
-              spot: spot,
-              loading: false,
-              bookingDate: this.formatDate(new Date()),
-              panoramaImages: spot.panoramaImages || [],
-              panoramaHotspots: spot.panoramaHotspots || []
-            })
-            
-            // 加载推荐景点与推荐住宿
-            this.loadRecommendSpots(id)
-            this.loadRecommendedHotels()
-          } else {
-            // 如果数据库中没有数据，尝试使用默认数据（针对新增景点）
-            const defaultSpot = this.getDefaultSpotData(String(id))
-            if (defaultSpot) {
-              this.setData({
-                spot: defaultSpot,
-                loading: false,
-                bookingDate: this.formatDate(new Date()),
-                panoramaImages: defaultSpot.panoramaImages || [],
-                panoramaHotspots: defaultSpot.panoramaHotspots || []
-              })
-              // 加载推荐景点与推荐住宿
-              this.loadRecommendSpots(id)
-              this.loadRecommendedHotels()
-            } else {
-              this.setData({ 
-                loading: false,
-                spot: null
-              })
-              wx.showToast({
-                title: '景点不存在',
-                icon: 'none',
-                duration: 2000
-              })
-            }
-          }
-        })
-        .catch(err => {
-          wx.hideLoading()
-          console.error('加载景点详情失败:', err)
-          // 如果数据库查询失败，尝试使用默认数据
-          const defaultSpot = this.getDefaultSpotData(String(id))
-          if (defaultSpot) {
-            this.setData({
-              spot: defaultSpot,
-              loading: false,
-              bookingDate: this.formatDate(new Date()),
-              panoramaImages: defaultSpot.panoramaImages || [],
-              panoramaHotspots: defaultSpot.panoramaHotspots || []
-            })
-            this.loadRecommendSpots(id)
-            this.loadRecommendedHotels()
-          } else {
-            this.setData({ loading: false })
-            wx.showToast({
-              title: '加载失败，请重试',
-              icon: 'none',
-              duration: 2000
-            })
-          }
-        })
+      return
     }
+
+    // 最后兜底默认数据
+    const defaultSpot = this.getDefaultSpotData(String(id))
+    if (defaultSpot) {
+      wx.hideLoading()
+      this.setData({
+        spot: this.normalizeSpotForDetail(defaultSpot),
+        loading: false,
+        bookingDate: this.formatDate(new Date()),
+        panoramaImages: defaultSpot.panoramaImages || [],
+        panoramaHotspots: defaultSpot.panoramaHotspots || []
+      })
+      this.loadRecommendSpots(id)
+      this.loadRecommendedHotels()
+      return
+    }
+
+    wx.hideLoading()
+    this.setData({ loading: false, spot: null })
+    wx.showToast({
+      title: '景点不存在',
+      icon: 'none',
+      duration: 2000
+    })
   },
   
+  normalizeSpotForDetail(spot = {}) {
+    const images = Array.isArray(spot.images) && spot.images.length > 0
+      ? spot.images
+      : (spot.img ? [spot.img] : (spot.cover ? [spot.cover] : []))
+
+    const category = spot.category || (spot.type ? String(spot.type).split(';').pop() : '景点')
+    const description = spot.description || spot.desc || spot.intro || '暂无详细介绍'
+    const phone = spot.phone || spot.tel || ''
+    const openTime = spot.openTime || '以现场公告为准'
+
+    return {
+      ...spot,
+      id: spot.id || spot._id,
+      images,
+      img: images[0] || spot.img || spot.cover || '',
+      cover: images[0] || spot.cover || '',
+      category,
+      description,
+      phone,
+      openTime,
+      lat: spot.lat || spot.latitude,
+      lng: spot.lng || spot.longitude,
+      highlights: Array.isArray(spot.highlights) && spot.highlights.length
+        ? spot.highlights
+        : [
+            `位于${spot.town || '普宁市'}，交通可导航到达`,
+            '在地人文与生态景观兼具，适合慢游拍照',
+            '建议错峰出行，体验更佳'
+          ],
+      tips: Array.isArray(spot.tips) && spot.tips.length
+        ? spot.tips
+        : [
+            '建议游览时间：1-2小时',
+            '请遵守现场管理规定，文明参观',
+            '出行前可先确认天气与开放安排'
+          ],
+      facilities: Array.isArray(spot.facilities) && spot.facilities.length
+        ? spot.facilities
+        : ['停车场', '公共卫生间', '步行游览']
+    }
+  },
+
   // 获取默认景点数据（用于新增景点，当数据库中没有数据时）
   getDefaultSpotData(id) {
     const defaultSpots = {
@@ -776,7 +870,7 @@ Page({
 
   // 拨打电话
   callPhone() {
-    const phone = (this.data.spot && this.data.spot.phone) || '0663-2788888'
+    const phone = (this.data.spot && (this.data.spot.phone || this.data.spot.tel)) || '0663-2788888'
     if (!phone) {
       wx.showToast({ title: '暂无联系电话', icon: 'none' })
       return
@@ -1635,7 +1729,7 @@ Page({
   },
 
   callPhone() {
-    const phone = (this.data.spot && this.data.spot.phone) || ''
+    const phone = (this.data.spot && (this.data.spot.phone || this.data.spot.tel)) || ''
     if (!phone) {
       wx.showToast({ title: '暂无联系电话', icon: 'none' })
       return

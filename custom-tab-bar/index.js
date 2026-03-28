@@ -11,6 +11,12 @@ Component({
         selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_首页.png"
       },
       {
+        pagePath: "/pages/trip/trip",
+        text: "AI攻略",
+        icon: "/images/hdrl.svg",
+        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_我的.png"
+      },
+      {
         pagePath: "/pages/guide/guide",
         text: "导览",
         icon: "/images/dl.svg",
@@ -20,19 +26,13 @@ Component({
         pagePath: "/pages/traceability/traceability",
         text: "智慧农场",
         icon: "/images/store.svg",
-        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_商城.png"
-      },
-      {
-        pagePath: "/pages/category/category",
-        text: "商城",
-        icon: "/images/store.svg",
-        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_商城.png"
+        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/柚小溪_这是我们南溪镇的水稻.png"
       },
       {
         pagePath: "/pages/user/user",
         text: "我的",
         icon: "/images/me.svg",
-        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_我的.png"
+        selectedIcon: "cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/底部导航栏/溪小柚_商城.png"
       }
     ]
   },

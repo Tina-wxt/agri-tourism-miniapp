@@ -41,9 +41,15 @@
         <view class="spot-tag">{{spot.category || '古镇景观'}}</view>
       </view>
 
-      <view class="info-row">
-        <van-icon name="location-o" size="18px" color="#2D5A27" />
-        <text class="info-text">{{spot.address || '广东省揭阳市普宁市南溪镇'}}</text>
+      <view class="info-row location-row">
+        <view class="location-info">
+          <van-icon name="location-o" size="18px" color="#2D5A27" />
+          <text class="info-text">{{spot.address || '广东省揭阳市普宁市南溪镇'}}</text>
+        </view>
+        <view class="nav-btn" bindtap="openNavigation">
+          <van-icon name="guide-o" size="14px" color="#2D5B27" />
+          <text class="nav-text">导航</text>
+        </view>
       </view>
 
       <view class="info-row">
@@ -53,8 +59,10 @@
 
       <view class="info-row">
         <van-icon name="phone-o" size="18px" color="#2D5A27" />
-        <text class="info-text" bindtap="callPhone">联系电话：{{spot.phone || '0663-2788888'}}</text>
+        <text class="info-text" bindtap="callPhone">联系电话：{{spot.phone || spot.tel || '0663-2788888'}}</text>
       </view>
+
+
 
       <view class="free-open-btn" wx:if="{{!spot.price || spot.price <= 0}}" bindtap="onFreeOpenClick">
         <text>免费开放</text>
@@ -245,21 +253,19 @@
     <view class="bottom-placeholder"></view>
   </view>
 
-  <!-- 底部操作栏：导航、电话、返回 -->
-  <view class="bottom-bar" wx:if="{{!loading && spot}}">
-    <view class="bottom-actions">
-      <view class="action-item" bindtap="openNavigation">
-        <van-icon name="guide-o" size="24px" color="#2D5B27" />
-        <text class="action-text">导航</text>
-      </view>
-      <view class="action-item" bindtap="callPhone">
-        <van-icon name="phone-o" size="24px" color="#2D5B27" />
-        <text class="action-text">电话</text>
-      </view>
-      <view class="action-item" bindtap="navigateBack">
-        <van-icon name="arrow-left" size="24px" color="#2D5B27" />
-        <text class="action-text">返回</text>
-      </view>
+  <!-- 底部固定操作栏 -->
+  <view class="fixed-action-bar">
+    <view class="fixed-action" bindtap="toggleFavorite">
+      <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="20px" color="{{isFavorite ? '#FFD700' : '#2D5A27'}}" />
+      <text>收藏</text>
+    </view>
+    <view class="fixed-action" bindtap="onShareClick">
+      <van-icon name="share-o" size="20px" color="#2D5A27" />
+      <text>分享</text>
+    </view>
+    <view class="fixed-action primary {{inTripPlan ? 'active' : ''}}" bindtap="toggleTripPlan">
+      <van-icon name="{{inTripPlan ? 'success' : 'calendar-o'}}" size="20px" color="#fff" />
+      <text>{{inTripPlan ? '已加入计划' : '加入计划'}}</text>
     </view>
   </view>
 

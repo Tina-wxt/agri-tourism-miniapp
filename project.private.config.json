@@ -8,8 +8,8 @@
           "name": "pages/tour-planner/tour-planner",
           "pathName": "pages/tour-planner/tour-planner",
           "query": "",
-          "scene": null,
-          "launchMode": "default"
+          "launchMode": "default",
+          "scene": null
         },
         {
           "name": "pages/tour-planner/tour-planner",

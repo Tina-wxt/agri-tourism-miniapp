@@ -4,7 +4,7 @@ var __DEFINE__ = function(modId, func, req) { var m = { exports: {}, _tempexport
 var __REQUIRE__ = function(modId, source) { if(!__MODS__[modId]) return require(source); if(!__MODS__[modId].status) { var m = __MODS__[modId].m; m._exports = m._tempexports; var desp = Object.getOwnPropertyDescriptor(m, "exports"); if (desp && desp.configurable) Object.defineProperty(m, "exports", { set: function (val) { if(typeof val === "object" && val !== m._exports) { m._exports.__proto__ = val.__proto__; Object.keys(val).forEach(function (k) { m._exports[k] = val[k]; }); } m._tempexports = val }, get: function () { return m._tempexports; } }); __MODS__[modId].status = 1; __MODS__[modId].func(__MODS__[modId].req, m, m.exports); } return __MODS__[modId].m.exports; };
 var __REQUIRE_WILDCARD__ = function(obj) { if(obj && obj.__esModule) { return obj; } else { var newObj = {}; if(obj != null) { for(var k in obj) { if (Object.prototype.hasOwnProperty.call(obj, k)) newObj[k] = obj[k]; } } newObj.default = obj; return newObj; } };
 var __REQUIRE_DEFAULT__ = function(obj) { return obj && obj.__esModule ? obj.default : obj; };
-__DEFINE__(1774101902786, function(require, module, exports) {
+__DEFINE__(1774407725599, function(require, module, exports) {
 
 var old;
 if (typeof Promise !== "undefined") old = Promise;
@@ -17,8 +17,8 @@ var bluebird = require("./promise")();
 bluebird.noConflict = noConflict;
 module.exports = bluebird;
 
-}, function(modId) {var map = {"./promise":1774101902787}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902787, function(require, module, exports) {
+}, function(modId) {var map = {"./promise":1774407725600}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725600, function(require, module, exports) {
 
 module.exports = function() {
 var makeSelfResolutionError = function () {
@@ -839,8 +839,8 @@ require('./filter.js')(Promise, INTERNAL);
 
 };
 
-}, function(modId) { var map = {"./util":1774101902788,"./es5":1774101902789,"./async":1774101902790,"./errors":1774101902793,"./thenables":1774101902794,"./promise_array":1774101902795,"./context":1774101902796,"./debuggability":1774101902797,"./finally":1774101902798,"./catch_filter":1774101902799,"./nodeback":1774101902800,"./method":1774101902801,"./bind":1774101902802,"./cancel":1774101902803,"./direct_resolve":1774101902804,"./synchronous_inspection":1774101902805,"./join":1774101902806,"./call_get.js":1774101902807,"./generators.js":1774101902808,"./map.js":1774101902809,"./nodeify.js":1774101902810,"./promisify.js":1774101902811,"./props.js":1774101902812,"./race.js":1774101902813,"./reduce.js":1774101902814,"./settle.js":1774101902815,"./some.js":1774101902816,"./timers.js":1774101902817,"./using.js":1774101902818,"./any.js":1774101902819,"./each.js":1774101902820,"./filter.js":1774101902821}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902788, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./es5":1774407725602,"./async":1774407725603,"./errors":1774407725606,"./thenables":1774407725607,"./promise_array":1774407725608,"./context":1774407725609,"./debuggability":1774407725610,"./finally":1774407725611,"./catch_filter":1774407725612,"./nodeback":1774407725613,"./method":1774407725614,"./bind":1774407725615,"./cancel":1774407725616,"./direct_resolve":1774407725617,"./synchronous_inspection":1774407725618,"./join":1774407725619,"./call_get.js":1774407725620,"./generators.js":1774407725621,"./map.js":1774407725622,"./nodeify.js":1774407725623,"./promisify.js":1774407725624,"./props.js":1774407725625,"./race.js":1774407725626,"./reduce.js":1774407725627,"./settle.js":1774407725628,"./some.js":1774407725629,"./timers.js":1774407725630,"./using.js":1774407725631,"./any.js":1774407725632,"./each.js":1774407725633,"./filter.js":1774407725634}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725601, function(require, module, exports) {
 
 var es5 = require("./es5");
 var canEvaluate = typeof navigator == "undefined";
@@ -1263,8 +1263,8 @@ if (ret.isNode) ret.toFastProperties(process);
 try {throw new Error(); } catch (e) {ret.lastLineError = e;}
 module.exports = ret;
 
-}, function(modId) { var map = {"./es5":1774101902789}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902789, function(require, module, exports) {
+}, function(modId) { var map = {"./es5":1774407725602}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725602, function(require, module, exports) {
 var isES5 = (function(){
     
     return this === undefined;
@@ -1347,7 +1347,7 @@ if (isES5) {
 }
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902790, function(require, module, exports) {
+__DEFINE__(1774407725603, function(require, module, exports) {
 
 var firstLineError;
 try {throw new Error(); } catch (e) {firstLineError = e;}
@@ -1469,8 +1469,8 @@ Async.prototype._reset = function () {
 module.exports = Async;
 module.exports.firstLineError = firstLineError;
 
-}, function(modId) { var map = {"./schedule":1774101902791,"./queue":1774101902792}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902791, function(require, module, exports) {
+}, function(modId) { var map = {"./schedule":1774407725604,"./queue":1774407725605}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725604, function(require, module, exports) {
 
 var util = require("./util");
 var schedule;
@@ -1534,8 +1534,8 @@ if (util.isNode && typeof MutationObserver === "undefined") {
 }
 module.exports = schedule;
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902792, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725605, function(require, module, exports) {
 
 function arrayMove(src, srcIndex, dst, dstIndex, len) {
     for (var j = 0; j < len; ++j) {
@@ -1611,7 +1611,7 @@ Queue.prototype._resizeTo = function (capacity) {
 module.exports = Queue;
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902793, function(require, module, exports) {
+__DEFINE__(1774407725606, function(require, module, exports) {
 
 var es5 = require("./es5");
 var Objectfreeze = es5.freeze;
@@ -1729,8 +1729,8 @@ module.exports = {
     Warning: Warning
 };
 
-}, function(modId) { var map = {"./es5":1774101902789,"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902794, function(require, module, exports) {
+}, function(modId) { var map = {"./es5":1774407725602,"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725607, function(require, module, exports) {
 
 module.exports = function(Promise, INTERNAL) {
 var util = require("./util");
@@ -1818,8 +1818,8 @@ function doThenable(x, then, context) {
 return tryConvertToPromise;
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902795, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725608, function(require, module, exports) {
 
 module.exports = function(Promise, INTERNAL, tryConvertToPromise,
     apiRejection, Proxyable) {
@@ -2007,8 +2007,8 @@ PromiseArray.prototype.getActualLength = function (len) {
 return PromiseArray;
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902796, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725609, function(require, module, exports) {
 
 module.exports = function(Promise) {
 var longStackTraces = false;
@@ -2080,7 +2080,7 @@ return Context;
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902797, function(require, module, exports) {
+__DEFINE__(1774407725610, function(require, module, exports) {
 
 module.exports = function(Promise, Context,
     enableAsyncHooks, disableAsyncHooks) {
@@ -3091,8 +3091,8 @@ return {
 };
 };
 
-}, function(modId) { var map = {"./errors":1774101902793,"./util":1774101902788,"./es5":1774101902789}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902798, function(require, module, exports) {
+}, function(modId) { var map = {"./errors":1774407725606,"./util":1774407725601,"./es5":1774407725602}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725611, function(require, module, exports) {
 
 module.exports = function(Promise, tryConvertToPromise, NEXT_FILTER) {
 var util = require("./util");
@@ -3240,8 +3240,8 @@ Promise.prototype.tapCatch = function (handlerOrPredicate) {
 return PassThroughHandlerContext;
 };
 
-}, function(modId) { var map = {"./util":1774101902788,"./catch_filter":1774101902799}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902799, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./catch_filter":1774407725612}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725612, function(require, module, exports) {
 
 module.exports = function(NEXT_FILTER) {
 var util = require("./util");
@@ -3285,8 +3285,8 @@ function catchFilter(instances, cb, promise) {
 return catchFilter;
 };
 
-}, function(modId) { var map = {"./util":1774101902788,"./es5":1774101902789}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902800, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./es5":1774407725602}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725613, function(require, module, exports) {
 
 var util = require("./util");
 var maybeWrapAsError = util.maybeWrapAsError;
@@ -3339,8 +3339,8 @@ function nodebackForPromise(promise, multiArgs) {
 
 module.exports = nodebackForPromise;
 
-}, function(modId) { var map = {"./util":1774101902788,"./errors":1774101902793,"./es5":1774101902789}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902801, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./errors":1774407725606,"./es5":1774407725602}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725614, function(require, module, exports) {
 
 module.exports =
 function(Promise, INTERNAL, tryConvertToPromise, apiRejection, debug) {
@@ -3397,8 +3397,8 @@ Promise.prototype._resolveFromSyncValue = function (value) {
 };
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902802, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725615, function(require, module, exports) {
 
 module.exports = function(Promise, INTERNAL, tryConvertToPromise, debug) {
 var calledBind = false;
@@ -3468,7 +3468,7 @@ Promise.bind = function (thisArg, value) {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902803, function(require, module, exports) {
+__DEFINE__(1774407725616, function(require, module, exports) {
 
 module.exports = function(Promise, PromiseArray, apiRejection, debug) {
 var util = require("./util");
@@ -3599,8 +3599,8 @@ Promise.prototype._resultCancelled = function() {
 
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902804, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725617, function(require, module, exports) {
 
 module.exports = function(Promise) {
 function returner() {
@@ -3649,7 +3649,7 @@ Promise.prototype.catchReturn = function (value) {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902805, function(require, module, exports) {
+__DEFINE__(1774407725618, function(require, module, exports) {
 
 module.exports = function(Promise) {
 function PromiseInspection(promise) {
@@ -3755,7 +3755,7 @@ Promise.PromiseInspection = PromiseInspection;
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902806, function(require, module, exports) {
+__DEFINE__(1774407725619, function(require, module, exports) {
 
 module.exports =
 function(Promise, PromiseArray, tryConvertToPromise, INTERNAL, async) {
@@ -3922,8 +3922,8 @@ Promise.join = function () {
 
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902807, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725620, function(require, module, exports) {
 
 var cr = Object.create;
 if (cr) {
@@ -4048,8 +4048,8 @@ Promise.prototype.get = function (propertyName) {
 };
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902808, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725621, function(require, module, exports) {
 
 module.exports = function(Promise,
                           apiRejection,
@@ -4274,8 +4274,8 @@ Promise.spawn = function (generatorFunction) {
 };
 };
 
-}, function(modId) { var map = {"./errors":1774101902793,"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902809, function(require, module, exports) {
+}, function(modId) { var map = {"./errors":1774407725606,"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725622, function(require, module, exports) {
 
 module.exports = function(Promise,
                           PromiseArray,
@@ -4452,8 +4452,8 @@ Promise.map = function (promises, fn, options, _filter) {
 
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902810, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725623, function(require, module, exports) {
 
 module.exports = function(Promise) {
 var util = require("./util");
@@ -4513,8 +4513,8 @@ Promise.prototype.asCallback = Promise.prototype.nodeify = function (nodeback,
 };
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902811, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725624, function(require, module, exports) {
 
 module.exports = function(Promise, INTERNAL) {
 var THIS = {};
@@ -4830,8 +4830,8 @@ Promise.promisifyAll = function (target, options) {
 };
 
 
-}, function(modId) { var map = {"./util":1774101902788,"./nodeback":1774101902800,"./errors":1774101902793}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902812, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./nodeback":1774407725613,"./errors":1774407725606}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725625, function(require, module, exports) {
 
 module.exports = function(
     Promise, PromiseArray, tryConvertToPromise, apiRejection) {
@@ -4951,8 +4951,8 @@ Promise.props = function (promises) {
 };
 };
 
-}, function(modId) { var map = {"./util":1774101902788,"./es5":1774101902789}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902813, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./es5":1774407725602}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725626, function(require, module, exports) {
 
 module.exports = function(
     Promise, INTERNAL, tryConvertToPromise, apiRejection) {
@@ -5003,8 +5003,8 @@ Promise.prototype.race = function () {
 
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902814, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725627, function(require, module, exports) {
 
 module.exports = function(Promise,
                           PromiseArray,
@@ -5189,8 +5189,8 @@ function gotValue(value) {
 }
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902815, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725628, function(require, module, exports) {
 
 module.exports =
     function(Promise, PromiseArray, debug) {
@@ -5239,8 +5239,8 @@ Promise.prototype.settle = function () {
 };
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902816, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725629, function(require, module, exports) {
 
 module.exports =
 function(Promise, PromiseArray, apiRejection) {
@@ -5390,8 +5390,8 @@ Promise.prototype.some = function (howMany) {
 Promise._SomePromiseArray = SomePromiseArray;
 };
 
-}, function(modId) { var map = {"./util":1774101902788,"./errors":1774101902793}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902817, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./errors":1774407725606}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725630, function(require, module, exports) {
 
 module.exports = function(Promise, INTERNAL, debug) {
 var util = require("./util");
@@ -5486,8 +5486,8 @@ Promise.prototype.timeout = function (ms, message) {
 
 };
 
-}, function(modId) { var map = {"./util":1774101902788}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902818, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725631, function(require, module, exports) {
 
 module.exports = function (Promise, apiRejection, tryConvertToPromise,
     createContext, INTERNAL, debug) {
@@ -5715,8 +5715,8 @@ module.exports = function (Promise, apiRejection, tryConvertToPromise,
 
 };
 
-}, function(modId) { var map = {"./util":1774101902788,"./errors":1774101902793}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902819, function(require, module, exports) {
+}, function(modId) { var map = {"./util":1774407725601,"./errors":1774407725606}; return __REQUIRE__(map[modId], modId); })
+__DEFINE__(1774407725632, function(require, module, exports) {
 
 module.exports = function(Promise) {
 var SomePromiseArray = Promise._SomePromiseArray;
@@ -5740,7 +5740,7 @@ Promise.prototype.any = function () {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902820, function(require, module, exports) {
+__DEFINE__(1774407725633, function(require, module, exports) {
 
 module.exports = function(Promise, INTERNAL) {
 var PromiseReduce = Promise.reduce;
@@ -5773,7 +5773,7 @@ Promise.mapSeries = PromiseMapSeries;
 
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-__DEFINE__(1774101902821, function(require, module, exports) {
+__DEFINE__(1774407725634, function(require, module, exports) {
 
 module.exports = function(Promise, INTERNAL) {
 var PromiseMap = Promise.map;
@@ -5788,7 +5788,7 @@ Promise.filter = function (promises, fn, options) {
 };
 
 }, function(modId) { var map = {}; return __REQUIRE__(map[modId], modId); })
-return __REQUIRE__(1774101902786);
+return __REQUIRE__(1774407725599);
 })()
 //miniprogram-npm-outsideDeps=["async_hooks"]
 //# sourceMappingURL=index.js.map

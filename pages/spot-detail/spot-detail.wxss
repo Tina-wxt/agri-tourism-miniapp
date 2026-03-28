@@ -39,7 +39,7 @@
 }
 
 .content {
-  padding-bottom: 180rpx;
+  padding-bottom: 240rpx;
 }
 
 /* 图片轮播 */
@@ -113,6 +113,7 @@
   font-weight: 600;
   color: #2D5A27;
 }
+
 
 /* 深绿色气泡标签 */
 .section-pill {
@@ -701,37 +702,48 @@
   height: 40rpx;
 }
 
-/* 底部操作栏 */
-.bottom-bar {
+/* 底部固定操作栏 */
+.fixed-action-bar {
   position: fixed;
-  bottom: 0;
   left: 0;
   right: 0;
-  background: #fff;
-  padding: 16rpx 30rpx;
-  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
-  box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.08);
-  z-index: 100;
+  bottom: 0;
+  z-index: 120;
+  display: flex;
+  gap: 16rpx;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 -6rpx 20rpx rgba(0, 0, 0, 0.08);
 }
 
-.bottom-actions {
+.fixed-action {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 20rpx;
+  background: #F5F8F6;
+  color: #2D5A27;
   display: flex;
-  justify-content: space-around;
   align-items: center;
-}
-
-.action-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: center;
   gap: 8rpx;
-  padding: 10rpx 20rpx;
+  font-size: 26rpx;
+  font-weight: 500;
 }
 
-.action-text {
-  font-size: 24rpx;
-  color: #666;
+.fixed-action.primary {
+  flex: 1.2;
+  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
+  color: #fff;
 }
+
+.fixed-action.primary.active {
+  background: linear-gradient(135deg, #16a34a 0%, #2D5B27 100%);
+}
+
+.fixed-action:active {
+  transform: scale(0.98);
+}
+
 
 /* 回复弹窗 */
 .reply-popup {

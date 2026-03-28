@@ -29,6 +29,16 @@ Page({
       { type: "knowledge", name: "知识库" }
     ],
     activeListTab: "all", // 列表页二级分类
+
+    // 景点列表快速筛选
+    spotQuickFilters: {
+      category: '全部类型',
+      onlyFree: false,
+      onlyWithImage: false,
+      sortByNearest: false
+    },
+    spotCategoryOptions: ['全部类型', '古迹文保', '公园自然', '宗教人文', '古村古镇', '红色教育', '配套服务'],
+    userLocation: null,
     
     // 筛选条件配置
     filterShow: false, // 筛选面板默认隐藏
@@ -54,9 +64,17 @@ Page({
       }
     },
     
-    // 景点筛选相关
+    // 景点筛选相关（列表页快速筛选条）
     showSpotFilterDropdown: false, // 是否显示景点筛选下拉菜单
-    selectedSpotFilter: '全部景点', // 选中的景点筛选条件
+    selectedSpotFilter: '全部景点', // 兼容旧逻辑
+    spotQuickFilters: {
+      category: '全部', // 全部/古迹文保/公园自然/宗教人文/古村古镇/红色教育/配套服务
+      onlyFree: false,
+      onlyWithImage: false,
+      sortByNearest: false
+    },
+    spotFilterCategories: ['全部', '古迹文保', '公园自然', '宗教人文', '古村古镇', '红色教育', '配套服务'],
+    userLocation: null,
     spotCategoryMap: { // 景点分类映射
       '自然生态': ['南溪水乡湿地公园', '洪山洞'],
       '历史人文': ['南岩古寺', '南溪古桥', '南溪民俗文化园', '张氏家庙', '新溪村'],
@@ -143,6 +161,7 @@ Page({
     tempSearchMarker: null,
     // 镇筛选与景点数据
     towns: [
+      '全部',
       '赤岗镇',
       '大坝镇',
       '洪阳镇',
@@ -257,6 +276,9 @@ Page({
   // 页面加载时执行
   onLoad(options) {
     this.restoreViewFilterFromCache(options)
+    // 无论首屏是地图还是列表，都先构建镇按钮行，避免列表首屏空白
+    this.buildTownRows();
+    this.tryGetUserLocation();
     // 加载对应分类内容
     const activeTab = this.data.activeTab;
     if (activeTab === 'map') {
@@ -275,7 +297,7 @@ Page({
     // 设置TabBar选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
-        selected: 1
+        selected: 2
       });
     }
     // 显示AI悬浮按钮
@@ -290,16 +312,32 @@ Page({
     // 检查是否有从首页传递过来的参数
     if (app.globalData.navigationParams && app.globalData.navigationParams.type) {
       const type = app.globalData.navigationParams.type;
+      const navTown = app.globalData.navigationParams.town || ''
       const targetTopTab = type === 'map' ? 'map' : 'list'
       const targetListTab = type === 'map' ? this.data.activeListTab : type
 
-      if (this.data.activeTab !== targetTopTab || (targetTopTab === 'list' && this.data.activeListTab !== targetListTab)) {
-        this.setData({
+      const shouldSwitchTab = this.data.activeTab !== targetTopTab || (targetTopTab === 'list' && this.data.activeListTab !== targetListTab)
+      const shouldSwitchTown = targetTopTab === 'map' && navTown && navTown !== this.data.selectedTown
+
+      if (shouldSwitchTab || shouldSwitchTown) {
+        const nextData = {
           activeTab: targetTopTab,
           activeListTab: targetListTab
-        });
+        }
+        if (shouldSwitchTown) {
+          nextData.selectedTown = navTown
+        }
+
+        this.setData(nextData);
         if (targetTopTab === 'map') {
           this.ensureMapInitialized();
+          if (shouldSwitchTown) {
+            this.updateMarkersByTown()
+            const center = this.getTownCenter(navTown)
+            if (center) {
+              this.updateMapCenter(center.latitude, center.longitude)
+            }
+          }
         } else {
           this.loadContent(targetListTab);
         }
@@ -462,18 +500,29 @@ Page({
     this.triggerViewFade();
   },
 
-  // 选择镇
+  // 选择镇（地图+列表共用）
   selectTown(e) {
     const town = e.currentTarget.dataset.town;
     if (!town || town === this.data.selectedTown) {
       return;
     }
+
     this.setData({ selectedTown: town });
-    this.updateMarkersByTown();
-    const center = this.getTownCenter(town)
-    if (center) {
-      this.updateMapCenter(center.latitude, center.longitude)
+
+    if (this.data.activeTab === 'map') {
+      this.updateMarkersByTown();
+      // “全部”不强制移动到某镇中心，保留全域视角
+      if (town !== '全部') {
+        const center = this.getTownCenter(town)
+        if (center) {
+          this.updateMapCenter(center.latitude, center.longitude)
+        }
+      }
+    } else {
+      // 列表模式下切镇后立即刷新列表，实现镇筛选
+      this.loadContent(this.data.activeListTab || 'all');
     }
+
     this.persistCurrentFilter();
   },
 
@@ -795,8 +844,9 @@ Page({
     const { officialSpots, userSpots, selectedTown, mapCategoryFilters } = this.data;
 
     const activeIds = (mapCategoryFilters || []).filter(item => item.active).map(item => item.id)
-    const official = selectedTown ? officialSpots.filter(spot => spot.town === selectedTown) : officialSpots;
-    const user = selectedTown ? userSpots.filter(spot => spot.town === selectedTown) : userSpots;
+    const isAllTown = !selectedTown || selectedTown === '全部'
+    const official = isAllTown ? officialSpots : officialSpots.filter(spot => spot.town === selectedTown);
+    const user = isAllTown ? userSpots : userSpots.filter(spot => spot.town === selectedTown);
 
     const officialMarkers = official
       .filter(spot => this.isCategoryVisible(spot, activeIds, false))
@@ -1296,6 +1346,123 @@ Page({
     return candidates.some(item => source.includes(String(item || '').toLowerCase()))
   },
 
+  tryGetUserLocation() {
+    wx.getLocation({
+      type: 'gcj02',
+      success: (res) => {
+        this.setData({
+          userLocation: {
+            latitude: res.latitude,
+            longitude: res.longitude
+          }
+        })
+      },
+      fail: () => {
+        this.setData({ userLocation: null })
+      }
+    })
+  },
+
+  normalizeSpotCategory(item = {}) {
+    const text = `${item.category || ''} ${item.type || ''} ${item.name || ''} ${item.desc || ''}`
+
+    if (/(遗址|文保|学宫|古塔|古窑|纪念|文昌|城隍|牌坊)/.test(text)) return '古迹文保'
+    if (/(公园|湿地|生态|湖|水库|山|森林|桃花|梅园|茶园)/.test(text)) return '公园自然'
+    if (/(寺|庙|宫|祠|佛|道观|伯公)/.test(text)) return '宗教人文'
+    if (/(古村|古镇|古寨|府第|老街)/.test(text)) return '古村古镇'
+    if (/(红色|革命|烈士|旧址)/.test(text)) return '红色教育'
+    if (/(停车|厕所|卫生间|游客中心|服务)/.test(text)) return '配套服务'
+    return '公园自然'
+  },
+
+  calculateDistanceKm(lat1, lng1, lat2, lng2) {
+    const toRad = d => (d * Math.PI) / 180
+    const R = 6371
+    const dLat = toRad(lat2 - lat1)
+    const dLng = toRad(lng2 - lng1)
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2)
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+    return R * c
+  },
+
+  applySpotQuickFilters(list = []) {
+    const { spotQuickFilters, userLocation } = this.data
+    let next = [...list]
+
+    // 类型筛选
+    if (spotQuickFilters.category && spotQuickFilters.category !== '全部') {
+      next = next.filter(item => (item.categoryNorm || this.normalizeSpotCategory(item)) === spotQuickFilters.category)
+    }
+
+    // 是否免费
+    if (spotQuickFilters.onlyFree) {
+      next = next.filter(item => item.isFree)
+    }
+
+    // 有无图片
+    if (spotQuickFilters.onlyWithImage) {
+      next = next.filter(item => !!item.img)
+    }
+
+    // 距离最近排序
+    if (spotQuickFilters.sortByNearest && userLocation) {
+      next = next
+        .map(item => {
+          const lat = Number(item.latitude || item.lat)
+          const lng = Number(item.longitude || item.lng)
+          if (!lat || !lng) return { ...item, _distanceKm: Number.MAX_VALUE }
+          return {
+            ...item,
+            _distanceKm: this.calculateDistanceKm(userLocation.latitude, userLocation.longitude, lat, lng)
+          }
+        })
+        .sort((a, b) => a._distanceKm - b._distanceKm)
+        .map(({ _distanceKm, ...rest }) => rest)
+    }
+
+    return next
+  },
+
+  onSpotCategoryChange(e) {
+    const category = e.currentTarget.dataset.category || '全部'
+    this.setData({
+      'spotQuickFilters.category': category
+    })
+    if (this.data.activeTab === 'list' && this.data.activeListTab === 'spot') {
+      this.loadContent('spot')
+    }
+  },
+
+  toggleSpotFreeFilter() {
+    this.setData({
+      'spotQuickFilters.onlyFree': !this.data.spotQuickFilters.onlyFree
+    })
+    if (this.data.activeTab === 'list' && this.data.activeListTab === 'spot') {
+      this.loadContent('spot')
+    }
+  },
+
+  toggleSpotImageFilter() {
+    this.setData({
+      'spotQuickFilters.onlyWithImage': !this.data.spotQuickFilters.onlyWithImage
+    })
+    if (this.data.activeTab === 'list' && this.data.activeListTab === 'spot') {
+      this.loadContent('spot')
+    }
+  },
+
+  toggleSpotNearestSort() {
+    this.setData({
+      'spotQuickFilters.sortByNearest': !this.data.spotQuickFilters.sortByNearest
+    })
+    if (this.data.activeTab === 'list' && this.data.activeListTab === 'spot') {
+      this.loadContent('spot')
+    }
+  },
+
   inferTownFromItem(item = {}) {
     const towns = this.data.towns || []
     const rawTown = this.normalizeTownName(item.town || '')
@@ -1324,9 +1491,12 @@ Page({
             name: item.name,
             desc: item.desc || item.description || '',
             img: item.image || item.img || item.cover || '',
+            latitude: item.latitude || item.lat || null,
+            longitude: item.longitude || item.lng || null,
             distance: item.distance || '',
             checkIns: item.checkIns || 0,
             category: item.category || '其他',
+            categoryNorm: this.normalizeSpotCategory(item),
             town: this.inferTownFromItem(item),
             isFree,
             feeText: isFree ? '免费' : `¥${ticketPrice}起`,
@@ -1334,6 +1504,7 @@ Page({
           }
         })
 
+        // 旧下拉筛选（兼容）
         if (this.data.selectedSpotFilter && this.data.selectedSpotFilter !== '全部景点') {
           const spotFilterMap = {
             '自然生态': ['自然', '生态', '湿地', '公园', '山', '湖', '水乡'],
@@ -1343,6 +1514,9 @@ Page({
           const candidates = spotFilterMap[this.data.selectedSpotFilter] || [this.data.selectedSpotFilter]
           list = list.filter(item => this.matchByCategory(item.category, candidates) || this.matchByCategory(item.name, candidates) || this.matchByCategory(item.desc, candidates))
         }
+
+        // 快捷筛选条
+        list = this.applySpotQuickFilters(list)
       } else if (type === 'activity') {
         const res = await DataService.getActivities({ pageSize: 200 })
         list = (res.data || []).map(item => {
@@ -1500,6 +1674,7 @@ Page({
         list = list.filter(item => {
           if (!item || !item.type) return false
           if (item.type === 'knowledge') return true
+          if (!this.data.selectedTown || this.data.selectedTown === '全部') return true
           return !item.town || item.town === this.data.selectedTown
         })
       }

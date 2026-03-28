@@ -96,6 +96,17 @@ Page({
     // 更新购物车数量
     this.loadCartNum();
   },
+
+  goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+      return;
+    }
+    wx.switchTab({
+      url: '/pages/index/index'
+    });
+  },
   
   // 页面滚动监听
   onPageScroll(e) {

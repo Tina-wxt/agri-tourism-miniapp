@@ -80,27 +80,83 @@ class DataService {
   // ========== 景点相关 ==========
   
   /**
-   * 获取景点列表
+   * 统一景点字段（兼容 posts(type=spot) 与 scenic）
    */
-  static async getScenic(options = {}) {
-    return callGetData({
-      collection: 'scenic',
-      action: 'list',
-      filter: options.filter || {},
-      page: options.page || 1,
-      pageSize: options.pageSize || 20
-    })
+  static normalizeScenicItem(item = {}) {
+    const image = item.image || item.img || item.cover || (Array.isArray(item.images) ? item.images[0] : '') || ''
+    const description = item.desc || item.description || item.intro || ''
+    const latitude = item.latitude || item.lat || (item.location && item.location.coordinates ? item.location.coordinates[1] : null)
+    const longitude = item.longitude || item.lng || (item.location && item.location.coordinates ? item.location.coordinates[0] : null)
+
+    return {
+      ...item,
+      id: item.id || item._id,
+      image,
+      img: image,
+      cover: image,
+      desc: description,
+      description,
+      latitude,
+      longitude,
+      lat: latitude,
+      lng: longitude,
+      town: item.town || '',
+      isFree: typeof item.isFree === 'boolean' ? item.isFree : true,
+      ticketPrice: typeof item.ticketPrice === 'number' ? item.ticketPrice : (item.isFree === false ? 1 : 0)
+    }
   }
 
   /**
-   * 获取景点详情
+   * 获取景点列表（优先读 posts(type=spot)，失败回退 scenic）
+   */
+  static async getScenic(options = {}) {
+    const page = options.page || 1
+    const pageSize = options.pageSize || 20
+
+    try {
+      const postFilter = { ...(options.filter || {}), type: 'spot' }
+      const res = await callGetData({
+        collection: 'posts',
+        action: 'list',
+        filter: postFilter,
+        page,
+        pageSize
+      })
+
+      const list = (res.data || []).map(item => this.normalizeScenicItem(item))
+      return { ...res, data: list }
+    } catch (err) {
+      console.warn('读取 posts(type=spot) 失败，回退 scenic:', err)
+      const fallback = await callGetData({
+        collection: 'scenic',
+        action: 'list',
+        filter: options.filter || {},
+        page,
+        pageSize
+      })
+      return { ...fallback, data: (fallback.data || []).map(item => this.normalizeScenicItem(item)) }
+    }
+  }
+
+  /**
+   * 获取景点详情（优先 posts，失败回退 scenic）
    */
   static async getScenicDetail(id) {
-    return callGetData({
-      collection: 'scenic',
-      action: 'detail',
-      id
-    })
+    try {
+      const res = await callGetData({
+        collection: 'posts',
+        action: 'detail',
+        id
+      })
+      return { ...res, data: this.normalizeScenicItem(res.data || {}) }
+    } catch (err) {
+      const fallback = await callGetData({
+        collection: 'scenic',
+        action: 'detail',
+        id
+      })
+      return { ...fallback, data: this.normalizeScenicItem(fallback.data || {}) }
+    }
   }
 
   // ========== 住宿相关 ==========

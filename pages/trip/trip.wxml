@@ -4,13 +4,13 @@
   <!-- 顶部标题栏 -->
   <view class="topbar">
     <view class="topbar-left">
-      <text class="topbar-title">我的行程</text>
+      <text class="topbar-title">我的AI攻略</text>
       <text class="topbar-sub">AI攻略 · 全程管理</text>
     </view>
     <view class="topbar-actions">
       <view class="topbar-ai-btn" bindtap="goToAiCustomizePageDirect">
         <text class="topbar-ai-icon">✦</text>
-        <text class="topbar-ai-text">新建AI行程</text>
+        <text class="topbar-ai-text">新建AI攻略</text>
       </view>
       <view class="topbar-ai-btn" bindtap="startAIAdjust">
         <text class="topbar-ai-icon">✦</text>
@@ -100,7 +100,10 @@
           <view class="pool-horizontal-inner">
             <view wx:for="{{currentTrip.poolItems}}" wx:key="id" class="pool-chip-card">
               <view class="pool-chip-name" catchtap="openItem" data-item="{{item}}">{{item.name}}</view>
-              <view class="pool-chip-town">{{item.town || '南溪镇'}}</view>
+              <view class="pool-chip-meta-row">
+                <view class="pool-chip-town">{{item.town || '南溪镇'}}</view>
+                <view class="pool-chip-source {{item.source === 'trip_plans' ? 'source-plan' : 'source-manual'}}">{{item._sourceLabel || (item.source === 'trip_plans' ? '计划' : '手动')}}</view>
+              </view>
               <view class="pool-chip-actions">
                 <view class="pool-chip-btn add" bindtap="movePoolItemToPlan" data-id="{{item.id}}">加入今日</view>
                 <view class="pool-chip-btn del" bindtap="deletePoolItem" data-id="{{item.id}}">删除</view>
@@ -124,7 +127,7 @@
       <view wx:if="{{!(currentTrip.days[activeDayIndex].items && currentTrip.days[activeDayIndex].items.length)}}" class="plan-empty">
         <text class="plan-empty-title">还没有今日计划</text>
         <view class="plan-empty-actions">
-          <view class="plan-empty-btn" bindtap="goToAiCustomizePageDirect">新建AI行程</view>
+          <view class="plan-empty-btn" bindtap="goToAiCustomizePageDirect">新建AI攻略</view>
         </view>
       </view>
 
@@ -289,7 +292,7 @@
     <view class="ai-panel-header">
       <view class="ai-panel-title">
         <text class="ai-panel-icon">✦</text>
-        <text>{{planStep === 'select' ? '选择待选计划' : '确认AI行程'}}</text>
+        <text>{{planStep === 'select' ? '选择待选计划' : '确认AI攻略'}}</text>
       </view>
       <view class="ai-panel-actions">
         <view class="ai-panel-close" bindtap="closePlanConfirm">✕</view>
@@ -359,7 +362,7 @@
     <view class="ai-panel-header">
       <view class="ai-panel-title">
         <text class="ai-panel-icon">✦</text>
-        <text>AI行程助手</text>
+        <text>AI攻略助手</text>
       </view>
       <view class="ai-panel-close" bindtap="closeAIChat">✕</view>
     </view>

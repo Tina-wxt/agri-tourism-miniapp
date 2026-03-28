@@ -168,6 +168,59 @@
   top: 8rpx;
 }
 
+/* 景点快捷筛选条 */
+.spot-quick-filter {
+  background: #fff;
+  padding: 10rpx 16rpx 12rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+  z-index: 2;
+}
+
+.spot-filter-scroll {
+  white-space: nowrap;
+}
+
+.spot-filter-row {
+  display: inline-flex;
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.spot-filter-chip {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+  color: #5f6673;
+  font-size: 24rpx;
+}
+
+.spot-filter-chip.active {
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.spot-filter-actions {
+  display: flex;
+  gap: 10rpx;
+}
+
+.spot-filter-toggle {
+  padding: 7rpx 16rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid #e5e7eb;
+  color: #6b7280;
+  font-size: 23rpx;
+}
+
+.spot-filter-toggle.active {
+  border-color: #60a5fa;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
 .list-search-capsule {
   height: 70rpx;
   border-radius: 40rpx;
@@ -359,7 +412,7 @@
 .content-area {
   flex: 1;
   padding: 20rpx;
-  padding-bottom: 160rpx; /* 为底部TabBar留出空间 */
+  padding-bottom: 360rpx; /* 预留列表底部镇筛选 + 悬浮按钮空间 */
   box-sizing: border-box;
   background-color: #cbd35c;
 }
@@ -598,11 +651,26 @@
   transform: translateY(-50%) scale(0.9);
 }
 
+/* 列表页底部镇筛选面板 */
+.list-town-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(96rpx + env(safe-area-inset-bottom));
+  min-height: 170rpx;
+  padding: 14rpx 20rpx 16rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-top-left-radius: 20rpx;
+  border-top-right-radius: 20rpx;
+  box-shadow: 0 -8rpx 18rpx rgba(0, 0, 0, 0.08);
+  z-index: 118;
+}
+
 /* 列表页：开始定制行程 */
 .plan-float-btn {
   position: fixed;
   right: 24rpx;
-  bottom: calc(120rpx + env(safe-area-inset-bottom));
+  bottom: calc(290rpx + env(safe-area-inset-bottom));
   height: 76rpx;
   padding: 0 28rpx;
   border-radius: 38rpx;
@@ -926,6 +994,14 @@
   display: none;
 }
 
+.town-card.no-image {
+  background: linear-gradient(135deg, #8bb9ff 0%, #5d8df0 100%);
+}
+
+.town-card.no-image.active {
+  box-shadow: 0 0 0 2rpx rgba(37, 99, 235, 0.65), 0 6rpx 14rpx rgba(37, 99, 235, 0.3);
+}
+
 .town-card.active {
   background: transparent;
   font-weight: 600;
@@ -935,6 +1011,8 @@
 .town-name {
   font-size: 26rpx;
   letter-spacing: 1rpx;
+  color: #ffffff;
+  font-weight: 600;
   position: relative;
   z-index: 2;
 }

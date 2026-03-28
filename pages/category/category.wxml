@@ -5,7 +5,8 @@
 <view class="container">
   <!-- 自定义导航栏 -->
   <view class="custom-nav-bar">
-    <view class="nav-left">
+    <view class="nav-left" bindtap="goBack">
+      <van-icon name="arrow-left" size="24px" color="#333333" />
     </view>
     <view class="nav-center">
       <text class="custom-nav-title">南溪农产商城</text>

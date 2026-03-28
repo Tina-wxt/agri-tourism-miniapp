@@ -35,6 +35,8 @@ Page({
     planGenerating: false,
     planConflicts: [],
     poolCollapsed: false,
+    poolFilter: 'all', // all | plan | manual
+    filteredPoolItems: [],
     tripMapCenter: { latitude: 23.299, longitude: 116.159 },
     tripMarkers: [],
     tripPolyline: []
@@ -45,7 +47,7 @@ Page({
   onShow() {
     this.loadCurrentTrip()
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 2 })
+      this.getTabBar().setData({ selected: 1 })
     }
   },
 
@@ -89,6 +91,7 @@ Page({
     try {
       const pendingKey = 'tripPendingPool'
       const pendingPool = wx.getStorageSync(pendingKey) || []
+      const planPoolFromDb = await this.loadPlanPoolFromDb()
 
       const res = await db.collection('trips').where({ status: db.command.in(['active', 'draft']) }).orderBy('createdAt', 'desc').limit(20).get()
       let list = (res.data || []).map(t => this.ensureTripShape(t))
@@ -124,17 +127,28 @@ Page({
         wx.removeStorageSync(pendingKey)
       }
 
-      if (list.length > 0 && pendingPool.length > 0) {
+      if (list.length > 0) {
         const first = list[0]
         const basePool = Array.isArray(first.poolItems) ? first.poolItems : []
         const existingRef = new Set(basePool.map(it => it.refId))
-        const append = pendingPool.filter(it => !existingRef.has(it.refId))
+
+        const appendPending = pendingPool.filter(it => !existingRef.has(it.refId))
+        const appendPlan = planPoolFromDb.filter(it => !existingRef.has(it.refId) && !appendPending.find(p => p.refId === it.refId))
+        const append = [...appendPending, ...appendPlan]
+
         if (append.length > 0) {
-          const merged = [...basePool, ...append]
+          const merged = [...basePool, ...append].sort((a, b) => {
+            const ta = new Date(a.createdAt || 0).getTime()
+            const tb = new Date(b.createdAt || 0).getTime()
+            return tb - ta
+          })
           await db.collection('trips').doc(first._id).update({ data: { poolItems: merged, updatedAt: new Date() } })
           first.poolItems = merged
         }
-        wx.removeStorageSync(pendingKey)
+
+        if (pendingPool.length > 0) {
+          wx.removeStorageSync(pendingKey)
+        }
       }
 
       const currentTripId = this.data.currentTripId || (list[0] && list[0]._id) || ''
@@ -143,6 +157,7 @@ Page({
       const currentItemIndex = currentTrip ? this.detectCurrentItem(currentTrip) : -1
       this.setData({ tripList: list, currentTripId: finalTripId, currentTrip, loading: false, activeDayIndex: 0, currentItemIndex }, () => {
         this.updateTripMap(currentTrip, 0)
+        this.applyPoolFilter()
       })
       getApp().globalData.currentTripId = finalTripId
       if (finalTripId) {
@@ -153,6 +168,37 @@ Page({
     } catch (e) {
       this.setData({ loading: false })
       wx.showToast({ title: '行程加载失败', icon: 'none' })
+    }
+  },
+
+  async loadPlanPoolFromDb() {
+    try {
+      const res = await db.collection('trip_plans')
+        .where({ status: db.command.in(['active', 'planned']) })
+        .orderBy('createdAt', 'desc')
+        .limit(100)
+        .get()
+
+      return (res.data || []).map((p, i) => ({
+        id: `plan_${p._id}`,
+        refId: String(p.spotRefId || p.spotId || p._id),
+        name: p.name || '未命名景点',
+        type: 'spot',
+        town: p.town || '',
+        description: p.intro || '',
+        latitude: p.latitude,
+        longitude: p.longitude,
+        address: p.address || '',
+        source: 'trip_plans',
+        status: 'pool',
+        createdAt: p.createdAt || new Date(),
+        _planId: p._id,
+        _sort: i,
+        _sourceLabel: '计划'
+      }))
+    } catch (e) {
+      console.error('加载trip_plans失败:', e)
+      return []
     }
   },
 
@@ -363,14 +409,27 @@ Page({
     })
   },
 
-  deletePoolItem(e) {
+  async deletePoolItem(e) {
     const id = e.currentTarget.dataset.id
     const { currentTrip } = this.data
     if (!currentTrip || !id) return
     const t = JSON.parse(JSON.stringify(currentTrip))
+    const target = (t.poolItems || []).find(it => it.id === id)
     t.poolItems = (t.poolItems || []).filter(it => it.id !== id)
     this.setData({ currentTrip: t })
-    this.saveTrip(t)
+    await this.saveTrip(t)
+
+    // 同步移除 trip_plans 里的活跃项
+    if (target && target._planId) {
+      try {
+        await db.collection('trip_plans').doc(target._planId).update({
+          data: { status: 'cancelled', updatedAt: new Date() }
+        })
+      } catch (e) {
+        console.error('同步移除trip_plans失败:', e)
+      }
+    }
+
     wx.showToast({ title: '已从候选池移除', icon: 'none' })
   },
 
@@ -412,7 +471,7 @@ Page({
     }
     this.setData({
       showAIChat: true,
-      aiMessages: [{ role: 'assistant', content: `你好！我是AI行程助手，可以帮你优化后续行程。\n\n试试说：\n• "把下午景点换轻松一点的"\n• "加一个午餐推荐"\n• "第3项移到最后"` }]
+      aiMessages: [{ role: 'assistant', content: `你好！我是AI攻略助手，可以帮你优化后续行程。\n\n试试说：\n• "把下午景点换轻松一点的"\n• "加一个午餐推荐"\n• "第3项移到最后"` }]
     })
   },
 
@@ -556,7 +615,7 @@ Page({
   startAIAdjust() {
     const trip = this.data.currentTrip
     if (!trip || !trip._id) {
-      wx.showToast({ title: '请先新建AI行程', icon: 'none' })
+      wx.showToast({ title: '请先新建AI攻略', icon: 'none' })
       return
     }
     wx.navigateTo({
@@ -816,10 +875,16 @@ Page({
         type: s.category === '餐饮' ? 'food' : s.category === '住宿' ? 'hotel' : 'spot',
         description: '',
         source: 'manual',
-        status: 'pool'
+        status: 'pool',
+        createdAt: new Date(),
+        _sourceLabel: '手动'
       }))
 
-    t.poolItems = [...pool, ...appendItems]
+    t.poolItems = [...pool, ...appendItems].sort((a, b) => {
+      const ta = new Date(a.createdAt || 0).getTime()
+      const tb = new Date(b.createdAt || 0).getTime()
+      return tb - ta
+    })
     this.setData({ currentTrip: t, showAddSpot: false, selectedSpotIds: {}, selectedSpotCount: 0 })
     await this.saveTrip(t)
 

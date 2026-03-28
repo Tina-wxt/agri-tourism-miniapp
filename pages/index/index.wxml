@@ -87,21 +87,21 @@
       </swiper>
     </view>
 
-    <!-- 新闻资讯 -->
+    <!-- AI攻略入口条 -->
     <view class="news-bar" bindtap="openNewsMore">
       <view class="news-left">
-        <text class="news-tag">AI定制</text>
-        <text class="news-title">智能生成专属旅游行程</text>
+        <text class="news-tag">AI攻略</text>
+        <text class="news-title">先规划再出发，智能生成你的南溪游玩路线</text>
       </view>
       <view class="news-right">
-        <text class="news-more-text">开始定制</text>
+        <text class="news-more-text">立即规划</text>
         <view class="news-more-btn">
           <van-icon name="arrow" size="14px" color="#64B5F6" />
         </view>
       </view>
     </view>
 
-    <!-- 四大入口 -->
+    <!-- 功能入口（单行） -->
     <view class="quick-entry-section">
       <view
         wx:for="{{quickEntryList}}"
@@ -118,11 +118,12 @@
       </view>
     </view>
 
-    <!-- 动态资讯栏 -->
+
+    <!-- 热门活动 -->
     <view class="activity-section">
       <view class="section-header">
         <view class="section-line"></view>
-        <text class="section-title">近期活动</text>
+        <text class="section-title">热门活动</text>
         <text class="section-more" bindtap="goToAllActivities">全部</text>
       </view>
       <scroll-view scroll-x class="activity-scroll">
@@ -150,11 +151,11 @@
       </scroll-view>
     </view>
 
-    <!-- 当季农产推荐 -->
+    <!-- 今日优选·当季农产 -->
     <view class="recommend-section">
       <view class="section-header">
         <view class="section-line"></view>
-        <text class="section-title">当季农产</text>
+        <text class="section-title">今日优选 · 当季农产</text>
         <text class="section-more" bindtap="goToAllProducts">全部</text>
       </view>
       <scroll-view scroll-x class="recommend-scroll">
@@ -178,12 +179,55 @@
       </scroll-view>
     </view>
 
-    <!-- 热门推荐：每屏 2×2，横向滑动查看更多 -->
+    <!-- 导览分镇直达 -->
+    <view class="scenic-entry-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">导览分镇直达</text>
+        <text class="section-more" bindtap="quickEntryClick" data-action="guide">进入地图</text>
+      </view>
+      <scroll-view class="town-scroll" scroll-x show-scrollbar="false">
+        <view class="town-rows">
+          <view class="town-row">
+            <view
+              wx:for="{{guideTownRows[0]}}"
+              wx:key="name"
+              class="town-card"
+              bindtap="quickEntryClick"
+              data-action="{{item.action}}"
+              data-town="{{item.name}}"
+            >
+              <image wx:if="{{townImageMap[item.name]}}" class="town-bg" src="{{townImageMap[item.name]}}" mode="aspectFill" />
+              <image wx:elif="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+              <view class="town-mask"></view>
+              <text wx:if="{{!townImageMap[item.name]}}" class="town-name">{{item.name}}</text>
+            </view>
+          </view>
+          <view class="town-row">
+            <view
+              wx:for="{{guideTownRows[1]}}"
+              wx:key="name"
+              class="town-card"
+              bindtap="quickEntryClick"
+              data-action="{{item.action}}"
+              data-town="{{item.name}}"
+            >
+              <image wx:if="{{townImageMap[item.name]}}" class="town-bg" src="{{townImageMap[item.name]}}" mode="aspectFill" />
+              <image wx:elif="{{townCardBg}}" class="town-bg" src="{{townCardBg}}" mode="aspectFill" />
+              <view class="town-mask"></view>
+              <text wx:if="{{!townImageMap[item.name]}}" class="town-name">{{item.name}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 游玩攻略分享：每屏 2×2，横向滑动查看更多 -->
     <view class="community-section" id="community-section">
       <view class="section-header">
         <view class="hot-mark">#</view>
-        <text class="section-title hot-title">热门推荐</text>
-        <view class="section-more" bindtap="openPublishPost">发布笔记</view>
+        <text class="section-title hot-title">游玩攻略分享</text>
+        <view class="section-more" bindtap="openPublishPost">发布分享</view>
       </view>
       <scroll-view scroll-x class="hot-pages-scroll" enhanced show-scrollbar="{{false}}">
         <view
@@ -209,7 +253,7 @@
               </view>
               <text class="hot-card-title">{{card.title}}</text>
               <view class="hot-card-footer">
-                <text class="hot-author">不知道是谁</text>
+                <text class="hot-author">本地游客</text>
                 <text class="hot-like">♥ {{card.likes}}</text>
               </view>
             </view>
