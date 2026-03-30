@@ -77,7 +77,7 @@
           <text class="section-title">体验活动</text>
         </view>
         <scroll-view class="activity-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
-          <view class="activity-card" wx:for="{{displayActivities}}" wx:key="id">
+          <view class="activity-card" wx:for="{{displayActivities}}" wx:key="id" bindtap="openActivityDetail" data-item="{{item}}">
             <image class="activity-image" mode="aspectFill" src="{{item.image}}"></image>
             <view class="activity-mask"></view>
             <view class="activity-content">
@@ -93,7 +93,7 @@
           <text class="section-title">农产品</text>
         </view>
         <view class="product-grid">
-          <view class="product-card" wx:for="{{displayProducts}}" wx:key="id">
+          <view class="product-card" wx:for="{{displayProducts}}" wx:key="id" bindtap="openProductDetail" data-item="{{item}}">
             <image class="product-image" mode="aspectFill" src="{{item.image}}"></image>
             <view class="product-info">
               <text class="product-name">{{item.name}}</text>

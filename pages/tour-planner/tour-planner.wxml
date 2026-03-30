@@ -3,8 +3,6 @@
 
   <!-- PAGE 0: 首页表单 -->
   <view wx:if="{{currentPage===0}}" class="page-home">
-    <image class="page-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/背景图.jpg" mode="aspectFill"></image>
-
     <scroll-view scroll-y class="form-scroll">
       <view class="form-card">
         <view class="form-row">

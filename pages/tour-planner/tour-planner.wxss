@@ -18,15 +18,6 @@
   position: relative;
 }
 
-.page-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-}
-
 /* 欢迎气泡 */
 .welcome-bar {
   display: flex;

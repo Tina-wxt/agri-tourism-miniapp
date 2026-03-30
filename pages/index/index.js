@@ -150,9 +150,79 @@ Page({
     
     // 近期活动数据（将从云数据库加载）
     activityList: [],
+
+    // 农场体验套餐推荐（来自智慧农场活动，可转真实套餐）
+    farmExperienceList: [],
+
+    // 景点推荐（将从云数据库加载）
+    scenicRecommend: [],
     
     // 当季农产推荐（将从云数据库加载）
-    goodsRecommend: []
+    goodsRecommend: [],
+
+    // 农场体验套餐兜底数据（可补充真实字段后接入后台）
+    farmExperienceFallback: [
+      {
+        id: 'a1',
+        title: '智慧温室讲解',
+        time: '周六 10:00',
+        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif',
+        farmId: 'f1',
+        farmName: '南溪智慧一号农场',
+        price: 39,
+        duration: '约60分钟',
+        tag: '讲解',
+        link: '/pages/activity-detail/activity-detail?id=201'
+      },
+      {
+        id: 'a2',
+        title: '亲子采摘体验',
+        time: '周日 09:30',
+        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif',
+        farmId: 'f1',
+        farmName: '南溪智慧一号农场',
+        price: 68,
+        duration: '约90分钟',
+        tag: '亲子',
+        link: '/pages/activity-detail/activity-detail?id=202'
+      },
+      {
+        id: 'a3',
+        title: '生态堆肥课堂',
+        time: '周六 14:00',
+        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif',
+        farmId: 'f2',
+        farmName: '云岭生态示范农场',
+        price: 49,
+        duration: '约60分钟',
+        tag: '研学',
+        link: '/pages/activity-detail/activity-detail?id=203'
+      },
+      {
+        id: 'a4',
+        title: '农耕研学营',
+        time: '周日 15:30',
+        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif',
+        farmId: 'f2',
+        farmName: '云岭生态示范农场',
+        price: 98,
+        duration: '约120分钟',
+        tag: '研学',
+        link: '/pages/activity-detail/activity-detail?id=204'
+      },
+      {
+        id: 'a5',
+        title: '果蔬采后分级体验',
+        time: '周五 16:00',
+        image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif',
+        farmId: 'f3',
+        farmName: '普宁智控果蔬农场',
+        price: 58,
+        duration: '约75分钟',
+        tag: '体验',
+        link: '/pages/activity-detail/activity-detail?id=205'
+      }
+    ]
   },
   
   // 页面加载时执行
@@ -351,6 +421,38 @@ Page({
     this.setData({ guideTownRows: [row1, row2] })
   },
 
+  buildFarmExperienceList() {
+    return (this.data.farmExperienceFallback || []).map(item => ({
+      ...item,
+      displayPrice: typeof item.price === 'number' ? `¥${item.price}` : (item.price || '到场咨询')
+    }))
+  },
+
+  openFarmExperience(e) {
+    const item = e.currentTarget.dataset.item || {}
+    if (item.link) {
+      wx.navigateTo({ url: item.link })
+      return
+    }
+
+    wx.switchTab({
+      url: '/pages/traceability/traceability'
+    })
+  },
+
+  openScenicDetail(e) {
+    const { id, link } = e.currentTarget.dataset
+    if (link) {
+      wx.navigateTo({ url: link })
+      return
+    }
+    if (id) {
+      wx.navigateTo({ url: `/pages/spot-detail/spot-detail?id=${id}` })
+      return
+    }
+    wx.switchTab({ url: '/pages/guide/guide' })
+  },
+
   // 加载首页数据
   async loadHomeData() {
     try {
@@ -360,7 +462,7 @@ Page({
       const [bannersResult, activitiesResult, scenicResult, productsResult] = await Promise.all([
         DataService.getBanners(),
         DataService.getActivities({ limit: 4 }),
-        DataService.getScenic({ limit: 4 }),
+        DataService.getScenic({ limit: 6 }),
         DataService.getProducts({ limit: 4 })
       ])
       
@@ -375,6 +477,8 @@ Page({
       this.setData({
         swiperList: bannersResult.data || [],
         activityList: activitiesResult.data || [],
+        scenicRecommend: scenicResult.data || [],
+        farmExperienceList: this.buildFarmExperienceList(),
         goodsRecommend: productsResult.data || [],
         loading: false
       })
@@ -419,6 +523,8 @@ Page({
           }
         ],
         activityList: appData.activities || [],
+        scenicRecommend: (appData.scenic || []).slice(0, 6),
+        farmExperienceList: this.buildFarmExperienceList(),
         goodsRecommend: appData.products.slice(0, 4) || [],
         loading: false
       })
@@ -457,6 +563,21 @@ Page({
     this.data.goodsRecommend.forEach(item => {
       if (item.img && item.img.startsWith('cloud://')) {
         cloudPaths.push(item.img)
+      }
+    })
+
+    // 收集景点推荐图片
+    this.data.scenicRecommend.forEach(item => {
+      const img = item.img || item.image
+      if (img && img.startsWith('cloud://')) {
+        cloudPaths.push(img)
+      }
+    })
+
+    // 收集农场体验套餐图片
+    this.data.farmExperienceList.forEach(item => {
+      if (item.image && item.image.startsWith('cloud://')) {
+        cloudPaths.push(item.image)
       }
     })
 
@@ -506,7 +627,24 @@ Page({
           return item
         })
 
-        this.setData({ swiperList, activityList, goodsRecommend })
+        // 更新景点推荐图片
+        const scenicRecommend = this.data.scenicRecommend.map(item => {
+          const imgKey = item.img || item.image
+          if (imgKey && urlMap[imgKey]) {
+            return { ...item, img: urlMap[imgKey], image: urlMap[imgKey] }
+          }
+          return item
+        })
+
+        // 更新农场体验套餐图片
+        const farmExperienceList = this.data.farmExperienceList.map(item => {
+          if (item.image && urlMap[item.image]) {
+            return { ...item, image: urlMap[item.image] }
+          }
+          return item
+        })
+
+        this.setData({ swiperList, activityList, goodsRecommend, scenicRecommend, farmExperienceList })
       }
     })
   },

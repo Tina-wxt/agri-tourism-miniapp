@@ -21,14 +21,14 @@ Page({
           '土壤含水率低于目标值 45%，建议夜间补灌 12 分钟。'
         ],
         activities: [
-          { id: 'a1', title: '智慧温室讲解', time: '周六 10:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif' },
-          { id: 'a2', title: '亲子采摘体验', time: '周日 09:30', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif' }
+          { id: 201, title: '智慧温室讲解', time: '周六 10:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif', link: '/pages/activity-detail/activity-detail?id=201' },
+          { id: 202, title: '亲子采摘体验', time: '周日 09:30', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif', link: '/pages/activity-detail/activity-detail?id=202' }
         ],
         products: [
-          { id: 'p1', name: '有机番茄', sub: '现摘直发', price: 39, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/番茄.avif' },
-          { id: 'p2', name: '鲜嫩生菜', sub: '无土栽培', price: 26, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/蓝莓.avif' },
-          { id: 'p3', name: '田园胡萝卜', sub: '脆甜可口', price: 22, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/彩椒.avif' },
-          { id: 'p4', name: '生态青瓜', sub: '日采日发', price: 29, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/青瓜.avif' }
+          { id: 301, name: '有机番茄', sub: '现摘直发', price: 39, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/番茄.avif' },
+          { id: 302, name: '鲜嫩生菜', sub: '无土栽培', price: 26, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/蓝莓.avif' },
+          { id: 303, name: '田园胡萝卜', sub: '脆甜可口', price: 22, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/彩椒.avif' },
+          { id: 304, name: '生态青瓜', sub: '日采日发', price: 29, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/青瓜.avif' }
         ],
         comments: [
           { id: 'c1', user: '溪南游客', text: '环境很棒，数据看板很直观，体验活动也很有趣。' },
@@ -47,8 +47,8 @@ Page({
           '土壤水分充足，今日可暂停灌溉，维持自然蒸散。'
         ],
         activities: [
-          { id: 'a3', title: '生态堆肥课堂', time: '周六 14:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif' },
-          { id: 'a4', title: '农耕研学营', time: '周日 15:30', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif' }
+          { id: 203, title: '生态堆肥课堂', time: '周六 14:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif', link: '/pages/activity-detail/activity-detail?id=203' },
+          { id: 204, title: '农耕研学营', time: '周日 15:30', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1464226184884-fa280b87c399.avif', link: '/pages/activity-detail/activity-detail?id=204' }
         ],
         products: [
           { id: 'p5', name: '生态南瓜', sub: '自然熟成', price: 35, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/番茄.avif' },
@@ -70,7 +70,7 @@ Page({
           '光照条件优秀，可安排高光作物的追肥窗口。'
         ],
         activities: [
-          { id: 'a5', title: '果蔬采后分级体验', time: '周五 16:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif' }
+          { id: 205, title: '果蔬采后分级体验', time: '周五 16:00', image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/photo-1589923188900-85dae523342b.avif', link: '/pages/activity-detail/activity-detail?id=205' }
         ],
         products: [
           { id: 'p7', name: '樱桃番茄', sub: '糖酸平衡', price: 45, image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场/番茄.avif' },
@@ -185,6 +185,38 @@ Page({
         icon: 'none'
       })
     }.bind(this))
+  },
+
+  openActivityDetail(e) {
+    var item = e.currentTarget.dataset.item || {}
+    if (item.link) {
+      wx.navigateTo({ url: item.link })
+      return
+    }
+    if (item.id) {
+      wx.navigateTo({ url: '/pages/activity-detail/activity-detail?id=' + item.id })
+      return
+    }
+    wx.showToast({
+      title: '活动详情暂不可用',
+      icon: 'none'
+    })
+  },
+
+  openProductDetail(e) {
+    var item = e.currentTarget.dataset.item || {}
+    if (item.link) {
+      wx.navigateTo({ url: item.link })
+      return
+    }
+    if (item.id) {
+      wx.navigateTo({ url: '/pages/product-detail/product-detail?id=' + item.id })
+      return
+    }
+    wx.showToast({
+      title: '商品详情暂不可用',
+      icon: 'none'
+    })
   },
 
   renderTrendChart() {

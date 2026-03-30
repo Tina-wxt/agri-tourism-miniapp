@@ -62,7 +62,20 @@
         <text class="info-text" bindtap="callPhone">联系电话：{{spot.phone || spot.tel || '0663-2788888'}}</text>
       </view>
 
-
+      <view class="spot-action-row">
+        <view class="spot-action" bindtap="toggleFavorite">
+          <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="18px" color="{{isFavorite ? '#FFD700' : '#2D5A27'}}" />
+          <text>收藏</text>
+        </view>
+        <view class="spot-action" bindtap="onShareClick">
+          <van-icon name="share-o" size="18px" color="#2D5A27" />
+          <text>分享</text>
+        </view>
+        <view class="spot-action {{inTripPlan ? 'active' : ''}}" bindtap="toggleTripPlan">
+          <van-icon name="{{inTripPlan ? 'success' : 'calendar-o'}}" size="18px" color="{{inTripPlan ? '#16a34a' : '#2D5A27'}}" />
+          <text>{{inTripPlan ? '已加入计划' : '加入计划'}}</text>
+        </view>
+      </view>
 
       <view class="free-open-btn" wx:if="{{!spot.price || spot.price <= 0}}" bindtap="onFreeOpenClick">
         <text>免费开放</text>
@@ -253,21 +266,6 @@
     <view class="bottom-placeholder"></view>
   </view>
 
-  <!-- 底部固定操作栏 -->
-  <view class="fixed-action-bar">
-    <view class="fixed-action" bindtap="toggleFavorite">
-      <van-icon name="{{isFavorite ? 'star' : 'star-o'}}" size="20px" color="{{isFavorite ? '#FFD700' : '#2D5A27'}}" />
-      <text>收藏</text>
-    </view>
-    <view class="fixed-action" bindtap="onShareClick">
-      <van-icon name="share-o" size="20px" color="#2D5A27" />
-      <text>分享</text>
-    </view>
-    <view class="fixed-action primary {{inTripPlan ? 'active' : ''}}" bindtap="toggleTripPlan">
-      <van-icon name="{{inTripPlan ? 'success' : 'calendar-o'}}" size="20px" color="#fff" />
-      <text>{{inTripPlan ? '已加入计划' : '加入计划'}}</text>
-    </view>
-  </view>
 
   <!-- 预约弹窗 -->
   <van-popup show="{{showBookingModal}}" position="bottom" round custom-style="height: 70%;" bind:close="closeBookingModal">

@@ -151,6 +151,64 @@
       </scroll-view>
     </view>
 
+    <!-- 农场体验套餐推荐 -->
+    <view class="farm-package-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">农场体验套餐推荐</text>
+        <text class="section-more" bindtap="quickEntryClick" data-action="farm">去智慧农场</text>
+      </view>
+      <scroll-view scroll-x class="farm-package-scroll" show-scrollbar="false">
+        <view class="farm-package-list">
+          <view
+            wx:for="{{farmExperienceList}}"
+            wx:key="id"
+            class="farm-package-card"
+            bindtap="openFarmExperience"
+            data-item="{{item}}"
+          >
+            <image class="farm-package-image" src="{{item.image}}" mode="aspectFill" />
+            <view class="farm-package-tag">{{item.tag || '体验'}}</view>
+            <view class="farm-package-body">
+              <text class="farm-package-title">{{item.title}}</text>
+              <text class="farm-package-sub">{{item.farmName}} · {{item.time}}</text>
+              <view class="farm-package-footer">
+                <text class="farm-package-price">{{item.displayPrice}}</text>
+                <text class="farm-package-duration">{{item.duration}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 景点推荐 -->
+    <view class="spot-recommend-section">
+      <view class="section-header">
+        <view class="section-line"></view>
+        <text class="section-title">景点推荐</text>
+        <text class="section-more" bindtap="quickEntryClick" data-action="guide">去导览</text>
+      </view>
+      <scroll-view scroll-x class="spot-recommend-scroll" show-scrollbar="false">
+        <view class="spot-recommend-list">
+          <view
+            wx:for="{{scenicRecommend}}"
+            wx:key="id"
+            class="spot-recommend-card"
+            bindtap="openScenicDetail"
+            data-id="{{item.id}}"
+            data-link="{{item.link}}"
+          >
+            <image class="spot-recommend-image" src="{{item.img || item.image}}" mode="aspectFill" />
+            <view class="spot-recommend-body">
+              <text class="spot-recommend-name">{{item.name}}</text>
+              <text class="spot-recommend-desc">{{item.desc || item.description || '本地热门景点'}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
     <!-- 今日优选·当季农产 -->
     <view class="recommend-section">
       <view class="section-header">

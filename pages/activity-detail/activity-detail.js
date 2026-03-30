@@ -59,14 +59,19 @@ Page({
     // 优先从云数据库查询
     const db = wx.cloud?.database?.()
     if (db) {
-      db.collection('activities')
-        .where({ id: Number(id) })
-        .get()
+      const isNumericId = !isNaN(Number(id))
+      const query = isNumericId
+        ? db.collection('activities').where({ id: Number(id) })
+        : db.collection('activities').doc(String(id))
+
+      const fetcher = isNumericId ? query.get() : query.get().then(res => ({ data: res.data ? [res.data] : [] }))
+
+      fetcher
         .then(res => {
           wx.hideLoading()
           
           if (res.data && res.data.length > 0) {
-            const activity = res.data[0]
+            const activity = this.normalizeActivity(res.data[0])
             this.setData({ activity })
           } else {
             // 降级到本地数据
@@ -84,6 +89,28 @@ Page({
     }
   },
   
+  // 规范化云端活动数据，补齐字段兼容详情页
+  normalizeActivity(activity = {}) {
+    const images = Array.isArray(activity.images) && activity.images.length
+      ? activity.images
+      : activity.coverImg
+        ? [activity.coverImg]
+        : activity.img
+          ? [activity.img]
+          : []
+
+    return {
+      ...activity,
+      images,
+      tags: Array.isArray(activity.tags) ? activity.tags : (activity.tags ? [activity.tags] : []),
+      schedule: Array.isArray(activity.schedule) ? activity.schedule : [],
+      included: Array.isArray(activity.included) ? activity.included : [],
+      notes: Array.isArray(activity.notes) ? activity.notes : [],
+      participants: Number(activity.participants || activity.enrollCount || 0),
+      maxParticipants: Number(activity.maxParticipants || activity.limit || 0)
+    }
+  },
+
   // 从本地数据加载活动详情
   loadActivityFromLocal(id) {
     wx.showLoading({ title: '加载中...' })

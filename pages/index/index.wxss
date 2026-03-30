@@ -908,6 +908,139 @@
   font-weight: 600;
 }
 
+/* 农场体验套餐推荐 */
+.farm-package-section {
+  background-color: #FFFFFF;
+  padding: 24rpx 20rpx;
+  margin: 0 24rpx 26rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.farm-package-scroll {
+  white-space: nowrap;
+}
+
+.farm-package-list {
+  display: inline-flex;
+  gap: 16rpx;
+}
+
+.farm-package-card {
+  width: 290rpx;
+  border-radius: 14rpx;
+  overflow: hidden;
+  background: #F8FBF9;
+  border: 1rpx solid #E3EFE8;
+  position: relative;
+}
+
+.farm-package-image {
+  width: 100%;
+  height: 170rpx;
+}
+
+.farm-package-tag {
+  position: absolute;
+  top: 12rpx;
+  left: 12rpx;
+  padding: 4rpx 12rpx;
+  font-size: 20rpx;
+  color: #fff;
+  border-radius: 999rpx;
+  background: rgba(45, 91, 39, 0.9);
+}
+
+.farm-package-body {
+  padding: 14rpx 14rpx 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.farm-package-title {
+  font-size: 26rpx;
+  color: #2E4C3D;
+  font-weight: 600;
+}
+
+.farm-package-sub {
+  font-size: 22rpx;
+  color: #6A8578;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.farm-package-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.farm-package-price {
+  font-size: 28rpx;
+  color: #E65100;
+  font-weight: 700;
+}
+
+.farm-package-duration {
+  font-size: 22rpx;
+  color: #8AA194;
+}
+
+/* 景点推荐 */
+.spot-recommend-section {
+  background-color: #FFFFFF;
+  padding: 24rpx 20rpx;
+  margin: 0 24rpx 26rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+.spot-recommend-scroll {
+  white-space: nowrap;
+}
+
+.spot-recommend-list {
+  display: inline-flex;
+  gap: 16rpx;
+}
+
+.spot-recommend-card {
+  width: 300rpx;
+  border-radius: 14rpx;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1rpx solid #E9EEF1;
+}
+
+.spot-recommend-image {
+  width: 100%;
+  height: 180rpx;
+}
+
+.spot-recommend-body {
+  padding: 14rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.spot-recommend-name {
+  font-size: 26rpx;
+  color: #334155;
+  font-weight: 600;
+}
+
+.spot-recommend-desc {
+  font-size: 22rpx;
+  color: #6B7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* 导览分镇直达 */
 .scenic-entry-section {
   background-color: #FFFFFF;
