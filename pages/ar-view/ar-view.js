@@ -152,7 +152,8 @@ Page({
     renderWidth: 750,
     renderHeight: 600,
     autoLocated: false,
-    modelLoaded: false
+    modelLoaded: false,
+    nearestSpot: null
   },
 
   // ========== 生命周期 ==========
@@ -178,17 +179,6 @@ Page({
   // 预加载GLB模型
   async preloadModel() {
     try {
-      // 检查WebAssembly是否可用
-      if (typeof WebAssembly === 'undefined') {
-        console.warn('WebAssembly不可用，AR功能将被禁用');
-        this.setData({
-          modelLoaded: false,
-          arTrackerState: '当前环境不支持AR功能，请使用支持WebAssembly的设备'
-        });
-        // 不调用autoDetectLocation，避免进一步的错误
-        return;
-      }
-      
       if (resourceCache.model) {
         this.setData({
           modelPath: resourceCache.model,
@@ -252,6 +242,8 @@ Page({
     });
 
     wx.hideLoading();
+
+    this.setData({ nearestSpot: nearest });
 
     if (nearest && minDist <= 800) {
       this.setActiveSpot(nearest);

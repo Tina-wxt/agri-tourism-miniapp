@@ -1,364 +1,159 @@
-<!--pages/planting-game/planting-game.wxml-->
-<ai-float-button show="{{showAIFloat}}" />
-
+<!--index.wxml-->
 <view class="container">
-  <!-- 顶部用户信息栏 -->
-  <view class="top-bar">
-    <view class="user-info">
-      <view class="user-avatar">
-        <image wx:if="{{userInfo && userInfo.avatarUrl}}" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
-        <text wx:else class="avatar-icon">👤</text>
-      </view>
-      <text class="user-name">{{userInfo ? (userInfo.nickName || '南溪玩家') : '南溪玩家'}}</text>
-    </view>
-    <view class="points-display" bindtap="openShop">
-      <text class="coin-icon">💰</text>
-      <text class="points-value">{{points}}</text>
-      <text class="plus-icon">+</text>
-    </view>
-  </view>
+  <!-- 天空背景 -->
+  <view class="sky" style="background-image: url({{backgroundImage}});"></view>
 
-  <!-- 左侧功能栏 -->
-  <view class="sidebar">
-    <view class="sidebar-item" bindtap="openShop">
-      <view class="sidebar-icon shop-icon">🏪</view>
-      <text class="sidebar-label">商店</text>
-    </view>
-    <view class="sidebar-item" bindtap="openWarehouse">
-      <view class="sidebar-icon warehouse-icon">📦</view>
-      <text class="sidebar-label">仓库</text>
-    </view>
-    <view class="sidebar-item" bindtap="openCheckin">
-      <view class="sidebar-icon checkin-icon">📅</view>
-      <text class="sidebar-label">签到</text>
-    </view>
-    <view class="sidebar-item" bindtap="openSettings">
-      <view class="sidebar-icon settings-icon">⚙️</view>
-      <text class="sidebar-label">设置</text>
-    </view>
-  </view>
+  <!-- 游戏主区域 -->
+  <view class="game-area">
+    <!-- 阶段名称显示 -->
+    <view class="stage-name" style="background-image: url({{stageNameBackground}});">{{stageName}}</view>
 
-  <!-- 农场场景 -->
-  <view class="farm-scene">
-    <!-- 背景层：天空、云朵、山丘 -->
-    <view class="scene-background">
-      <view class="sky-layer">
-        <view class="cloud cloud-1">☁️</view>
-        <view class="cloud cloud-2">☁️</view>
-        <view class="cloud cloud-3">☁️</view>
-      </view>
-      <view class="hills-layer">
-        <view class="hill hill-1"></view>
-        <view class="hill hill-2"></view>
-        <view class="hill hill-3"></view>
-      </view>
+    <!-- 返回按钮 -->
+    <view class="back-button" bindtap="onBack">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/FHJ.png" mode="aspectFit"></image>
     </view>
 
-    <!-- 中景层：小径、农舍、树木 -->
-    <view class="scene-middle">
-      <view class="farm-path"></view>
-      <view class="farmhouse">
-        <view class="house-roof">🏠</view>
-        <view class="house-bush">🌳</view>
-      </view>
-      <view class="fence"></view>
+    <!-- 商店入口 -->
+    <view class="shop-icon" bindtap="openShop">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/SD.png" mode="aspectFit"></image>
+      <text class="coin-count">{{coins}}币</text>
+      <text class="points-count">{{points}}积分</text>
     </view>
 
-    <!-- 前景层：地块 -->
-    <view class="plots-container">
-      <view class="plots-grid">
-        <view 
-          class="plot-item {{item.status === 'ready' ? 'ready' : ''}} {{index >= unlockedPlots ? 'locked' : ''}}"
-          wx:for="{{plots}}" 
-          wx:key="id"
-          data-index="{{index}}"
-          bindtap="onPlotTap"
-        >
-          <!-- 地块土壤 -->
-          <view class="plot-soil">
-            <!-- 空地块 -->
-            <view wx:if="{{item.status === 'empty'}}" class="plot-empty">
-              <view class="soil-pattern"></view>
-              <view class="plant-button-wrapper">
-                <button class="plant-button" catchtap="onPlotTap" data-index="{{index}}">种植</button>
-              </view>
-            </view>
-            
-            <!-- 种植中 -->
-            <view wx:elif="{{item.status === 'planting' || item.status === 'growing'}}" class="plot-growing">
-              <view class="crop-plant-icon">
-                <view class="plant-oval"></view>
-                <view class="plant-dot"></view>
-              </view>
-              <view class="plot-progress-wrapper">
-                <view class="plot-progress-bar">
-                  <view class="plot-progress-fill" style="width: {{item.progress}}%"></view>
-                </view>
-                <text class="plot-progress-text">{{item.progress}}%</text>
-              </view>
-            </view>
-            
-            <!-- 可收获 -->
-            <view wx:elif="{{item.status === 'ready'}}" class="plot-ready">
-              <view class="crop-plant-icon">
-                <view class="plant-oval mature-plant"></view>
-                <view class="plant-dot"></view>
-              </view>
-              <view class="plot-progress-wrapper">
-                <view class="plot-progress-bar">
-                  <view class="plot-progress-fill" style="width: 100%"></view>
-                </view>
-                <text class="plot-progress-text">100%</text>
-              </view>
-              <view class="harvest-indicator">
-                <text class="harvest-text">可收获</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 浇水动画 -->
-          <view wx:if="{{wateringPlot === index}}" class="water-anim">
-            <text class="water-drop">💧</text>
-            <text class="water-drop">💧</text>
-            <text class="water-drop">💧</text>
-          </view>
-          
-          <!-- 施肥动画 -->
-          <view wx:if="{{fertilizingPlot === index}}" class="fertilizer-anim">
-            <text class="fertilizer-icon">🌿</text>
-          </view>
-          
-          <!-- 锁定标识 -->
-          <view wx:if="{{index >= unlockedPlots}}" class="plot-locked">
-            <text class="locked-icon">🔒</text>
-            <text class="locked-text">未解锁</text>
-          </view>
+    <!-- 知识按钮 -->
+    <view class="knowledge-button" bindtap="onKnowledgeClick">    
+      <text class="knowledge-text">知识</text>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-button-icon weed-button" bindtap="weedPlant">
+      <text class="action-text">除草</text>
+    </view>
+    <view class="action-button-icon water-button" bindtap="waterPlant">
+      <text class="action-text">浇水</text>
+    </view>
+    <view class="action-button-icon acid-button" bindtap="addAcid">
+      <text class="action-text">加酸</text>
+    </view>
+
+    <!-- 植物显示区域 -->
+    <view class="plant-area">
+      <image class="plant" src="{{plantImage}}" mode="aspectFit" style="{{currentStage === 1 ? 'width: 125rpx; height: 175rpx; top: 750rpx;' : (currentStage === 2 ? 'width: 350rpx; height: 490rpx; top: 530rpx;' : '')}}" bindtap="onPlantClick"></image>
+
+      <!-- 工具动画元素 -->
+      <image 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/chanzi.png"
+        class="tool-item {{isWeeding ? 'ani-shovel' : ''}}"       
+        wx:if="{{isWeeding}}"
+        mode="aspectFit"
+      />
+
+      <image
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/水壶.png"
+        class="tool-item kettle {{isWatering ? 'ani-kettle' : ''}}"
+        wx:if="{{isWatering}}"
+        mode="aspectFit"
+      />
+
+      <image
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/水壶.png"
+        class="tool-item kettle {{isAddingAcid ? 'ani-kettle' : ''}}"
+        wx:if="{{isAddingAcid}}"
+        mode="aspectFit"
+      />
+
+      <!-- 粒子效果 -->
+      <view class="particle-container">
+        <!-- 浇水水滴效果 -->
+        <view wx:if="{{isWatering}}" class="particles water-particles">
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+        </view>
+
+        <!-- 除草土屑效果 -->
+        <view wx:if="{{isWeeding}}" class="particles weed-particles">
+          <view class="particle weed-chip"></view>
+          <view class="particle weed-chip"></view>
+          <view class="particle weed-chip"></view>
+          <view class="particle soil-chip"></view>
+          <view class="particle soil-chip"></view>
+        </view>
+
+        <!-- 加酸粒子效果 -->
+        <view wx:if="{{isAddingAcid}}" class="particles acid-particles">
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+        </view>
+      </view>
+
+      <!-- 金币雨效果 -->
+      <view wx:if="{{showCoinRain}}" class="coin-rain">
+        <image wx:for="{{coinRainArray}}" wx:key="item.id"        
+               wx:if="{{!item.collected}}"
+               src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/coin.png"
+               class="coin"
+               style="animation-delay: {{item.delay}}s; left: {{item.left}}%;"
+               bindtap="collectCoin"
+               data-coin-id="{{item.id}}"
+               mode="aspectFit"
+        />
+      </view>
+    </view>
+
+    <!-- 音乐开关按钮 -->
+    <view class="music-button" bindtap="toggleMusic">
+      <image src="{{isMusicPlaying ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/音乐开启.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/音乐关闭.png'}}" mode="aspectFit"></image>
+    </view>
+
+    <!-- 生长进度条 -->
+    <view class="progress-area">
+      <view class="progress-label">生长进度：{{growthProgress}}%</view>
+      <view class="progress-container">
+        <view class="progress-bar" style="width: {{growthProgress}}%"></view>
+      </view>
+    </view>
+
+    <!-- 植物停止生长警告 -->
+    <view wx:if="{{isPlantStopped}}" class="stop-warning">        
+      <text class="stop-warning-text">⚠️ 植物已停止生长！请调整状态</text>
+    </view>
+
+    <!-- 植物状态条 -->
+    <view class="status-area" style="background-image: url({{statusBarBackground}});">
+      <view class="status-item">
+        <view class="status-label">杂草值：{{weedLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar weed" style="width: {{weedLevel}}%"></view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-label">湿度值：{{moistureLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar moisture" style="width: {{moistureLevel}}%"></view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-label">酸性值：{{acidityLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar acidity" style="width: {{acidityLevel}}%"></view>
         </view>
       </view>
     </view>
 
-    <!-- 资源显示浮动卡片 -->
-    <view class="resource-card">
-      <view class="resource-item-small">
-        <text class="resource-icon-small">💧</text>
-        <text class="resource-value-small">{{water}}</text>
-      </view>
-      <view class="resource-item-small">
-        <text class="resource-icon-small">🌿</text>
-        <text class="resource-value-small">{{fertilizer}}</text>
-      </view>
+    <!-- 操作按钮 -->
+    <view class="button-area">
+      <button class="action-button {{growthProgress >= 100 && canAdvance ? 'ready' : ''}}" bindtap="{{currentStage >= 4 ? 'harvestPlant' : 'onNextStage'}}">{{currentStage >= 4 ? '收成' : '进入下阶段'}}</button>
     </view>
-  </view>
 
-  <!-- 底部操作栏 -->
-  <view class="bottom-bar">
-    <button class="action-btn water-action" bindtap="water">
-      <text class="action-icon">💧</text>
-      <text class="action-label">浇水</text>
-    </button>
-    <button class="action-btn fertilizer-action" bindtap="fertilize">
-      <text class="action-icon">🌿</text>
-      <text class="action-label">施肥</text>
-    </button>
-    <button class="action-btn weeding-action" bindtap="weeding">
-      <text class="action-icon">🌱</text>
-      <text class="action-label">除草</text>
-    </button>
-  </view>
-
-  <!-- 种子选择弹窗 -->
-  <van-overlay show="{{showSeedSelector}}" z-index="999" bind:click="closeSeedSelector">
-    <view class="seed-selector-modal" catchtap="doNothing">
-      <view class="modal-header">
-        <text class="modal-title">选择种子</text>
-        <text class="modal-close" bindtap="closeSeedSelector">✕</text>
-      </view>
-      <view class="seed-list">
-        <view 
-          class="seed-item {{unlockedSeeds.includes(item.id) ? '' : 'locked'}}"
-          wx:for="{{seeds}}" 
-          wx:key="id"
-          data-seedid="{{item.id}}"
-          bindtap="selectSeed"
-        >
-          <view wx:if="{{unlockedSeeds.includes(item.id)}}">
-            <text class="seed-icon">{{item.icon}}</text>
-            <text class="seed-name">{{item.name}}</text>
-            <text class="seed-desc">{{item.description}}</text>
-            <text class="seed-reward">奖励：{{item.pointsReward}}积分</text>
-          </view>
-          <view wx:else class="seed-locked">
-            <text class="seed-icon">🔒</text>
-            <text class="seed-name">{{item.name}}</text>
-            <text class="seed-unlock">需{{item.unlockCost}}积分解锁</text>
-          </view>
-        </view>
-      </view>
-    </view>
-  </van-overlay>
-
-  <!-- 七日签到弹窗 -->
-  <van-overlay show="{{showCheckinModal}}" z-index="999" bind:click="closeCheckinModal">
-    <view class="weekly-checkin-modal" catchtap="doNothing">
-      <!-- 标题栏 -->
-      <view class="checkin-title-bar">
-        <text class="checkin-title">七日签到</text>
-      </view>
-      
-      <!-- 奖励网格 -->
-      <view class="checkin-rewards-grid">
-        <!-- 前6天：3x2布局 -->
-        <view class="checkin-rewards-row">
-          <view 
-            class="checkin-reward-card {{checkinData.claimedDays && checkinData.claimedDays.includes(item.day) ? 'claimed' : ''}}"
-            wx:for="{{weeklyCheckinRewards}}" 
-            wx:key="day"
-            wx:if="{{item.day <= 6}}"
-            data-day="{{item.day}}"
-            bindtap="claimCheckinReward"
-          >
-            <view class="reward-card-bg" style="background-color: {{item.bgColor}}">
-              <text class="reward-icon-large">{{item.icon}}</text>
-              <text class="reward-name">{{item.reward.name}}</text>
-              <text class="reward-day">{{item.name}}</text>
-              <view wx:if="{{checkinData.claimedDays && checkinData.claimedDays.includes(item.day)}}" class="claimed-mark">
-                <text class="claimed-text">✓</text>
-              </view>
-            </view>
-          </view>
-        </view>
-        
-        <!-- 第7天：全勤奖，单独一行 -->
-        <view 
-          class="checkin-reward-card perfect {{checkinData.claimedDays && checkinData.claimedDays.includes(7) ? 'claimed' : ''}}"
-          wx:for="{{weeklyCheckinRewards}}" 
-          wx:key="day"
-          wx:if="{{item.day === 7}}"
-          data-day="{{item.day}}"
-          bindtap="claimCheckinReward"
-        >
-          <view class="reward-card-bg perfect-bg" style="background-color: {{item.bgColor}}">
-            <view class="perfect-stars">
-              <text class="star">✨</text>
-              <text class="star">✨</text>
-              <text class="star">✨</text>
-            </view>
-            <text class="reward-icon-large perfect-icon">{{item.icon}}</text>
-            <text class="reward-name perfect-name">{{item.reward.name}}</text>
-            <text class="reward-day">{{item.name}}</text>
-            <view wx:if="{{checkinData.claimedDays && checkinData.claimedDays.includes(7)}}" class="claimed-mark">
-              <text class="claimed-text">✓</text>
-            </view>
-          </view>
-        </view>
-      </view>
-      
-      <!-- 底部按钮 -->
-      <button class="checkin-claim-btn" bindtap="closeCheckinModal">立即领取</button>
-    </view>
-  </van-overlay>
-
-  <!-- 仓库弹窗 -->
-  <van-overlay show="{{showWarehouseModal}}" z-index="999" bind:click="closeWarehouse">
-    <view class="warehouse-modal" catchtap="doNothing">
-      <!-- 羊皮纸边框装饰 -->
-      <view class="warehouse-border"></view>
-      
-      <!-- 木质标题栏 -->
-      <view class="warehouse-header">
-        <!-- 绿色藤蔓装饰 -->
-        <view class="warehouse-vines">
-          <view class="vine-left">🌿</view>
-          <view class="vine-right">🌿</view>
-        </view>
-        <text class="warehouse-title">我的仓库</text>
-      </view>
-      
-      <!-- 分类标签 -->
-      <view class="warehouse-tabs">
-        <view 
-          class="warehouse-tab {{warehouseActiveTab === 'fruits' ? 'active' : ''}}"
-          data-tab="fruits"
-          bindtap="switchWarehouseTab"
-        >
-          <text>果实</text>
-        </view>
-        <view 
-          class="warehouse-tab {{warehouseActiveTab === 'materials' ? 'active' : ''}}"
-          data-tab="materials"
-          bindtap="switchWarehouseTab"
-        >
-          <text>材料</text>
-        </view>
-      </view>
-      
-      <!-- 物品展示区域 -->
-      <view class="warehouse-content">
-        <view class="warehouse-items-grid">
-          <view 
-            class="warehouse-item"
-            wx:for="{{warehouse[warehouseActiveTab]}}"
-            wx:key="id"
-          >
-            <view class="item-icon-wrapper">
-              <text class="item-icon">{{item.icon}}</text>
-              <view class="item-count-badge">
-                <text class="item-count">{{item.count}}</text>
-              </view>
-            </view>
-            <text class="item-name">{{item.name}}</text>
-          </view>
-          
-          <!-- 空状态 -->
-          <view wx:if="{{warehouse[warehouseActiveTab].length === 0}}" class="warehouse-empty">
-            <text class="empty-text">暂无{{warehouseActiveTab === 'fruits' ? '果实' : '材料'}}</text>
-          </view>
-        </view>
-      </view>
-      
-      <!-- 底部按钮 -->
-      <button class="warehouse-leave-btn" bindtap="closeWarehouse">离开</button>
-    </view>
-  </van-overlay>
-
-  <!-- 商城弹窗 -->
-  <van-overlay show="{{showShopModal}}" z-index="999" bind:click="closeShop">
-    <view class="shop-modal" catchtap="doNothing">
-      <view class="modal-header">
-        <text class="modal-title">积分商城</text>
-        <text class="modal-close" bindtap="closeShop">✕</text>
-      </view>
-      <view class="shop-tabs">
-        <view class="shop-tab active">种子区</view>
-        <view class="shop-tab">资源区</view>
-        <view class="shop-tab">地块解锁</view>
-      </view>
-      <scroll-view class="shop-list" scroll-y>
-        <view 
-          class="shop-item"
-          wx:for="{{shopItems}}" 
-          wx:key="id"
-          data-item="{{item}}"
-          bindtap="buyItem"
-        >
-          <text class="shop-item-icon">{{item.icon}}</text>
-          <view class="shop-item-info">
-            <text class="shop-item-name">{{item.name}}</text>
-            <text class="shop-item-desc">{{item.description}}</text>
-            <text class="shop-item-cost">💰 {{item.cost}}积分</text>
-          </view>
-          <text class="shop-item-buy">购买</text>
-        </view>
-      </scroll-view>
-    </view>
-  </van-overlay>
-
-  <!-- 收获奖励弹窗 -->
-  <view wx:if="{{showHarvestAnim}}" class="harvest-anim">
-    <view class="harvest-content">
-      <text class="harvest-icon">✨🎉✨</text>
-      <text class="harvest-text">收获成功！</text>
-      <text class="harvest-reward">+{{harvestReward}} 积分</text>
+    <!-- 提示信息 -->
+    <view class="tip-area" wx:if="{{showTip}}">
+      <text class="tip-text">{{tipText}}</text>
     </view>
   </view>
 </view>

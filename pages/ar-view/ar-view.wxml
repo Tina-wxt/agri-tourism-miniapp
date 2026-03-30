@@ -7,13 +7,7 @@
 ></canvas>
 
   <!-- AR相机组件 -->
-  <view wx:if="{{!modelLoaded && arTrackerState === '当前环境不支持AR功能'}}" class="webassembly-error">
-    <view class="error-icon">⚠️</view>
-    <text class="error-title">当前环境不支持AR功能</text>
-    <text class="error-desc">请在支持WebAssembly的环境中使用AR功能</text>
-    <button class="error-btn" bindtap="goBack">返回</button>
-  </view>
-  <ar-osdmarker wx:else
+  <ar-osdmarker
     disable-scroll
     id="main-frame"
     width="{{renderWidth * 2}}"
@@ -113,6 +107,15 @@
     <view class="tip-icon">📍</view>
     <text class="tip-text">{{arTrackerState}}</text>
     <text class="tip-subtitle" wx:if="{{showTipSubtitle && hasNearbySpot}}">系统将自动识别周边景点</text>
+  </view>
+
+  <ar-voice-guide spot="{{detectedSpot || selectedSpot}}" nearestSpot="{{nearestSpot}}" isAtSpot="{{arDetected}}"
+  wx:if="{{hasNearbySpot}}" />
+
+  <view class="aside-msg"
+  wx:if="{{!hasNearbySpot}}">
+    <view>最近景点</view>
+    <text wx:if="{{nearestSpot}}">{{nearestSpot.name}}</text>
   </view>
 
 <!-- 底部控制栏 -->

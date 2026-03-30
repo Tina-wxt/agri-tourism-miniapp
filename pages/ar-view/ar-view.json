@@ -7,6 +7,7 @@
     "van-icon": "@vant/weapp/icon/index",
     "van-popup": "@vant/weapp/popup/index",
     "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup",
-    "ar-osdmarker":"/components/ar-osdmarker/ar-osdmarker"
+    "ar-osdmarker":"/components/ar-osdmarker/ar-osdmarker",
+    "ar-voice-guide": "/components/ar-voice-guide/ar-voice-guide"
   }
 }
