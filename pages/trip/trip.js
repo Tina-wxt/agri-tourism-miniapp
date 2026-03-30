@@ -1,6 +1,7 @@
 // pages/trip/trip.js
 const app = getApp()
 const db = wx.cloud.database()
+const DataService = require('../../utils/dataService')
 
 Page({
   data: {
@@ -18,6 +19,7 @@ Page({
     aiMessages: [],
     aiLoading: false,
     expandedIndex: -1,
+    swipeIndex: -1, // 记录当前滑动的卡片索引
     inputMode: 'text',
     isRecording: false,
     showAddSpot: false,
@@ -35,11 +37,12 @@ Page({
     planGenerating: false,
     planConflicts: [],
     poolCollapsed: false,
-    poolFilter: 'all', // all | plan | manual
+    poolFilter: 'all',
     filteredPoolItems: [],
     tripMapCenter: { latitude: 23.299, longitude: 116.159 },
     tripMarkers: [],
-    tripPolyline: []
+    tripPolyline: [],
+    dayDates: [] // 存储每天的真实日期
   },
 
   onLoad() { this.loadCurrentTrip() },
@@ -58,6 +61,56 @@ Page({
     return /打卡点|推荐特产|特产|购物建议|温馨提示|注意事项/.test(combined)
   },
 
+  // 计算每天对应的真实日期
+  calculateDayDates(daysCount = 5) {
+    const today = new Date()
+    const dates = []
+    for (let i = 0; i < daysCount; i++) {
+      const date = new Date(today)
+      date.setDate(today.getDate() + i)
+      const day = date.getDate()
+      dates.push(String(day).padStart(2, '0'))
+    }
+    return dates
+  },
+
+  // 根据当前日期调整行程日期
+  adjustTripByCurrentDate(trip) {
+    if (!trip || !trip.days || trip.days.length === 0) return trip
+
+    const today = new Date()
+
+    // 确保 startDate 被设置
+    const t = JSON.parse(JSON.stringify(trip))
+    if (!t.startDate) {
+      t.startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate()).toISOString()
+    }
+    
+    // 确保至少有5天
+    while (t.days.length < 5) {
+      const nextDay = t.days.length + 1
+      t.days.push({
+        day: nextDay,
+        title: `Day ${nextDay}`,
+        items: [],
+        extraItems: []
+      })
+    }
+    
+    // 重新编号所有天，确保按1-5排序
+    t.days.forEach((day, index) => {
+      day.day = index + 1
+      day.title = `Day ${index + 1}`
+    })
+
+    // 保留 poolItems
+    if (!t.poolItems) {
+      t.poolItems = trip.poolItems || []
+    }
+
+    return t
+  },
+
   splitDayItems(day = {}) {
     const list = Array.isArray(day.items) ? day.items : []
     const items = []
@@ -69,20 +122,130 @@ Page({
     return { items, extraItems }
   },
 
+  extractFirstSentence(text = '') {
+    const cleaned = String(text || '')
+      .replace(/\s+/g, ' ')
+      .replace(/^景点介绍[:：]?\s*/i, '')
+      .trim()
+    if (!cleaned) return ''
+    const matches = cleaned.match(/[^。！？.!?]*[。！？.!?]/g) || []
+    let brief = ''
+    if (matches.length > 0) {
+      brief = matches.slice(0, 2).join('').trim()
+    } else {
+      brief = cleaned
+    }
+    if (brief.length > 56) return `${brief.slice(0, 56)}...`
+    return brief
+  },
+
+  pickSpotDescription(data = {}) {
+    return (
+      data.description ||
+      data.desc ||
+      data.intro ||
+      data.detail ||
+      data.content ||
+      data.summary ||
+      ''
+    )
+  },
+
+  normalizeSpotNameForLookup(name = '') {
+    return String(name || '')
+      .replace(/\s+/g, '')
+      .replace(/(景区入口|景点入口|入口)$/g, '')
+      .trim()
+  },
+
   ensureTripShape(trip) {
     if (!trip) return null
     const t = JSON.parse(JSON.stringify(trip))
     if (!Array.isArray(t.days)) t.days = []
     t.days = t.days.map((day, idx) => {
       const split = this.splitDayItems(day || {})
+      const normalizedItems = (split.items || []).map((it, itemIdx) => ({
+        ...it,
+        id: it.id || it._id || it.refId || `${idx + 1}_${itemIdx}_${it.name || 'item'}`
+      }))
       return {
         day: day && day.day ? day.day : idx + 1,
         title: day && day.title ? day.title : '',
-        items: split.items,
+        items: normalizedItems,
         extraItems: Array.isArray(day.extraItems) ? day.extraItems : split.extraItems
       }
     })
+
+    // 确保至少有5天
+    while (t.days.length < 5) {
+      const nextDay = t.days.length + 1
+      t.days.push({
+        day: nextDay,
+        title: `Day ${nextDay}`,
+        items: [],
+        extraItems: []
+      })
+    }
+
     if (!Array.isArray(t.poolItems)) t.poolItems = []
+    return t
+  },
+
+  enforceJoinOnlyItems(trip) {
+    if (!trip || !Array.isArray(trip.days)) return trip
+    const t = JSON.parse(JSON.stringify(trip))
+    const pool = Array.isArray(t.poolItems) ? t.poolItems : []
+    const poolKeys = new Set(pool.map(it => String(it.refId || it.id || it._id || '')).filter(Boolean))
+
+    const toPool = []
+    t.days = t.days.map((day = {}) => {
+      const items = Array.isArray(day.items) ? day.items : []
+      const kept = []
+      items.forEach((it = {}, idx) => {
+        // 强约束：仅保留“点击加入今天”动作写入的卡片
+        const key = String(it.refId || it.id || it._id || '')
+        const isJoinedByTap = it._joinedByUser === true && it.source === 'manual'
+        const isManualJoinedLegacy = it.source === 'manual' && key && !poolKeys.has(key)
+        // 若候选池仍有同一项，视为尚未真正加入当天（避免“候选池和行程同时出现”）
+        const shouldKeepInDay = (isJoinedByTap || isManualJoinedLegacy) && key && !poolKeys.has(key)
+        if (shouldKeepInDay) {
+          // 兜底补齐展示字段，避免出现“暂无图片/暂无介绍”
+          const desc = this.pickSpotDescription(it)
+          const image = it.image || it.cover || it.img || ''
+          kept.push({
+            ...it,
+            refId: it.refId || it.id || it._id || '',
+            _joinedByUser: true,
+            _joinAction: it._joinAction || 'add_today',
+            description: it.description || it.desc || it.intro || it.detail || it.content || it.summary || '',
+            shortDescription: it.shortDescription || this.extractFirstSentence(desc),
+            image,
+            cover: it.cover || image
+          })
+          return
+        }
+        if (key && !poolKeys.has(key)) {
+          toPool.push({
+            id: it.id || `pool_back_${Date.now()}_${idx}`,
+            refId: it.refId || it.id || it._id || '',
+            name: it.name || '未命名景点',
+            type: it.type || 'spot',
+            town: it.town || '',
+            description: it.description || '',
+            shortDescription: it.shortDescription || this.extractFirstSentence(it.description || ''),
+            image: it.image || it.cover || it.img || '',
+            cover: it.cover || it.image || it.img || '',
+            address: it.address || '',
+            source: 'pool_restored',
+            status: 'pool',
+            createdAt: new Date()
+          })
+        }
+      })
+      return { ...day, items: kept }
+    })
+
+    t.poolItems = [...pool, ...toPool]
     return t
   },
 
@@ -92,9 +255,15 @@ Page({
       const pendingKey = 'tripPendingPool'
       const pendingPool = wx.getStorageSync(pendingKey) || []
       const planPoolFromDb = await this.loadPlanPoolFromDb()
+      console.log('加载候选池:', { planPoolFromDb: planPoolFromDb?.length || 0, pendingPool: pendingPool?.length || 0 })
 
       const res = await db.collection('trips').where({ status: db.command.in(['active', 'draft']) }).orderBy('createdAt', 'desc').limit(20).get()
-      let list = (res.data || []).map(t => this.ensureTripShape(t))
+      let list = (res.data || []).map(t => {
+        const before = this.ensureTripShape(t)
+        const after = this.enforceJoinOnlyItems(before)
+        return after
+      })
+      console.log('从数据库加载的行程:', { count: list.length, poolItems: list[0]?.poolItems?.length || 0 })
       list.sort((a, b) => {
         const pa = a.status === 'active' ? 0 : 1
         const pb = b.status === 'active' ? 0 : 1
@@ -105,59 +274,117 @@ Page({
       })
 
       if (list.length === 0 && pendingPool.length > 0) {
+        const days = Array.from({ length: 5 }, (_, i) => ({ day: i + 1, title: `Day ${i + 1}`, items: [] }))
         const createRes = await db.collection('trips').add({
           data: {
-            title: '我的行程',
+            title: '南溪水乡——岭南水乡初体验',
             source: 'manual',
             status: 'active',
             createdAt: new Date(),
             updatedAt: new Date(),
-            days: [{ day: 1, title: 'Day 1', items: [] }],
+            days: days,
             poolItems: pendingPool
           }
         })
         list = [this.ensureTripShape({
           _id: createRes._id,
-          title: '我的行程',
+          title: '南溪水乡——岭南水乡初体验',
           source: 'manual',
           status: 'active',
-          days: [{ day: 1, title: 'Day 1', items: [] }],
+          days: days,
           poolItems: pendingPool
         })]
         wx.removeStorageSync(pendingKey)
       }
 
       if (list.length > 0) {
-        const first = list[0]
+        let first = list[0]
+
+        // 根据当前日期调整行程
+        first = this.adjustTripByCurrentDate(first)
+
+        // 不要无条件清空 days[0].items：
+        // 你的“加入今天”(movePoolItemToPlan) 会直接写入 days[].items，但不会同步写入 trip_plans。
+        // 这里如果总是覆盖 days[0].items，会导致行程内容被清空、按钮也跟着失效。
+        if (!first.days[0]) {
+          first.days[0] = { day: 1, title: 'Day 1', items: [] }
+        }
+        if (!Array.isArray(first.days[0].items)) first.days[0].items = []
+
+        // 不再自动从trip_plans加载项目到行程中，而是让用户通过点击"加入今天"按钮来添加
+        // 这样可以确保只有用户明确操作后，项目才会显示在行程卡片中
+
         const basePool = Array.isArray(first.poolItems) ? first.poolItems : []
-        const existingRef = new Set(basePool.map(it => it.refId))
+        const keyOf = (it = {}) => String(it.refId || it.id || it._id || '')
+        const existingRef = new Set(basePool.map(it => keyOf(it)).filter(Boolean))
 
-        const appendPending = pendingPool.filter(it => !existingRef.has(it.refId))
-        const appendPlan = planPoolFromDb.filter(it => !existingRef.has(it.refId) && !appendPending.find(p => p.refId === it.refId))
+        const appendPending = pendingPool.filter(it => !existingRef.has(keyOf(it)))
+        const appendPlan = planPoolFromDb.filter(it => !existingRef.has(keyOf(it)) && !appendPending.find(p => keyOf(p) === keyOf(it)))
         const append = [...appendPending, ...appendPlan]
+        const merged = [...basePool, ...append].sort((a, b) => {
+          const ta = new Date(a.createdAt || 0).getTime()
+          const tb = new Date(b.createdAt || 0).getTime()
+          return tb - ta
+        })
+        console.log('合并后的poolItems:', {
+          basePool: basePool.length,
+          pendingPool: pendingPool.length,
+          appendPending: appendPending.length,
+          appendPlan: appendPlan.length,
+          merged: merged.length,
+          mergedIds: merged.map(m => ({ id: m.id, name: m.name }))
+        })
+        const strictFirst = this.enforceJoinOnlyItems(first)
+        await db.collection('trips').doc(first._id).update({
+          data: {
+            poolItems: merged,
+            days: strictFirst.days,
+            updatedAt: new Date()
+          }
+        })
+        first.poolItems = merged
+        first.days = strictFirst.days
+        list[0] = first  // 确保更新回list中
 
-        if (append.length > 0) {
-          const merged = [...basePool, ...append].sort((a, b) => {
-            const ta = new Date(a.createdAt || 0).getTime()
-            const tb = new Date(b.createdAt || 0).getTime()
-            return tb - ta
-          })
-          await db.collection('trips').doc(first._id).update({ data: { poolItems: merged, updatedAt: new Date() } })
-          first.poolItems = merged
-        }
+        // 不再直接将从景点页面添加的项目加入当天行程，而是让用户通过点击"加入今天"按钮来添加
+        // 这样可以确保只有用户明确操作后，项目才会显示在行程卡片中
+      }
 
-        if (pendingPool.length > 0) {
-          wx.removeStorageSync(pendingKey)
-        }
+      if (pendingPool.length > 0) {
+        wx.removeStorageSync(pendingKey)
       }
 
       const currentTripId = this.data.currentTripId || (list[0] && list[0]._id) || ''
-      const currentTrip = list.find(t => t._id === currentTripId) || list[0] || null
+      const currentTripRaw = list.find(t => t._id === currentTripId) || list[0] || null
+      const currentTrip = currentTripRaw ? this.enforceJoinOnlyItems(currentTripRaw) : null
+
+      // 兜底：如果历史加入过“空图”的行程项，这里加载时统一补齐缩略图
+      try {
+        if (currentTrip && Array.isArray(currentTrip.days)) {
+          for (let di = 0; di < currentTrip.days.length; di++) {
+            const day = currentTrip.days[di]
+            if (day && Array.isArray(day.items) && day.items.length) {
+              day.items = await this.enhanceItemsWithSpotImages(day.items)
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('加载行程补齐图片失败:', e)
+      }
+      
+      // 测试：打印行程数据，查看是否有行程项
+      console.log('行程数据:', {
+        tripId: currentTrip?._id,
+        daysCount: currentTrip?.days?.length || 0,
+        day0Items: currentTrip?.days?.[0]?.items?.length || 0,
+        poolItems: currentTrip?.poolItems?.length || 0
+      })
+
       const finalTripId = currentTrip ? currentTrip._id : ''
       const currentItemIndex = currentTrip ? this.detectCurrentItem(currentTrip) : -1
-      this.setData({ tripList: list, currentTripId: finalTripId, currentTrip, loading: false, activeDayIndex: 0, currentItemIndex }, () => {
+      const dayDates = this.calculateDayDates(currentTrip ? currentTrip.days.length : 5)
+      this.setData({ tripList: list, currentTripId: finalTripId, currentTrip, loading: false, activeDayIndex: 0, currentItemIndex, dayDates }, () => {
         this.updateTripMap(currentTrip, 0)
-        this.applyPoolFilter()
       })
       getApp().globalData.currentTripId = finalTripId
       if (finalTripId) {
@@ -179,13 +406,14 @@ Page({
         .limit(100)
         .get()
 
-      return (res.data || []).map((p, i) => ({
+      const items = (res.data || []).map((p, i) => ({
         id: `plan_${p._id}`,
         refId: String(p.spotRefId || p.spotId || p._id),
         name: p.name || '未命名景点',
         type: 'spot',
         town: p.town || '',
         description: p.intro || '',
+        image: p.cover || p.image || '',
         latitude: p.latitude,
         longitude: p.longitude,
         address: p.address || '',
@@ -196,10 +424,299 @@ Page({
         _sort: i,
         _sourceLabel: '计划'
       }))
+
+      // Async enhance images without blocking
+      this.enhanceItemsWithSpotImages(items).then(enhanced => {
+        if (enhanced && enhanced.length > 0) {
+          this.data.filteredPoolItems = enhanced
+        }
+      }).catch(e => console.error('增强池图片失败:', e))
+
+      return items
     } catch (e) {
       console.error('加载trip_plans失败:', e)
       return []
     }
+  },
+
+  async enhanceItemsWithSpotImages(items) {
+    if (!Array.isArray(items) || items.length === 0) return items
+
+    const enhanced = await Promise.all(items.map(async (item) => {
+      // 即使有图片，也需要获取景点介绍
+      let enhancedItem = { ...item }
+      const itemType = String(item && item.type ? item.type : 'spot').toLowerCase()
+      // refId 可能在历史数据/过滤后为空，因此做 id/_id 兜底
+      const refId = item && item.refId != null
+        ? String(item.refId)
+        : (item && item.id != null ? String(item.id) : (item && item._id != null ? String(item._id) : ''))
+      const refIdNum = refId !== '' && !Number.isNaN(Number(refId)) ? Number(refId) : null
+
+      try {
+        const getFirstImageFromSpot = (spot = {}) => {
+          const arr = Array.isArray(spot.images) ? spot.images : []
+          return arr.length > 0
+            ? arr[0]
+            : (spot.cover || spot.coverImg || spot.image || spot.img || spot.thumbnail || spot.poster || '')
+        }
+
+        // 活动：单独补图补文案
+        if (itemType === 'activity') {
+          if (refId) {
+            try {
+              const detailRes = await DataService.getActivityDetail(refId)
+              const act = detailRes && detailRes.data ? detailRes.data : null
+              if (act) {
+                const firstImage = getFirstImageFromSpot(act)
+                const description = this.pickSpotDescription(act)
+                if (firstImage && String(firstImage).trim() && !String(firstImage).includes('undefined')) {
+                  enhancedItem.image = firstImage
+                  enhancedItem.cover = firstImage
+                }
+                if (description) {
+                  enhancedItem.description = description
+                  enhancedItem.shortDescription = this.extractFirstSentence(description)
+                }
+              }
+            } catch (e) {}
+
+            const queryCandidates = [{ _id: refId }, { id: refId }, { legacyId: refId }]
+            if (refIdNum !== null) {
+              queryCandidates.push({ id: refIdNum })
+              queryCandidates.push({ legacyId: refIdNum })
+            }
+            for (const q of queryCandidates) {
+              const res = await db.collection('activities').where(q).limit(1).get()
+              if (res.data && res.data.length > 0) {
+                const act = res.data[0]
+                const firstImage = getFirstImageFromSpot(act)
+                const description = this.pickSpotDescription(act)
+                if (firstImage && String(firstImage).trim()) {
+                  enhancedItem.image = firstImage
+                  enhancedItem.cover = firstImage
+                }
+                if (description) {
+                  enhancedItem.description = description
+                  enhancedItem.shortDescription = this.extractFirstSentence(description)
+                }
+                break
+              }
+            }
+          }
+
+          if (item.name && !enhancedItem.shortDescription) {
+            const normalizedName = this.normalizeSpotNameForLookup(item.name)
+            const nameCandidates = Array.from(new Set([item.name, normalizedName].filter(Boolean)))
+            for (const oneName of nameCandidates) {
+              const res = await db.collection('activities').where({ name: oneName }).limit(1).get()
+              if (res.data && res.data.length > 0) {
+                const act = res.data[0]
+                const firstImage = getFirstImageFromSpot(act)
+                const description = this.pickSpotDescription(act)
+                if (firstImage && String(firstImage).trim()) {
+                  enhancedItem.image = firstImage
+                  enhancedItem.cover = firstImage
+                }
+                if (description) {
+                  enhancedItem.description = description
+                  enhancedItem.shortDescription = this.extractFirstSentence(description)
+                }
+                break
+              }
+            }
+          }
+        }
+
+        // 酒店：单独补图补文案
+        if (itemType === 'hotel' || itemType === 'stay') {
+          if (refId) {
+            try {
+              const detailRes = await DataService.getHotelDetail(refId)
+              const hotel = detailRes && detailRes.data ? detailRes.data : null
+              if (hotel) {
+                const firstImage = getFirstImageFromSpot(hotel)
+                const description = this.pickSpotDescription(hotel)
+                if (firstImage && String(firstImage).trim() && !String(firstImage).includes('undefined')) {
+                  enhancedItem.image = firstImage
+                  enhancedItem.cover = firstImage
+                }
+                if (description) {
+                  enhancedItem.description = description
+                  enhancedItem.shortDescription = this.extractFirstSentence(description)
+                }
+              }
+            } catch (e) {}
+
+            const queryCandidates = [{ _id: refId }, { id: refId }, { legacyId: refId }]
+            if (refIdNum !== null) {
+              queryCandidates.push({ id: refIdNum })
+              queryCandidates.push({ legacyId: refIdNum })
+            }
+            for (const q of queryCandidates) {
+              const res = await db.collection('hotels').where(q).limit(1).get()
+              if (res.data && res.data.length > 0) {
+                const hotel = res.data[0]
+                const firstImage = getFirstImageFromSpot(hotel)
+                const description = this.pickSpotDescription(hotel)
+                if (firstImage && String(firstImage).trim()) {
+                  enhancedItem.image = firstImage
+                  enhancedItem.cover = firstImage
+                }
+                if (description) {
+                  enhancedItem.description = description
+                  enhancedItem.shortDescription = this.extractFirstSentence(description)
+                }
+                break
+              }
+            }
+          }
+
+          if (item.name && !enhancedItem.shortDescription) {
+            const normalizedName = this.normalizeSpotNameForLookup(item.name)
+            const nameCandidates = Array.from(new Set([item.name, normalizedName].filter(Boolean)))
+            for (const oneName of nameCandidates) {
+              const res = await db.collection('hotels').where({ name: oneName }).limit(1).get()
+              if (res.data && res.data.length > 0) {
+                const hotel = res.data[0]
+                const firstImage = getFirstImageFromSpot(hotel)
+                const description = this.pickSpotDescription(hotel)
+                if (firstImage && String(firstImage).trim()) {
+                  enhancedItem.image = firstImage
+                  enhancedItem.cover = firstImage
+                }
+                if (description) {
+                  enhancedItem.description = description
+                  enhancedItem.shortDescription = this.extractFirstSentence(description)
+                }
+                break
+              }
+            }
+          }
+        }
+
+        // 1) 优先走 DataService（与 spot-detail 展示逻辑一致）
+        if (refId && itemType !== 'activity' && itemType !== 'hotel' && itemType !== 'stay') {
+          try {
+            const detailRes = await DataService.getScenicDetail(refId)
+            const spot = detailRes && detailRes.data ? detailRes.data : null
+            if (spot) {
+              const firstImage = getFirstImageFromSpot(spot)
+              const description = this.pickSpotDescription(spot)
+              if (firstImage && String(firstImage).trim() && !String(firstImage).includes('undefined')) {
+                enhancedItem.image = firstImage
+                enhancedItem.cover = firstImage
+              }
+              if (description) {
+                enhancedItem.description = description
+                enhancedItem.shortDescription = this.extractFirstSentence(description)
+              }
+            }
+          } catch (e) {}
+
+          // 2) 再兜底：直接查 scenic 表（兼容历史数据字段）
+          const queryCandidates = [
+            { _id: refId },
+            { id: refId },
+            { legacyId: refId },
+          ]
+          if (refIdNum !== null) {
+            queryCandidates.push({ id: refIdNum })
+            queryCandidates.push({ legacyId: refIdNum })
+          }
+
+          for (const q of queryCandidates) {
+            const res = await db.collection('scenic').where(q).limit(1).get()
+            if (res.data && res.data.length > 0) {
+              const spot = res.data[0]
+              const firstImage = getFirstImageFromSpot(spot)
+              const description = this.pickSpotDescription(spot)
+              if (firstImage && String(firstImage).trim()) {
+                enhancedItem.image = firstImage
+                enhancedItem.cover = firstImage
+              }
+              if (description) {
+                enhancedItem.description = description
+                enhancedItem.shortDescription = this.extractFirstSentence(description)
+              }
+              break
+            }
+          }
+        }
+
+        // Try scenic table by name
+        if (item.name && itemType !== 'activity' && itemType !== 'hotel' && itemType !== 'stay') {
+          const normalizedName = this.normalizeSpotNameForLookup(item.name)
+          const nameCandidates = Array.from(new Set([item.name, normalizedName].filter(Boolean)))
+          for (const oneName of nameCandidates) {
+            const res = await db.collection('scenic').where({ name: oneName }).limit(1).get()
+            if (res.data && res.data.length > 0) {
+              const spot = res.data[0]
+              const firstImage = getFirstImageFromSpot(spot)
+              const description = this.pickSpotDescription(spot)
+              if (firstImage && String(firstImage).trim()) {
+                enhancedItem.image = firstImage
+                enhancedItem.cover = firstImage
+              }
+              if (description) {
+                enhancedItem.description = description
+                enhancedItem.shortDescription = this.extractFirstSentence(description)
+              }
+              break
+            }
+          }
+        }
+
+        // Try trip_plans table by refId
+        if (item.refId && itemType !== 'activity' && itemType !== 'hotel' && itemType !== 'stay') {
+          const res = await db.collection('trip_plans').where({ _id: item.refId }).limit(1).get()
+          if (res.data && res.data.length > 0) {
+            const plan = res.data[0]
+            const img = plan.cover || plan.image || plan.img || ''
+            const description = this.pickSpotDescription(plan)
+            if (img && String(img).trim()) {
+              enhancedItem.image = img
+              enhancedItem.cover = img
+            }
+            if (description) {
+              enhancedItem.description = description
+              enhancedItem.shortDescription = this.extractFirstSentence(description)
+            }
+          }
+        }
+
+        // Try posts table by name/type (与详情页同源的主数据兜底)
+        if (item.name && !enhancedItem.shortDescription && itemType !== 'activity' && itemType !== 'hotel' && itemType !== 'stay') {
+          const normalizedName = this.normalizeSpotNameForLookup(item.name)
+          const nameCandidates = Array.from(new Set([item.name, normalizedName].filter(Boolean)))
+          for (const oneName of nameCandidates) {
+            const postRes = await db.collection('posts').where({ type: 'spot', name: oneName }).limit(1).get()
+            if (postRes.data && postRes.data.length > 0) {
+              const post = postRes.data[0]
+              const firstImage = getFirstImageFromSpot(post)
+              const description = this.pickSpotDescription(post)
+              if (firstImage && String(firstImage).trim()) {
+                enhancedItem.image = firstImage
+                enhancedItem.cover = firstImage
+              }
+              if (description) {
+                enhancedItem.description = description
+                enhancedItem.shortDescription = this.extractFirstSentence(description)
+              }
+              break
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('图片查询失败:', e)
+      }
+
+      if (!enhancedItem.shortDescription) {
+        enhancedItem.shortDescription = this.extractFirstSentence(enhancedItem.description || '')
+      }
+      return enhancedItem
+    }))
+
+    return enhanced
   },
 
   switchTrip(e) {
@@ -316,26 +833,141 @@ Page({
     this.setData({ expandedIndex: this.data.expandedIndex === i ? -1 : i })
   },
 
-  openItem(e) {
+  // 触摸开始事件
+  onCardTouchStart(e) {
+    this.startX = e.touches[0].clientX
+    this.startY = e.touches[0].clientY
+    this.currentIndex = Number(e.currentTarget.dataset.index)
+  },
+
+  // 触摸移动事件
+  onCardTouchMove(e) {
+    // 长按进入拖拽后，touchmove 直接用于排序
+    if (this.data.dragging) {
+      this.onCardDragMove(e)
+      return
+    }
+
+    const currentX = e.touches[0].clientX
+    const currentY = e.touches[0].clientY
+    const deltaX = currentX - this.startX
+    const deltaY = currentY - this.startY
+
+    // 只处理横向滑动
+    if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX < -50) {
+      // 左滑超过50px，显示删除按钮
+      this.setData({ swipeIndex: this.currentIndex })
+    } else if (deltaX > 20) {
+      // 右滑，隐藏删除按钮
+      this.setData({ swipeIndex: -1 })
+    }
+  },
+
+  // 触摸结束事件
+  onCardTouchEnd() {
+    if (this.data.dragging) {
+      this.onCardDragEnd()
+    }
+  },
+
+  // 长按开始拖拽
+  onCardLongPress(e) {
+    const i = Number(e.currentTarget.dataset.index)
+    this._dragFromIndex = i
+    this._dragStartY = e.touches[0].clientY
+    this.setData({ dragging: true, dragFromIndex: i, dragToIndex: i, swipeIndex: -1 })
+    wx.vibrateShort()
+    wx.createSelectorQuery().in(this).selectAll('.timeline-item').boundingClientRect((rects) => {
+      if (rects && rects.length > 0) this._itemRects = rects
+    }).exec()
+  },
+
+  // 拖拽移动
+  onCardDragMove(e) {
+    // 只有在长按拖拽状态下才处理
+    if (!this.data.dragging) return
+    
+    const currentY = e.touches[0].clientY
+    const rects = this._itemRects
+    if (!rects || rects.length === 0) return
+    let toIndex = this._dragFromIndex
+    for (let i = 0; i < rects.length; i++) {
+      if (currentY >= rects[i].top && currentY <= rects[i].bottom) { toIndex = i; break }
+    }
+    if (toIndex !== this.data.dragToIndex) {
+      this._applySwap(this._dragFromIndex, toIndex)
+      this._dragFromIndex = toIndex
+      this.setData({ dragFromIndex: toIndex, dragToIndex: toIndex })
+    }
+  },
+
+  // 拖拽结束
+  onCardDragEnd() {
+    if (!this.data.dragging) return
+    this.setData({ dragging: false, dragFromIndex: -1, dragToIndex: -1 })
+    this.saveTrip(this.data.currentTrip)
+    wx.vibrateShort()
+  },
+
+
+
+  viewItemDetail(e) {
     const item = e.currentTarget.dataset.item
     if (!item) return
-    if (item.type === 'spot' && item.refId) { wx.navigateTo({ url: `/pages/spot-detail/spot-detail?id=${item.refId}` }); return }
-    if (item.type === 'activity' && item.refId) { wx.navigateTo({ url: `/pages/activity-detail/activity-detail?id=${item.refId}` }); return }
-    if (item.type === 'product' && item.refId) { wx.navigateTo({ url: `/pages/product-detail/product-detail?id=${item.refId}` }); return }
+    if (item.type === 'spot' && item.refId) {
+      wx.navigateTo({ url: `/pages/spot-detail/spot-detail?id=${item.refId}` })
+      return
+    }
+    if (item.type === 'activity' && item.refId) {
+      wx.navigateTo({ url: `/pages/activity-detail/activity-detail?id=${item.refId}` })
+      return
+    }
+    if (item.type === 'product' && item.refId) {
+      wx.navigateTo({ url: `/pages/product-detail/product-detail?id=${item.refId}` })
+      return
+    }
     wx.showToast({ title: '详情完善中', icon: 'none' })
   },
 
-  openNavigation(e) {
+  navigateToItem(e) {
     const item = e.currentTarget.dataset.item
-    if (!item || !item.latitude || !item.longitude) { wx.showToast({ title: '暂无定位信息', icon: 'none' }); return }
+    if (!item || !item.latitude || !item.longitude) {
+      wx.showToast({ title: '暂无定位信息', icon: 'none' })
+      return
+    }
     wx.openLocation({ latitude: item.latitude, longitude: item.longitude, name: item.name || '目的地', address: item.address || '' })
   },
 
   reserveItem(e) {
     const item = e.currentTarget.dataset.item
     if (!item) return
-    if (item.type === 'spot' && item.refId) { wx.navigateTo({ url: `/pages/spot-detail/spot-detail?id=${item.refId}` }); return }
+    if (item.type === 'spot' && item.refId) {
+      wx.navigateTo({ url: `/pages/spot-detail/spot-detail?id=${item.refId}` })
+      return
+    }
     wx.navigateTo({ url: `/pages/order-confirm/order-confirm?type=experience&name=${encodeURIComponent(item.name || '')}` })
+  },
+
+  deleteCard(e) {
+    const i = Number(e.currentTarget.dataset.index)
+    const { currentTrip, activeDayIndex } = this.data
+    wx.showModal({
+      title: '删除行程项',
+      content: '确定要删除这个行程项吗？',
+      confirmColor: '#e53e3e',
+      success: (res) => {
+        // 无论用户点击确定还是取消，都隐藏删除按钮
+        this.setData({ swipeIndex: -1 })
+        
+        if (!res.confirm) return
+        
+        const t = JSON.parse(JSON.stringify(currentTrip))
+        t.days[activeDayIndex].items.splice(i, 1)
+        this.setData({ currentTrip: t })
+        this.saveTrip(t)
+        wx.showToast({ title: '已删除', icon: 'success' })
+      }
+    })
   },
 
   onDragStart(e) {
@@ -386,7 +1018,18 @@ Page({
   async saveTrip(trip) {
     if (!trip || !trip._id) return
     try {
-      await db.collection('trips').doc(trip._id).update({ data: { days: trip.days, poolItems: trip.poolItems || [] } })
+      const normalizedTrip = this.enforceJoinOnlyItems(this.ensureTripShape(trip))
+      const today = new Date()
+      const updateData = {
+        days: normalizedTrip.days,
+        poolItems: normalizedTrip.poolItems || [],
+        startDate: normalizedTrip.startDate || new Date(today.getFullYear(), today.getMonth(), today.getDate()).toISOString(),
+        updatedAt: new Date()
+      }
+      await db.collection('trips').doc(trip._id).update({ data: updateData })
+      if (this.data.currentTrip && this.data.currentTrip._id === trip._id) {
+        this.setData({ currentTrip: normalizedTrip })
+      }
     } catch (e) {
       console.error('保存行程失败:', e)
       wx.showToast({ title: '保存失败', icon: 'none' })
@@ -414,8 +1057,8 @@ Page({
     const { currentTrip } = this.data
     if (!currentTrip || !id) return
     const t = JSON.parse(JSON.stringify(currentTrip))
-    const target = (t.poolItems || []).find(it => it.id === id)
-    t.poolItems = (t.poolItems || []).filter(it => it.id !== id)
+    const target = (t.poolItems || []).find(it => it.id === id || it._id === id)
+    t.poolItems = (t.poolItems || []).filter(it => it.id !== id && it._id !== id)
     this.setData({ currentTrip: t })
     await this.saveTrip(t)
 
@@ -433,24 +1076,63 @@ Page({
     wx.showToast({ title: '已从候选池移除', icon: 'none' })
   },
 
-  movePoolItemToPlan(e) {
+  async movePoolItemToPlan(e) {
     const id = e.currentTarget.dataset.id
     const { currentTrip, activeDayIndex } = this.data
-    if (!currentTrip || !id) return
+    console.log('movePoolItemToPlan called:', { id, activeDayIndex, tripId: currentTrip?._id })
+    if (!currentTrip || !id) {
+      console.error('缺少必要数据:', { currentTrip: !!currentTrip, id })
+      wx.showToast({ title: '数据加载中，请稍后重试', icon: 'none' })
+      return
+    }
     const t = JSON.parse(JSON.stringify(currentTrip))
     const pool = t.poolItems || []
-    const idx = pool.findIndex(it => it.id === id)
-    if (idx < 0) return
-    const target = pool[idx]
+
+    // 如果候选池在前端已被清空/未同步，先拉取最新 trip 文档
+    if (!Array.isArray(pool) || pool.length === 0) {
+      try {
+        const fresh = await db.collection('trips').doc(currentTrip._id).get()
+        const freshTrip = fresh && fresh.data ? fresh.data : null
+        if (freshTrip) {
+          t.poolItems = Array.isArray(freshTrip.poolItems) ? freshTrip.poolItems : []
+          this.setData({ currentTrip: t })
+          console.log('movePoolItemToPlan: 已刷新候选池', { poolSize: t.poolItems.length })
+        }
+      } catch (e) {
+        console.warn('movePoolItemToPlan: 拉取trip失败', e)
+      }
+    }
+    console.log('pool items:', pool.map(it => ({ id: it.id, name: it.name })))
+    const pool2 = t.poolItems || []
+    const idx = pool2.findIndex(it => it.id === id || it._id === id || (it.id && String(it.id) === String(id)))
+    console.log('找到的索引:', idx)
+    if (idx < 0) {
+      console.error('未找到该项:', id)
+      wx.showToast({ title: '项目不存在或已被删除', icon: 'none' })
+      return
+    }
+    let target = pool2[idx]
+    try {
+      const enhanced = await this.enhanceItemsWithSpotImages([target])
+      if (enhanced && enhanced[0]) target = enhanced[0]
+    } catch (e) {}
+
     const planItem = {
-      id: target.id,
+      id: target.id || target._id,
       refId: target.refId || '',
       name: target.name || '未命名景点',
       type: target.type || 'spot',
       time: '',
-      description: target.description || '',
+      description: this.pickSpotDescription(target),
+      shortDescription: this.extractFirstSentence(this.pickSpotDescription(target)),
+      image: target?.image || target?.cover || '',
+      cover: target?.image || target?.cover || '',
+      address: target.address || '',
       source: 'manual',
-      status: 'planned'
+      status: 'planned',
+      _joinedByUser: true,
+      _joinAction: 'add_today',
+      _joinedAt: new Date().toISOString()
     }
     if (!t.days[activeDayIndex]) {
       t.days[activeDayIndex] = { day: activeDayIndex + 1, title: '', items: [] }
@@ -669,7 +1351,8 @@ Page({
           description: s.description || '待安排',
           refId: s.refId || s.id,
           sourcePoolId: s.id,
-          status: 'planned'
+          status: 'planned',
+          _joinedByUser: true
         }))
       } else {
         draft = draft.map((d, i) => {
@@ -681,7 +1364,8 @@ Page({
             description: d.description || fallback.description || '',
             refId: d.refId || fallback.refId || fallback.id || '',
             sourcePoolId: fallback.id || '',
-            status: 'planned'
+            status: 'planned',
+            _joinedByUser: true
           }
         })
       }
@@ -716,14 +1400,22 @@ Page({
     const selectedIds = new Set(selected.map(s => s.id))
     const t = JSON.parse(JSON.stringify(currentTrip))
 
-    if (!t.days[activeDayIndex]) t.days[activeDayIndex] = { day: activeDayIndex + 1, title: '', items: [] }
-    t.days[activeDayIndex].items = [...(t.days[activeDayIndex].items || []), ...draft]
-    t.poolItems = (t.poolItems || []).filter(it => !selectedIds.has(it.id))
+    // 仅保留在候选池中，用户需要点击“加入今天”才会出现在下方行程
+    t.poolItems = (t.poolItems || []).map((it) => {
+      const hit = selected.find(s => s.id === it.id)
+      if (!hit) return it
+      return {
+        ...it,
+        description: hit.description || it.description || '',
+        shortDescription: hit.shortDescription || this.extractFirstSentence(hit.description || it.description || ''),
+        time: hit.time || it.time || ''
+      }
+    })
 
     this.setData({ currentTrip: t })
     await this.saveTrip(t)
     this.closePlanConfirm()
-    wx.showToast({ title: '已确认并加入行程', icon: 'success' })
+    wx.showToast({ title: '已生成建议，请点击“加入今天”', icon: 'none' })
   },
 
   backToPlanSelect() {
@@ -778,14 +1470,7 @@ Page({
       })
       const reply = (res.result && res.result.reply) || 'AI暂时无法响应'
       const m = reply.match(/\[ACTION\]:(\[.*?\])/s)
-      if (m && currentTrip) {
-        try {
-          const t = JSON.parse(JSON.stringify(currentTrip))
-          t.days[activeDayIndex].items = JSON.parse(m[1])
-          this.setData({ currentTrip: t })
-          this.saveTrip(t)
-        } catch (e) {}
-      }
+      // 禁用AI直接写入当天行程：必须由用户点击“加入今天”
       this.setData({ aiMessages: [...msgs, { role: 'assistant', content: reply.replace(/\[ACTION\]:.*$/s, '').trim() }], aiLoading: false })
     } catch (e) {
       this.setData({ aiMessages: [...msgs, { role: 'assistant', content: '抱歉，AI助手暂时无法响应。' }], aiLoading: false })

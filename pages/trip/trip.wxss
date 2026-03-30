@@ -1,12 +1,13 @@
 /* pages/trip/trip.wxss */
 
-.page { min-height: 100vh; background: #EEF4FF; padding-bottom: calc(150rpx + env(safe-area-inset-bottom)); font-family: 'PingFang SC', sans-serif; }
+.page { min-height: 100vh; background: #fff; padding-bottom: calc(150rpx + env(safe-area-inset-bottom)); font-family: 'PingFang SC', sans-serif; }
 
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 56rpx 36rpx 28rpx; background: #fff; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 20rpx 36rpx 28rpx; background: #fff; }
 .topbar-title { font-size: 40rpx; font-weight: 700; color: #1a1a1a; }
 .topbar-sub { display: block; font-size: 24rpx; color: #999; margin-top: 6rpx; }
-.topbar-actions { display: flex; align-items: center; gap: 12rpx; }
-.topbar-ai-btn { display: flex; align-items: center; gap: 8rpx; padding: 14rpx 24rpx; background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%); border-radius: 999rpx; box-shadow: 0 4rpx 16rpx rgba(59,130,246,0.3); }
+.topbar-actions { display: flex; align-items: center; gap: 30rpx; }
+.topbar-ai-btn { display: flex; align-items: center; gap: 8rpx; padding: 0; background: none; border-radius: 0; box-shadow: none; }
+.topbar-ai-image { width: 325rpx; height: 140rpx; }
 .topbar-ai-icon { font-size: 26rpx; color: #DBEAFE; }
 .topbar-ai-text { font-size: 26rpx; color: #fff; font-weight: 600; }
 
@@ -19,9 +20,12 @@
 
 .trip-body { padding: 12rpx 28rpx 24rpx; }
 
-.trip-status-row { display:flex; align-items:center; gap:10rpx; margin-bottom:12rpx; }
-.trip-status-badge { font-size:20rpx; padding:4rpx 12rpx; border-radius:999rpx; font-weight:600; }
-.badge-active { background:#dcfce7; color:#166534; }
+.trip-status-row { display:flex; align-items:center; justify-content:space-between; gap:10rpx; margin-bottom:16rpx; }
+.trip-status-badge { font-size:34rpx; padding:4rpx 12rpx; border-radius:999rpx; font-weight:600; margin-left:20rpx; margin-top:8rpx; }
+.badge-active { background:transparent; }
+.badge-active .badge-yi { color:#166534; }
+.badge-active .badge-ru { color:#000; }
+.badge-active .badge-count { color:#999; font-size:30rpx; margin-left:8rpx; }
 .badge-draft { background:#fef3c7; color:#92400e; }
 .badge-adjust { background:#dbeafe; color:#1d4ed8; }
 .trip-status-tip { font-size:22rpx; color:#6b7280; }
@@ -46,29 +50,134 @@
 .day-tab-sub { font-size: 20rpx; color: #999; margin-top: 4rpx; max-width: 120rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-tab-active .day-tab-sub { color: rgba(255,255,255,0.7); }
 
-.pool-section { margin-bottom: 20rpx; }
-.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
-.section-title-wrap { display: flex; align-items: baseline; gap: 10rpx; }
-.section-title { font-size: 30rpx; font-weight: 700; color: #111827; }
-.section-sub { font-size: 22rpx; color: #6B7280; }
-.section-add { padding: 10rpx 20rpx; border-radius: 999rpx; background: #DBEAFE; color: #1D4ED8; font-size: 24rpx; font-weight: 600; }
+.pool-section { margin-bottom: -180rpx; }
+.section-add { padding: 0; border-radius: 0; background: none; display: inline-flex; }
+.button-container { position: relative; display: inline-block; }
+.add-button-image { width: 160rpx; height: 45rpx; }
+.button-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%); color: #000; font-size: 24rpx; font-weight: 600; white-space: nowrap; }
 
-.pool-list-horizontal-wrap { background: #fff; border-radius: 20rpx; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05); }
+/* 行程标题 + 日期选择新样式 */
+.trip-plan-section { padding: 20rpx 28rpx; margin-bottom: 0; background: #fff; border-radius: 0; box-shadow: none; }
+.plan-title-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20rpx; }
+.plan-title { font-size: 34rpx; font-weight: 600; color: #1F2937; }
+.sort-image { width: 160rpx; height: 50rpx; }
+.plan-hint { font-size: 20rpx; color: #999; }
+
+.date-scroll { margin-bottom: 0; white-space: nowrap; overflow-x: auto; width: 100%; }
+.date-tabs-container { display: flex; gap: 36rpx; padding: 8rpx 0; min-width: 500rpx; }
+.date-card { position: relative; width: 100rpx; height: 100rpx; border-radius: 8rpx; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.date-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.date-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4rpx; }
+.date-label { font-size: 20rpx; color: #000; font-weight: 600; }
+.date-number { font-size: 34rpx; color: #000; font-weight: 700; line-height: 1; }
+
+/* Timeline行程设计 */
+.timeline-section { padding: 20rpx 28rpx; background: #fff; margin-bottom: 20rpx; }
+.timeline-item { display: flex; gap: 12rpx; margin-bottom: 24rpx; align-items: flex-start; }
+.timeline-left { display: flex; align-items: center; gap: 8rpx; position: relative; flex-shrink: 0; }
+.timeline-number { font-size: 24rpx; font-weight: 600; color: #333; min-width: 24rpx; text-align: right; }
+.timeline-circle { width: 40rpx; height: 40rpx; border-radius: 50%; background: #F3FFF6; border: 2rpx solid #D4F8E8; flex-shrink: 0; }
+.timeline-circle.circle-first { background: #FEF3E2; border-color: #FFE5B4; }
+.timeline-line { position: absolute; left: 52rpx; top: 40rpx; width: 2rpx; height: 190rpx; background: #CCCCCC; }
+
+.timeline-card { border-radius: 12rpx; padding: 12rpx; overflow: hidden; width: 90%; min-width: 280rpx; position: relative; }
+.timeline-card.card-first { background: #FEF3E2; }
+.timeline-card.card-other { background: #F3FFF6; }
+.card-top { display: flex; align-items: center; margin-bottom: 8rpx; }
+.card-name { font-size: 26rpx; font-weight: 600; color: #8C5603; }
+.card-label { font-size: 26rpx; font-weight: 600; color: #8C5603; letter-spacing: 0; white-space: nowrap; }
+.card-name-other { color: #093502; }
+.card-label-other { color: #093502; }
+.duration-text-other { color: #093502; }
+
+/* 新增：卡片内缩略图 */
+.card-thumbnail-wrap { width: 100%; height: 100rpx; border-radius: 8rpx; overflow: hidden; margin-bottom: 8rpx; flex-shrink: 0; background: #f0f0f0; display: flex; align-items: center; justify-content: center; }
+.card-thumbnail { width: 100%; height: 100%; object-fit: cover; }
+.card-thumbnail-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #f0f0f0; }
+.placeholder-text { font-size: 22rpx; color: #999; }
+
+.card-image-wrap { position: relative; width: 70%; height: 130rpx; border-radius: 12rpx; overflow: hidden; margin: 0 0 12rpx 0; }
+.card-status-text { position: absolute; top: 8rpx; left: 8rpx; font-size: 20rpx; font-weight: 600; color: #fff; background: rgba(0,0,0,0.6); padding: 4rpx 12rpx; border-radius: 4rpx; z-index: 10; }
+.card-duration { position: relative; margin-left: 8rpx; display: inline-block; }
+.duration-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; border-radius: 4rpx; }
+.duration-text { position: relative; z-index: 1; font-size: 16rpx; color: #2B2D39; padding: 6rpx 12rpx; display: block; }
+
+.timeline-card { border-radius: 12rpx; padding: 12rpx; overflow: hidden; width: 90%; min-width: 280rpx; position: relative; }
+.timeline-card.card-first { background: #FEF3E2; }
+.timeline-card.card-other { background: #F3FFF6; }
+.card-top { display: flex; align-items: center; margin-bottom: 8rpx; }
+.card-name { font-size: 26rpx; font-weight: 600; color: #8C5603; }
+.card-label { font-size: 26rpx; font-weight: 600; color: #8C5603; letter-spacing: 0; white-space: nowrap; }
+.card-name-other { color: #093502; }
+.card-label-other { color: #093502; }
+.duration-text-other { color: #093502; }
+
+.card-content-wrap { display: flex; gap: 12rpx; margin: 0 0 12rpx 0; }
+.card-image-wrap { position: relative; width: 50%; height: 130rpx; border-radius: 12rpx; overflow: hidden; flex-shrink: 0; }
+.card-status-text { position: absolute; top: 8rpx; left: 8rpx; font-size: 20rpx; font-weight: 600; color: #fff; background: rgba(0,0,0,0.6); padding: 4rpx 12rpx; border-radius: 4rpx; z-index: 10; }
+.card-description { flex: 1; display: flex; align-items: center; }
+.description-text { font-size: 20rpx; color: #666; line-height: 1.4; text-align: justify; }
+.card-duration { position: relative; margin-left: 8rpx; display: inline-block; }
+.duration-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; border-radius: 4rpx; }
+.duration-text { position: relative; z-index: 1; font-size: 16rpx; color: #2B2D39; padding: 6rpx 12rpx; display: block; }
+.card-image { width: 100%; height: 100%; object-fit: cover; }
+
+/* 卡片底部：上午图标+文字（不叠加图片） */
+.card-bottom-row { width: 70%; margin: 0 0 6rpx 0; display: flex; align-items: center; }
+.card-bottom-left { display: flex; align-items: center; gap: 4rpx; }
+.time-icon { width: 40rpx; height: 40rpx; }
+.time-text { font-size: 20rpx; color: #666; padding: 0; border-radius: 0; }
+
+/* 卡片底部：右侧展开箭头（不叠加图片） */
+.card-bottom-right { display: flex; align-items: center; gap: 4rpx; }
+.card-expand-btn { width: 120rpx; height: 80rpx; display: flex; align-items: center; justify-content: center; position: absolute; right: 12rpx; bottom: 0rpx; gap: 8rpx; z-index: 5; }
+.expand-icon { width: 32rpx; height: 32rpx; }
+.status-bg-container { position: relative; width: 84rpx; height: 80rpx; }
+.status-bg { width: 100%; height: 100%; }
+.status-bg-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); font-size: 20rpx; font-weight: 600; color: #fff; text-align: center; z-index: 10; white-space: nowrap; }
+.arrow-icon { width: 20rpx; height: 20rpx; }
+
+/* 删除按钮样式 */
+.delete-btn { position: absolute; right: 0; top: 0; bottom: 0; width: 120rpx; background: #ff4d4f; display: flex; align-items: center; justify-content: center; border-top-right-radius: 12rpx; border-bottom-right-radius: 12rpx; z-index: 1; }
+.delete-btn-text { color: #fff; font-size: 24rpx; font-weight: 600; }
+
+/* 卡片滑动样式 */
+.timeline-card { transition: transform 0.3s ease; }
+
+/* 展开的操作按钮 */
+.card-action-buttons { display: flex; flex-direction: row; gap: 8rpx; margin-top: 12rpx; padding-top: 12rpx; border-top: 1rpx solid rgba(0, 0, 0, 0.08); justify-content: flex-start; }
+.action-btn { width: 100rpx; height: 40rpx; display: flex; align-items: center; justify-content: center; border-radius: 10rpx; font-size: 18rpx; font-weight: 500; }
+.action-btn-detail { background: #D4F7FF; color: #006880; }
+.action-btn-nav { background: #D4F7FF; color: #006880; }
+.action-btn-reserve { background: #FFDC8A; color: #735000; }
+.action-btn-delete { background: #FFD8D8; color: #680000; }
+
+.card-desc { font-size: 18rpx; color: #666; line-height: 1.5; }
+
+.pool-list-horizontal-wrap { background: transparent; border-radius: 20rpx; box-shadow: none; padding: 0; }
 .pool-list-horizontal { white-space: nowrap; }
-.pool-horizontal-inner { display: inline-flex; gap: 12rpx; padding: 16rpx; }
-.pool-chip-card { width: 220rpx; background: #F8FBFF; border: 1rpx solid #DBEAFE; border-radius: 16rpx; padding: 14rpx; box-sizing: border-box; }
-.pool-chip-name { font-size: 24rpx; color: #1F2937; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pool-chip-meta-row { margin-top: 8rpx; display: flex; align-items: center; justify-content: space-between; gap: 8rpx; }
-.pool-chip-town { display: inline-block; font-size: 20rpx; color: #2563EB; background: #EFF6FF; border-radius: 999rpx; padding: 2rpx 10rpx; max-width: 120rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pool-chip-source { font-size: 18rpx; border-radius: 999rpx; padding: 2rpx 10rpx; }
-.pool-chip-source.source-plan { background: #DCFCE7; color: #166534; }
-.pool-chip-source.source-manual { background: #E5E7EB; color: #374151; }
-.pool-chip-actions { margin-top: 10rpx; display: flex; gap: 8rpx; }
-.pool-chip-btn { flex: 1; text-align: center; font-size: 20rpx; border-radius: 999rpx; padding: 8rpx 0; }
-.pool-chip-btn.add { background: #2563EB; color: #fff; }
-.pool-chip-btn.del { background: #FEF2F2; color: #E53E3E; }
+.pool-horizontal-inner { display: inline-flex; gap: 12rpx; padding: 0 28rpx; }
+.pool-chip-card { width: 160rpx; background: transparent; border-radius: 16rpx; padding: 0; box-sizing: border-box; overflow: visible; }
+.pool-chip-background { position: relative; width: 100%; height: 110rpx; border-radius: 16rpx; overflow: visible; }
+.pool-chip-bg-image { width: 100%; height: 100%; }
+.pool-chip-content { position: absolute; top: 0; left: 0; right: 0; height: 95rpx; padding: 8rpx 10rpx; display: flex; flex-direction: column; justify-content: flex-start; box-sizing: border-box; }
+.pool-chip-info { display: flex; flex-direction: column; gap: 2rpx; }
+.pool-chip-name { font-size: 28rpx; color: #1F2937; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pool-chip-location { font-size: 18rpx; color: #6B7280; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pool-chip-actions { position: absolute; bottom: 2rpx; left: 6rpx; right: 6rpx; display: flex; gap: 4rpx; background: transparent; }
+.pool-chip-btn { flex: 1; position: relative; height: 32rpx; border-radius: 4rpx; display: flex; align-items: center; justify-content: center; font-size: 16rpx; font-weight: 600; overflow: hidden; }
+.pool-chip-btn.add-btn { flex: 0.75; }
+.pool-chip-btn.del-btn { flex: 0.6; }
+.btn-bg-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+.btn-text { position: relative; z-index: 1; }
+.add-text { color: #094300; }
+.del-text { color: #640D05; }
 
-.pool-empty-card { background: #fff; border-radius: 20rpx; padding: 30rpx 24rpx; text-align: center; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05); }
+.bottom-card { width: 670rpx; height: 200rpx; background: #F8F8F8; margin: -110rpx auto 0; border-radius: 20rpx; }
+
+.pool-empty-card { background: transparent; border-radius: 0; padding: 10rpx 24rpx; text-align: center; box-shadow: none; }
+
+.custom-card { width: 670rpx; height: 180rpx; background: #F8F8F8; margin: -160rpx auto 20rpx; border-radius: 20rpx; }
 .pool-empty-title { display: block; font-size: 24rpx; color: #6B7280; margin-bottom: 14rpx; }
 
 .plan-empty { padding: 40rpx 20rpx 24rpx; text-align: center; }
