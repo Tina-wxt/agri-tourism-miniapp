@@ -1,14 +1,22 @@
 <!--pages/trip/trip.wxml-->
 <view class="page">
 
+  <!-- 自定义顶部导航栏背景 -->
+  <view class="custom-nav">
+    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/顶部背景.png" class="custom-nav-bg" mode="aspectFill" />
+    <text class="custom-nav-title-text">我的行程</text>
+  </view>
+
   <!-- 顶部标题栏 -->
   <view class="topbar">
-    <view class="topbar-actions">
-      <view class="topbar-ai-btn" bindtap="goToAiCustomizePageDirect">
-        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/AI定制按钮.png" class="topbar-ai-image" mode="aspectFit" />
-      </view>
-      <view class="topbar-ai-btn" bindtap="startAIAdjust">
-        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/AI调整按钮.png" class="topbar-ai-image" mode="aspectFit" />
+    <view class="topbar-inner">
+      <view class="topbar-actions">
+        <view class="topbar-ai-btn" bindtap="goToAiCustomizePageDirect">
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/AI定制按钮.png" class="topbar-ai-image" mode="aspectFit" />
+        </view>
+        <view class="topbar-ai-btn" bindtap="startAIAdjust">
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/AI调整按钮.png" class="topbar-ai-image" mode="aspectFit" />
+        </view>
       </view>
     </view>
   </view>
@@ -346,9 +354,9 @@
 
   <view class="ai-panel" catchtap="noop">
     <view class="ai-panel-header">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/ai调节头部背景图.png" class="ai-panel-header-bg" mode="aspectFill" />
       <view class="ai-panel-title">
-        <text class="ai-panel-icon">✦</text>
-        <text>AI攻略助手</text>
+        <text>AI行程助手</text>
       </view>
       <view class="ai-panel-close" bindtap="closeAIChat">✕</view>
     </view>
@@ -359,11 +367,23 @@
         wx:key="index"
         class="ai-msg {{item.role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}}"
       >
-        <view class="ai-msg-avatar" wx:if="{{item.role === 'assistant'}}">✦</view>
+        <view class="ai-msg-avatar" wx:if="{{item.role === 'assistant'}}">
+          <image
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png"
+            class="ai-avatar-image"
+            mode="aspectFill"
+          />
+        </view>
         <view class="ai-msg-bubble">{{item.content}}</view>
       </view>
       <view wx:if="{{aiLoading}}" class="ai-msg ai-msg-bot">
-        <view class="ai-msg-avatar">✦</view>
+        <view class="ai-msg-avatar">
+          <image
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png"
+            class="ai-avatar-image"
+            mode="aspectFill"
+          />
+        </view>
         <view class="ai-msg-bubble ai-loading-bubble">
           <view class="ai-dot"></view>
           <view class="ai-dot"></view>
@@ -379,12 +399,13 @@
         bindtouchend="onVoiceEnd"
         bindtouchcancel="onVoiceCancel"
       >
-        <text class="ai-voice-icon-text">🎙</text>
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/录音.png" class="ai-voice-icon-image" mode="aspectFit" />
       </view>
 
       <input
         class="ai-input"
         placeholder="输入您的问题..."
+        placeholder-style="color:#BFFDC9;"
         value="{{aiInput}}"
         bindinput="onAIInputChange"
         confirm-type="send"

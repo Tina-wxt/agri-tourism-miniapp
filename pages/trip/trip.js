@@ -1153,7 +1153,10 @@ Page({
     }
     this.setData({
       showAIChat: true,
-      aiMessages: [{ role: 'assistant', content: `你好！我是AI攻略助手，可以帮你优化后续行程。\n\n试试说：\n• "把下午景点换轻松一点的"\n• "加一个午餐推荐"\n• "第3项移到最后"` }]
+      aiMessages: [{
+        role: 'assistant',
+        content: `你好！我是AI行程助手，可以帮你调整优化行程。\n\n试试说：\n• "把下午景点换轻松一点的"\n• "加一个午餐推荐"\n• "第3项移到最后"`
+      }]
     })
   },
 
@@ -1295,20 +1298,8 @@ Page({
   },
 
   startAIAdjust() {
-    const trip = this.data.currentTrip
-    if (!trip || !trip._id) {
-      wx.showToast({ title: '请先新建AI攻略', icon: 'none' })
-      return
-    }
-    wx.navigateTo({
-      url: `/pages/tour-planner/tour-planner?mode=adjust&from=trip&tripId=${trip._id}`,
-      fail: () => {
-        wx.redirectTo({
-          url: `/pages/tour-planner/tour-planner?mode=adjust&from=trip&tripId=${trip._id}`,
-          fail: () => wx.showToast({ title: '跳转失败，请重试', icon: 'none' })
-        })
-      }
-    })
+    // AI调整按钮：直接打开底部半弹窗（AI行程助手）
+    this.openAIChat()
   },
 
   async generatePlanDraft() {
