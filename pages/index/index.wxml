@@ -1,26 +1,10 @@
 <!--pages/index/index.wxml-->
 <!-- AI悬浮按钮 -->
-<ai-float-button show="{{showAIFloat}}" />
+<ai-float-button show="{{showAIFloat && !showPublishModal}}" />
 
 <view class="container">
-  <!-- 顶部导航栏：初始大栏（半透明，滚动时渐隐） -->
-  <view class="top-bar-full" style="padding-top: {{statusBarHeight}}px; opacity: {{fullBarOpacity}}; transform: translateY({{fullBarTranslateY}}px);">
-    <view class="top-bar-full-main">
-      <view class="top-left" bindtap="goHomeTop">
-        <view class="brand-logo">
-          <image wx:if="{{logoUrl}}" class="brand-logo-img" src="{{logoUrl}}" mode="aspectFill" />
-          <text wx:else class="brand-logo-text">田</text>
-        </view>
-        <view class="brand-info">
-          <text class="brand-name">普宁农文旅融合数字化乡村服务平台</text>
-          <text class="weather-text">{{weatherText}}</text>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 顶部导航栏：滚动后小栏（由透明到实体） -->
-  <view class="top-bar-mini" style="padding-top: {{statusBarHeight}}px; opacity: {{miniBarOpacity}};">
+  <!-- 顶部导航栏：滚动后小栏（下滑后才显示并固定） -->
+  <view wx:if="{{isNavCompact}}" class="top-bar-mini" style="padding-top: {{statusBarHeight}}px; opacity: {{miniBarOpacity}};">
     <view class="top-bar-mini-main">
       <view class="mini-side mini-left" bindtap="goHomeTop">
         <view class="brand-logo brand-logo-mini">
@@ -45,63 +29,32 @@
     </view>
   </view>
 
-  <view class="content-wrapper" style="padding-top: {{topBarFullHeight}}px;">
-    <view class="content-search-section">
-      <view class="search-box" bindtap="onSearchClick">
-        <van-icon name="search" size="14px" color="#6FA58B" />
-        <text class="search-placeholder">搜索景点、农产、活动</text>
-      </view>
-    </view>
-    <!-- 轮播图区域 -->
+  <view class="content-wrapper">
+    <!-- 顶部大图 -->
     <view class="swiper-section">
-      <swiper
-        autoplay="{{swiperAutoplay}}"
-        interval="{{swiperInterval}}"
-        indicator-dots
-        indicator-color="{{swiperIndicatorColor}}"
-        indicator-active-color="{{swiperIndicatorActiveColor}}"
-        circular
-        class="swiper-container"
-      >
-        <swiper-item 
-          wx:for="{{swiperList}}" 
-          wx:for-index="swiperIdx"
-          wx:key="swiperIdx"
-          bindtap="swiperClick"
-          data-link="{{item.link}}"
-          data-id="{{item.id}}"
-          data-url="{{item.url}}"
-          class="swiper-item-wrapper"
-        >
-          <image src="{{item.url}}" mode="aspectFill" class="swiper-image" lazy-load="{{true}}" />
-          <view class="swiper-caption">
-            <text class="swiper-title">{{item.title}}</text>
-            <text class="swiper-desc">{{item.desc || '点击了解更多'}}</text>
-          </view>
-          <!-- 第3张图片显示查看提示 -->
-          <view wx:if="{{item.id === 3}}" class="view-hint">
-            <text class="hint-icon">👆</text>
-            <text class="hint-text">查看图片</text>
-          </view>
-        </swiper-item>
-      </swiper>
+      <image
+        class="top-hero-image"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/顶部图（无字）.png"
+        mode="widthFix"
+      />
+      <image
+        class="top-left-logo"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/LOGO.png"
+        mode="widthFix"
+        style="top: {{statusBarHeight + 2}}px;"
+      />
     </view>
 
-    <!-- AI攻略入口条 -->
-    <view class="news-bar" bindtap="openNewsMore">
-      <view class="news-left">
-        <text class="news-tag">AI攻略</text>
-        <text class="news-title">先规划再出发，智能生成你的南溪游玩路线</text>
-      </view>
-      <view class="news-right">
-        <text class="news-more-text">立即规划</text>
-        <view class="news-more-btn">
-          <van-icon name="arrow" size="14px" color="#64B5F6" />
-        </view>
-      </view>
+    <view class="content-search-section" bindtap="onSearchClick">
+      <image
+        class="search-box-image"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/搜索框1.png"
+        mode="widthFix"
+      />
     </view>
 
-    <!-- 功能入口（单行） -->
+    <view class="content-main-panel">
+      <!-- 功能入口（单行） -->
     <view class="quick-entry-section">
       <view
         wx:for="{{quickEntryList}}"
@@ -111,20 +64,33 @@
         data-link="{{item.link}}"
         data-action="{{item.action}}"
       >
-        <view class="quick-entry-icon {{item.bgClass}}">
-          <van-icon name="{{item.icon}}" size="28px" color="{{item.iconColor}}" />
-        </view>
-        <text class="quick-entry-text" style="color: {{item.textColor}};">{{item.text}}</text>
+        <image
+          class="quick-entry-btn-image"
+          src="{{item.action === 'hotel' ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/住宿预订按钮.png' : item.action === 'ar' ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/AR互动按钮.png' : item.action === 'mall' ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/农场商城按钮.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/趣味小游戏按钮.png'}}"
+          mode="aspectFit"
+        />
+        <text class="quick-entry-label">{{item.action === 'hotel' ? '住宿预订' : item.action === 'ar' ? 'AR互动' : item.action === 'mall' ? '农场商城' : '趣味小游戏'}}</text>
       </view>
+    </view>
+
+    <!-- AI攻略入口图 -->
+    <view class="news-bar" bindtap="openNewsMore">
+      <image
+        class="news-banner-image"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/AI攻略横条背景.png"
+        mode="widthFix"
+      />
     </view>
 
 
     <!-- 热门活动 -->
     <view class="activity-section">
-      <view class="section-header">
-        <view class="section-line"></view>
-        <text class="section-title">热门活动</text>
-        <text class="section-more" bindtap="goToAllActivities">全部</text>
+      <view class="section-banner" bindtap="goToAllActivities">
+        <image
+          class="section-banner-image"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/热门活动背景.png"
+          mode="widthFix"
+        />
       </view>
       <scroll-view scroll-x class="activity-scroll">
         <view class="activity-list">
@@ -153,10 +119,12 @@
 
     <!-- 农场体验套餐推荐 -->
     <view class="farm-package-section">
-      <view class="section-header">
-        <view class="section-line"></view>
-        <text class="section-title">农场体验套餐推荐</text>
-        <text class="section-more" bindtap="quickEntryClick" data-action="farm">去智慧农场</text>
+      <view class="section-banner" bindtap="quickEntryClick" data-action="farm">
+        <image
+          class="section-banner-image"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/农场体验套餐推荐横条.png"
+          mode="widthFix"
+        />
       </view>
       <scroll-view scroll-x class="farm-package-scroll" show-scrollbar="false">
         <view class="farm-package-list">
@@ -184,10 +152,12 @@
 
     <!-- 景点推荐 -->
     <view class="spot-recommend-section">
-      <view class="section-header">
-        <view class="section-line"></view>
-        <text class="section-title">景点推荐</text>
-        <text class="section-more" bindtap="quickEntryClick" data-action="guide">去导览</text>
+      <view class="section-banner" bindtap="quickEntryClick" data-action="guide">
+        <image
+          class="section-banner-image"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/景点推荐横条.png"
+          mode="widthFix"
+        />
       </view>
       <scroll-view scroll-x class="spot-recommend-scroll" show-scrollbar="false">
         <view class="spot-recommend-list">
@@ -211,10 +181,12 @@
 
     <!-- 今日优选·当季农产 -->
     <view class="recommend-section">
-      <view class="section-header">
-        <view class="section-line"></view>
-        <text class="section-title">今日优选 · 当季农产</text>
-        <text class="section-more" bindtap="goToAllProducts">全部</text>
+      <view class="section-banner" bindtap="goToAllProducts">
+        <image
+          class="section-banner-image"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/今日优选背景.png"
+          mode="widthFix"
+        />
       </view>
       <scroll-view scroll-x class="recommend-scroll">
         <view class="recommend-list">
@@ -239,10 +211,12 @@
 
     <!-- 导览分镇直达 -->
     <view class="scenic-entry-section">
-      <view class="section-header">
-        <view class="section-line"></view>
-        <text class="section-title">导览分镇直达</text>
-        <text class="section-more" bindtap="quickEntryClick" data-action="guide">进入地图</text>
+      <view class="section-banner" bindtap="quickEntryClick" data-action="guide">
+        <image
+          class="section-banner-image"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/导览分镇直达背景.png"
+          mode="widthFix"
+        />
       </view>
       <scroll-view class="town-scroll" scroll-x show-scrollbar="false">
         <view class="town-rows">
@@ -282,10 +256,12 @@
 
     <!-- 游玩攻略分享：每屏 2×2，横向滑动查看更多 -->
     <view class="community-section" id="community-section">
-      <view class="section-header">
-        <view class="hot-mark">#</view>
-        <text class="section-title hot-title">游玩攻略分享</text>
-        <view class="section-more" bindtap="openPublishPost">发布分享</view>
+      <view class="section-banner" bindtap="openPublishPost">
+        <image
+          class="section-banner-image"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/游玩攻略分享背景.png"
+          mode="widthFix"
+        />
       </view>
       <scroll-view scroll-x class="hot-pages-scroll" enhanced show-scrollbar="{{false}}">
         <view
@@ -311,13 +287,15 @@
               </view>
               <text class="hot-card-title">{{card.title}}</text>
               <view class="hot-card-footer">
-                <text class="hot-author">本地游客</text>
+                <text class="hot-author">{{card.tagText}}</text>
                 <text class="hot-like">♥ {{card.likes}}</text>
               </view>
             </view>
           </view>
         </view>
       </scroll-view>
+    </view>
+
     </view>
 
     <publish-modal

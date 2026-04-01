@@ -270,15 +270,34 @@
 }
 
 .content-search-section {
-  margin: 0 24rpx 8rpx;
+  margin: -70rpx 20rpx -22rpx;
+  position: relative;
+  z-index: 20;
+}
+
+.search-box-image {
+  width: 100%;
+  display: block;
+}
+
+.content-main-panel {
+  margin-top: -54rpx;
+  padding-top: 50rpx;
+  background: #FFFFFF;
+  border-radius: 56rpx 56rpx 0 0;
+  position: relative;
+  z-index: 12;
+  overflow: hidden;
 }
 
 /* 轮播图区域 */
 .swiper-section {
   width: 100%;
-  margin: 0 0 20rpx;
-  padding: 0 24rpx;
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
+  position: relative;
+  z-index: 1;
 }
 
 .swiper-container {
@@ -288,6 +307,20 @@
   overflow: hidden;
   box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.08);
   position: relative;
+}
+
+.top-hero-image {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  display: block;
+}
+
+.top-left-logo {
+  position: absolute;
+  left: 28rpx;
+  width: 288rpx;
+  z-index: 6;
 }
 
 .swiper-item-wrapper {
@@ -354,6 +387,16 @@
   font-weight: 500;
 }
 
+/* 通用横条标题背景图 */
+.section-banner {
+  margin: 0 0 28rpx;
+}
+
+.section-banner-image {
+  width: 100%;
+  display: block;
+}
+
 /* 功能入口矩阵 */
 .func-section {
   padding: 30rpx 0;
@@ -366,13 +409,11 @@
 /* 新闻资讯条（按UI稿） */
 .news-bar {
   margin: 0 24rpx 18rpx;
-  background: #FFF3E0;
-  border-radius: 18rpx;
-  padding: 18rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.06);
+}
+
+.news-banner-image {
+  width: 100%;
+  display: block;
 }
 
 .news-left {
@@ -436,7 +477,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14rpx;
+}
+
+.quick-entry-btn-image {
+  width: 140rpx;
+  height: 140rpx;
+  display: block;
+}
+
+.quick-entry-label {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #27312F;
+  text-align: center;
 }
 
 .quick-entry-icon {

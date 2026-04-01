@@ -1,6 +1,10 @@
 // pages/post-detail/post-detail.js
 const localNotes = require('../../utils/localNotes')
 
+const LOCAL_STATS_KEY = 'postLocalStats'
+const LOCAL_COMMENTS_KEY = 'postLocalComments'
+const DEFAULT_AVATAR = '/images/default-avatar.png'
+
 Page({
   data: {
     postId: '',
@@ -9,7 +13,9 @@ Page({
     commentContent: '',
     submitting: false,
     postTime: '',
-    isLocalNote: false
+    isLocalNote: false,
+    canManagePost: false,
+    currentImage: 0
   },
 
   onLoad(options) {
@@ -19,11 +25,28 @@ Page({
       return
     }
     this.setData({ postId: id })
+
     if (localNotes.isLikelyCloudPostId(id)) {
       this.loadCloudPostDetail()
     } else {
       this.loadLocalDetail()
     }
+  },
+
+  getLocalStatsMap() {
+    return wx.getStorageSync(LOCAL_STATS_KEY) || {}
+  },
+
+  setLocalStatsMap(map) {
+    wx.setStorageSync(LOCAL_STATS_KEY, map || {})
+  },
+
+  getLocalCommentsMap() {
+    return wx.getStorageSync(LOCAL_COMMENTS_KEY) || {}
+  },
+
+  setLocalCommentsMap(map) {
+    wx.setStorageSync(LOCAL_COMMENTS_KEY, map || {})
   },
 
   tryLocalFallback() {
@@ -53,17 +76,53 @@ Page({
   },
 
   applyLocalPost(post) {
-    const images = post.images || []
+    const postId = String(post._id || this.data.postId)
+    const statsMap = this.getLocalStatsMap()
+    const commentsMap = this.getLocalCommentsMap()
+    const localComments = commentsMap[postId] || []
+    const baseStats = statsMap[postId] || {}
+
+    const mergedPost = {
+      ...post,
+      likes: baseStats.likes != null ? baseStats.likes : (post.likes || 0),
+      isLiked: baseStats.isLiked != null ? baseStats.isLiked : !!post.isLiked,
+      favorites: baseStats.favorites != null ? baseStats.favorites : (post.favorites || 0),
+      isFavorited: baseStats.isFavorited != null ? baseStats.isFavorited : !!post.isFavorited,
+      views: (baseStats.views != null ? baseStats.views : (post.views || 0)) + 1,
+      comments: localComments.length
+    }
+
+    statsMap[postId] = {
+      likes: mergedPost.likes,
+      isLiked: mergedPost.isLiked,
+      favorites: mergedPost.favorites,
+      isFavorited: mergedPost.isFavorited,
+      views: mergedPost.views,
+      comments: mergedPost.comments
+    }
+    this.setLocalStatsMap(statsMap)
+
+    const images = mergedPost.images || []
     const cloudPaths = images.filter((u) => u && u.startsWith('cloud://'))
-    if (cloudPaths.length === 0) {
+
+    const applyData = (finalPost) => {
+      const myPostIds = (wx.getStorageSync('myPosts') || []).map((item) => String(item.id))
+      const canManagePost = myPostIds.includes(String(finalPost.id || finalPost._id || this.data.postId))
       this.setData({
-        post,
-        comments: [],
-        postTime: this.formatTime(post.createTime),
-        isLocalNote: true
+        post: finalPost,
+        comments: localComments,
+        postTime: this.formatTime(finalPost.createTime),
+        isLocalNote: true,
+        canManagePost,
+        currentImage: 0
       })
+    }
+
+    if (cloudPaths.length === 0) {
+      applyData(mergedPost)
       return
     }
+
     wx.cloud.getTempFileURL({
       fileList: cloudPaths,
       success: (res) => {
@@ -71,26 +130,13 @@ Page({
         res.fileList.forEach((f) => {
           if (f.status === 0 && f.tempFileURL) map[f.fileID] = f.tempFileURL
         })
-        post.images = images.map((u) => map[u] || u)
-        this.setData({
-          post,
-          comments: [],
-          postTime: this.formatTime(post.createTime),
-          isLocalNote: true
-        })
+        mergedPost.images = images.map((u) => map[u] || u)
+        applyData(mergedPost)
       },
-      fail: () => {
-        this.setData({
-          post,
-          comments: [],
-          postTime: this.formatTime(post.createTime),
-          isLocalNote: true
-        })
-      }
+      fail: () => applyData(mergedPost)
     })
   },
 
-  // 云数据库帖子详情
   async loadCloudPostDetail() {
     wx.showLoading({ title: '加载中...' })
 
@@ -107,11 +153,10 @@ Page({
       if (res.result && res.result.success) {
         const post = { ...res.result.data.post }
         if (!post.userName) {
-          post.userName =
-            post.userNickname || post.nickName || post.authorName || '用户'
+          post.userName = post.userNickname || post.nickName || post.authorName || '用户'
         }
         if (!post.userAvatar) {
-          post.userAvatar = post.avatarUrl || '/images/default-avatar.png'
+          post.userAvatar = post.avatarUrl || DEFAULT_AVATAR
         }
         if (post.images && !Array.isArray(post.images)) {
           post.images = [post.images]
@@ -122,11 +167,23 @@ Page({
           ...c,
           timeText: this.formatTime(c.createTime)
         }))
+
+        const statsMap = this.getLocalStatsMap()
+        const key = String(post._id || this.data.postId)
+        const baseStats = statsMap[key] || {}
+
         this.setData({
-          post,
+          post: {
+            ...post,
+            comments: comments.length,
+            favorites: baseStats.favorites != null ? baseStats.favorites : (post.favorites || 0),
+            isFavorited: baseStats.isFavorited != null ? baseStats.isFavorited : !!post.isFavorited
+          },
           comments,
           postTime: this.formatTime(post.createTime),
-          isLocalNote: false
+          isLocalNote: false,
+          canManagePost: false,
+          currentImage: 0
         })
       } else {
         this.tryLocalFallback()
@@ -138,18 +195,35 @@ Page({
     }
   },
 
-  // 点赞
+  onSwiperChange(e) {
+    this.setData({ currentImage: e.detail.current || 0 })
+  },
+
   async toggleLike() {
-    const { post, isLocalNote } = this.data
+    const { post, isLocalNote, postId } = this.data
 
     if (isLocalNote) {
       const liked = !post.isLiked
       const likes = Math.max(0, (post.likes || 0) + (liked ? 1 : -1))
+
+      const statsMap = this.getLocalStatsMap()
+      const key = String(post._id || postId)
+      statsMap[key] = {
+        ...(statsMap[key] || {}),
+        likes,
+        isLiked: liked,
+        favorites: post.favorites || 0,
+        isFavorited: !!post.isFavorited,
+        views: post.views || 0,
+        comments: this.data.comments.length
+      }
+      this.setLocalStatsMap(statsMap)
+
       this.setData({
         'post.isLiked': liked,
         'post.likes': likes
       })
-      wx.showToast({ title: liked ? '已点赞' : '已取消', icon: 'none' })
+      wx.showToast({ title: liked ? '已点赞' : '已取消点赞', icon: 'none' })
       return
     }
 
@@ -163,9 +237,24 @@ Page({
       })
 
       if (res.result.success) {
+        const nextLike = res.result.data.likes
+        const nextIsLiked = res.result.data.isLiked
+        const key = String(post._id || postId)
+        const statsMap = this.getLocalStatsMap()
+        statsMap[key] = {
+          ...(statsMap[key] || {}),
+          likes: nextLike,
+          isLiked: nextIsLiked,
+          favorites: this.data.post.favorites || 0,
+          isFavorited: !!this.data.post.isFavorited,
+          views: this.data.post.views || 0,
+          comments: this.data.comments.length
+        }
+        this.setLocalStatsMap(statsMap)
+
         this.setData({
-          'post.likes': res.result.data.likes,
-          'post.isLiked': res.result.data.isLiked
+          'post.likes': nextLike,
+          'post.isLiked': nextIsLiked
         })
       } else {
         wx.showToast({
@@ -182,25 +271,59 @@ Page({
     }
   },
 
-  goToRelated() {
-    const { post } = this.data
+  toggleFavorite() {
+    const { post, postId } = this.data
+    const nextFavorited = !post.isFavorited
+    const nextFavorites = Math.max(0, (post.favorites || 0) + (nextFavorited ? 1 : -1))
 
-    if (post.relatedType === 'spot') {
-      wx.navigateTo({
-        url: `/pages/spot-detail/spot-detail?id=${post.relatedId}`
-      })
-    } else if (post.relatedType === 'product') {
-      wx.navigateTo({
-        url: `/pages/product-detail/product-detail?id=${post.relatedId}`
-      })
+    const statsMap = this.getLocalStatsMap()
+    const key = String(post._id || postId)
+    statsMap[key] = {
+      ...(statsMap[key] || {}),
+      likes: post.likes || 0,
+      isLiked: !!post.isLiked,
+      favorites: nextFavorites,
+      isFavorited: nextFavorited,
+      views: post.views || 0,
+      comments: this.data.comments.length
     }
+    this.setLocalStatsMap(statsMap)
+
+    this.setData({
+      'post.isFavorited': nextFavorited,
+      'post.favorites': nextFavorites
+    })
+
+    wx.showToast({
+      title: nextFavorited ? '已收藏' : '已取消收藏',
+      icon: 'none'
+    })
   },
 
   previewImage(e) {
     const { current, images } = e.currentTarget.dataset
     wx.previewImage({
-      current: current,
+      current,
       urls: images
+    })
+  },
+
+  openPostLocation() {
+    const { locationDetail, location } = this.data.post || {}
+    if (locationDetail && locationDetail.latitude && locationDetail.longitude) {
+      wx.openLocation({
+        latitude: Number(locationDetail.latitude),
+        longitude: Number(locationDetail.longitude),
+        name: locationDetail.name || '发布位置',
+        address: locationDetail.address || location || '',
+        scale: 16
+      })
+      return
+    }
+
+    wx.showToast({
+      title: '该笔记无精准坐标',
+      icon: 'none'
     })
   },
 
@@ -211,20 +334,53 @@ Page({
   },
 
   async submitComment() {
-    const { commentContent, postId, isLocalNote } = this.data
-
-    if (isLocalNote) {
-      wx.showToast({
-        title: '本地笔记暂不支持评论',
-        icon: 'none'
-      })
-      return
-    }
+    const { commentContent, postId, isLocalNote, post } = this.data
 
     if (!commentContent || commentContent.trim().length === 0) {
       wx.showToast({
         title: '请输入评论内容',
         icon: 'none'
+      })
+      return
+    }
+
+    if (isLocalNote) {
+      const newComment = {
+        _id: `local_comment_${Date.now()}`,
+        userName: '我',
+        userAvatar: DEFAULT_AVATAR,
+        content: commentContent.trim(),
+        createTime: new Date().toISOString(),
+        timeText: '刚刚'
+      }
+
+      const nextComments = [...this.data.comments, newComment]
+      const commentsMap = this.getLocalCommentsMap()
+      const key = String(post._id || postId)
+      commentsMap[key] = nextComments
+      this.setLocalCommentsMap(commentsMap)
+
+      const statsMap = this.getLocalStatsMap()
+      statsMap[key] = {
+        ...(statsMap[key] || {}),
+        likes: post.likes || 0,
+        isLiked: !!post.isLiked,
+        favorites: post.favorites || 0,
+        isFavorited: !!post.isFavorited,
+        views: post.views || 0,
+        comments: nextComments.length
+      }
+      this.setLocalStatsMap(statsMap)
+
+      this.setData({
+        comments: nextComments,
+        commentContent: '',
+        'post.comments': nextComments.length
+      })
+
+      wx.showToast({
+        title: '评论成功',
+        icon: 'success'
       })
       return
     }
@@ -235,7 +391,7 @@ Page({
       const res = await wx.cloud.callFunction({
         name: 'commentPost',
         data: {
-          postId: postId,
+          postId,
           content: commentContent.trim()
         }
       })
@@ -268,6 +424,48 @@ Page({
     }
   },
 
+  openPostActions() {
+    if (!this.data.canManagePost) return
+    wx.showActionSheet({
+      itemList: ['修改内容', '删除笔记'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          this.editLocalPost()
+        }
+        if (res.tapIndex === 1) {
+          this.deleteLocalPost()
+        }
+      }
+    })
+  },
+
+  editLocalPost() {
+    const postId = String(this.data.postId || '')
+    if (!postId) return
+    wx.redirectTo({
+      url: `/pages/forum/forum?mineOnly=1&editId=${postId}`
+    })
+  },
+
+  deleteLocalPost() {
+    wx.showModal({
+      title: '删除笔记',
+      content: '确认删除这条笔记吗？',
+      success: (res) => {
+        if (!res.confirm) return
+
+        const key = String(this.data.postId)
+        const filterList = (arr = []) => arr.filter((item) => String(item.id) !== key)
+
+        wx.setStorageSync('myPosts', filterList(wx.getStorageSync('myPosts') || []))
+        wx.setStorageSync('communityPosts', filterList(wx.getStorageSync('communityPosts') || []))
+
+        wx.showToast({ title: '已删除', icon: 'success' })
+        setTimeout(() => wx.navigateBack(), 400)
+      }
+    })
+  },
+
   formatTime(dateString) {
     if (!dateString) return ''
 
@@ -276,25 +474,14 @@ Page({
     if (Number.isNaN(date.getTime())) return String(dateString)
 
     const diff = now - date
-
     const minutes = Math.floor(diff / 60000)
     const hours = Math.floor(diff / 3600000)
     const days = Math.floor(diff / 86400000)
 
-    if (minutes < 1) {
-      return '刚刚'
-    } else if (minutes < 60) {
-      return `${minutes}分钟前`
-    } else if (hours < 24) {
-      return `${hours}小时前`
-    } else if (days < 30) {
-      return `${days}天前`
-    } else {
-      return date.toLocaleDateString()
-    }
-  },
-
-  onBack() {
-    wx.navigateBack()
+    if (minutes < 1) return '刚刚'
+    if (minutes < 60) return `${minutes}分钟前`
+    if (hours < 24) return `${hours}小时前`
+    if (days < 30) return `${days}天前`
+    return date.toLocaleDateString()
   }
 })

@@ -185,6 +185,32 @@ class AmapService {
   }
 
   /**
+   * 周边POI搜索（基于坐标）
+   * @param {Number} lng 经度
+   * @param {Number} lat 纬度
+   * @param {String} keywords 关键词（可选）
+   * @param {Number} radius 半径米
+   * @param {Number} page 页码
+   * @param {Number} pageSize 每页数量
+   */
+  async searchNearbyPOI(lng, lat, keywords = '', radius = 3000, page = 1, pageSize = 20) {
+    try {
+      const result = await this.request('/place/around', {
+        location: `${lng},${lat}`,
+        keywords,
+        radius,
+        page,
+        offset: pageSize,
+        sortrule: 'distance'
+      });
+      return result.pois || [];
+    } catch (error) {
+      console.error('周边POI搜索失败:', error);
+      throw error;
+    }
+  }
+
+  /**
    * 地理编码（地址转坐标）
    * @param {String} address 地址
    * @param {String} city 城市

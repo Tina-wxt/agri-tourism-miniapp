@@ -1,11 +1,11 @@
 <!--pages/forum/forum.wxml-->
 <view class="container">
-  <view class="page-header">
+  <view class="page-header" wx:if="{{!mineOnly}}">
     <view class="header-title">社区</view>
     <view class="header-subtitle">看看大家分享的南溪笔记</view>
   </view>
 
-  <van-tabs active="{{ activeTab }}" bind:change="onTabChange" color="#4CAF50" sticky>
+  <van-tabs wx:if="{{!mineOnly}}" active="{{ activeTab }}" bind:change="onTabChange" color="#4CAF50" sticky>
     <van-tab title="最新" />
     <van-tab title="热门" />
     <van-tab title="我的" />
@@ -127,7 +127,7 @@
             <van-icon name="chat-o" size="18px" />
             <text>{{item.comments}}</text>
           </view>
-          <view class="action-item" catchtap="sharePost" data-id="{{item.id}}">
+          <view class="action-item" wx:if="{{false}}" catchtap="sharePost" data-id="{{item.id}}">
             <van-icon name="share-o" size="18px" />
             <text>{{item.shares}}</text>
           </view>
@@ -136,12 +136,14 @@
     </view>
   </view>
 
-  <view class="publish-btn" bindtap="showPublishModal">
+  <view class="publish-btn" wx:if="{{!mineOnly}}" bindtap="showPublishModal">
     <van-icon name="edit" size="24px" color="#fff" />
   </view>
 
   <publish-modal
     show="{{showPublishModal}}"
+    mode="{{publishMode}}"
+    draft="{{editingDraft}}"
     bind:close="hidePublishModal"
     bind:success="onPublishSuccess"
   />
