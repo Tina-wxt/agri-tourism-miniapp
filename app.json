@@ -26,6 +26,7 @@
     "pages/global-search/global-search",
     "pages/forum/forum",
     "pages/publish-post/publish-post",
+    "pages/location-picker/location-picker",
     "pages/post-detail/post-detail",
     "pages/heritage/heritage",
     "pages/product-detail/product-detail",

@@ -79,13 +79,17 @@ function normalizeCard(raw) {
     (raw.images && raw.images[0]) ||
     ''
   const title = raw.title || (raw.content && raw.content.slice(0, 22) + (raw.content.length > 22 ? '…' : '')) || '笔记'
+  const tagList = Array.isArray(raw.tags) ? raw.tags.filter(Boolean) : []
+  const tagText = tagList.length ? `#${tagList.slice(0, 2).join(' #')}` : '#游玩分享'
   return {
     id,
     title,
     content: raw.content || '',
     image,
     likes: raw.likes != null ? raw.likes : 0,
-    location: raw.location || '南溪水乡'
+    location: raw.location || '南溪水乡',
+    tags: tagList,
+    tagText
   }
 }
 
@@ -126,6 +130,9 @@ function normalizeForDetail(raw) {
     userAvatar,
     createTime,
     content: raw.content || raw.title || '',
+    tags: raw.tags || [],
+    location: raw.location || '',
+    locationDetail: raw.locationDetail || null,
     images,
     relatedName: raw.relatedName || '',
     relatedType: raw.relatedType || '',

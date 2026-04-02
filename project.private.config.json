@@ -5,6 +5,13 @@
     "miniprogram": {
       "list": [
         {
+          "name": "pages/ai-assistant/ai-assistant",
+          "pathName": "pages/ai-assistant/ai-assistant",
+          "query": "fromFloat=1",
+          "scene": null,
+          "launchMode": "default"
+        },
+        {
           "name": "pages/tour-planner/tour-planner",
           "pathName": "pages/tour-planner/tour-planner",
           "query": "",

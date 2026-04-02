@@ -974,7 +974,7 @@ Page({
   // 跳转到我发布的笔记列表
   goToMyPosts() {
     wx.navigateTo({
-      url: '/pages/forum/forum',
+      url: '/pages/forum/forum?mineOnly=1',
       fail: (err) => {
         console.error('跳转我发布的笔记失败:', err)
         wx.showToast({

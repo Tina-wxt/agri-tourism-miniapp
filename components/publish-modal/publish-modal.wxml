@@ -1,32 +1,19 @@
 <!-- 发布弹窗组件 -->
-<van-popup 
-  show="{{ show }}" 
-  position="bottom" 
-  round 
+<van-popup
+  show="{{ show }}"
+  position="bottom"
+  round
   bind:close="onClose"
-  custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0; z-index: 10000;"
+  custom-style="height: 82vh; border-radius: 24rpx 24rpx 0 0; z-index: 10000;"
 >
   <view class="publish-modal">
     <view class="modal-header">
       <text class="modal-title">发布笔记</text>
       <van-icon name="cross" class="close-btn" bindtap="onClose" />
     </view>
-    
-    <view class="modal-content">
-      <!-- 文字输入 -->
-      <textarea
-        class="content-input"
-        placeholder="分享你的南溪之旅...（至少8字，图片可选）"
-        value="{{content}}"
-        bindinput="onContentInput"
-        maxlength="500"
-        auto-height
-      />
-      <view class="char-count">{{content.length}}/500</view>
 
-      <!-- 图片上传 -->
-      <view class="images-section">
-        <view class="section-title">上传照片（可选，最多9张）</view>
+    <view class="modal-content">
+      <view class="media-row">
         <van-uploader
           file-list="{{images}}"
           bind:after-read="onAfterRead"
@@ -35,19 +22,61 @@
           multiple
         />
       </view>
-    </view>
 
-    <view class="modal-footer">
-      <van-button
-        type="primary"
-        size="large"
-        block
-        loading="{{publishing}}"
-        bind:click="onSubmit"
-        color="#3d9e40"
-      >
-        发布
-      </van-button>
+      <input
+        class="title-input"
+        placeholder="添加标题"
+        value="{{title}}"
+        bindinput="onTitleInput"
+        maxlength="30"
+      />
+
+      <textarea
+        class="content-input"
+        placeholder="添加正文"
+        value="{{content}}"
+        bindinput="onContentInput"
+        maxlength="500"
+        auto-height
+      />
+      <view class="char-count">{{content.length}}/500</view>
+
+      <scroll-view class="tags-wrap" scroll-x>
+        <view
+          wx:for="{{tagOptions}}"
+          wx:key="name"
+          wx:for-index="idx"
+          class="tag-chip {{item.selected ? 'tag-chip-active' : ''}}"
+          bindtap="toggleTag"
+          data-index="{{idx}}"
+        >
+          #{{item.name}}
+        </view>
+      </scroll-view>
+
+      <view class="location-cell" bindtap="openLocationPicker">
+        <view class="location-left">
+          <van-icon name="location-o" size="18" color="#333" />
+          <text class="location-label {{locationText ? '' : 'location-placeholder'}}">
+            {{locationText || '标记地点'}}
+          </text>
+        </view>
+        <van-icon name="arrow" size="16" color="#999" />
+      </view>
+
+      <view class="submit-wrap">
+        <van-button
+          class="submit-btn"
+          size="large"
+          block
+          loading="{{publishing}}"
+          bind:click="onSubmit"
+          color="#80A6FF"
+          custom-style="border-radius: 999rpx;"
+        >
+          发布笔记
+        </van-button>
+      </view>
     </view>
   </view>
 </van-popup>

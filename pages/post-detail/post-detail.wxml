@@ -1,99 +1,95 @@
 <view class="container">
-  <!-- 顶部导航 -->
-  <van-nav-bar
-    title="动态详情"
-    left-arrow
-    bind:click-left="onBack"
-  />
-
   <scroll-view class="content" scroll-y>
-    <!-- 用户信息 -->
-    <view class="user-section">
-      <image class="avatar" src="{{post.userAvatar}}" mode="aspectFill" />
-      <view class="user-info">
-        <view class="nickname">{{post.userName}}</view>
-        <view class="time">{{postTime}}</view>
+    <view class="detail-top-bar">
+      <view class="author-info">
+        <image class="author-avatar" src="{{post.userAvatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+        <view class="author-meta">
+          <text class="author-name">{{post.userName || '游客'}}</text>
+          <text class="author-time">{{postTime}}</text>
+        </view>
+      </view>
+      <view class="top-actions">
+        <view wx:if="{{canManagePost}}" class="more-btn" bindtap="openPostActions">···</view>
       </view>
     </view>
 
-    <!-- 关联标签 -->
-    <view class="related-tag" wx:if="{{post.relatedName}}" bindtap="goToRelated">
-      <van-tag type="primary" size="medium">
-        {{post.relatedType === 'spot' ? '🏞️' : '🛒'}} {{post.relatedName}}
-      </van-tag>
-      <van-icon name="arrow" />
-    </view>
-
-    <!-- 文字内容 -->
-    <view class="content-text">{{post.content}}</view>
-
-    <!-- 图片 -->
-    <view class="images-grid" wx:if="{{post.images && post.images.length > 0}}">
-      <image
-        wx:for="{{post.images}}"
-        wx:key="index"
-        class="image-item"
-        src="{{item}}"
-        mode="aspectFill"
-        bindtap="previewImage"
-        data-current="{{item}}"
-        data-images="{{post.images}}"
-      />
-    </view>
-
-    <!-- 评分 -->
-    <view class="rating-section" wx:if="{{post.rating}}">
-      <van-rate
-        value="{{post.rating}}"
-        readonly
-        size="20"
-        color="#ffd21e"
-        void-icon="star"
-        void-color="#eee"
-      />
-    </view>
-
-    <!-- 互动栏 -->
-    <view class="action-bar">
-      <view class="action-item" bindtap="toggleLike">
-        <van-icon name="{{post.isLiked ? 'like' : 'like-o'}}" color="{{post.isLiked ? '#ee0a24' : '#666'}}" size="20" />
-        <text class="action-text" style="color: {{post.isLiked ? '#ee0a24' : '#666'}}">{{post.likes || 0}}</text>
-      </view>
-      <view class="action-item">
-        <van-icon name="chat-o" color="#666" size="20" />
-        <text class="action-text">{{post.comments || 0}}</text>
-      </view>
-      <view class="action-item">
-        <van-icon name="eye-o" color="#666" size="20" />
-        <text class="action-text">{{post.views || 0}}</text>
+    <view class="media-section" wx:if="{{post.images && post.images.length}}">
+      <swiper
+        class="media-swiper"
+        indicator-dots="{{false}}"
+        circular="{{post.images.length > 1}}"
+        current="{{currentImage}}"
+        bindchange="onSwiperChange"
+      >
+        <swiper-item wx:for="{{post.images}}" wx:key="index">
+          <image
+            class="media-image"
+            src="{{item}}"
+            mode="aspectFill"
+            bindtap="previewImage"
+            data-current="{{item}}"
+            data-images="{{post.images}}"
+          />
+        </swiper-item>
+      </swiper>
+      <view class="dots" wx:if="{{post.images.length > 1}}">
+        <text wx:for="{{post.images}}" wx:key="index" class="dot {{index === currentImage ? 'dot-active' : ''}}">•</text>
       </view>
     </view>
 
-    <!-- 分割线 -->
-    <view class="divider"></view>
+    <view class="post-content-card">
+      <view class="post-tags" wx:if="{{post.tags && post.tags.length}}">
+        <text wx:for="{{post.tags}}" wx:key="*this" class="post-tag-item">#{{item}}</text>
+      </view>
 
-    <!-- 评论列表 -->
-    <view class="comments-section">
-      <view class="section-title">全部评论（{{comments.length}}）</view>
-      
+      <text class="post-content">{{post.content}}</text>
+
+      <view class="post-location" wx:if="{{post.location}}" bindtap="openPostLocation">
+        <van-icon name="location-o" size="16" color="#80A6FF" />
+        <text class="post-location-text">{{post.location}}</text>
+      </view>
+
+      <view class="interaction-row">
+        <view class="interaction-item" bindtap="toggleLike">
+          <van-icon name="{{post.isLiked ? 'like' : 'like-o'}}" size="24" color="{{post.isLiked ? '#ee0a24' : '#333'}}" />
+          <text class="interaction-num {{post.isLiked ? 'active-num' : ''}}">{{post.likes || 0}}</text>
+        </view>
+        <view class="interaction-item" bindtap="toggleFavorite">
+          <van-icon name="{{post.isFavorited ? 'star' : 'star-o'}}" size="24" color="{{post.isFavorited ? '#ffb300' : '#333'}}" />
+          <text class="interaction-num {{post.isFavorited ? 'active-fav' : ''}}">{{post.favorites || 0}}</text>
+        </view>
+        <view class="interaction-item">
+          <van-icon name="chat-o" size="24" color="#333" />
+          <text class="interaction-num">{{comments.length}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="comments-wrap">
+      <view class="comments-head">
+        <text class="comments-title">全部评论（{{comments.length}}）</text>
+        <text class="views-text">浏览 {{post.views || 0}}</text>
+      </view>
+
       <view class="empty" wx:if="{{comments.length === 0}}">
         <van-empty description="还没有评论，快来抢沙发～" />
       </view>
 
       <view class="comment-item" wx:for="{{comments}}" wx:key="_id">
-        <image class="comment-avatar" src="{{item.userAvatar}}" mode="aspectFill" />
-        <view class="comment-content">
-          <view class="comment-user">{{item.userName}}</view>
-          <view class="comment-text">{{item.content}}</view>
-          <view class="comment-footer">
+        <image class="comment-avatar" src="{{item.userAvatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+        <view class="comment-main">
+          <view class="comment-top">
+            <text class="comment-user">{{item.userName}}</text>
             <text class="comment-time">{{item.timeText}}</text>
           </view>
+          <text class="comment-text">{{item.content}}</text>
         </view>
       </view>
     </view>
+
+    <view class="bottom-placeholder"></view>
   </scroll-view>
 
-  <!-- 底部评论输入框 -->
   <view class="comment-input-bar">
     <input
       class="comment-input"
@@ -108,7 +104,8 @@
       size="small"
       bind:click="submitComment"
       loading="{{submitting}}"
-      color="#2D5B27"
+      color="#80A6FF"
+      custom-style="border-radius: 10rpx; width: 130rpx;"
     >
       发送
     </van-button>

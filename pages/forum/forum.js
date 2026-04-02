@@ -4,6 +4,7 @@ const localNotes = require('../../utils/localNotes')
 Page({
   data: {
     activeTab: 0,
+    mineOnly: false,
     posts: [],
     feedLeft: [],
     feedRight: [],
@@ -11,11 +12,25 @@ Page({
     finished: false,
     page: 1,
     pageSize: 20,
-    showPublishModal: false
+    showPublishModal: false,
+    publishMode: 'create',
+    editingDraft: null,
+    pendingEditId: ''
   },
 
-  onLoad() {
+  onLoad(options) {
+    const tab = options && options.tab
+    const mineOnly = options && String(options.mineOnly) === '1'
+    const editId = options && options.editId ? String(options.editId) : ''
+    const activeTab = mineOnly ? 2 : tab === 'my' ? 2 : tab === 'hot' ? 1 : 0
+    this.setData({ activeTab, mineOnly, pendingEditId: editId })
     this.loadPosts(true)
+  },
+
+  onShow() {
+    wx.setNavigationBarTitle({
+      title: this.data.mineOnly ? '我发布的笔记' : '社区'
+    })
   },
 
   mapStoredToForumItem(list) {
@@ -26,6 +41,7 @@ Page({
         avatar: n.userAvatar || '/images/default-avatar.png',
         nickname: n.userName || '游客'
       },
+      title: n.title || '',
       content: n.content || n.title || '',
       images:
         n.images && n.images.length
@@ -33,12 +49,18 @@ Page({
           : n.image
             ? [n.image]
             : [],
+      tags: n.tags || [],
       location: n.location || '',
+      locationDetail: n.locationDetail || null,
       time: n.time || '刚刚',
       likes: n.likes != null ? n.likes : 0,
       comments: n.comments != null ? n.comments : 0,
       shares: n.shares != null ? n.shares : 0,
-      isLiked: !!n.isLiked
+      isLiked: !!n.isLiked,
+      favorites: n.favorites || 0,
+      views: n.views || 0,
+      userName: n.userName || '游客',
+      userAvatar: n.userAvatar || '/images/default-avatar.png'
     }))
   },
 
@@ -68,9 +90,7 @@ Page({
     const local = this.mapStoredToForumItem(
       wx.getStorageSync('communityPosts') || []
     )
-    const seen = new Set(
-      (remoteList || []).map((p) => String(p._id || p.id))
-    )
+    const seen = new Set((remoteList || []).map((p) => String(p._id || p.id)))
     const extra = local.filter((l) => !seen.has(String(l.id)))
     return [...extra, ...(remoteList || [])]
   },
@@ -107,8 +127,8 @@ Page({
       const res = await wx.cloud.callFunction({
         name: 'getPosts',
         data: {
-          type: type,
-          page: page,
+          type,
+          page,
           pageSize: this.data.pageSize
         }
       })
@@ -141,12 +161,8 @@ Page({
     const samplePosts = [
       {
         id: 'sample1',
-        user: {
-          avatar: '/images/default-avatar.png',
-          nickname: '南溪游客'
-        },
-        content:
-          '南溪水乡真的太美了！古镇的石桥、流水、人家，每一处都是风景。',
+        user: { avatar: '/images/default-avatar.png', nickname: '南溪游客' },
+        content: '南溪水乡真的太美了！古镇的石桥、流水、人家，每一处都是风景。',
         images: [
           'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
         ],
@@ -159,12 +175,8 @@ Page({
       },
       {
         id: 'sample2',
-        user: {
-          avatar: '/images/default-avatar.png',
-          nickname: '摄影爱好者'
-        },
-        content:
-          '水上杉林的倒影太震撼了，早上的光线特别柔和，拍出来的照片像画一样。',
+        user: { avatar: '/images/default-avatar.png', nickname: '摄影爱好者' },
+        content: '水上杉林的倒影太震撼了，早上的光线特别柔和，拍出来的照片像画一样。',
         images: [
           'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg'
         ],
@@ -177,12 +189,8 @@ Page({
       },
       {
         id: 'sample3',
-        user: {
-          avatar: '/images/default-avatar.png',
-          nickname: '美食达人'
-        },
-        content:
-          '德溪园农庄的农产品超级新鲜！现摘现吃的感觉太棒了，孩子们玩得很开心。',
+        user: { avatar: '/images/default-avatar.png', nickname: '美食达人' },
+        content: '德溪园农庄的农产品超级新鲜！现摘现吃的感觉太棒了，孩子们玩得很开心。',
         images: [
           'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg'
         ],
@@ -195,73 +203,54 @@ Page({
       }
     ]
 
-    const local = this.mapStoredToForumItem(
-      wx.getStorageSync('communityPosts') || []
-    )
+    const local = this.mapStoredToForumItem(wx.getStorageSync('communityPosts') || [])
     const merged = [...local, ...samplePosts]
 
-    this.setData({
-      posts: merged,
-      loading: false,
-      finished: true
-    })
+    this.setData({ posts: merged, loading: false, finished: true })
     this.buildWaterfall(merged)
   },
 
   loadMyPosts() {
-    const myMapped = this.mapStoredToForumItem(
-      wx.getStorageSync('myPosts') || []
-    )
-
-    const samplePosts = [
-      {
-        id: 'my1',
-        user: {
-          avatar: '/images/default-avatar.png',
-          nickname: '我'
-        },
-        content: '今天在南溪古镇拍了很多美照，水乡风景真的太美了！',
-        images: [
-          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
-        ],
-        location: '南溪古镇',
-        time: '2小时前',
-        likes: 15,
-        comments: 3,
-        shares: 1,
-        isLiked: false
-      },
-      {
-        id: 'my2',
-        user: {
-          avatar: '/images/default-avatar.png',
-          nickname: '我'
-        },
-        content: '德溪园农庄的农产品真新鲜，推荐大家来体验采摘！',
-        images: [
-          'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg'
-        ],
-        location: '德溪园农庄',
-        time: '1天前',
-        likes: 8,
-        comments: 2,
-        shares: 0,
-        isLiked: false
-      }
-    ]
-
-    const allMyPosts = [...myMapped, ...samplePosts]
+    const myMapped = this.mapStoredToForumItem(wx.getStorageSync('myPosts') || [])
 
     this.setData({
-      posts: allMyPosts,
+      posts: myMapped,
       loading: false,
       finished: true,
       feedLeft: [],
       feedRight: []
     })
+
+    if (this.data.pendingEditId) {
+      this.openEditModalById(this.data.pendingEditId)
+      this.setData({ pendingEditId: '' })
+    }
+  },
+
+  openEditModalById(editId) {
+    const post = (this.data.posts || []).find((item) => String(item.id) === String(editId))
+    if (!post) return
+    this.setData({
+      showPublishModal: true,
+      publishMode: 'edit',
+      editingDraft: {
+        ...post,
+        id: post.id,
+        title: post.title || post.content || '',
+        content: post.content || '',
+        images: post.images || [],
+        tags: post.tags || [],
+        location: post.location || '',
+        locationDetail: post.locationDetail || null,
+        image: post.image || (post.images && post.images[0]) || '',
+        userName: post.userName || '我',
+        userAvatar: post.userAvatar || '/images/default-avatar.png'
+      }
+    })
   },
 
   onTabChange(e) {
+    if (this.data.mineOnly) return
     this.setData({
       activeTab: e.detail.index,
       posts: [],
@@ -321,46 +310,47 @@ Page({
           this.buildWaterfall(next)
         }
       } else {
-        wx.showToast({
-          title: (res.result && res.result.message) || '操作失败',
-          icon: 'none'
-        })
+        wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' })
       }
     } catch (error) {
       console.error('点赞失败:', error)
-      wx.showToast({
-        title: '操作失败',
-        icon: 'error'
-      })
+      wx.showToast({ title: '操作失败', icon: 'error' })
     }
   },
 
   viewPostDetail(e) {
     const id = e.currentTarget.dataset.id || e.currentTarget.dataset.postid
     if (!id) return
-    wx.navigateTo({
-      url: `/pages/post-detail/post-detail?id=${id}`
-    })
+    wx.navigateTo({ url: `/pages/post-detail/post-detail?id=${id}` })
   },
 
   previewImage(e) {
     const { current, images } = e.currentTarget.dataset
-    wx.previewImage({
-      current: current,
-      urls: images
-    })
+    wx.previewImage({ current, urls: images })
   },
 
   showPublishModal() {
-    this.setData({ showPublishModal: true })
+    this.setData({
+      showPublishModal: true,
+      publishMode: 'create',
+      editingDraft: null
+    })
   },
 
   hidePublishModal() {
-    this.setData({ showPublishModal: false })
+    this.setData({
+      showPublishModal: false,
+      publishMode: 'create',
+      editingDraft: null
+    })
   },
 
   onPublishSuccess() {
-    this.setData({ showPublishModal: false })
+    this.setData({
+      showPublishModal: false,
+      publishMode: 'create',
+      editingDraft: null
+    })
     this.loadPosts(true)
   },
 

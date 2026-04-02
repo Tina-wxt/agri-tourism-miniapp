@@ -1,0 +1,45 @@
+<view class="container">
+  <view class="nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-inner" style="height: {{navBarHeight}}px;">
+      <view class="nav-left" bindtap="goBack">‹</view>
+      <view class="nav-center">标记地点</view>
+      <view class="nav-right" bindtap="relocateCurrent">刷新</view>
+    </view>
+  </view>
+
+  <view class="search-row">
+    <view class="city" bindtap="chooseCityFilter">{{cityFilterLabel}} <text class="down">▾</text></view>
+    <input
+      class="search-input"
+      placeholder="搜索地点"
+      value="{{keyword}}"
+      bindinput="onKeywordInput"
+      confirm-type="search"
+      bindconfirm="onSearch"
+    />
+  </view>
+
+  <scroll-view class="poi-list" scroll-y>
+    <view
+      wx:for="{{poiList}}"
+      wx:key="id"
+      class="poi-item"
+      bindtap="selectPoi"
+      data-index="{{index}}"
+    >
+      <view class="radio {{selectedIndex === index ? 'radio-active' : ''}}"></view>
+      <view class="poi-main">
+        <view class="poi-name">{{item.name}}</view>
+        <view class="poi-addr">{{item.address}}</view>
+      </view>
+      <view class="poi-dist">{{item.distanceText}}</view>
+    </view>
+
+    <view class="empty" wx:if="{{!poiList.length && !loading}}">暂无地点数据</view>
+    <view class="empty" wx:if="{{loading}}">加载中...</view>
+  </scroll-view>
+
+  <view class="bottom-bar">
+    <view class="done-btn" bindtap="confirmLocation">完成</view>
+  </view>
+</view>
