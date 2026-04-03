@@ -65,12 +65,29 @@ Page({
     // 优先读取云数据库，失败再回退本地 mock
     const db = wx.cloud?.database?.()
     if (db) {
-      db.collection('products').where({ id: Number(productId) }).get().then(res => {
+      // 尝试使用原始ID查询（支持字符串ID）
+      db.collection('products').where({ id: productId }).get().then(res => {
         const data = res.data && res.data[0]
-        if (!data) throw new Error('empty')
+        if (data) {
+          const normalized = that.normalizeProductFromDB(data)
+          that.initProductState(normalized, autoOpen)
+          return
+        }
         
-        const normalized = that.normalizeProductFromDB(data)
-        that.initProductState(normalized, autoOpen)
+        // 如果原始ID查询失败，尝试转换为数字ID查询
+        const numId = Number(productId)
+        if (!isNaN(numId)) {
+          return db.collection('products').where({ id: numId }).get().then(res2 => {
+            const data2 = res2.data && res2.data[0]
+            if (data2) {
+              const normalized = that.normalizeProductFromDB(data2)
+              that.initProductState(normalized, autoOpen)
+              return
+            }
+            throw new Error('empty')
+          })
+        }
+        throw new Error('empty')
       }).catch(() => {
         // 优先用名称二次查询云端
         const mockForName = that.getMockProduct(productId)
@@ -132,6 +149,11 @@ Page({
     if (!product.images || product.images.length === 0) {
       // 保底使用占位图，避免界面空白
       product.images = ['https://via.placeholder.com/750x750/eeeeee/888888?text=No+Image']
+    }
+    // 确保points字段存在
+    if (!product.points) {
+      // 如果数据库中没有points字段，根据价格计算默认积分
+      product.points = Math.floor((product.price || 0) * 5)
     }
     return product
   },
@@ -865,6 +887,14 @@ Page({
     
     // 如果是积分兑换
     if (paymentMethod === 'points') {
+      // 存储商品数据到临时存储，供积分兑换页面使用
+      const tempProduct = {
+        ...product,
+        price: currentPrice || product.price,
+        spec: selectedSpec
+      }
+      wx.setStorageSync('tempProduct', tempProduct)
+      
       wx.navigateTo({
         url: `/pages/points-exchange/points-exchange?productId=${product._id}&quantity=${quantity}&spec=${selectedSpec}`
       })

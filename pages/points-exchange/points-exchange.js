@@ -78,15 +78,29 @@ Page({
 
   // 加载单个商品
   loadSingleProduct(productId, quantity, spec) {
-    // Mock商品数据
-    const product = {
-      _id: productId,
-      name: '登峰村红松茸',
-      price: 39.9,
-      points: 200,
-      quantity: parseInt(quantity),
-      spec: spec || '500g/份',
-      image: 'https://via.placeholder.com/150x150/D2691E/FFFFFF?text=红松茸'
+    // 从商品详情页传递的临时数据中获取商品信息
+    const tempProduct = wx.getStorageSync('tempProduct') || null
+    
+    let product
+    if (tempProduct && (tempProduct._id === productId || tempProduct._id === String(productId))) {
+      // 使用从商品详情页传递的商品数据
+      product = {
+        ...tempProduct,
+        quantity: parseInt(quantity),
+        spec: spec || '500g/份',
+        image: tempProduct.images && tempProduct.images[0] ? tempProduct.images[0] : ''
+      }
+    } else {
+      // 如果没有临时数据，使用默认商品
+      product = {
+        _id: productId,
+        name: '登峰村红松茸',
+        price: 39.9,
+        points: 200,
+        quantity: parseInt(quantity),
+        spec: spec || '500g/份',
+        image: ''
+      }
     }
     
     const requiredPoints = product.points * parseInt(quantity)

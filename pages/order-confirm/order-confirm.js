@@ -94,17 +94,30 @@ Page({
     // 使用和商品详情页相同的商品数据源
     const mockProduct = this.getMockProduct(productId)
     if (!mockProduct) {
-      wx.showToast({ title: '商品不存在', icon: 'none' })
-      setTimeout(() => wx.navigateBack(), 1500)
-      return
+      // 如果直接查找失败，尝试转换为字符串再查找
+      const stringProductId = String(productId)
+      const stringMockProduct = this.getMockProduct(stringProductId)
+      if (!stringMockProduct) {
+        wx.showToast({ title: '商品不存在', icon: 'none' })
+        setTimeout(() => wx.navigateBack(), 1500)
+        return
+      }
+      // 使用转换后的商品数据
+      this.initProductData(stringMockProduct, quantity, spec)
+    } else {
+      // 使用直接查找的商品数据
+      this.initProductData(mockProduct, quantity, spec)
     }
-    
+  },
+  
+  // 初始化商品数据
+  initProductData(product, quantity, spec) {
     // 根据商品类型选择默认规格（如果未指定）
     let finalSpec = spec
     if (!finalSpec) {
-      if (mockProduct.specs && mockProduct.specs.length > 0) {
-        finalSpec = mockProduct.specs[0]
-      } else if (mockProduct.category === 'gift' || mockProduct.isGiftBox) {
+      if (product.specs && product.specs.length > 0) {
+        finalSpec = product.specs[0]
+      } else if (product.category === 'gift' || product.isGiftBox) {
         finalSpec = '1盒'
       } else {
         finalSpec = '500g/份'
@@ -112,19 +125,19 @@ Page({
     }
     
     // 根据规格计算价格
-    const finalPrice = this.calculatePriceBySpec(mockProduct, finalSpec)
+    const finalPrice = this.calculatePriceBySpec(product, finalSpec)
     
-    const product = {
-      _id: mockProduct._id,
-      name: mockProduct.name,
+    const productData = {
+      _id: product._id,
+      name: product.name,
       price: finalPrice,
       quantity: parseInt(quantity) || 1,
       spec: finalSpec,
-      image: mockProduct.images ? mockProduct.images[0] : '',
-      img: mockProduct.images ? mockProduct.images[0] : '' // 兼容字段
+      image: product.images ? product.images[0] : '',
+      img: product.images ? product.images[0] : '' // 兼容字段
     }
     
-    this.setData({ products: [product] })
+    this.setData({ products: [productData] })
     this.calculateFees()
   },
 
