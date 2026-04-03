@@ -91,25 +91,62 @@ Page({
 
   // 加载单个商品
   loadSingleProduct(productId, quantity, spec) {
-    // 使用和商品详情页相同的商品数据源
-    const mockProduct = this.getMockProduct(productId)
-    if (!mockProduct) {
-      // 如果直接查找失败，尝试转换为字符串再查找
-      const stringProductId = String(productId)
-      const stringMockProduct = this.getMockProduct(stringProductId)
-      if (!stringMockProduct) {
+    const pid = String(productId || '')
+    const db = wx.cloud?.database?.()
+
+    const useMock = () => {
+      const mockProduct = this.getMockProduct(pid) || this.getMockProduct(productId)
+      if (!mockProduct) {
         wx.showToast({ title: '商品不存在', icon: 'none' })
         setTimeout(() => wx.navigateBack(), 1500)
         return
       }
-      // 使用转换后的商品数据
-      this.initProductData(stringMockProduct, quantity, spec)
-    } else {
-      // 使用直接查找的商品数据
       this.initProductData(mockProduct, quantity, spec)
     }
+
+    if (!db) {
+      useMock()
+      return
+    }
+
+    db.collection('products').doc(pid).get().then(res => {
+      const item = res.data
+      if (!item) {
+        useMock()
+        return
+      }
+      this.initProductData(this.normalizeProductFromDB(item), quantity, spec)
+    }).catch(() => {
+      db.collection('products').where({ id: pid }).limit(1).get().then(res2 => {
+        const item2 = (res2.data && res2.data[0]) || null
+        if (!item2) {
+          useMock()
+          return
+        }
+        this.initProductData(this.normalizeProductFromDB(item2), quantity, spec)
+      }).catch(() => useMock())
+    })
   },
   
+  // 规范化数据库商品数据
+  normalizeProductFromDB(dbItem) {
+    const product = { ...dbItem }
+    product._id = String(dbItem._id || dbItem.id || '')
+    product.id = dbItem.id || product._id
+
+    const images = []
+    if (Array.isArray(dbItem.images) && dbItem.images.length) images.push(...dbItem.images)
+    if (Array.isArray(dbItem.imageList) && dbItem.imageList.length) images.push(...dbItem.imageList)
+    ;['image', 'img', 'coverImg', 'image1', 'image2', 'image3'].forEach(k => {
+      if (dbItem[k] && typeof dbItem[k] === 'string') images.push(dbItem[k])
+    })
+    product.images = images.filter(Boolean).filter((v, i, a) => a.indexOf(v) === i)
+    if (!product.images || !product.images.length) {
+      product.images = ['https://via.placeholder.com/750x750/eeeeee/888888?text=No+Image']
+    }
+    return product
+  },
+
   // 初始化商品数据
   initProductData(product, quantity, spec) {
     // 根据商品类型选择默认规格（如果未指定）

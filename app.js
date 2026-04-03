@@ -124,18 +124,30 @@ App({
   // 添加到购物车
   addToCart(product, quantity = 1) {
     let cart = wx.getStorageSync('cart') || []
-    const existIndex = cart.findIndex(item => item._id === product._id)
+    const pid = String(product._id || product.id || '')
+    if (!pid) {
+      wx.showToast({ title: '商品信息异常', icon: 'none' })
+      return cart
+    }
+
+    const normalized = {
+      ...product,
+      _id: pid,
+      id: product.id || pid,
+      image: product.image || product.img || (Array.isArray(product.images) ? product.images[0] : ''),
+      images: Array.isArray(product.images) ? product.images : (product.image ? [product.image] : []),
+      quantity,
+      selected: true
+    }
+
+    const existIndex = cart.findIndex(item => String(item._id || item.id || '') === pid)
     
     if (existIndex > -1) {
       // 已存在，增加数量
       cart[existIndex].quantity += quantity
     } else {
       // 新商品
-      cart.push({
-        ...product,
-        quantity: quantity,
-        selected: true
-      })
+      cart.push(normalized)
     }
     
     wx.setStorageSync('cart', cart)

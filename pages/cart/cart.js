@@ -88,7 +88,7 @@ Page({
     
     return cart.filter(item => {
       // 验证商品是否有必要的字段
-      if (!item || !item._id || !item.name) {
+      if (!item || !(item._id || item.id) || !item.name) {
         console.warn('购物车商品缺少必要字段:', item)
         return false
       }
@@ -132,8 +132,10 @@ Page({
         imageUrl = item.img
       }
       
+      const pid = String(item._id || item.id || '')
       return {
-        _id: item._id,
+        _id: pid,
+        id: item.id || pid,
         name: item.name,
         price: price,
         quantity: quantity,

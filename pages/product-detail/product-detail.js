@@ -138,6 +138,8 @@ Page({
   // 规范化数据库返回的商品数据（兼容多种图片字段）
   normalizeProductFromDB(dbItem) {
     const product = { ...dbItem }
+    product._id = String(dbItem._id || dbItem.id || '')
+    product.id = dbItem.id || product._id
     const images = []
     if (Array.isArray(dbItem.images) && dbItem.images.length) images.push(...dbItem.images)
     if (Array.isArray(dbItem.imageList) && dbItem.imageList.length) images.push(...dbItem.imageList)
@@ -637,7 +639,7 @@ Page({
   // 检查是否已收藏
   checkFavorite() {
     const favorites = wx.getStorageSync('favorites') || []
-    const isFavorite = favorites.some(item => item._id === this.data.productId)
+    const isFavorite = favorites.some(item => String(item.itemId || item._id || item.id || '') === String(this.data.productId || ''))
     this.setData({ isFavorite })
   },
 
@@ -895,8 +897,9 @@ Page({
       }
       wx.setStorageSync('tempProduct', tempProduct)
       
+      const pid = String(product._id || product.id || '')
       wx.navigateTo({
-        url: `/pages/points-exchange/points-exchange?productId=${product._id}&quantity=${quantity}&spec=${selectedSpec}`
+        url: `/pages/points-exchange/points-exchange?productId=${pid}&quantity=${quantity}&spec=${selectedSpec}`
       })
       return
     }
@@ -912,8 +915,9 @@ Page({
     
     // 1秒后跳转订单确认页
     setTimeout(() => {
+      const pid = String(product._id || product.id || '')
       wx.navigateTo({
-        url: `/pages/order-confirm/order-confirm?productId=${product._id}&quantity=${quantity}&type=buy&spec=${selectedSpec}`
+        url: `/pages/order-confirm/order-confirm?productId=${pid}&quantity=${quantity}&type=buy&spec=${selectedSpec}`
       })
     }, 1000)
   },
