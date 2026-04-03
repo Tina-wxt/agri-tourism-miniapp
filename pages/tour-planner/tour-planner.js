@@ -11,15 +11,15 @@ var PT=[
   {id:'heritage',emoji:'🥁',name:'非遗体验',on:false,selectedCount:0}
 ]
 var SO=[
-  {id:'nanxi',emoji:'🌊',name:'南溪水乡',on:true},
-  {id:'dean',emoji:'🏯',name:'德安里古寨',on:true},
-  {id:'yunge',emoji:'🥁',name:'英歌舞表演',on:false},
-  {id:'yunluo',emoji:'🏘',name:'云落古镇',on:false},
-  {id:'plum',emoji:'🍑',name:'青梅博览园',on:false},
-  {id:'intangible',emoji:'🧵',name:'非遗工艺坊',on:false},
-  {id:'hongyang',emoji:'🏛',name:'洪阳古城',on:false},
-  {id:'market',emoji:'🛍',name:'特产集市',on:false},
-  {id:'night',emoji:'🌙',name:'古榕夜市',on:false}
+  {id:'pref_nanxi',emoji:'🌊',name:'南溪水乡',on:true,refId:''},
+  {id:'pref_deanli',emoji:'🏯',name:'德安里古寨',on:true,refId:''},
+  {id:'pref_meiyuan',emoji:'🍑',name:'青梅博览园',on:false,refId:''},
+  {id:'pref_intangible',emoji:'🧵',name:'非遗工艺坊',on:false,refId:''},
+  {id:'pref_hongyang',emoji:'🏛️',name:'洪阳古城',on:false,refId:''},
+  {id:'pref_market',emoji:'🛍️',name:'特产集市',on:false,refId:''},
+  {id:'pref_night',emoji:'🌙',name:'古榕夜市',on:false,refId:''},
+  {id:'pref_yingge',emoji:'🥁',name:'英歌舞演艺',on:false,refId:''},
+  {id:'pref_village',emoji:'🏘️',name:'云落古镇',on:false,refId:''}
 ]
 var TO=[
   {mode:'步行',icon:'🚶',dist:'约0.8km',time:'约10分钟'},
@@ -195,33 +195,167 @@ Page({
     aiAvatar: '',
     generating:false,genStatusText:'',genProgress:0,
     aiGuide:'',aiError:'',showAiResult:false,aiFromFallback:false,aiIsReal:false,
-    guideDays:[],guideTips:[],
+    aiFuncVersion:'',
+    guideDays:[],guideTips:[],structuredPlan:null,
     showTransportModal:false,transportOptions:TO,selectedTransport:'步行',activeSpotIdx:0,
     showPosterModal:false,posterImgPath:'',posterSaving:false,
     showTagSpotsModal:false,activeTagData:{},activeTagSpots:[],activeTagSelectedCount:0,
-    savedTripId:''
+    savedTripId:'',
+    feedbackLoading:false,
+    fromTrip:false,
+    planPoolLoading:false,
+    planPoolList:[],
+    selectedPlanPoolIds:{},
+    selectedPlanPoolCount:0
+  },
+  _tryParseAiJson(text){
+    var raw=String(text||'').trim()
+    if(!raw)return null
+    try{return JSON.parse(raw)}catch(e){}
+    var t=raw.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```$/,'').trim()
+    try{return JSON.parse(t)}catch(e){}
+    var l=t.indexOf('{'),r=t.lastIndexOf('}')
+    if(l!==-1&&r>l){
+      try{return JSON.parse(t.slice(l,r+1))}catch(e){}
+    }
+    return null
+  },
+  normalizeAiResult(r){
+    var out=Object.assign({},r||{})
+    var parsed=this._tryParseAiJson(out.guide||'')
+    if(parsed){
+      if(parsed.guide)out.guide=parsed.guide
+      if(parsed.days&&Array.isArray(parsed.days)&&(!out.structuredPlan||!Array.isArray(out.structuredPlan.days))){
+        out.structuredPlan={days:parsed.days}
+      }
+    }
+    return out
+  },
+  _normName(s){
+    return String(s||'').replace(/[\s·•，。、“”‘’【】\(\)（）\-—_]/g,'').toLowerCase()
+  },
+  async enrichStructuredPlanImages(plan,selectedPool){
+    if(!plan||!Array.isArray(plan.days))return plan
+    var nameImgMap={}
+    var nameRefMap={}
+    var self=this
+    ;(Array.isArray(selectedPool)?selectedPool:[]).forEach(function(it){
+      var n=self._normName(it&&it.name)
+      var img=(it&&it.image)||((it&&Array.isArray(it.images)&&it.images[0])||'')
+      var ref=String((it&&(it.refId||it.spotRefId||it.spotId||it.id||it._id))||'')
+      if(n&&img&&!nameImgMap[n])nameImgMap[n]=img
+      if(n&&ref&&!nameRefMap[n])nameRefMap[n]=ref
+    })
+    ;(this.data.planPoolList||[]).forEach(function(it){
+      var n=self._normName(it&&it.name)
+      var img=(it&&it.image)||''
+      var ref=String((it&&(it.refId||it.spotRefId||it.spotId||it.id||it._id))||'')
+      if(n&&img&&!nameImgMap[n])nameImgMap[n]=img
+      if(n&&ref&&!nameRefMap[n])nameRefMap[n]=ref
+    })
+
+    var missingNames=[]
+    plan.days.forEach(function(d){
+      ;(d.items||[]).forEach(function(it){
+        var key=self._normName(it&&it.name)
+        if(key&&(!it.image&&!nameImgMap[key]||(!it.refId&&!nameRefMap[key])))missingNames.push(it.name)
+      })
+    })
+
+    if(missingNames.length){
+      try{
+        var db=wx.cloud.database()
+        var uniq=Array.from(new Set(missingNames)).slice(0,50)
+        var scenicRes=await db.collection('scenic').where({name:db.command.in(uniq)}).get()
+        ;(scenicRes.data||[]).forEach(function(it){
+          var n=self._normName(it.name)
+          var img=it.image||it.img||it.cover||''
+          var ref=String(it._id||it.id||'')
+          if(n&&img&&!nameImgMap[n])nameImgMap[n]=img
+          if(n&&ref&&!nameRefMap[n])nameRefMap[n]=ref
+        })
+      }catch(e){}
+      try{
+        var db2=wx.cloud.database()
+        var uniq2=Array.from(new Set(missingNames)).slice(0,50)
+        var actRes=await db2.collection('activities').where({name:db2.command.in(uniq2)}).get()
+        ;(actRes.data||[]).forEach(function(it){
+          var n=self._normName(it.name)
+          var img=it.img||it.image||it.cover||''
+          var ref=String(it._id||it.id||'')
+          if(n&&img&&!nameImgMap[n])nameImgMap[n]=img
+          if(n&&ref&&!nameRefMap[n])nameRefMap[n]=ref
+        })
+      }catch(e){}
+    }
+
+    var nextDays=plan.days.map(function(d){
+      var nextItems=(d.items||[]).map(function(it){
+        var key=self._normName(it.name)
+        var img=it.image||nameImgMap[key]||''
+        var ref=it.refId||nameRefMap[key]||''
+        return Object.assign({},it,{image:img,refId:ref})
+      })
+      return Object.assign({},d,{items:nextItems})
+    })
+    return Object.assign({},plan,{days:nextDays})
   },
   buildTripPayload(){
-    var days=(this.data.guideDays||[]).map(function(day){
-      var items=[]
-      if(day.blocks&&day.blocks.length){
-        day.blocks.forEach(function(blk){
-          var lines=(blk.content||'').split('\n').map(function(l){return l.trim()}).filter(Boolean)
-          lines.forEach(function(name){
-            items.push({
-              name:name,
-              time:blk.time,
-              type:'spot'
+    var sp=(this.data.structuredPlan&&this.data.structuredPlan.days)?this.data.structuredPlan.days:[]
+    var days
+    if(sp.length){
+      days=sp.map(function(day){
+        var items=(day.items||[]).map(function(it){
+          var sum=(it.summary||'').trim()
+          if(sum.length>65)sum=sum.slice(0,65)
+          return {
+            refId:it.refId||it.id||'',
+            name:it.name||'',
+            period:it.period||'上午',
+            durationText:it.durationText||'60分钟',
+            type:it.type==='activity'?'activity':'spot',
+            image:it.image||'',
+            summary:sum,
+            recommendation:it.recommendation||'',
+            time:it.period||'上午'
+          }
+        })
+        return {
+          day: day.day,
+          title: day.theme || ('第'+day.day+'天'),
+          tips: day.tips || [],
+          items: items
+        }
+      })
+    }else{
+      days=(this.data.guideDays||[]).map(function(day){
+        var items=[]
+        if(day.blocks&&day.blocks.length){
+          day.blocks.forEach(function(blk){
+            var lines=(blk.content||'').split('\n').map(function(l){return l.trim()}).filter(Boolean)
+            lines.forEach(function(name){
+              items.push({
+                refId:'',
+                name:name,
+                period:blk.time,
+                durationText:'60分钟',
+                type:'spot',
+                image:'',
+                summary:'',
+                recommendation:'',
+                time:blk.time
+              })
             })
           })
-        })
-      }
-      return {
-        day: day.day,
-        title: day.theme || ('第'+day.day+'天'),
-        items: items
-      }
-    })
+        }
+        return {
+          day: day.day,
+          title: day.theme || ('第'+day.day+'天'),
+          tips: [],
+          items: items
+        }
+      })
+    }
     return {
       title: (this.data.form.depart || '普宁') + '行程',
       source: 'ai',
@@ -230,6 +364,7 @@ Page({
       createdAt: new Date(),
       days: days,
       rawGuide: this.data.aiGuide || '',
+      structuredPlan: this.data.structuredPlan || null,
       meta: {
         adults: this.data.form.adults,
         children: this.data.form.children,
@@ -248,25 +383,126 @@ Page({
     }
     var db=wx.cloud.database()
     var payload=this.buildTripPayload()
+    var day0Items=(payload&&payload.days&&payload.days[0]&&payload.days[0].items)?payload.days[0].items:[]
+    if(!Array.isArray(day0Items)||day0Items.length===0){
+      wx.showToast({title:'本次行程结构化失败，请重新生成',icon:'none',duration:2200})
+      return
+    }
     wx.showLoading({title:'保存行程中...'} )
     db.collection('trips').add({data:payload}).then(function(res){
-      self.setData({savedTripId:res._id||''})
+      var newTripId=res._id||''
+      self.setData({savedTripId:newTripId})
+      try{
+        var app=getApp&&getApp()
+        if(app&&app.globalData)app.globalData.currentTripId=newTripId
+        wx.setStorageSync('currentTripId',newTripId)
+        wx.setStorageSync('latestGeneratedTripId',newTripId)
+      }catch(e){}
       wx.hideLoading()
-      wx.showToast({title:'已生成我的行程',icon:'success'})
-      wx.switchTab({url:'/pages/trip/trip'})
+      wx.showLoading({title:'正在切换行程...',mask:true})
+      setTimeout(function(){
+        wx.hideLoading()
+        wx.switchTab({url:'/pages/trip/trip'})
+      },500)
     }).catch(function(err){
       console.error('保存行程失败',err)
       wx.hideLoading()
       wx.showToast({title:'保存失败',icon:'none'})
     })
   },
-  onLoad(){
+  onLoad(options){
+    var opt=options||{}
+    var startPage=Number(opt.startPage)
+    var fromTrip=String(opt.from||'')==='trip'
+    var nextData={fromTrip:fromTrip}
+    if(!Number.isNaN(startPage)&&startPage>=0&&startPage<=3){
+      nextData.currentPage=startPage
+    }
+    this.setData(nextData)
+    if(Number.isNaN(startPage)||startPage===0){
+      this.loadPlanPoolFromDb()
+    }
     try {
       const { XI_XIAOYOU_IMAGES } = require('../../utils/xiXiaoyouConfig')
       this.setData({ aiAvatar: XI_XIAOYOU_IMAGES.welcome || XI_XIAOYOU_IMAGES.avatar })
     } catch (e) {
       this.setData({ aiAvatar: '' })
     }
+  },
+  async loadPlanPoolFromDb(){
+    this.setData({planPoolLoading:true})
+    try{
+      var db=wx.cloud.database()
+      var cmd=db.command
+      var res=await db.collection('trip_plans').where({status:cmd.in(['active','planned'])}).orderBy('createdAt','desc').limit(200).get()
+      var list=(res.data||[]).map(function(p,idx){
+        return {
+          id:p._id,
+          refId:String(p.spotRefId||p.spotId||''),
+          name:p.name||'未命名项目',
+          type:p.type||'spot',
+          town:p.town||'',
+          description:p.intro||p.description||'',
+          image:(Array.isArray(p.images)&&p.images[0])||p.cover||p.image||'',
+          createdAt:p.createdAt||'',
+          _sort:idx
+        }
+      }).filter(function(it){
+        var rid=String(it.refId||'')
+        return !!rid && !/^\d+_\d+_/.test(rid)
+      })
+      var spotsFromPool=list.slice(0,12).map(function(it,idx){
+        var em='🧭'
+        if((it.type||'')==='activity') em='🎯'
+        if((it.type||'')==='hotel') em='🏨'
+        return {
+          id:it.refId||it.id||('pool_spot_'+idx),
+          emoji:em,
+          name:it.name||'未命名项目',
+          on:idx<2,
+          refId:it.refId||''
+        }
+      })
+      this.setData({
+        planPoolList:list,
+        planPoolLoading:false,
+        spotOptions:spotsFromPool.length?spotsFromPool:this.data.spotOptions
+      })
+    }catch(e){
+      console.error('加载trip_plans失败',e)
+      this.setData({planPoolLoading:false,planPoolList:[]})
+      wx.showToast({title:'加载计划失败',icon:'none'})
+    }
+  },
+  togglePlanPoolSelect(e){
+    var id=e.currentTarget.dataset.id
+    var item=e.currentTarget.dataset.item
+    var ids=Object.assign({},this.data.selectedPlanPoolIds||{})
+    if(ids[id]) delete ids[id]
+    else ids[id]=item
+    this.setData({selectedPlanPoolIds:ids,selectedPlanPoolCount:Object.keys(ids).length})
+  },
+  goPlanPool(){
+    if(!this.data.formReady)return
+    this.setData({currentPage:4})
+  },
+  confirmPlanPool(){
+    if(!this.data.selectedPlanPoolCount){
+      wx.showToast({title:'请选择至少1个项目',icon:'none'})
+      return
+    }
+    var selected=Object.values(this.data.selectedPlanPoolIds||{})
+    var selectedIds={}
+    selected.forEach(function(it){selectedIds[it.id]=true})
+    var spots=(this.data.spotOptions||[]).map(function(s){
+      var hit=selected.find(function(it){return it.name===s.name})
+      return hit?Object.assign({},s,{on:true}):s
+    })
+    this.setData({spotOptions:spots})
+    var app=getApp()
+    app.globalData.tripPlanSelectedPool=selected
+    app.globalData.tripPlanSelectedPoolIds=selectedIds
+    this.startGenerate()
   },
   _checkFormReady(){
     var f=this.data.form,t=this.data.activeTab
@@ -324,12 +560,37 @@ Page({
     if(!this.data.formReady)return
     var s=this.data.form.startDate,e=this.data.form.endDate,d=this.data.pref.days
     if(s&&e){var n=Math.round((new Date(e)-new Date(s))/86400000);if(n>0)d=n}
-    this.setData({currentPage:1,'pref.days':d})
+    var selectedCount=((this.data.spotOptions||[]).filter(function(x){return x&&x.on}).length)||0
+    var poolCount=(Object.keys(this.data.selectedPlanPoolIds||{}).length)||0
+    if((selectedCount+poolCount)>=6&&d<2){
+      d=2
+      wx.showToast({title:'已自动调整为2天，避免行程过于拥挤',icon:'none',duration:2200})
+    }
+    this.setData({'pref.days':d})
+    this.goPlanPool()
   },
   goTripManage(){
     wx.switchTab({url:'/pages/trip/trip'})
   },
-  goBack(){var p=this.data.currentPage;if(p>0)this.setData({currentPage:p-1})},
+  goBack(){
+    var p=this.data.currentPage
+    if(this.data.fromTrip&&p===1){
+      wx.switchTab({url:'/pages/trip/trip'})
+      return
+    }
+    if(p===4){
+      this.setData({currentPage:0})
+      return
+    }
+    if(p>0){
+      this.setData({currentPage:p-1})
+      return
+    }
+    if(this.data.fromTrip){
+      wx.switchTab({url:'/pages/trip/trip'})
+      return
+    }
+  },
   decDays(){if(this.data.pref.days>1)this.setData({'pref.days':this.data.pref.days-1})},
   incDays(){if(this.data.pref.days<7)this.setData({'pref.days':this.data.pref.days+1})},
   toggleFlex(){this.setData({'pref.flexible':!this.data.pref.flexible})},
@@ -367,46 +628,98 @@ Page({
       if(step<GS.length-1)self.setData({genStatusText:GS[step],genProgress:Math.round(step/(GS.length-1)*80)})
     },1200)
     var form=this.data.form,pref=this.data.pref
+    var app=getApp()
+    var selectedPlanPool=Object.values(this.data.selectedPlanPoolIds||{})
+    if(!selectedPlanPool.length&&app&&app.globalData&&Array.isArray(app.globalData.tripPlanSelectedPool)){
+      selectedPlanPool=app.globalData.tripPlanSelectedPool
+    }
+    var spotsForAi=this.data.spotOptions
+    if(selectedPlanPool&&selectedPlanPool.length){
+      // 优先使用候选池里的真实项目，避免偏好页静态名称与数据库不一致
+      spotsForAi=selectedPlanPool.map(function(it,idx){
+        return {
+          id:it.refId||it.id||('pool_'+idx),
+          name:it.name||'未命名项目',
+          on:true,
+          type:it.type||'spot',
+          refId:it.refId||it.id||''
+        }
+      })
+    }
+    var requestPayload={
+      depart:form.depart||'外地',
+      dest:form.dest||'普宁',
+      days:pref.days,
+      adults:form.adults,
+      children:form.children,
+      noBudget:form.noBudget,
+      budgetMin:form.budgetMin,
+      budgetMax:form.budgetMax,
+      prefTags:this.data.prefTags,
+      spots:spotsForAi,
+      selectedPlanPool:selectedPlanPool,
+      freeText:form.freeText
+    }
+    console.log('[tour-planner] startGenerate payload',{
+      depart:requestPayload.depart,
+      days:requestPayload.days,
+      prefTagCount:(requestPayload.prefTags||[]).filter(function(t){return t.on}).length,
+      spotCount:(requestPayload.spots||[]).filter(function(s){return s.on}).length,
+      planPoolCount:(requestPayload.selectedPlanPool||[]).length
+    })
     wx.cloud.callFunction({
       name:'aiGenerateGuide',
-      data:{depart:form.depart||'外地',dest:form.dest||'普宁',days:pref.days,adults:form.adults,children:form.children,noBudget:form.noBudget,budgetMin:form.budgetMin,budgetMax:form.budgetMax,prefTags:this.data.prefTags,spots:this.data.spotOptions,freeText:form.freeText},
+      data:requestPayload,
       success:function(res){
-        var r=res.result
-        if(!r||!r.success||!r.prompt){
+        var raw=res&&res.result?res.result:{}
+        var norm=self.normalizeAiResult(raw)
+        console.log('[tour-planner] aiGenerateGuide result',{success:norm.success,funcVersion:norm.funcVersion||'',selectedPoolCount:norm.selectedPoolCount||0,hasGuide:!!norm.guide,guideLen:(norm.guide||'').length,hasStructuredPlan:!!(norm.structuredPlan&&Array.isArray(norm.structuredPlan.days)),structuredDaysCount:(norm.structuredPlan&&norm.structuredPlan.days?norm.structuredPlan.days.length:0),error:norm.error||''})
+        var r=norm
+        if(!r||!r.success||!(r.guide||r.prompt)){
           clearInterval(stepTimer)
           var fallback=buildFallbackGuide(form.depart||'外地',pref.days,form.adults,'','')
           self.setData({generating:false,genProgress:100,genStatusText:'行程规划完成！',aiGuide:fallback,showAiResult:true,aiFromFallback:true,aiIsReal:false})
           return
         }
-        wx.request({
-          url:'https://ark.cn-beijing.volces.com/api/v3/chat/completions',
-          method:'POST',
-          header:{'content-type':'application/json','Authorization':'Bearer cdbf8396-8369-47d4-9e1b-df9751ad4da9'},
-          data:{model:'ep-20260318021923-8jzvq',messages:[{role:'user',content:r.prompt}],stream:false,max_tokens:1500},
-          timeout:60000,
-          success:function(wxRes){
-            clearInterval(stepTimer)
-            var d=wxRes.data
-            if(d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content){
-              var guide=d.choices[0].message.content
-              var parsed=parseGuide(guide)
-              self.setData({generating:false,genProgress:100,genStatusText:'专属攻略已生成！',aiGuide:guide,guideDays:parsed.days,guideTips:parsed.tips,showAiResult:true,aiFromFallback:false,aiIsReal:true})
-            } else {
-              console.error('AI返回异常',JSON.stringify(d).slice(0,300))
-              var fallback=buildFallbackGuide(form.depart||'外地',pref.days,form.adults,'','')
-              var fp=parseGuide(fallback)
-              self.setData({generating:false,genProgress:100,genStatusText:'行程规划完成！',aiGuide:fallback,guideDays:fp.days,guideTips:fp.tips,showAiResult:true,aiFromFallback:true,aiIsReal:false})
-            }
-          },
-          fail:function(err){
-            clearInterval(stepTimer)
-            console.error('wx.request失败，错误码：'+(err.errCode||err.errno)+'，信息：'+err.errMsg,JSON.stringify(err))
-            wx.showToast({title:'请求失败:'+((err.errMsg||'').slice(0,20)),icon:'none',duration:3000})
-            var fallback=buildFallbackGuide(form.depart||'外地',pref.days,form.adults,'','')
-            var fp=parseGuide(fallback)
-            self.setData({generating:false,genProgress:100,genStatusText:'行程规划完成！',aiGuide:fallback,guideDays:fp.days,guideTips:fp.tips,showAiResult:true,aiFromFallback:true,aiIsReal:false})
+        clearInterval(stepTimer)
+        var guideText=r.guide||''
+        if(guideText){
+          var parsed=parseGuide(guideText)
+          if(r.structuredPlan&&Array.isArray(r.structuredPlan.days)){
+            Promise.resolve(self.enrichStructuredPlanImages(r.structuredPlan,selectedPlanPool)).then(function(enrichedPlan){
+              var spDays=(enrichedPlan.days||[]).map(function(d){
+                var blocks=[]
+                ;(d.items||[]).forEach(function(it){
+                  blocks.push({
+                    time:it.period||'上午',
+                    icon:(it.period||'').indexOf('晚')!==-1?'🌙':(it.period||'').indexOf('中')!==-1?'🍜':(it.period||'').indexOf('下')!==-1?'☀️':'🌅',
+                    content:[it.name||'',it.durationText?('建议停留'+it.durationText):'',it.summary||''].filter(Boolean).join(' · ')
+                  })
+                })
+                return {day:d.day||1,theme:d.theme||'',blocks:blocks}
+              })
+              var spTips=[]
+              ;(enrichedPlan.days||[]).forEach(function(d){
+                ;(d.tips||[]).forEach(function(t){if(t)spTips.push(t)})
+              })
+              self.setData({generating:false,genProgress:100,genStatusText:'专属攻略已生成！',aiGuide:guideText,aiFuncVersion:r.funcVersion||'',guideDays:spDays.length?spDays:parsed.days,guideTips:spTips.length?spTips:parsed.tips,structuredPlan:enrichedPlan,showAiResult:true,aiFromFallback:false,aiIsReal:true})
+            }).catch(function(){
+              self.setData({generating:false,genProgress:100,genStatusText:'专属攻略已生成！',aiGuide:guideText,aiFuncVersion:r.funcVersion||'',guideDays:parsed.days,guideTips:parsed.tips,structuredPlan:r.structuredPlan,showAiResult:true,aiFromFallback:false,aiIsReal:true})
+            })
+          }else{
+            self.setData({generating:false,genProgress:100,genStatusText:'专属攻略已生成！',aiGuide:guideText,aiFuncVersion:r.funcVersion||'',guideDays:parsed.days,guideTips:parsed.tips,structuredPlan:null,showAiResult:true,aiFromFallback:false,aiIsReal:true})
           }
-        })
+        }else if(r.prompt){
+          console.warn('[tour-planner] 云函数返回了prompt但没有guide，疑似仍在旧版本')
+          wx.showToast({title:'云函数未部署新版，请重新部署',icon:'none',duration:2500})
+          var fallback=buildFallbackGuide(form.depart||'外地',pref.days,form.adults,'','')
+          var fp=parseGuide(fallback)
+          self.setData({generating:false,genProgress:100,genStatusText:'行程规划完成！',aiGuide:fallback,guideDays:fp.days,guideTips:fp.tips,showAiResult:true,aiFromFallback:true,aiIsReal:false})
+        }else{
+          var fallback=buildFallbackGuide(form.depart||'外地',pref.days,form.adults,'','')
+          var fp=parseGuide(fallback)
+          self.setData({generating:false,genProgress:100,genStatusText:'行程规划完成！',aiGuide:fallback,guideDays:fp.days,guideTips:fp.tips,showAiResult:true,aiFromFallback:true,aiIsReal:false})
+        }
       },
       fail:function(err){
         clearInterval(stepTimer)
@@ -423,6 +736,47 @@ Page({
   closeTransportModal(){this.setData({showTransportModal:false})},
   selectTransport(e){this.setData({selectedTransport:e.currentTarget.dataset.mode})},
   confirmTransport(){this.setData({showTransportModal:false});wx.showToast({title:'交通方式已更新',icon:'success',duration:1200})},
+  submitAiFeedback(e){
+    var self=this
+    var rating=(e&&e.currentTarget&&e.currentTarget.dataset&&e.currentTarget.dataset.rating)||''
+    if(!rating||this.data.feedbackLoading)return
+    var payload={
+      rating:rating,
+      funcVersion:this.data.aiFuncVersion||'',
+      guide:(this.data.aiGuide||'').slice(0,4000),
+      structuredPlan:this.data.structuredPlan||null,
+      fromPage:'tour-planner'
+    }
+    this.setData({feedbackLoading:true})
+    wx.cloud.callFunction({
+      name:'submitAiFeedback',
+      data:payload
+    }).then(function(){
+      self.setData({feedbackLoading:false})
+      wx.showToast({title:rating==='like'?'感谢点赞':'已记录反馈',icon:'success'})
+    }).catch(function(err){
+      console.error('反馈失败',err)
+      self.setData({feedbackLoading:false})
+      wx.showToast({title:'反馈失败，请稍后重试',icon:'none'})
+    })
+  },
+  copyAiGuide(){
+
+    var txt=(this.data.aiGuide||'').trim()
+    if(!txt){
+      wx.showToast({title:'暂无可复制内容',icon:'none'})
+      return
+    }
+    wx.setClipboardData({
+      data:txt,
+      success:function(){
+        wx.showToast({title:'已复制攻略',icon:'success'})
+      },
+      fail:function(){
+        wx.showToast({title:'复制失败',icon:'none'})
+      }
+    })
+  },
   generatePoster(){
     var self=this
     if(!this.data.aiGuide){wx.showToast({title:'请先生成攻略',icon:'none'});return}
@@ -490,6 +844,12 @@ Page({
     })
   },
   closePosterModal(){this.setData({showPosterModal:false,posterImgPath:''})},
-  onRestart(){this.setData({currentPage:0,aiGuide:'',aiError:'',showAiResult:false,generating:false,guideDays:[],guideTips:[],aiFromFallback:false,aiIsReal:false,form:{depart:'',dest:'普宁',destOnly:true,adults:2,children:0,startDate:'',endDate:'',noBudget:true,budgetMin:'',budgetMax:'',freeText:''},formReady:false,departIdx:-1,freeTextLen:0})},
-  goBackHome(){wx.switchTab({url:'/pages/index/index'})},
+  onRestart(){this.setData({currentPage:0,aiGuide:'',aiError:'',showAiResult:false,generating:false,guideDays:[],guideTips:[],structuredPlan:null,aiFromFallback:false,aiIsReal:false,form:{depart:'',dest:'普宁',destOnly:true,adults:2,children:0,startDate:'',endDate:'',noBudget:true,budgetMin:'',budgetMax:'',freeText:''},formReady:false,departIdx:-1,freeTextLen:0})},
+  goBackHome(){
+    if(this.data.fromTrip){
+      wx.switchTab({url:'/pages/trip/trip'})
+      return
+    }
+    wx.switchTab({url:'/pages/index/index'})
+  },
 })

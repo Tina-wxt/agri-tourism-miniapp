@@ -1748,36 +1748,44 @@ Page({
 
   buildTripPoolItem(item) {
     const kind = item.type === 'activity' ? 'activity' : item.type === 'stay' ? 'hotel' : 'spot'
+    const lat = Number(item.latitude || item.lat || 0)
+    const lng = Number(item.longitude || item.lng || 0)
     return {
-      id: `pool_${Date.now()}_${item.id}`,
-      refId: item.id,
-      name: item.name,
+      spotId: String(item.id || ''),
+      spotRefId: String(item.id || ''),
+      name: item.name || '未命名项目',
       type: kind,
-      description: item.desc || '',
-      source: 'manual',
-      status: 'pool',
-      town: this.inferTownFromItem(item)
+      town: this.inferTownFromItem(item),
+      category: item.category || kind,
+      address: item.address || item.place || item.location || '',
+      intro: item.desc || item.description || '',
+      image: item.img || item.image || item.cover || '',
+      images: item.img || item.image || item.cover ? [item.img || item.image || item.cover] : [],
+      latitude: lat,
+      longitude: lng,
+      preciseLatitude: lat,
+      preciseLongitude: lng,
+      source: 'guide_list',
+      status: 'active',
+      createdAt: new Date(),
+      updatedAt: new Date()
     }
   },
 
   async refreshAddedTripRefIds() {
-    const pendingPool = wx.getStorageSync('tripPendingPool') || []
     const map = {}
-    pendingPool.forEach(it => { if (it && it.refId) map[it.refId] = true })
-
     try {
       const db = wx.cloud.database()
-      const res = await db.collection('trips').where({ status: 'active' }).orderBy('createdAt', 'desc').limit(1).get()
-      const trip = res.data && res.data.length ? res.data[0] : null
-      if (trip) {
-        const poolItems = Array.isArray(trip.poolItems) ? trip.poolItems : []
-        const dayItems = Array.isArray(trip.days)
-          ? trip.days.flatMap(d => (Array.isArray(d.items) ? d.items : []))
-          : []
-        ;[...poolItems, ...dayItems].forEach(it => {
-          if (it && it.refId) map[it.refId] = true
-        })
-      }
+      const cmd = db.command
+      const res = await db.collection('trip_plans')
+        .where({ status: cmd.in(['active', 'planned']) })
+        .limit(500)
+        .get()
+
+      ;(res.data || []).forEach(it => {
+        const ref = String(it.spotRefId || it.spotId || '').trim()
+        if (ref) map[ref] = true
+      })
     } catch (e) {}
 
     this.setData({ addedTripRefIds: map })
@@ -1792,38 +1800,31 @@ Page({
 
     try {
       wx.showLoading({ title: '加入中...' })
-      const pendingKey = 'tripPendingPool'
-      const pendingPool = wx.getStorageSync(pendingKey) || []
-      const existsInPending = pendingPool.some(p => p.refId === item.id)
-      const tripId = this.data.currentTripId || wx.getStorageSync(CURRENT_TRIP_ID_KEY) || ''
-      let existsInTrip = false
-      if (tripId) {
-        try {
-          const db = wx.cloud.database()
-          const res = await db.collection('trips').doc(tripId).get()
-          const trip = res.data || null
-          if (trip) {
-            const poolItems = Array.isArray(trip.poolItems) ? trip.poolItems : []
-            const dayItems = Array.isArray(trip.days) ? trip.days.flatMap(d => (Array.isArray(d.items) ? d.items : [])) : []
-            existsInTrip = [...poolItems, ...dayItems].some(it => it && it.refId === item.id)
-          }
-        } catch (err) {}
-      }
-      if (existsInPending || existsInTrip) {
+      const db = wx.cloud.database()
+      const cmd = db.command
+      const refId = String(item.id)
+      const dup = await db.collection('trip_plans')
+        .where({
+          spotRefId: refId,
+          status: cmd.in(['active', 'planned'])
+        })
+        .limit(1)
+        .get()
+
+      if (dup.data && dup.data.length) {
         wx.hideLoading()
-        wx.showToast({ title: '已在当前行程中', icon: 'none' })
+        wx.showToast({ title: '已在计划中', icon: 'none' })
         return
       }
 
-      const newItem = this.buildTripPoolItem(item)
-      const nextPending = [...pendingPool, newItem]
-      wx.setStorageSync(pendingKey, nextPending)
+      const payload = this.buildTripPoolItem(item)
+      await db.collection('trip_plans').add({ data: payload })
 
-      const nextAdded = { ...(this.data.addedTripRefIds || {}), [item.id]: true }
+      const nextAdded = { ...(this.data.addedTripRefIds || {}), [refId]: true }
       this.setData({ addedTripRefIds: nextAdded })
 
       wx.hideLoading()
-      wx.showToast({ title: '已加入待选计划', icon: 'success' })
+      wx.showToast({ title: '已加入计划', icon: 'success' })
     } catch (error) {
       wx.hideLoading()
       wx.showToast({ title: '加入失败', icon: 'none' })

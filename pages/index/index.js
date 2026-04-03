@@ -29,7 +29,7 @@ Page({
     miniRightOffsetPx: 0,
     miniCenterRightPx: 96,
     weatherText: '多云 22℃ 东风 2级',
-    logoCloud: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/logo.png',
+    logoCloud: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/LOGO.png',
     logoUrl: '',
     aiAvatarCloud: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png',
     aiAvatar: '',

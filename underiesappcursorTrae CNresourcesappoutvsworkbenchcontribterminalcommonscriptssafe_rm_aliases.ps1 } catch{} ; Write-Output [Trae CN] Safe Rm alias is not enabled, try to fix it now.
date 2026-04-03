@@ -1,0 +1,4678 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 天空背景 -->
+  <view class="sky" style="background-image: url({{backgroundImage}});"></view>
+  
+  <!-- 游戏主区域 -->
+  <view class="game-area">
+    <!-- 阶段名称显示 -->
+    <view class="stage-name" style="background-image: url({{stageNameBackground}});">{{stageName}}</view>
+    
+    <!-- 返回按钮 -->
+    <view class="back-button" bindtap="onBack">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/FHJ.png" mode="aspectFit"></image>
+    </view>
+    
+    <!-- 商店入口 -->
+    <view class="shop-icon" bindtap="openShop">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/SD.png" mode="aspectFit"></image>
+      <text class="coin-count">{{coins}}币</text>
+      <text class="points-count">{{points}}积分</text>
+    </view>
+    
+    <!-- 知识按钮 -->
+    <view class="knowledge-button" bindtap="onKnowledgeClick">
+      <text class="knowledge-text">知识</text>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="action-button-icon weed-button" bindtap="weedPlant">
+      <text class="action-text">除草</text>
+    </view>
+    <view class="action-button-icon water-button" bindtap="waterPlant">
+      <text class="action-text">浇水</text>
+    </view>
+    <view class="action-button-icon acid-button" bindtap="addAcid">
+      <text class="action-text">加酸</text>
+    </view>
+    
+    <!-- 植物显示区域 -->
+    <view class="plant-area">
+      <image class="plant" src="{{plantImage}}" mode="aspectFit" style="{{currentStage === 1 ? 'width: 125rpx; height: 175rpx; top: 750rpx;' : (currentStage === 2 ? 'width: 350rpx; height: 490rpx; top: 530rpx;' : '')}}" bindtap="onPlantClick"></image>
+      
+      <!-- 工具动画元素 -->
+      <image 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/chanzi.png" 
+        class="tool-item {{isWeeding ? 'ani-shovel' : ''}}" 
+        wx:if="{{isWeeding}}"
+        mode="aspectFit"
+      />
+      
+      <image 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/水壶.png" 
+        class="tool-item kettle {{isWatering ? 'ani-kettle' : ''}}" 
+        wx:if="{{isWatering}}"
+        mode="aspectFit"
+      />
+      
+      <image 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/水壶.png" 
+        class="tool-item kettle {{isAddingAcid ? 'ani-kettle' : ''}}" 
+        wx:if="{{isAddingAcid}}"
+        mode="aspectFit"
+      />
+      
+      <!-- 粒子效果 -->
+      <view class="particle-container">
+        <!-- 浇水水滴效果 -->
+        <view wx:if="{{isWatering}}" class="particles water-particles">
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+        </view>
+        
+        <!-- 除草土屑效果 -->
+        <view wx:if="{{isWeeding}}" class="particles weed-particles">
+          <view class="particle weed-chip"></view>
+          <view class="particle weed-chip"></view>
+          <view class="particle weed-chip"></view>
+          <view class="particle soil-chip"></view>
+          <view class="particle soil-chip"></view>
+        </view>
+        
+        <!-- 加酸粒子效果 -->
+        <view wx:if="{{isAddingAcid}}" class="particles acid-particles">
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+        </view>
+      </view>
+      
+      <!-- 金币雨效果 -->
+      <view wx:if="{{showCoinRain}}" class="coin-rain">
+        <image wx:for="{{coinRainArray}}" wx:key="item.id" 
+               wx:if="{{!item.collected}}"
+               src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/coin.png" 
+               class="coin" 
+               style="animation-delay: {{item.delay}}s; left: {{item.left}}%;" 
+               bindtap="collectCoin"
+               data-coin-id="{{item.id}}"
+               mode="aspectFit"
+        />
+      </view>
+    </view>
+    
+    <!-- 音乐开关按钮 -->
+    <view class="music-button" bindtap="toggleMusic">
+      <image src="{{isMusicPlaying ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/音乐开启.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/音乐关闭.png'}}" mode="aspectFit"></image>
+    </view>
+    
+    <!-- 生长进度条 -->
+    <view class="progress-area">
+      <view class="progress-label">生长进度：{{growthProgress}}%</view>
+      <view class="progress-container">
+        <view class="progress-bar" style="width: {{growthProgress}}%"></view>
+      </view>
+    </view>
+    
+    <!-- 植物停止生长警告 -->
+    <view wx:if="{{isPlantStopped}}" class="stop-warning">
+      <text class="stop-warning-text">⚠️ 植物已停止生长！请调整状态</text>
+    </view>
+    
+    <!-- 植物状态条 -->
+    <view class="status-area" style="background-image: url({{statusBarBackground}});">
+      <view class="status-item">
+        <view class="status-label">杂草值：{{weedLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar weed" style="width: {{weedLevel}}%"></view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-label">湿度值：{{moistureLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar moisture" style="width: {{moistureLevel}}%"></view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-label">酸性值：{{acidityLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar acidity" style="width: {{acidityLevel}}%"></view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="button-area">
+      <button class="action-button {{growthProgress >= 100 && canAdvance ? 'ready' : ''}}" bindtap="{{currentStage >= 4 ? 'harvestPlant' : 'onNextStage'}}">{{currentStage >= 4 ? '收成' : '进入下阶段'}}</button>
+    </view>
+    
+    <!-- 提示信息 -->
+    <view class="tip-area" wx:if="{{showTip}}">
+      <text class="tip-text">{{tipText}}</text>
+    </view>
+  </view>
+</view>// index.js
+Page({
+  data: {
+    // 植物生长阶段（1-4）
+    currentStage: 1,
+    // 生长天数
+    growthDays: 0,
+    // 是否可以进入下阶段
+    canAdvance: true,
+    // 提示信息
+    showTip: false,
+    tipText: '',
+    // 植物图片
+    plantImage: '',
+    // 背景图片
+    backgroundImage: '',
+    // 状态栏背景图片
+    statusBarBackground: '',
+    // 阶段名称背景图片
+    stageNameBackground: '',
+    // 游戏币
+    coins: 0,
+    // 积分
+    points: 0,
+    // 商店是否打开
+    shopOpen: false,
+    // 生长进度
+    growthProgress: 0,
+    // 阶段名称
+    stageName: '第一阶段：孢子萌发与菌丝体形成',
+    // 植物状态
+    weedLevel: 0, // 杂草值（0-100%）
+    moistureLevel: 50, // 湿度值（0-100%）
+    acidityLevel: 50, // 土壤酸性值（0-100%）
+    // 工具动画状态
+    isWeeding: false,
+    isWatering: false,
+    isAddingAcid: false,
+    // 金币雨效果
+    showCoinRain: false,
+    coinRainArray: [],
+    // 上次检查时间
+    lastCheckTime: 0,
+    // 背景音乐播放状态
+    isMusicPlaying: true,
+    // 植物是否停止生长
+    isPlantStopped: false,
+    // 用户openid
+    openid: ''
+  },
+
+  onLoad() {
+    // 获取云存储背景图片
+    this.getCloudBackgroundImage()
+    // 获取状态栏背景图片
+    this.getStatusBarBackgroundImage()
+    // 获取阶段名称背景图片
+    this.getStageNameBackgroundImage()
+    // 获取用户openid
+    this.getOpenId()
+    // 初始化上次检查时间
+    this.setData({
+      lastCheckTime: this.getCurrentTime()
+    })
+    // 启动定时检查
+    this.startCheckTimer()
+    // 初始化金币收集音效
+    this.initCoinSound()
+    // 初始化背景音乐
+    this.initBackgroundMusic()
+  },
+
+  // 获取用户openid
+  getOpenId() {
+    wx.cloud.callFunction({
+      name: 'login',
+      success: (res) => {
+        this.setData({
+          openid: res.result.openid
+        })
+        // 获取到openid后初始化游戏
+        this.initGame()
+      },
+      fail: (err) => {
+        console.error('获取openid失败', err)
+        // 如果获取openid失败，使用本地存储作为备用
+        this.initGame()
+      }
+    })
+  },
+
+  // 初始化金币收集音效
+  initCoinSound() {
+    this.coinSound = wx.createInnerAudioContext()
+    this.coinSound.src = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/1.wav'
+  },
+
+  // 初始化背景音乐
+  initBackgroundMusic() {
+    this.backgroundMusic = wx.createInnerAudioContext()
+    this.backgroundMusic.src = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/The Forest and the Trees.mp3'
+    this.backgroundMusic.loop = true // 循环播放
+    this.backgroundMusic.volume = 0.5 // 音量设置为50%
+  },
+
+  // 启动定时检查
+  startCheckTimer() {
+    // 每隔1秒检查一次
+    this.timer = setInterval(() => {
+      this.checkCanAdvance()
+    }, 1000)
+  },
+
+  // 检查是否可以进入下一阶段
+  checkCanAdvance() {
+    // 从本地存储获取游戏数据
+    const gameData = wx.getStorageSync('plantGameData')
+
+    if (gameData) {
+      // 检查是否过了5秒
+      const currentTime = this.getCurrentTime()
+      const lastUpdateTime = gameData.lastUpdateTime || 0
+
+      // 计算时间差增量
+      const timeDiffIncrement = currentTime - this.data.lastCheckTime
+      // 更新上次检查时间
+      this.setData({
+        lastCheckTime: currentTime
+      })
+
+      // 检查植物是否停止生长
+      const isWeedTooHigh = this.data.weedLevel > 80
+      const isMoistureTooLow = this.data.moistureLevel < 20
+      const isMoistureTooHigh = this.data.moistureLevel > 80
+      const isAcidityTooLow = this.data.acidityLevel < 20
+      const isAcidityTooHigh = this.data.acidityLevel > 80
+
+      // 如果任何条件满足，植物停止生长
+      const isPlantStopped = isWeedTooHigh || isMoistureTooLow || isMoistureTooHigh || isAcidityTooLow || isAcidityTooHigh
+
+      // 更新植物停止生长状态（如果状态发生变化）
+      if (isPlantStopped !== this.data.isPlantStopped) {
+        this.setData({
+          isPlantStopped: isPlantStopped
+        })
+        // 如果植物停止生长，显示提示
+        if (isPlantStopped) {
+          let stopReason = ''
+          if (isWeedTooHigh) stopReason += '杂草过多；'
+          if (isMoistureTooLow) stopReason += '湿度过低；'
+          if (isMoistureTooHigh) stopReason += '湿度过高；'
+          if (isAcidityTooLow) stopReason += '酸度过低；'
+          if (isAcidityTooHigh) stopReason += '酸度过高；'
+          this.showTip(`植物停止生长！原因：${stopReason}请使用工具调整植物状态`)
+        }
+      }
+
+      // 计算基础生长进度增量（5秒为100%）
+      const baseGrowthIncrement = Math.floor((timeDiffIncrement / 5) * 100)
+      // 计算杂草影响因子（杂草值越高，生长越慢）
+      const weedFactor = Math.max(1 - (this.data.weedLevel / 200), 0.5) // 杂草值100%时，生长速度减半
+      // 计算湿度影响因子（湿度值过高或过低，生长都慢）
+      const moistureFactor = Math.max(1 - Math.abs(this.data.moistureLevel - 50) / 100, 0.5) // 湿度值50%左右生长最快
+      // 计算土壤酸性影响因子（酸性值过高或过低，生长都慢）
+      const acidityFactor = Math.max(1 - Math.abs(this.data.acidityLevel - 50) / 100, 0.5) // 酸性值50%左右生长最快
+      // 计算总影响因子
+      const totalFactor = weedFactor * moistureFactor * acidityFactor
+      // 计算实际生长进度增量
+      const growthIncrement = isPlantStopped ? 0 : Math.floor(baseGrowthIncrement * totalFactor)
+      // 计算新的生长进度
+      const newGrowthProgress = Math.min(this.data.growthProgress + growthIncrement, 100)
+
+      // 更新生长进度
+      if (newGrowthProgress !== this.data.growthProgress) {
+        this.setData({
+          growthProgress: newGrowthProgress
+        })
+      }
+
+      // 更新植物状态
+      const newWeedLevel = Math.min(this.data.weedLevel + 1, 100) // 杂草值随时间增长
+      const newMoistureLevel = Math.max(this.data.moistureLevel - 1, 0) // 湿度值随时间下降
+      const newAcidityLevel = Math.max(this.data.acidityLevel - 1, 0) // 土壤酸性值随时间下降
+
+      // 如果状态有变化，更新数据
+      if (newWeedLevel !== this.data.weedLevel || newMoistureLevel !== this.data.moistureLevel || newAcidityLevel !== this.data.acidityLevel) {
+        this.setData({
+          weedLevel: newWeedLevel,
+          moistureLevel: newMoistureLevel,
+          acidityLevel: newAcidityLevel
+        })
+      }
+
+
+    }
+  },
+
+  // 页面显示时播放背景音乐
+  onShow() {
+    if (this.backgroundMusic) {
+      this.backgroundMusic.play()
+    }
+  },
+
+  // 页面隐藏时暂停背景音乐
+  onHide() {
+    if (this.backgroundMusic) {
+      this.backgroundMusic.pause()
+    }
+  },
+
+  // 页面卸载时清除定时器和音频资源
+  onUnload() {
+    if (this.timer) {
+      clearInterval(this.timer)
+    }
+    // 销毁音频资源
+    if (this.coinSound) {
+      this.coinSound.destroy()
+    }
+    if (this.backgroundMusic) {
+      this.backgroundMusic.destroy()
+    }
+  },
+
+  // 返回上一页
+  onBack() {
+    wx.navigateBack({ delta: 1 })
+  },
+
+  // 切换背景音乐开关
+  toggleMusic() {
+    const newState = !this.data.isMusicPlaying
+    this.setData({
+      isMusicPlaying: newState
+    })
+
+    if (this.backgroundMusic) {
+      if (newState) {
+        this.backgroundMusic.play()
+      } else {
+        this.backgroundMusic.pause()
+      }
+    }
+  },
+
+  // 获取云存储背景图片
+  getCloudBackgroundImage() {
+    wx.cloud.getTempFileURL({
+      fileList: ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/BG3.png'],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            backgroundImage: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取背景图片失败', err)
+      }
+    })
+  },
+
+ /**index.wxss**/
+
+page {
+  padding-top: 0;
+  padding-bottom: 0;
+  background-color: transparent;
+  overflow: hidden;
+}
+
+.container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 天空背景 */
+.sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+
+/* 地面 */
+.ground {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30%;
+  background-color: transparent;
+}
+
+/* 游戏主区域 */
+.game-area {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 阶段名称显示 */
+.stage-name {
+  position: fixed;
+  top: 10vh;
+  left: 3vw;
+  right: 3vw;
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: white;
+  background-size: cover;
+  background-position: center;
+  padding: 25rpx 0;
+  z-index: 100;
+  border-radius: 25rpx;
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.15);
+  text-shadow: 1rpx 1rpx 2rpx rgba(0, 0, 0, 0.8);
+}
+
+/* 返回按钮 */
+.back-button {
+  position: fixed;
+  top: 4vh;
+  left: 3vw;
+  width: 12vw;
+  height: 12vw;
+  max-width: 100rpx;
+  max-height: 100rpx;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-button image {
+  width: 10vw;
+  height: 10vw;
+  max-width: 80rpx;
+  max-height: 80rpx;
+}
+
+/* 音乐开关按钮 */
+.music-button {
+  position: absolute;
+  bottom: 68vh;
+  left: 6vw;
+  width: 10vw;
+  height: 10vw;
+  max-width: 80rpx;
+  max-height: 80rpx;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.music-button image {
+  width: 8vw;
+  height: 8vw;
+  max-width: 64rpx;
+  max-height: 64rpx;
+}
+
+/* 商店入口 */
+.shop-icon {
+  position: fixed;
+  top: 28vh;
+  right: 3vw;
+  width: 20vw;
+  height: 22vw;
+  max-width: 180rpx;
+  max-height: 200rpx;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.shop-icon image {
+  width: 18vw;
+  height: 18vw;
+  max-width: 160rpx;
+  max-height: 160rpx;
+}
+
+.coin-count {
+  font-size: 16rpx;
+  color: #FFD700;
+  font-weight: bold;
+  margin-top: 5rpx;
+  text-shadow: 1rpx 1rpx 2rpx #333;
+}
+
+.points-count {
+  font-size: 16rpx;
+  color: #4CAF50;
+  font-weight: bold;
+  margin-top: 2rpx;
+  text-shadow: 1rpx 1rpx 2rpx #333;
+}
+
+/* 知识按钮 */
+.knowledge-button {
+  position: fixed;
+  top: 55vh;
+  right: 6vw;
+  width: 12vw;
+  height: 6vw;
+  max-width: 100rpx;
+  max-height: 50rpx;
+  background-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10rpx);
+  -webkit-backdrop-filter: blur(10rpx);
+  border-radius: 3vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 2rpx 5rpx rgba(0, 0, 0, 0.2);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.knowledge-text {
+  font-size: 24rpx;
+  color: white;
+  font-weight: bold;
+  text-shadow: 1rpx 1rpx 2rpx rgba(0, 0, 0, 0.8);
+}
+
+/* 操作按钮 */
+.action-button-icon {
+  position: fixed;
+  width: 12vw;
+  height: 6vw;
+  max-width: 100rpx;
+  max-height: 50rpx;
+  background-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10rpx);
+  -webkit-backdrop-filter: blur(10rpx);
+  border-radius: 3vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  box-shadow: 0 2rpx 5rpx rgba(0, 0, 0, 0.2);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.weed-button {
+  top: 40vh;
+  right: 6vw;
+}
+
+.water-button {
+  top: 45vh;
+  right: 6vw;
+}
+
+.acid-button {
+  top: 50vh;
+  right: 6vw;
+}
+
+.action-text {
+  font-size: 24rpx;
+  color: white;
+  font-weight: bold;
+  text-shadow: 1rpx 1rpx 2rpx rgba(0, 0, 0, 0.8);
+}
+
+/* 植物显示区域 */
+.plant-area {
+  position: relative;
+  width: 100%;
+  height: 60vh;
+  margin-bottom: 20rpx;
+}
+
+/* 工具动画样式 */
+.tool-item {
+  position: absolute;
+  width: 500rpx;
+  height: 600rpx;
+  z-index: 100;
+  top: 50%;
+  left: 40%;
+  pointer-events: none;
+}
+
+/* 水壶独立位置 */
+.tool-item.kettle {
+  top: 10%;
+  left: 30%;
+  width: 500rpx;
+  height: 600rpx;
+}
+
+/* 铲子挖掘动画：向左下方切入，然后有个下压再抬起的动作 */
+@keyframes shovelDig {
+  0% { transform: translate(50rpx, -50rpx) rotate(0deg); opacity: 0; }
+  20% { opacity: 1; }
+  50% { transform: translate(-20rpx, 40rpx) rotate(-20deg); }
+  80% { transform: translate(0rpx, 20rpx) rotate(0deg); }
+  100% { transform: translate(50rpx, -50rpx); opacity: 0; }
+}
+
+.ani-shovel {
+  animation: shovelDig 0.8s ease-in-out;
+}
+
+/* 水壶浇水动画：向左倾斜 45 度，并轻微上下抖动 */
+@keyframes waterPour {
+  0% { transform: translate(60rpx, -60rpx) rotate(0deg); opacity: 0; }
+  20% { opacity: 1; }
+  40% { transform: translate(0, 0) rotate(-45deg); }
+  60% { transform: translate(0, -10rpx) rotate(-45deg); }
+  80% { transform: translate(0, 0) rotate(-45deg); }
+  100% { transform: translate(60rpx, -60rpx) rotate(0deg); opacity: 0; }
+}
+
+.ani-kettle {
+  animation: waterPour 1.0s ease-in-out;
+}
+
+/* 粒子效果样式 */
+.particle-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99;
+}
+
+.particles {
+  position: absolute;
+  width: 100rpx;
+  height: 100rpx;
+}
+
+/* 浇水水滴效果 */
+.water-particles {
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 加酸粒子效果 */
+.acid-particles {
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.water-drop {
+  width: 15rpx;
+  height: 15rpx;
+  background-color: #64B5F6;
+  animation: waterDrop 1s ease-in-out infinite;
+}
+
+.acid-drop {
+  width: 15rpx;
+  height: 15rpx;
+  background-color: #FFB74D;
+  animation: waterDrop 1s ease-in-out infinite;
+}
+
+.water-drop:nth-child(1) {
+  top: 0;
+  left: 10rpx;
+  animation-delay: 0s;
+}
+
+.water-drop:nth-child(2) {
+  top: 10rpx;
+  left: 30rpx;
+  animation-delay: 0.2s;
+}
+
+.water-drop:nth-child(3) {
+  top: 5rpx;
+  left: 50rpx;
+  animation-delay: 0.4s;
+}
+
+.water-drop:nth-child(4) {
+  top: 15rpx;
+  left: 70rpx;
+  animation-delay: 0.6s;
+}
+
+.water-drop:nth-child(5) {
+  top: 10rpx;
+  left: 90rpx;
+  animation-delay: 0.8s;
+}
+
+.acid-drop:nth-child(1) {
+  top: 0;
+  left: 10rpx;
+  animation-delay: 0s;
+}
+
+.acid-drop:nth-child(2) {
+  top: 10rpx;
+  left: 30rpx;
+  animation-delay: 0.2s;
+}
+
+.acid-drop:nth-child(3) {
+  top: 5rpx;
+  left: 50rpx;
+  animation-delay: 0.4s;
+}
+
+.acid-drop:nth-child(4) {
+  top: 15rpx;
+  left: 70rpx;
+  animation-delay: 0.6s;
+}
+
+.acid-drop:nth-child(5) {
+  top: 10rpx;
+  left: 90rpx;
+  animation-delay: 0.8s;
+}
+
+/* 除草土屑效果 */
+.weed-particles {
+  top: 90%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.weed-chip {
+  width: 20rpx;
+  height: 15rpx;
+  background-color: #7CB342;
+  border-radius: 5rpx;
+  animation: weedChip 0.8s ease-in-out infinite;
+}
+
+.soil-chip {
+  width: 15rpx;
+  height: 15rpx;
+  background-color: #8D6E63;
+  border-radius: 50%;
+  animation: soilChip 0.8s ease-in-out infinite;
+}
+
+.weed-chip:nth-child(1) {
+  top: 0;
+  left: 10rpx;
+  animation-delay: 0s;
+}
+
+.weed-chip:nth-child(2) {
+  top: 20rpx;
+  left: 30rpx;
+  animation-delay: 0.2s;
+}
+
+.weed-chip:nth-child(3) {
+  top: 10rpx;
+  left: 50rpx;
+  animation-delay: 0.4s;
+}
+
+.soil-chip:nth-child(4) {
+  top: 5rpx;
+  left: 70rpx;
+  animation-delay: 0.6s;
+}
+
+.soil-chip:nth-child(5) {
+  top: 25rpx;
+  left: 90rpx;
+  animation-delay: 0.8s;
+}
+
+/* 水滴动画 */
+@keyframes waterDrop {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100rpx) scale(0.5);
+    opacity: 0;
+  }
+}
+
+/* 草叶动画 */
+@keyframes weedChip {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-30rpx) rotate(15deg) scale(1.2);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-60rpx) rotate(30deg) scale(1);
+    opacity: 0;
+  }
+}
+
+/* 土屑动画 */
+@keyframes soilChip {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-40rpx) scale(1.1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-80rpx) scale(1)<!--index.wxml-->
+<view class="container">
+  <!-- 天空背景 -->
+  <view class="sky" style="background-image: url({{backgroundImage}});"></view>
+  
+  <!-- 游戏主区域 -->
+  <view class="game-area">
+    <!-- 阶段名称显示 -->
+    <view class="stage-name" style="background-image: url({{stageNameBackground}});">{{stageName}}</view>
+    
+    <!-- 返回按钮 -->
+    <view class="back-button" bindtap="onBack">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/FHJ.png" mode="aspectFit"></image>
+    </view>
+    
+    <!-- 商店入口 -->
+    <view class="shop-icon" bindtap="openShop">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/SD.png" mode="aspectFit"></image>
+      <text class="coin-count">{{coins}}币</text>
+      <text class="points-count">{{points}}积分</text>
+    </view>
+    
+    <!-- 知识按钮 -->
+    <view class="knowledge-button" bindtap="onKnowledgeClick">
+      <text class="knowledge-text">知识</text>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="action-button-icon weed-button" bindtap="weedPlant">
+      <text class="action-text">除草</text>
+    </view>
+    <view class="action-button-icon water-button" bindtap="waterPlant">
+      <text class="action-text">浇水</text>
+    </view>
+    <view class="action-button-icon acid-button" bindtap="addAcid">
+      <text class="action-text">加酸</text>
+    </view>
+    
+    <!-- 植物显示区域 -->
+    <view class="plant-area">
+      <image class="plant" src="{{plantImage}}" mode="aspectFit" style="{{currentStage === 1 ? 'width: 125rpx; height: 175rpx; top: 750rpx;' : (currentStage === 2 ? 'width: 350rpx; height: 490rpx; top: 530rpx;' : '')}}" bindtap="onPlantClick"></image>
+      
+      <!-- 工具动画元素 -->
+      <image 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/chanzi.png" 
+        class="tool-item {{isWeeding ? 'ani-shovel' : ''}}" 
+        wx:if="{{isWeeding}}"
+        mode="aspectFit"
+      />
+      
+      <image 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/水壶.png" 
+        class="tool-item kettle {{isWatering ? 'ani-kettle' : ''}}" 
+        wx:if="{{isWatering}}"
+        mode="aspectFit"
+      />
+      
+      <image 
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/水壶.png" 
+        class="tool-item kettle {{isAddingAcid ? 'ani-kettle' : ''}}" 
+        wx:if="{{isAddingAcid}}"
+        mode="aspectFit"
+      />
+      
+      <!-- 粒子效果 -->
+      <view class="particle-container">
+        <!-- 浇水水滴效果 -->
+        <view wx:if="{{isWatering}}" class="particles water-particles">
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+          <view class="particle water-drop"></view>
+        </view>
+        
+        <!-- 除草土屑效果 -->
+        <view wx:if="{{isWeeding}}" class="particles weed-particles">
+          <view class="particle weed-chip"></view>
+          <view class="particle weed-chip"></view>
+          <view class="particle weed-chip"></view>
+          <view class="particle soil-chip"></view>
+          <view class="particle soil-chip"></view>
+        </view>
+        
+        <!-- 加酸粒子效果 -->
+        <view wx:if="{{isAddingAcid}}" class="particles acid-particles">
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+          <view class="particle acid-drop"></view>
+        </view>
+      </view>
+      
+      <!-- 金币雨效果 -->
+      <view wx:if="{{showCoinRain}}" class="coin-rain">
+        <image wx:for="{{coinRainArray}}" wx:key="item.id" 
+               wx:if="{{!item.collected}}"
+               src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/coin.png" 
+               class="coin" 
+               style="animation-delay: {{item.delay}}s; left: {{item.left}}%;" 
+               bindtap="collectCoin"
+               data-coin-id="{{item.id}}"
+               mode="aspectFit"
+        />
+      </view>
+    </view>
+    
+    <!-- 音乐开关按钮 -->
+    <view class="music-button" bindtap="toggleMusic">
+      <image src="{{isMusicPlaying ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/音乐开启.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/音乐关闭.png'}}" mode="aspectFit"></image>
+    </view>
+    
+    <!-- 生长进度条 -->
+    <view class="progress-area">
+      <view class="progress-label">生长进度：{{growthProgress}}%</view>
+      <view class="progress-container">
+        <view class="progress-bar" style="width: {{growthProgress}}%"></view>
+      </view>
+    </view>
+    
+    <!-- 植物停止生长警告 -->
+    <view wx:if="{{isPlantStopped}}" class="stop-warning">
+      <text class="stop-warning-text">⚠️ 植物已停止生长！请调整状态</text>
+    </view>
+    
+    <!-- 植物状态条 -->
+    <view class="status-area" style="background-image: url({{statusBarBackground}});">
+      <view class="status-item">
+        <view class="status-label">杂草值：{{weedLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar weed" style="width: {{weedLevel}}%"></view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-label">湿度值：{{moistureLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar moisture" style="width: {{moistureLevel}}%"></view>
+        </view>
+      </view>
+      <view class="status-item">
+        <view class="status-label">酸性值：{{acidityLevel}}%</view>
+        <view class="status-container">
+          <view class="status-bar acidity" style="width: {{acidityLevel}}%"></view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 操作按钮 -->
+    <view class="button-area">
+      <button class="action-button {{growthProgress >= 100 && canAdvance ? 'ready' : ''}}" bindtap="{{currentStage >= 4 ? 'harvestPlant' : 'onNextStage'}}">{{currentStage >= 4 ? '收成' : '进入下阶段'}}</button>
+    </view>
+    
+    <!-- 提示信息 -->
+    <view class="tip-area" wx:if="{{showTip}}">
+      <text class="tip-text">{{tipText}}</text>
+    </view>
+  </view>
+</view>// index.js
+Page({
+  data: {
+    // 植物生长阶段（1-4）
+    currentStage: 1,
+    // 生长天数
+    growthDays: 0,
+    // 是否可以进入下阶段
+    canAdvance: true,
+    // 提示信息
+    showTip: false,
+    tipText: '',
+    // 植物图片
+    plantImage: '',
+    // 背景图片
+    backgroundImage: '',
+    // 状态栏背景图片
+    statusBarBackground: '',
+    // 阶段名称背景图片
+    stageNameBackground: '',
+    // 游戏币
+    coins: 0,
+    // 积分
+    points: 0,
+    // 商店是否打开
+    shopOpen: false,
+    // 生长进度
+    growthProgress: 0,
+    // 阶段名称
+    stageName: '第一阶段：孢子萌发与菌丝体形成',
+    // 植物状态
+    weedLevel: 0, // 杂草值（0-100%）
+    moistureLevel: 50, // 湿度值（0-100%）
+    acidityLevel: 50, // 土壤酸性值（0-100%）
+    // 工具动画状态
+    isWeeding: false,
+    isWatering: false,
+    isAddingAcid: false,
+    // 金币雨效果
+    showCoinRain: false,
+    coinRainArray: [],
+    // 上次检查时间
+    lastCheckTime: 0,
+    // 背景音乐播放状态
+    isMusicPlaying: true,
+    // 植物是否停止生长
+    isPlantStopped: false,
+    // 用户openid
+    openid: ''
+  },
+
+  onLoad() {
+    // 获取云存储背景图片
+    this.getCloudBackgroundImage()
+    // 获取状态栏背景图片
+    this.getStatusBarBackgroundImage()
+    // 获取阶段名称背景图片
+    this.getStageNameBackgroundImage()
+    // 获取用户openid
+    this.getOpenId()
+    // 初始化上次检查时间
+    this.setData({
+      lastCheckTime: this.getCurrentTime()
+    })
+    // 启动定时检查
+    this.startCheckTimer()
+    // 初始化金币收集音效
+    this.initCoinSound()
+    // 初始化背景音乐
+    this.initBackgroundMusic()
+  },
+
+  // 获取用户openid
+  getOpenId() {
+    wx.cloud.callFunction({
+      name: 'login',
+      success: (res) => {
+        this.setData({
+          openid: res.result.openid
+        })
+        // 获取到openid后初始化游戏
+        this.initGame()
+      },
+      fail: (err) => {
+        console.error('获取openid失败', err)
+        // 如果获取openid失败，使用本地存储作为备用
+        this.initGame()
+      }
+    })
+  },
+
+  // 初始化金币收集音效
+  initCoinSound() {
+    this.coinSound = wx.createInnerAudioContext()
+    this.coinSound.src = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/1.wav'
+  },
+
+  // 初始化背景音乐
+  initBackgroundMusic() {
+    this.backgroundMusic = wx.createInnerAudioContext()
+    this.backgroundMusic.src = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/The Forest and the Trees.mp3'
+    this.backgroundMusic.loop = true // 循环播放
+    this.backgroundMusic.volume = 0.5 // 音量设置为50%
+  },
+
+  // 启动定时检查
+  startCheckTimer() {
+    // 每隔1秒检查一次
+    this.timer = setInterval(() => {
+      this.checkCanAdvance()
+    }, 1000)
+  },
+
+  // 检查是否可以进入下一阶段
+  checkCanAdvance() {
+    // 从本地存储获取游戏数据
+    const gameData = wx.getStorageSync('plantGameData')
+
+    if (gameData) {
+      // 检查是否过了5秒
+      const currentTime = this.getCurrentTime()
+      const lastUpdateTime = gameData.lastUpdateTime || 0
+
+      // 计算时间差增量
+      const timeDiffIncrement = currentTime - this.data.lastCheckTime
+      // 更新上次检查时间
+      this.setData({
+        lastCheckTime: currentTime
+      })
+
+      // 检查植物是否停止生长
+      const isWeedTooHigh = this.data.weedLevel > 80
+      const isMoistureTooLow = this.data.moistureLevel < 20
+      const isMoistureTooHigh = this.data.moistureLevel > 80
+      const isAcidityTooLow = this.data.acidityLevel < 20
+      const isAcidityTooHigh = this.data.acidityLevel > 80
+
+      // 如果任何条件满足，植物停止生长
+      const isPlantStopped = isWeedTooHigh || isMoistureTooLow || isMoistureTooHigh || isAcidityTooLow || isAcidityTooHigh
+
+      // 更新植物停止生长状态（如果状态发生变化）
+      if (isPlantStopped !== this.data.isPlantStopped) {
+        this.setData({
+          isPlantStopped: isPlantStopped
+        })
+        // 如果植物停止生长，显示提示
+        if (isPlantStopped) {
+          let stopReason = ''
+          if (isWeedTooHigh) stopReason += '杂草过多；'
+          if (isMoistureTooLow) stopReason += '湿度过低；'
+          if (isMoistureTooHigh) stopReason += '湿度过高；'
+          if (isAcidityTooLow) stopReason += '酸度过低；'
+          if (isAcidityTooHigh) stopReason += '酸度过高；'
+          this.showTip(`植物停止生长！原因：${stopReason}请使用工具调整植物状态`)
+        }
+      }
+
+      // 计算基础生长进度增量（5秒为100%）
+      const baseGrowthIncrement = Math.floor((timeDiffIncrement / 5) * 100)
+      // 计算杂草影响因子（杂草值越高，生长越慢）
+      const weedFactor = Math.max(1 - (this.data.weedLevel / 200), 0.5) // 杂草值100%时，生长速度减半
+      // 计算湿度影响因子（湿度值过高或过低，生长都慢）
+      const moistureFactor = Math.max(1 - Math.abs(this.data.moistureLevel - 50) / 100, 0.5) // 湿度值50%左右生长最快
+      // 计算土壤酸性影响因子（酸性值过高或过低，生长都慢）
+      const acidityFactor = Math.max(1 - Math.abs(this.data.acidityLevel - 50) / 100, 0.5) // 酸性值50%左右生长最快
+      // 计算总影响因子
+      const totalFactor = weedFactor * moistureFactor * acidityFactor
+      // 计算实际生长进度增量
+      const growthIncrement = isPlantStopped ? 0 : Math.floor(baseGrowthIncrement * totalFactor)
+      // 计算新的生长进度
+      const newGrowthProgress = Math.min(this.data.growthProgress + growthIncrement, 100)
+
+      // 更新生长进度
+      if (newGrowthProgress !== this.data.growthProgress) {
+        this.setData({
+          growthProgress: newGrowthProgress
+        })
+      }
+
+      // 更新植物状态
+      const newWeedLevel = Math.min(this.data.weedLevel + 1, 100) // 杂草值随时间增长
+      const newMoistureLevel = Math.max(this.data.moistureLevel - 1, 0) // 湿度值随时间下降
+      const newAcidityLevel = Math.max(this.data.acidityLevel - 1, 0) // 土壤酸性值随时间下降
+
+      // 如果状态有变化，更新数据
+      if (newWeedLevel !== this.data.weedLevel || newMoistureLevel !== this.data.moistureLevel || newAcidityLevel !== this.data.acidityLevel) {
+        this.setData({
+          weedLevel: newWeedLevel,
+          moistureLevel: newMoistureLevel,
+          acidityLevel: newAcidityLevel
+        })
+      }
+
+
+    }
+  },
+
+  // 页面显示时播放背景音乐
+  onShow() {
+    if (this.backgroundMusic) {
+      this.backgroundMusic.play()
+    }
+  },
+
+  // 页面隐藏时暂停背景音乐
+  onHide() {
+    if (this.backgroundMusic) {
+      this.backgroundMusic.pause()
+    }
+  },
+
+  // 页面卸载时清除定时器和音频资源
+  onUnload() {
+    if (this.timer) {
+      clearInterval(this.timer)
+    }
+    // 销毁音频资源
+    if (this.coinSound) {
+      this.coinSound.destroy()
+    }
+    if (this.backgroundMusic) {
+      this.backgroundMusic.destroy()
+    }
+  },
+
+  // 返回上一页
+  onBack() {
+    wx.navigateBack({ delta: 1 })
+  },
+
+  // 切换背景音乐开关
+  toggleMusic() {
+    const newState = !this.data.isMusicPlaying
+    this.setData({
+      isMusicPlaying: newState
+    })
+
+    if (this.backgroundMusic) {
+      if (newState) {
+        this.backgroundMusic.play()
+      } else {
+        this.backgroundMusic.pause()
+      }
+    }
+  },
+
+  // 获取云存储背景图片
+  getCloudBackgroundImage() {
+    wx.cloud.getTempFileURL({
+      fileList: ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/BG3.png'],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            backgroundImage: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取背景图片失败', err)
+      }
+    })
+  },
+
+  // 获取状态栏背景图片
+  getStatusBarBackgroundImage() {
+    wx.cloud.getTempFileURL({
+      fileList: ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/阶段栏2.1.png'],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            statusBarBackground: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取状态栏背景图片失败', err)
+      }
+    })
+  },
+
+  // 获取阶段名称背景图片
+  getStageNameBackgroundImage() {
+    wx.cloud.getTempFileURL({
+      fileList: ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/阶段栏2.png'],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            stageNameBackground: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取阶段名称背景图片失败', err)
+      }
+    })
+  },
+
+  // 初始化游戏
+  initGame() {
+    const openid = this.data.openid
+
+    if (openid) {
+      // 从云数据库获取游戏数据
+      const db = wx.cloud.database()
+      console.log('正在从云数据库获取数据，openid:', openid)
+      db.collection('fg_user_progress').where({
+        _openid: openid
+      }).get({
+        success: (res) => {
+          if (res.data && res.data.length > 0) {
+            const gameData = res.data[0]
+            // 获取当前阶段的名称
+            const stageName = this.getStageName(gameData.currentStage)
+            // 检查是否过了5秒
+            const currentTime = this.getCurrentTime()
+            const lastUpdateTime = gameData.lastUpdateTime || 0
+
+            if (currentTime - lastUpdateTime >= 5) {
+              // 如果过了5秒，允许进入下阶段
+              this.setData({
+                currentStage: gameData.currentStage,
+                growthDays: gameData.growthDays,
+                coins: gameData.coins || 0,
+                points: gameData.points || 0,
+                canAdvance: true,
+                stageName: stageName,
+                weedLevel: gameData.weedLevel || 0,
+                moistureLevel: gameData.moistureLevel || 50,
+                acidityLevel: gameData.acidityLevel || 50,
+                growthProgress: gameData.growthProgress || 0
+              })
+            } else {
+              // 如果没过5秒，不允许进入下阶段
+              this.setData({
+                currentStage: gameData.currentStage,
+                growthDays: gameData.growthDays,
+                coins: gameData.coins || 0,
+                points: gameData.points || 0,
+                canAdvance: false,
+                stageName: stageName,
+                weedLevel: gameData.weedLevel || 0,
+                moistureLevel: gameData.moistureLevel || 50,
+                acidityLevel: gameData.acidityLevel || 50,
+                growthProgress: gameData.growthProgress || 0
+              })
+            }
+
+            // 获取植物图片临时链接
+            this.getPlantTempFileURL(gameData.currentStage)
+          } else {
+            // 初始化新游戏
+            this.setData({
+              currentStage: 1,
+              growthDays: 0,
+              coins: 0,
+              points: 0,
+              canAdvance: true,
+              stageName: '第一阶段：孢子萌发与菌丝体形成',
+              weedLevel: 0,
+              moistureLevel: 50,
+              acidityLevel: 50,
+              growthProgress: 0
+            })
+            // 获取植物图片临时链接
+            this.getPlantTempFileURL(1)
+            // 保存初始数据
+            this.saveGameData()
+          }
+        },
+        fail: (err) => {
+          console.error('从云数据库获取数据失败', err)
+          // 从本地存储获取游戏数据作为备用
+          this.initGameFromLocal()
+        }
+      })
+    } else {
+      // 从本地存储获取游戏数据作为备用
+      this.initGameFromLocal()
+    }
+  },
+
+  // 从本地存储初始化游戏（备用方案）
+  initGameFromLocal() {
+    // 从本地存储获取游戏数据
+    const gameData = wx.getStorageSync('plantGameData')
+
+    if (gameData) {
+      // 获取当前阶段的名称
+      const stageName = this.getStageName(gameData.currentStage)
+      // 检查是否过了5秒
+      const currentTime = this.getCurrentTime()
+      const lastUpdateTime = gameData.lastUpdateTime || 0
+
+      if (currentTime - lastUpdateTime >= 5) {
+        // 如果过了5秒，允许进入下阶段
+        this.setData({
+          currentStage: gameData.currentStage,
+          growthDays: gameData.growthDays,
+          coins: gameData.coins || 0,
+          points: gameData.points || 0,
+          canAdvance: true,
+          stageName: stageName
+        })
+        // 获取植物图片临时链接
+        this.getPlantTempFileURL(gameData.currentStage)
+      } else {
+        // 如果没过5秒，不允许进入下阶段
+        this.setData({
+          currentStage: gameData.currentStage,
+          growthDays: gameData.growthDays,
+          coins: gameData.coins || 0,
+          points: gameData.points || 0,
+          canAdvance: false,
+          stageName: stageName
+        })
+        // 获取植物图片临时链接
+        this.getPlantTempFileURL(gameData.currentStage)
+      }
+    } else {
+      // 第一次进入游戏，初始化数据
+      this.setData({
+        currentStage: 1,
+        growthDays: 0,
+        coins: 0,
+        points: 0,
+        canAdvance: true,
+        stageName: '第一阶段：孢子萌发与菌丝体形成'
+      })
+      // 获取植物图片临时链接
+      this.getPlantTempFileURL(1)
+      // 保存初始数据
+      this.saveGameData()
+    }
+  },
+
+  // 获取植物图片临时链接
+  getPlantTempFileURL(stage) {
+    const cloudPath = this.getPlantImage(stage)
+    wx.cloud.getTempFileURL({
+      fileList: [cloudPath],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            plantImage: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取植物图片失败', err)
+      }
+    })
+  },
+
+  // 获取植物图片
+  getPlantImage(stage) {
+    // 使用云开发存储的蘑菇图片
+    const plantImages = {
+      1: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant1.png',
+      2: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant2.png',
+      3: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant3.png',
+      4: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant4.png'
+    }
+    return plantImages[stage] || plantImages[1]
+  },
+
+  // 获取当前时间戳（秒）
+  getCurrentTime() {
+    return Math.floor(Date.now() / 1000)
+  },
+
+
+  // 点击植物
+  onPlantClick() {
+    // 查看植物状态
+    wx.showModal({
+      title: '植物状态',
+      content: `杂草值：${this.data.weedLevel}%\n湿度值：${this.data.moistureLevel}%\n土壤酸性值：${this.data.acidityLevel}%\n\n状态说明：\n- 杂草值过高会影响植物生长速度\n- 湿度值过高或过低都会影响植物生长速度，50%左右最适宜\n- 土壤酸性值过高或过低都会影响植物生长速度，50%左右最适宜`,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示植物介绍
+  showPlantIntro() {
+    const introText = '第一阶段：孢子萌发与菌丝体形成\n\n这是松茸生命的起点。\n\n1. 孢子传播：成熟的松茸子实体释放出数以亿计的担孢子，随风飘散。\n2. 萌发与定植：孢子在适宜的环境（如赤松、栎树等宿主植物的根际土壤中）萌发，形成单核的初生菌丝。\n3. 形成菌丝网络：两个相容的初生菌丝结合，形成双核的次生菌丝，并不断增殖、分支，在土壤和树木根尖周围扩展，形成庞大的菌丝体网络。\n4. 关键条件：此阶段需要特定的土壤微生物群落、温湿度及宿主树根分泌的化学物质刺激。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示第二阶段植物介绍
+  showPlantIntroStage2() {
+    const introText = '第二阶段：菌根共生关系建立\n\n这是松茸能否存活和生长的核心，通常持续数年。\n\n1. 接触与识别：松茸的菌丝体接触并包围宿主树木（如赤松）的细小根尖。\n2. 形成菌根：菌丝体与树根建立共生关系，形成外生菌根——菌丝在根外形成鞘（菌套），并部分侵入根皮层细胞之间形成哈蒂氏网，但不进入细胞内。\n3. 共生交换：\n   · 松茸为树根：极大地增加树根吸收水分和矿物质（特别是磷、氮）的能力，并增强其抗病性。\n   · 树木为松茸：通过光合作用产生的碳水化合物（糖类）供给菌丝体生长所需营养。\n   · 这种稳定的营养供给是松茸未来出菇的基础。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示第三阶段植物介绍
+  showPlantIntroStage3() {
+    const introText = '第三阶段：原基形成与分化（出菇诱导）\n\n这是从地下营养生长转向繁殖的关键转折点，触发条件极为苛刻。\n\n1. 诱导信号：通常需要外部环境变化的刺激，如：\n   · 季节转换：夏末秋初的降温、持续的雨水。\n   · 土壤条件：特定的温差、湿度和土壤物理结构（如砂质排水良好的土壤）。\n   · 菌丝体成熟：菌丝体网络积累足够的营养，并达到一定的生理年龄。\n2. 原基形成：在菌丝体上某些特定位置，菌丝开始扭结、聚集，形成小米粒大小的白色瘤状物——原基，即子实体的“胚胎”。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示第四阶段植物介绍
+  showPlantIntroStage4() {
+    const introText = '第四阶段：子实体发育与成熟\n\n这是松茸“破土而出”、为我们所见的过程，生长速度极快。\n\n1. 伸长与破土：原基迅速分化出菌盖和菌柄，向上生长，突破土壤表层，形成“童茸”。\n2. 快速膨大：在适宜条件下（通常为出土后3-7天），子实体细胞快速吸收水分和养分，菌盖展开，菌柄增粗，整体尺寸显著增大。\n3. 成熟与孢子释放：\n   菌盖完全展开，菌幕破裂，露出白色的菌肉。\n   菌褶下的担子器发育成熟，开始产生并弹射担孢子，开启新的生命周期。\n   此时是松茸风味最浓郁的采收黄金期。成熟过度后，子实体便开始软化、腐烂。松茸味道极其鲜美，带有独特复合香气（如薰衣草与杏仁香）。其主要功效包括：增强免疫力、抗癌抗肿瘤、抗氧化抗衰老、促进心血管健康、滋补强身及调理糖尿病。因其珍稀与风味，被誉为“菌中之王”。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 点击知识按钮
+  onKnowledgeClick() {
+    // 根据当前阶段显示对应的植物介绍，和点击植物的效果一样
+    if (this.data.currentStage === 1) {
+      this.showPlantIntro()
+    } else if (this.data.currentStage === 2) {
+      this.showPlantIntroStage2()
+    } else if (this.data.currentStage === 3) {
+      this.showPlantIntroStage3()
+    } else if (this.data.currentStage === 4) {
+      this.showPlantIntroStage4()
+    }
+  },
+
+  // 点击操作按钮
+  onActionClick() {
+    // 显示操作选项
+    wx.showActionSheet({
+      itemList: ['除草', '浇水', '加酸'],
+      success: (res) => {
+        switch (res.tapIndex) {
+          case 0:
+            // 除草操作
+            this.weedPlant()
+            break
+          case 1:
+            // 浇水操作
+            this.waterPlant()
+            break
+          case 2:
+            // 加酸操作
+            this.addAcid()
+            break
+        }
+      }
+    })
+  },
+
+  // 除草操作
+  weedPlant() {
+    if (this.data.isWeeding) return;
+
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 触发除草动画
+    this.setData({ isWeeding: true });
+
+    // 动画播放完后更新杂草值
+    setTimeout(() => {
+      // 降低杂草值
+      const newWeedLevel = Math.max(this.data.weedLevel - 30, 0);
+      this.setData({
+        weedLevel: newWeedLevel,
+        isWeeding: false
+      });
+      // 显示提示信息
+      this.showTip('除草成功！杂草值降低了30%。');
+    }, 800);
+  },
+
+  // 浇水操作
+  waterPlant() {
+    if (this.data.isWatering) return;
+
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 触发浇水动画
+    this.setData({ isWatering: true });
+
+    // 动画播放完后更新湿度值
+    setTimeout(() => {
+      // 增加湿度值
+      const newMoistureLevel = Math.min(this.data.moistureLevel + 40, 100);
+      this.setData({
+        moistureLevel: newMoistureLevel,
+        isWatering: false
+      });
+      // 显示提示信息
+      this.showTip('浇水成功！湿度值增加了40%。');
+    }, 1000);
+  },
+
+  // 加酸操作
+  addAcid() {
+    if (this.data.isAddingAcid) return;
+
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 触发加酸动画
+    this.setData({ isAddingAcid: true });
+
+    // 动画播放完后更新酸度值
+    setTimeout(() => {
+      // 增加土壤酸性值
+      const newAcidityLevel = Math.min(this.data.acidityLevel + 35, 100);
+      this.setData({
+        acidityLevel: newAcidityLevel,
+        isAddingAcid: false
+      });
+      // 显示提示信息
+      this.showTip('加酸成功！土壤酸性值增加了35%。');
+    }, 1000);
+  },
+
+  // 收集金币
+  collectCoin(e) {
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 播放金币收集音效
+    if (this.coinSound) {
+      this.coinSound.stop()
+      this.coinSound.play()
+    }
+
+    // 增加金币数
+    const newCoins = this.data.coins + 1;
+    this.setData({
+      coins: newCoins
+    });
+
+    // 保存游戏数据
+    this.saveGameData();
+
+    // 标记金币为已收集
+    const coinId = e.currentTarget.dataset.coinId;
+    const newCoinRainArray = this.data.coinRainArray.map(coin => {
+      if (coin.id === coinId) {
+        return { ...coin, collected: true };
+      }
+      return coin;
+    });
+    this.setData({
+      coinRainArray: newCoinRainArray
+    });
+  },
+
+  // 收成植物
+  harvestPlant() {
+    // 检查生长进度（如果是通过立即收成卡调用的，会直接设置为4阶段，不需要检查）
+    if (this.data.growthProgress < 100) {
+      this.showTip('生长进度未达到100%，无法收成！')
+      return
+    }
+
+    // 增加游戏币（收成奖励10币）和积分（收成奖励10积分）
+    const newCoins = this.data.coins + 10
+    const newPoints = this.data.points + 10
+    // 重置植物状态
+    this.setData({
+      currentStage: 1,
+      growthDays: 0,
+      coins: newCoins,
+      points: newPoints,
+      canAdvance: true,
+      stageName: '第一阶段：孢子萌发与菌丝体形成', // 重置阶段名称
+      weedLevel: 0, // 重置植物状态
+      moistureLevel: 50,
+      acidityLevel: 50,
+      growthProgress: 0, // 重置生长进度
+      // 触发金币雨效果
+      showCoinRain: true,
+      coinRainArray: Array(50).fill(0).map((_, index) => ({
+        id: index,
+        left: Math.random() * 100, // 随机水平位置
+        delay: Math.random() * 8,  // 随机延迟时间，最长8秒
+        sway: (Math.random() - 0.5) * 2, // 随机左右摆动幅度
+        collected: false // 是否被收集
+      })) // 生成50个带随机属性的金币
+    })
+    // 获取植物图片临时链接
+    this.getPlantTempFileURL(1)
+    // 保存游戏数据
+    this.saveGameData()
+    // 显示提示信息
+    this.showTip('收成成功！获得10币奖励，植物重新开始生长。')
+    // 10秒后关闭金币雨
+    setTimeout(() => {
+      this.setData({
+        showCoinRain: false,
+        coinRainArray: []
+      })
+    }, 10000)
+  },
+
+  // 打开商店
+  openShop() {
+    // 显示商店选项
+    wx.showActionSheet({
+      itemList: ['购买立即收成卡 (5币)', '购买进入下一阶段卡 (3币)'],
+      success: (res) => {
+        switch (res.tapIndex) {
+          case 0:
+            // 购买立即收成卡
+            this.buyHarvestCard()
+            break
+          case 1:
+            // 购买进入下一阶段卡
+            this.buyNextStageCard()
+            break
+        }
+      }
+    })
+  },
+
+  // 购买进入下一阶段卡
+  buyNextStageCard() {
+    const cardPrice = 3 // 进入下一阶段卡价格
+
+    if (this.data.coins < cardPrice) {
+      this.showTip('游戏币不足！')
+      return
+    }
+
+    // 扣除游戏币
+    const newCoins = this.data.coins - cardPrice
+    this.setData({
+      coins: newCoins,
+      canAdvance: true, // 允许立即进入下一阶段
+      growthProgress: 100 // 设置生长进度为100%
+    })
+
+    // 保存游戏数据
+    this.saveGameData()
+    // 显示提示信息
+    this.showTip('购买成功！现在可以进入下一阶段。')
+  },
+
+  // 购买立即收成卡
+  buyHarvestCard() {
+    const cardPrice = 5 // 立即收成卡价格
+
+    if (this.data.coins < cardPrice) {
+      this.showTip('游戏币不足！')
+      return
+    }
+
+    // 扣除游戏币
+    const newCoins = this.data.coins - cardPrice
+    this.setData({
+      coins: newCoins,
+      currentStage: 4 // 直接设置为成熟阶段
+    })
+
+    // 获取成熟植物图片
+    this.getPlantTempFileURL(4)
+    // 保存游戏数据
+    this.saveGameData()
+    // 显示提示信息
+    this.showTip('植物已成熟！点击植物进行收成。')
+  },
+
+  // 进入下阶段
+  onNextStage() {
+    if (this.data.currentStage >= 4) {
+      this.showTip('植物已经成熟了！')
+      return
+    }
+
+    if (this.data.growthProgress < 100) {
+      this.showTip('生长进度未达到100%，无法进入下一阶段！')
+      return
+    }
+
+    // 更新生长阶段和天数
+    const newStage = this.data.currentStage + 1
+    const newDays = this.data.growthDays + 1
+
+    // 获取新阶段的名称
+    const newStageName = this.getStageName(newStage)
+
+    this.setData({
+      currentStage: newStage,
+      growthDays: newDays,
+      canAdvance: true,
+      growthProgress: 0, // 重置生长进度
+      stageName: newStageName, // 更新阶段名称
+      weedLevel: 0, // 重置植物状态
+      moistureLevel: 50,
+      acidityLevel: 50
+    })
+
+    // 获取植物图片临时链接
+    this.getPlantTempFileURL(newStage)
+
+    // 保存游戏数据
+    this.saveGameData()
+
+    // 显示提示信息
+    this.showTip(`植物进入第${newStage}阶段！`)
+  },
+
+  // 获取阶段名称
+  getStageName(stage) {
+    switch (stage) {
+      case 1:
+        return '第一阶段：孢子萌发与菌丝体形成'
+      case 2:
+        return '第二阶段：菌根共生关系建立'
+      case 3:
+        return '第三阶段：原基形成与分化（出菇诱导）'
+      case 4:
+        return '第四阶段：子实体发育与成熟'
+      default:
+        return '第一阶段：孢子萌发与菌丝体形成'
+    }
+  },
+
+  // 保存游戏数据
+  saveGameData() {
+    const openid = this.data.openid
+    const gameData = {
+      currentStage: this.data.currentStage,
+      growthDays: this.data.growthDays,
+      coins: this.data.coins,
+      points: this.data.points,
+      weedLevel: this.data.weedLevel,
+      moistureLevel: this.data.moistureLevel,
+      acidityLevel: this.data.acidityLevel,
+      growthProgress: this.data.growthProgress,
+      lastUpdateTime: this.getCurrentTime()
+    }
+
+    if (openid) {
+      // 保存到云数据库
+      console.log('正在保存到云数据库，openid:', openid, '数据:', gameData)
+      const db = wx.cloud.database()
+      db.collection('fg_user_progress').where({
+        _openid: openid
+      }).get({
+        success: (res) => {
+          if (res.data && res.data.length > 0) {
+            // 更新现有数据
+            db.collection('fg_user_progress').doc(res.data[0]._id).update({
+              data: gameData,
+              success: () => {
+                console.log('云数据库更新成功')
+              },
+              fail: (err) => {
+                console.error('云数据库更新失败', err)
+                // 保存到本地存储作为备用
+                wx.setStorageSync('plantGameData', gameData)
+              }
+            })
+          } else {
+            // 添加新数据
+            db.collection('fg_user_progress').add({
+              data: gameData,
+              success: () => {
+                console.log('云数据库添加成功', gameData)
+              },
+              fail: (err) => {
+                console.error('云数据库添加失败', err)
+                // 保存到本地存储作为备用
+                wx.setStorageSync('plantGameData', gameData)
+              }
+            })
+          }
+        },
+        fail: (err) => {
+          console.error('云数据库查询失败', err)
+          // 保存到本地存储作为备用
+          wx.setStorageSync('plantGameData', gameData)
+        }
+      })
+    } else {
+      // 保存到本地存储作为备用
+      wx.setStorageSync('plantGameData', gameData)
+    }
+  },
+
+  // 显示提示信息
+  showTip(text) {
+    this.setData({
+      showTip: true,
+      tipText: text
+    })
+
+    // 3秒后自动隐藏提示
+    setTimeout(() => {
+      this.setData({
+        showTip: false
+      })
+    }, 3000)
+  }
+});
+ // 获取状态栏背景图片
+  getStatusBarBackgroundImage() {
+    wx.cloud.getTempFileURL({
+      fileList: ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/阶段栏2.1.png'],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            statusBarBackground: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取状态栏背景图片失败', err)
+      }
+    })
+  },
+
+  // 获取阶段名称背景图片
+  getStageNameBackgroundImage() {
+    wx.cloud.getTempFileURL({
+      fileList: ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/阶段栏2.png'],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            stageNameBackground: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取阶段名称背景图片失败', err)
+      }
+    })
+  },
+
+  // 初始化游戏
+  initGame() {
+    const openid = this.data.openid
+
+    if (openid) {
+      // 从云数据库获取游戏数据
+      const db = wx.cloud.database()
+      console.log('正在从云数据库获取数据，openid:', openid)
+      db.collection('fg_user_progress').where({
+        _openid: openid
+      }).get({
+        success: (res) => {
+          if (res.data && res.data.length > 0) {
+            const gameData = res.data[0]
+            // 获取当前阶段的名称
+            const stageName = this.getStageName(gameData.currentStage)
+            // 检查是否过了5秒
+            const currentTime = this.getCurrentTime()
+            const lastUpdateTime = gameData.lastUpdateTime || 0
+
+            if (currentTime - lastUpdateTime >= 5) {
+              // 如果过了5秒，允许进入下阶段
+              this.setData({
+                currentStage: gameData.currentStage,
+                growthDays: gameData.growthDays,
+                coins: gameData.coins || 0,
+                points: gameData.points || 0,
+                canAdvance: true,
+                stageName: stageName,
+                weedLevel: gameData.weedLevel || 0,
+                moistureLevel: gameData.moistureLevel || 50,
+                acidityLevel: gameData.acidityLevel || 50,
+                growthProgress: gameData.growthProgress || 0
+              })
+            } else {
+              // 如果没过5秒，不允许进入下阶段
+              this.setData({
+                currentStage: gameData.currentStage,
+                growthDays: gameData.growthDays,
+                coins: gameData.coins || 0,
+                points: gameData.points || 0,
+                canAdvance: false,
+                stageName: stageName,
+                weedLevel: gameData.weedLevel || 0,
+                moistureLevel: gameData.moistureLevel || 50,
+                acidityLevel: gameData.acidityLevel || 50,
+                growthProgress: gameData.growthProgress || 0
+              })
+            }
+
+            // 获取植物图片临时链接
+            this.getPlantTempFileURL(gameData.currentStage)
+          } else {
+            // 初始化新游戏
+            this.setData({
+              currentStage: 1,
+              growthDays: 0,
+              coins: 0,
+              points: 0,
+              canAdvance: true,
+              stageName: '第一阶段：孢子萌发与菌丝体形成',
+              weedLevel: 0,
+              moistureLevel: 50,
+              acidityLevel: 50,
+              growthProgress: 0
+            })
+            // 获取植物图片临时链接
+            this.getPlantTempFileURL(1)
+            // 保存初始数据
+            this.saveGameData()
+          }
+        },
+        fail: (err) => {
+          console.error('从云数据库获取数据失败', err)
+          // 从本地存储获取游戏数据作为备用
+          this.initGameFromLocal()
+        }
+      })
+    } else {
+      // 从本地存储获取游戏数据作为备用
+      this.initGameFromLocal()
+    }
+  },
+
+  // 从本地存储初始化游戏（备用方案）
+  initGameFromLocal() {
+    // 从本地存储获取游戏数据
+    const gameData = wx.getStorageSync('plantGameData')
+
+    if (gameData) {
+      // 获取当前阶段的名称
+      const stageName = this.getStageName(gameData.currentStage)
+      // 检查是否过了5秒
+      const currentTime = this.getCurrentTime()
+      const lastUpdateTime = gameData.lastUpdateTime || 0
+
+      if (currentTime - lastUpdateTime >= 5) {
+        // 如果过了5秒，允许进入下阶段
+        this.setData({
+          currentStage: gameData.currentStage,
+          growthDays: gameData.growthDays,
+          coins: gameData.coins || 0,
+          points: gameData.points || 0,
+          canAdvance: true,
+          stageName: stageName
+        })
+        // 获取植物图片临时链接
+        this.getPlantTempFileURL(gameData.currentStage)
+      } else {
+        // 如果没过5秒，不允许进入下阶段
+        this.setData({
+          currentStage: gameData.currentStage,
+          growthDays: gameData.growthDays,
+          coins: gameData.coins || 0,
+          points: gameData.points || 0,
+          canAdvance: false,
+          stageName: stageName
+        })
+        // 获取植物图片临时链接
+        this.getPlantTempFileURL(gameData.currentStage)
+      }
+    } else {
+      // 第一次进入游戏，初始化数据
+      this.setData({
+        currentStage: 1,
+        growthDays: 0,
+        coins: 0,
+        points: 0,
+        canAdvance: true,
+        stageName: '第一阶段：孢子萌发与菌丝体形成'
+      })
+      // 获取植物图片临时链接
+      this.getPlantTempFileURL(1)
+      // 保存初始数据
+      this.saveGameData()
+    }
+  },
+
+  // 获取植物图片临时链接
+  getPlantTempFileURL(stage) {
+    const cloudPath = this.getPlantImage(stage)
+    wx.cloud.getTempFileURL({
+      fileList: [cloudPath],
+      success: (res) => {
+        if (res.fileList && res.fileList.length > 0) {
+          this.setData({
+            plantImage: res.fileList[0].tempFileURL
+          })
+        }
+      },
+      fail: (err) => {
+        console.error('获取植物图片失败', err)
+      }
+    })
+  },
+
+  // 获取植物图片
+  getPlantImage(stage) {
+    // 使用云开发存储的蘑菇图片
+    const plantImages = {
+      1: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant1.png',
+      2: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant2.png',
+      3: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant3.png',
+      4: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/game_img/images/plant4.png'
+    }
+    return plantImages[stage] || plantImages[1]
+  },
+
+  // 获取当前时间戳（秒）
+  getCurrentTime() {
+    return Math.floor(Date.now() / 1000)
+  },
+
+
+  // 点击植物
+  onPlantClick() {
+    // 查看植物状态
+    wx.showModal({
+      title: '植物状态',
+      content: `杂草值：${this.data.weedLevel}%\n湿度值：${this.data.moistureLevel}%\n土壤酸性值：${this.data.acidityLevel}%\n\n状态说明：\n- 杂草值过高会影响植物生长速度\n- 湿度值过高或过低都会影响植物生长速度，50%左右最适宜\n- 土壤酸性值过高或过低都会影响植物生长速度，50%左右最适宜`,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示植物介绍
+  showPlantIntro() {
+    const introText = '第一阶段：孢子萌发与菌丝体形成\n\n这是松茸生命的起点。\n\n1. 孢子传播：成熟的松茸子实体释放出数以亿计的担孢子，随风飘散。\n2. 萌发与定植：孢子在适宜的环境（如赤松、栎树等宿主植物的根际土壤中）萌发，形成单核的初生菌丝。\n3. 形成菌丝网络：两个相容的初生菌丝结合，形成双核的次生菌丝，并不断增殖、分支，在土壤和树木根尖周围扩展，形成庞大的菌丝体网络。\n4. 关键条件�
+                   SSUUMMMMAARRYY OOFF LLEESSSS CCOOMMMMAANNDDSS
+
+      Commands marked with * may be preceded by a number, _N.
+      Notes in parentheses indicate the behavior if _N is given.
+      A key preceded by a caret indicates the Ctrl key; thus ^K is ctrl-K.
+
+  h  H                 Display this help.
+  q  :q  Q  :Q  ZZ     Exit.
+ ---------------------------------------------------------------------------
+
+                           MMOOVVIINNGG
+
+  e  ^E  j  ^N  CR  *  Forward  one line   (or _N lines).
+  y  ^Y  k  ^K  ^P  *  Backward one line   (or _N lines).
+  f  ^F  ^V  SPACE  *  Forward  one window (or _N lines).
+  b  ^B  ESC-v      *  Backward one window (or _N lines).
+  z                 *  Forward  one window (and set window to _N).
+  w                 *  Backward one window (and set window to _N).
+  ESC-SPACE         *  Forward  one window, but don't stop at end-of-file.
+  d  ^D             *  Forward  one half-window (and set half-window to _N).
+  u  ^U             *  Backward one half-window (and set half-window to _N).
+  ESC-)  RightArrow *  Right one half screen width (or _N positions).
+  ESC-(  LeftArrow  *  Left  one half screen width (or _N positions).
+  ESC-}  ^RightArrow   Right to last column displayed.
+  ESC-{  ^LeftArrow    Left  to first column.
+  F                    Forward forever; like "tail -f".
+  ESC-F                Like F but stop when search pattern is found.
+  r  ^R  ^L            Repaint screen.
+  R                    Repaint screen, discarding buffered input.
+        ---------------------------------------------------
+        Default "window" is the screen height.
+        Default "half-window" is half of the screen height.
+ ---------------------------------------------------------------------------
+
+                          SSEEAARRCCHHIINNGG
+
+  /_p_a_t_t_e_r_n          *  Search forward for (_N-th) matching line.
+  ?_p_a_t_t_e_r_n          *  Search backward for (_N-th) matching line.
+  n                 *  Repeat previous search (for _N-th occurrence).
+  N                 *  Repeat previous search in reverse direction.
+  ESC-n             *  Repeat previous search, spanning files.
+  ESC-N             *  Repeat previous search, reverse dir. & spanning files.
+  ^O^N  ^On         *  Search forward for (_N-th) OSC8 hyperlink.
+  ^O^P  ^Op         *  Search backward for (_N-th) OSC8 hyperlink.
+  ^O^L  ^Ol            Jump to the currently selected OSC8 hyperlink.
+  ESC-u                Undo (toggle) search highlighting.
+  ESC-U                Clear search highlighting.
+  &_p_a_t_t_e_r_n          *  Display only matching lines.
+        ---------------------------------------------------
+        A search pattern may begin with one or more of:
+        ^N or !  Search for NON-matching lines.
+        ^E or *  Search multiple files (pass thru END OF FILE).
+        ^F or @  Start search at FIRST file (for /) or last file (for ?).
+        ^K       Highlight matches, but don't move (KEEP position).
+        ^R       Don't use REGULAR EXPRESSIONS.
+        ^S _n     Search for match in _n-th parenthesized subpattern.
+        ^W       WRAP search if no match found.
+        ^L       Enter next character literally into pattern.
+ ---------------------------------------------------------------------------
+
+                           JJUUMMPPIINNGG
+
+  g  <  ESC-<       *  Go to first line in file (or line _N).
+  G  >  ESC->       *  Go to last line in file (or line _N).
+  p  %              *  Go to beginning of file (or _N percent into file).
+  t                 *  Go to the (_N-th) next tag.
+  T                 *  Go to the (_N-th) previous tag.
+  {  (  [           *  Find close bracket } ) ].
+  }  )  ]           *  Find open bracket { ( [.
+  ESC-^F _<_c_1_> _<_c_2_>  *  Find close bracket _<_c_2_>.
+  ESC-^B _<_c_1_> _<_c_2_>  *  Find open bracket _<_c_1_>.
+        ---------------------------------------------------
+        Each "find close bracket" command goes forward to the close bracket 
+          matching the (_N-th) open bracket in the top line.
+        Each "find open bracket" command goes backward to the open bracket 
+          matching the (_N-th) close bracket in the bottom line.
+
+  m_<_l_e_t_t_e_r_>            Mark the current top line with <letter>.
+  M_<_l_e_t_t_e_r_>            Mark the current bottom line with <letter>.
+  '_<_l_e_t_t_e_r_>            Go to a previously marked position.
+  ''                   Go to the previous position.
+  ^X^X                 Same as '.
+  ESC-m_<_l_e_t_t_e_r_>        Clear a mark.
+        ---------------------------------------------------
+        A mark is any upper-case or lower-case letter.
+        Certain marks are predefined:
+             ^  means  beginning of the file
+             $  means  end of the file
+ ---------------------------------------------------------------------------
+
+                        CCHHAANNGGIINNGG FFIILLEESS
+
+  :e [_f_i_l_e]            Examine a new file.
+  ^X^V                 Same as :e.
+  :n                *  Examine the (_N-th) next file from the command line.
+  :p                *  Examine the (_N-th) previous file from the command line.
+  :x                *  Examine the first (or _N-th) file from the command line.
+  ^O^O                 Open the currently selected OSC8 hyperlink.
+  :d                   Delete the current file from the command line list.
+  =  ^G  :f            Print current file name.
+ ---------------------------------------------------------------------------
+
+                    MMIISSCCEELLLLAANNEEOOUUSS CCOOMMMMAANNDDSS
+
+  -_<_f_l_a_g_>              Toggle a command line option [see OPTIONS below].
+  --_<_n_a_m_e_>             Toggle a command line option, by name.
+  __<_f_l_a_g_>              Display the setting of a command line option.
+  ___<_n_a_m_e_>             Display the setting of an option, by name.;
+    opacity: 0;
+  }
+}
+
+/* 金币雨效果 */
+.coin-rain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.coin {
+  position: absolute;
+  top: -250rpx;
+  width: 150rpx;
+  height: 150rpx;
+  opacity: 0;
+  animation: coinFall 3s linear forwards;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 1001;
+}
+
+@keyframes coinFall {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(25vh) translateX(-30rpx) rotate(90deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(50vh) translateX(30rpx) rotate(180deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(75vh) translateX(-20rpx) rotate(270deg);
+    opacity: 1;
+  }
+  95% {
+    transform: translateY(105vh) translateX(0) rotate(340deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) translateX(0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.coin:active {
+  transform: scale(1.2);
+  transition: transform 0.2s ease;
+}
+
+.plant {
+  position: absolute;
+  bottom: -15vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80vw;
+  height: 100vh;
+  max-width: 800rpx;
+  max-height: 1000rpx;
+  object-fit: contain;
+  transition: all 0.3s ease;
+}
+
+.plant:active {
+  transform: translateX(-50%) scale(1.1);
+}
+
+/* 植物状态条 */
+.status-item {
+  width: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.status-label {
+  font-size: 24rpx;
+  color: white;
+  margin-bottom: 8rpx;
+  font-weight: bold;
+  text-shadow: 1rpx 1rpx 2rpx rgba(0, 0, 0, 0.8);
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-container {
+  width: 100%;
+  max-width: 200rpx;
+  height: 20rpx;
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 10rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+}
+
+/* 操作按钮 */
+.button-area {
+  position: fixed;
+  bottom: 5vh;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 生长进度条 */
+.progress-area {
+  position: absolute;
+  bottom: 18vh;
+  left: 5vw;
+  right: 5vw;
+  z-index: 50;
+}
+
+.progress-label {
+  font-size: 24rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+  text-align: center;
+  background-color: rgba(255, 255, 255, 0.4);
+  padding: 10rpx 20rpx;
+  border-radius: 20rpx;
+  display: inline-block;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10rpx);
+  -webkit-backdrop-filter: blur(10rpx);
+  font-weight: bold;
+}
+
+.progress-container {
+  width: 100%;
+  height: 20rpx;
+  background-color: rgba(255, 255, 255, 0.5);
+  border-radius: 10rpx;
+  overflow: hidden;
+  border: 2rpx solid #2E7D32;
+  box-shadow: inset 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: #4CAF50;
+  border-radius: 8rpx;
+  transition: width 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  animation: shine 2s infinite;
+}
+
+@keyframes shine {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* 呼吸灯动画 */
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+.action-button.ready {
+  animation: breathe 2s infinite;
+}
+
+/* 植物停止生长警告 */
+.stop-warning {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  background-color: rgba(255, 0, 0, 0.9);
+  padding: 25rpx 40rpx;
+  border-radius: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(255, 0, 0, 0.4);
+  animation: pulse 1.5s infinite;
+}
+
+.stop-warning-text {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: bold;
+  text-align: center;
+}
+
+@keyframes pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 4rpx 12rpx rgba(255, 0, 0, 0.4);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 6rpx 20rpx rgba(255, 0, 0, 0.6);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 4rpx 12rpx rgba(255, 0, 0, 0.4);
+  }
+}
+
+/* 植物状态条 */
+.status-area {
+  position: absolute;
+  bottom: 75vh;
+  left: 6vw;
+  right: 3vw;
+  z-index: 50;
+  background-size: 100% 100%;
+  background-position: center;
+  padding: 30rpx;
+  border-radius: 25rpx;
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.15);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-wrap: wrap;
+  transition: all 0.3s ease;
+}
+
+
+
+
+
+.status-container {
+  width: 100%;
+  height: 20rpx;
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 10rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(0, 0, 0, 0.1);
+}
+
+.status-bar {
+  height: 100%;
+  border-radius: 9rpx;
+  transition: width 0.3s ease;
+}
+
+.status-bar.weed {
+  background-color: #7CB342;
+}
+
+.status-bar.moisture {
+  background-color: #64B5F6;
+}
+
+.status-bar.acidity {
+  background-color: #FFB74D;
+}
+
+.action-button {
+  width: 260rpx;
+  height: 100rpx;
+  background: linear-gradient(180deg, #558B2F 0%, #2E7D32 100%);
+  color: white;
+  font-size: 36rpx;
+  font-weight: bold;
+  border-radius: 50rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    0 8rpx 0 0 #1B5E20,
+    0 14rpx 24rpx rgba(27, 94, 32, 0.5),
+    0 0 0 1rpx rgba(255, 255, 255, 0.1) inset;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.4);
+}
+
+.action-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 20rpx;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  border-radius: 50rpx 50rpx 0 0;
+}
+
+.action-button::after {
+  content: '';
+  position: absolute;
+  bottom: -2rpx;
+  left: 15rpx;
+  right: 15rpx;
+  height: 2rpx;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 0 0 50rpx 50rpx;
+  box-shadow: 0 0 5rpx rgba(0, 0, 0, 0.1) inset;
+}
+
+.action-button:active {
+  background: linear-gradient(180deg, #4E342E 0%, #2E7D32 100%);
+  transform: translateY(2rpx);
+  box-shadow: 
+    0 3rpx 0 0 #1B5E20,
+    0 6rpx 10rpx rgba(27, 94, 32, 0.4),
+    0 0 0 1rpx rgba(255, 255, 255, 0.05) inset;
+}
+
+.action-button.ready {
+  animation: breathe 2s infinite;
+  box-shadow: 
+    0 8rpx 0 0 #1B5E20,
+    0 14rpx 24rpx rgba(27, 94, 32, 0.6),
+    0 0 35rpx rgba(85, 139, 47, 0.4),
+    0 0 0 1rpx rgba(255, 255, 255, 0.15) inset;
+}
+
+
+
+/* 提示信息 */
+.tip-area {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(255, 255, 255, 0.7);
+  border-radius: 20rpx;
+  padding: 25rpx;
+  max-width: 80%;
+  text-align: center;
+  z-index: 999;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(15rpx);
+  -webkit-backdrop-filter: blur(15rpx);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: #333;
+  line-height: 1.5;
+  font-weight: bold;
+  text-shadow: 0 1rpx 2rpx rgba(255, 255, 255, 0.8);
+}
+
+  +_c_m_d                 Execute the less cmd each time a new file is examined.
+
+  !_c_o_m_m_a_n_d             Execute the shell command with $SHELL.
+  #_c_o_m_m_a_n_d             Execute the shell command, expanded like a prompt.
+  |XX_c_o_m_m_a_n_d            Pipe file between current pos & mark XX to shell command.
+  s _f_i_l_e               Save input to a file.
+  v                    Edit the current file with $VISUAL or $EDITOR.
+  V                    Print version number of "less".
+ ---------------------------------------------------------------------------
+
+                           OOPPTTIIOONNSS
+
+        Most options may be changed either on the command line,
+        or from within less by using the - or -- command.
+        Options may be given in one of two forms: either a single
+        character preceded by a -, or a name preceded by --.
+
+  -?  ........  --help
+                  Display help (from command line).
+  -a  ........  --search-skip-screen
+                  Search skips current screen.
+  -A  ........  --SEARCH-SKIP-SCREEN
+                  Search starts just after target line.
+  -b [_N]  ....  --buffers=[_N]
+                  Number of buffers.
+  -B  ........  --auto-buffers
+                  Don't automatically allocate buffers for pipes.
+  -c  ........  --clear-screen
+                  Repaint by clearing rather than scrolling.
+  -d  ........  --dumb
+                  Dumb terminal.
+  -D xx_c_o_l_o_r  .  --color=xx_c_o_l_o_r
+                  Set screen colors.
+  -e  -E  ....  --quit-at-eof  --QUIT-AT-EOF
+                  Quit at end of file.
+  -f  ........  --force
+                  Force open non-regular files.
+  -F  ........  --quit-if-one-screen
+                  Quit if entire file fits on first screen.
+  -g  ........  --hilite-search
+                  Highlight only last match for searches.
+  -G  ........  --HILITE-SEARCH
+                  Don't highlight any matches for searches.
+  -h [_N]  ....  --max-back-scroll=[_N]
+                  Backward scroll limit.
+  -i  ........  --ignore-case
+                  Ignore case in searches that do not contain uppercase.
+  -I  ........  --IGNORE-CASE
+                  Ignore case in all searches.
+  -j [_N]  ....  --jump-target=[_N]
+                  Screen position of target lines.
+  -J  ........  --status-column
+                  Display a status column at left edge of screen.
+  -k _f_i_l_e  ...  --lesskey-file=_f_i_l_e
+                  Use a compiled lesskey file.
+  -K  ........  --quit-on-intr
+                  Exit less in response to ctrl-C.
+  -L  ........  --no-lessopen
+                  Ignore the LESSOPEN environment variable.
+  -m  -M  ....  --long-prompt  --LONG-PROMPT
+                  Set prompt style.
+  -n .........  --line-numbers
+                  Suppress line numbers in prompts and messages.
+  -N .........  --LINE-NUMBERS
+                  Display line number at start of each line.
+  -o [_f_i_l_e] ..  --log-file=[_f_i_l_e]
+                  Copy to log file (standard input only).
+  -O [_f_i_l_e] ..  --LOG-FILE=[_f_i_l_e]
+                  Copy to log file (unconditionally overwrite).
+  -p _p_a_t_t_e_r_n .  --pattern=[_p_a_t_t_e_r_n]
+                  Start at pattern (from command line).
+  -P [_p_r_o_m_p_t]   --prompt=[_p_r_o_m_p_t]
+                  Define new prompt.
+  -q  -Q  ....  --quiet  --QUIET  --silent --SILENT
+                  Quiet the terminal bell.
+  -r  -R  ....  --raw-control-chars  --RAW-CONTROL-CHARS
+                  Output "raw" control characters.
+  -s  ........  --squeeze-blank-lines
+                  Squeeze multiple blank lines.
+  -S  ........  --chop-long-lines
+                  Chop (truncate) long lines rather than wrapping.
+  -t _t_a_g  ....  --tag=[_t_a_g]
+                  Find a tag.
+  -T [_t_a_g_s_f_i_l_e] --tag-file=[_t_a_g_s_f_i_l_e]
+                  Use an alternate tags file.
+  -u  -U  ....  --underline-special  --UNDERLINE-SPECIAL
+                  Change handling of backspaces, tabs and carriage returns.
+  -V  ........  --version
+                  Display the version number of "less".
+  -w  ........  --hilite-unread
+                  Highlight first new line after forward-screen.
+  -W  ........  --HILITE-UNREAD
+                  Highlight first new line after any forward movement.
+  -x [_N[,...]]  --tabs=[_N[,...]]
+                  Set tab stops.
+�此阶段需要特定的土壤微生物群落、温湿度及宿主树根分泌的化学物质刺激。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示第二阶段植物介绍
+  showPlantIntroStage2() {
+    const introText = '第二阶段：菌根共生关系建立\n\n这是松茸能否存活和生长的核心，通常持续数年。\n\n1. 接触与识别：松茸的菌丝体接触并包围宿主树木（如赤松）的细小根尖。\n2. 形成菌根：菌丝体与树根建立共生关系，形成外生菌根——菌丝在根外形成鞘（菌套），并部分侵入根皮层细胞之间形成哈蒂氏网，但不进入细胞内。\n3. 共生交换：\n   · 松茸为树根：极大地增加树根吸收水分和矿物质（特别是磷、氮）的能力，并增强其抗病性。\n   · 树木为松茸：通过光合作用产生的碳水化合物（糖类）供给菌丝体生长所需营养。\n   · 这种稳定的营养供给是松茸未来出菇的基础。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示第三阶段植物介绍
+  showPlantIntroStage3() {
+    const introText = '第三阶段：原基形成与分化（出菇诱导）\n\n这是从地下营养生长转向繁殖的关键转折点，触发条件极为苛刻。\n\n1. 诱导信号：通常需要外部环境变化的刺激，如：\n   · 季节转换：夏末秋初的降温、持续的雨水。\n   · 土壤条件：特定的温差、湿度和土壤物理结构（如砂质排水良好的土壤）。\n   · 菌丝体成熟：菌丝体网络积累足够的营养，并达到一定的生理年龄。\n2. 原基形成：在菌丝体上某些特定位置，菌丝开始扭结、聚集，形成小米粒大小的白色瘤状物——原基，即子实体的“胚胎”。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 显示第四阶段植物介绍
+  showPlantIntroStage4() {
+    const introText = '第四阶段：子实体发育与成熟\n\n这是松茸“破土而出”、为我们所见的过程，生长速度极快。\n\n1. 伸长与破土：原基迅速分化出菌盖和菌柄，向上生长，突破土壤表层，形成“童茸”。\n2. 快速膨大：在适宜条件下（通常为出土后3-7天），子实体细胞快速吸收水分和养分，菌盖展开，菌柄增粗，整体尺寸显著增大。\n3. 成熟与孢子释放：\n   菌盖完全展开，菌幕破裂，露出白色的菌肉。\n   菌褶下的担子器发育成熟，开始产生并弹射担孢子，开启新的生命周期。\n   此时是松茸风味最浓郁的采收黄金期。成熟过度后，子实体便开始软化、腐烂。松茸味道极其鲜美，带有独特复合香气（如薰衣草与杏仁香）。其主要功效包括：增强免疫力、抗癌抗肿瘤、抗氧化抗衰老、促进心血管健康、滋补强身及调理糖尿病。因其珍稀与风味，被誉为“菌中之王”。'
+
+    wx.showModal({
+      title: '植物介绍',
+      content: introText,
+      showCancel: false,
+      confirmText: '我知道了'
+    })
+  },
+
+  // 点击知识按钮
+  onKnowledgeClick() {
+    // 根据当前阶段显示对应的植物介绍，和点击植物的效果一样
+    if (this.data.currentStage === 1) {
+      this.showPlantIntro()
+    } else if (this.data.currentStage === 2) {
+      this.showPlantIntroStage2()
+    } else if (this.data.currentStage === 3) {
+      this.showPlantIntroStage3()
+    } else if (this.data.currentStage === 4) {
+      this.showPlantIntroStage4()
+    }
+  },
+
+  // 点击操作按钮
+  onActionClick() {
+    // 显示操作选项
+    wx.showActionSheet({
+      itemList: ['除草', '浇水', '加酸'],
+      success: (res) => {
+        switch (res.tapIndex) {
+          case 0:
+            // 除草操作
+            this.weedPlant()
+            break
+          case 1:
+            // 浇水操作
+            this.waterPlant()
+            break
+          case 2:
+            // 加酸操作
+            this.addAcid()
+            break
+        }
+      }
+    })
+  },
+
+  // 除草操作
+  weedPlant() {
+    if (this.data.isWeeding) return;
+
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 触发除草动画
+    this.setData({ isWeeding: true });
+
+    // 动画播放完后更新杂草值
+    setTimeout(() => {
+      // 降低杂草值
+      const newWeedLevel = Math.max(this.data.weedLevel - 30, 0);
+      this.setData({
+        weedLevel: newWeedLevel,
+        isWeeding: false
+      });
+      // 显示提示信息
+      this.showTip('除草成功！杂草值降低了30%。');
+    }, 800);
+  },
+
+  // 浇水操作
+  waterPlant() {
+    if (this.data.isWatering) return;
+
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 触发浇水动画
+    this.setData({ isWatering: true });
+
+    // 动画播放完后更新湿度值
+    setTimeout(() => {
+      // 增加湿度值
+      const newMoistureLevel = Math.min(this.data.moistureLevel + 40, 100);
+      this.setData({
+        moistureLevel: newMoistureLevel,
+        isWatering: false
+      });
+      // 显示提示信息
+      this.showTip('浇水成功！湿度值增加了40%。');
+    }, 1000);
+  },
+
+  // 加酸操作
+  addAcid() {
+    if (this.data.isAddingAcid) return;
+
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 触发加酸动画
+    this.setData({ isAddingAcid: true });
+
+    // 动画播放完后更新酸度值
+    setTimeout(() => {
+      // 增加土壤酸性值
+      const newAcidityLevel = Math.min(this.data.acidityLevel + 35, 100);
+      this.setData({
+        acidityLevel: newAcidityLevel,
+        isAddingAcid: false
+      });
+      // 显示提示信息
+      this.showTip('加酸成功！土壤酸性值增加了35%。');
+    }, 1000);
+  },
+
+  // 收集金币
+  collectCoin(e) {
+    // 震动反馈
+    wx.vibrateShort({ type: 'light' });
+
+    // 播放金币收集音效
+    if (this.coinSound) {
+      this.coinSound.stop()
+      this.coinSound.play()
+    }
+
+    // 增加金币数
+    const newCoins = this.data.coins + 1;
+    this.setData({
+      coins: newCoins
+    });
+
+    // 保存游戏数据
+    this.saveGameData();
+
+    // 标记金币为已收集
+    const coinId = e.currentTarget.dataset.coinId;
+    const newCoinRainArray = this.data.coinRainArray.map(coin => {
+      if (coin.id === coinId) {
+        return { ...coin, collected: true };
+      }
+      return coin;
+    });
+    this.setData({
+      coinRainArray: newCoinRainArray
+    });
+  },
+
+  // 收成植物
+  harvestPlant() {
+    // 检查生长进度（如果是通过立即收成卡调用的，会直接设置为4阶段，不需要检查）
+    if (this.data.growthProgress < 100) {
+      this.showTip('生长进度未达到100%，无法收成！')
+      return
+    }
+
+    // 增加游戏币（收成奖励10币）和积分（收成奖励10积分）
+    const newCoins = this.data.coins + 10
+    const newPoints = this.data.points + 10
+    // 重置植物状态
+    this.setData({
+      currentStage: 1,
+      growthDays: 0,
+      coins: newCoins,
+      points: newPoints,
+      canAdvance: true,
+      stageName: '第一阶段：孢子萌发与菌丝体形成', // 重置阶段名称
+      weedLevel: 0, // 重置植物状态
+      moistureLevel: 50,
+      acidityLevel: 50,
+      growthProgress: 0, // 重置生长进度
+      // 触发金币雨效果
+      showCoinRain: true,
+      coinRainArray: Array(50).fill(0).map((_, index) => ({
+        id: index,
+        left: Math.random() * 100, // 随机水平位置
+        delay: Math.random() * 8,  // 随机延迟时间，最长8秒
+        sway: (Math.random() - 0.5) * 2, // 随机左右摆动幅度
+        collected: false // 是否被收集
+      })) // 生成50个带随机属性的金币
+    })
+    // 获取植物图片临时链接
+    this.getPlantTempFileURL(1)
+    // 保存游戏数据
+    this.saveGameData()
+    // 显示提示信息
+    this.showTip  -X  ........  --no-init
+                  Don't use termcap init/deinit strings.
+  -y [_N]  ....  --max-forw-scroll=[_N]
+                  Forward scroll limit.
+  -z [_N]  ....  --window=[_N]
+                  Set size of window.
+  -" [_c[_c]]  .  --quotes=[_c[_c]]
+                  Set shell quote characters.
+  -~  ........  --tilde
+                  Don't display tildes after end of file.
+  -# [_N]  ....  --shift=[_N]
+                  Set horizontal scroll amount (0 = one half screen width).
+
+                --exit-follow-on-close
+                  Exit F command on a pipe when writer closes pipe.
+                --file-size
+                  Automatically determine the size of the input file.
+                --follow-name
+                  The F command changes files if the input file is renamed.
+                --header=[_L[,_C[,_N]]]
+                  Use _L lines (starting at line _N) and _C columns as headers.
+                --incsearch
+                  Search file as each pattern character is typed in.
+                --intr=[_C]
+                  Use _C instead of ^X to interrupt a read.
+                --lesskey-context=_t_e_x_t
+                  Use lesskey source file contents.
+                --lesskey-src=_f_i_l_e
+                  Use a lesskey source file.
+                --line-num-width=[_N]
+                  Set the width of the -N line number field to _N characters.
+                --match-shift=[_N]
+                  Show at least _N characters to the left of a search match.
+                --modelines=[_N]
+                  Read _N lines from the input file and look for vim modelines.
+                --mouse
+                  Enable mouse input.
+                --no-keypad
+                  Don't send termcap keypad init/deinit strings.
+                --no-histdups
+                  Remove duplicates from command history.
+                --no-number-headers
+                  Don't give line numbers to header lines.
+                --no-search-header-lines
+                  Searches do not include header lines.
+                --no-search-header-columns
+                  Searches do not include header columns.
+                --no-search-headers
+                  Searches do not include header lines or columns.
+                --no-vbell
+                  Disable the terminal's visual bell.
+                --redraw-on-quit
+                  Redraw final screen when quitting.
+                --rscroll=[_C]
+                  Set the character used to mark truncated lines.
+                --save-marks
+                  Retain marks across invocations of less.
+                --search-options=[EFKNRW-]
+                  Set default options for every search.
+                --show-preproc-errors
+                  Display a message if preprocessor exits with an error status.
+                --proc-backspace
+                  Process backspaces for bold/underline.
+                --PROC-BACKSPACE
+                  Treat backspaces as control characters.
+                --proc-return
+                  Delete carriage returns before newline.
+                --PROC-RETURN
+                  Treat carriage returns as control characters.
+                --proc-tab
+                  Expand tabs to spaces.
+                --PROC-TAB
+                  Treat tabs as control characters.
+                --status-col-width=[_N]
+                  Set the width of the -J status column to _N characters.
+                --status-line
+                  Highlight or color the entire line containing a mark.
+                --use-backslash
+                  Subsequent options use backslash as escape char.
+                --use-color
+                  Enables colored text.
+                --wheel-lines=[_N]
+                  Each click of the mouse wheel moves _N lines.
+                --wordwrap
+                  Wrap lines at spaces.
+
+
+ ---------------------------------------------------------------------------
+
+                          LLIINNEE EEDDIITTIINNGG
+
+        These keys can be used to edit text being entered 
+        on the "command line" at the bottom of the screen.
+
+ RightArrow ..................... ESC-l ... Move cursor right one character.
+ LeftArrow ...................... ESC-h ... Move cursor left one character.
+ ctrl-RightArrow  ESC-RightArrow  ESC-w ... Move cursor right one word.
+ ctrl-LeftArrow   ESC-LeftArrow   ESC-b ... Move cursor left one word.
+ HOME ........................... ESC-0 ... Move cursor to start of line.
+ END ............................ ESC-$ ... Move cursor to end of line.
+ BACKSPACE ................................ Delete char to left of cursor.
+ DELETE ......................... ESC-x ... Delete char under cursor.
+ ctrl-BACKSPACE   ESC-BACKSPACE ........... Delete word to left of cursor.
+ ctrl-DELETE .... ESC-DELETE .... ESC-X ... Delete word under cursor.
+ ctrl-U ......... ESC (MS-DOS only) ....... Delete entire line.
+ UpArrow ........................ ESC-k ... Retrieve previous command line.
+ DownArrow ...................... ESC-j ... Retrieve next command line.
+ TAB ...................................... Complete filename & cycle.
+ SHIFT-TAB ...................... ESC-TAB   Complete filename & reverse cycle.
+ ctrl-L ................................... Complete filename, list all.
+('收成成功！获得10币奖励，植物重新开始生长。')
+    // 10秒后关闭金币雨
+    setTimeout(() => {
+      this.setData({
+        showCoinRain: false,
+        coinRainArray: []
+      })
+    }, 10000)
+  },
+
+  // 打开商店
+  openShop() {
+    // 显示商店选项
+    wx.showActionSheet({
+      itemList: ['购买立即收成卡 (5币)', '购买进入下一阶段卡 (3币)'],
+      success: (res) => {
+        switch (res.tapIndex) {
+          case 0:
+            // 购买立即收成卡
+            this.buyHarvestCard()
+            break
+          case 1:
+            // 购买进入下一阶段卡
+            this.buyNextStageCard()
+            break
+        }
+      }
+    })
+  },
+
+  // 购买进入下一阶段卡
+  buyNextStageCard() {
+    const cardPrice = 3 // 进入下一阶段卡价格
+
+    if (this.data.coins < cardPrice) {
+      this.showTip('游戏币不足！')
+      return
+    }
+
+    // 扣除游戏币
+    const newCoins = this.data.coins - cardPrice
+    this.setData({
+      coins: newCoins,
+      canAdvance: true, // 允许立即进入下一阶段
+      growthProgress: 100 // 设置生长进度为100%
+    })
+
+    // 保存游戏数据
+    this.saveGameData()
+    // 显示提示信息
+    this.showTip('购买成功！现在可以进入下一阶段。')
+  },
+
+  // 购买立即收成卡
+  buyHarvestCard() {
+    const cardPrice = 5 // 立即收成卡价格
+
+    if (this.data.coins < cardPrice) {
+      this.showTip('游戏币不足！')
+      return
+    }
+
+    // 扣除游戏币
+    const newCoins = this.data.coins - cardPrice
+    this.setData({
+      coins: newCoins,
+      currentStage: 4 // 直接设置为成熟阶段
+    })
+
+    // 获取成熟植物图片
+    this.getPlantTempFileURL(4)
+    // 保存游戏数据
+    this.saveGameData()
+    // 显示提示信息
+    this.showTip('植物已成熟！点击植物进行收成。')
+  },
+
+  // 进入下阶段
+  onNextStage() {
+    if (this.data.currentStage >= 4) {
+      this.showTip('植物已经成熟了！')
+      return
+    }
+
+    if (this.data.growthProgress < 100) {
+      this.showTip('生长进度未达到100%，无法进入下一阶段！')
+      return
+    }
+
+    // 更新生长阶段和天数
+    const newStage = this.data.currentStage + 1
+    const newDays = this.data.growthDays + 1
+
+    // 获取新阶段的名称
+    const newStageName = this.getStageName(newStage)
+
+    this.setData({
+      currentStage: newStage,
+      growthDays: newDays,
+      canAdvance: true,
+      growthProgress: 0, // 重置生长进度
+      stageName: newStageName, // 更新阶段名称
+      weedLevel: 0, // 重置植物状态
+      moistureLevel: 50,
+      acidityLevel: 50
+    })
+
+    // 获取植物图片临时链接
+    this.getPlantTempFileURL(newStage)
+
+    // 保存游戏数据
+    this.saveGameData()
+
+    // 显示提示信息
+    this.showTip(`植物进入第${newStage}阶段！`)
+  },
+
+  // 获取阶段名称
+  getStageName(stage) {
+    switch (stage) {
+      case 1:
+        return '第一阶段：孢子萌发与菌丝体形成'
+      case 2:
+        return '第二阶段：菌根共生关系建立'
+      case 3:
+        return '第三阶段：原基形成与分化（出菇诱导）'
+      case 4:
+        return '第四阶段：子实体发育与成熟'
+      default:
+        return '第一阶段：孢子萌发与菌丝体形成'
+    }
+  },
+
+  // 保存游戏数据
+  saveGameData() {
+    const openid = this.data.openid
+    const gameData = {
+      currentStage: this.data.currentStage,
+      growthDays: this.data.growthDays,
+      coins: this.data.coins,
+      points: this.data.points,
+      weedLevel: this.data.weedLevel,
+      moistureLevel: this.data.moistureLevel,
+      acidityLevel: this.data.acidityLevel,
+      growthProgress: this.data.growthProgress,
+      lastUpdateTime: this.getCurrentTime()
+    }
+
+    if (openid) {
+      // 保存到云数据库
+      console.log('正在保存到云数据库，openid:', openid, '数据:', gameData)
+      const db = wx.cloud.database()
+      db.collection('fg_user_progress').where({
+        _openid: openid
+      }).get({
+        success: (res) => {
+          if (res.data && res.data.length > 0) {
+            // 更新现有数据
+            db.collection('fg_user_progress').doc(res.data[0]._id).update({
+              data: gameData,
+              success: () => {
+                console.log('云数据库更新成功')
+              },
+              fail: (err) => {
+                console.error('云数据库更新失败', err)
+                // 保存到本地存储作为备用
+                wx.setStorageSync('plantGameData', gameData)
+              }
+            })
+          } else {
+            // 添加新数据
+            db.collection('fg_user_progress').add({
+              data: gameData,
+              success: () => {
+                console.log('云数据库添加成功', gameData)
+              },
+              fail: (err) => {
+                console.error('云数据库添加失败', err)
+                // 保存到本地存储作为备用
+                wx.setStorageSync('plantGameData', gameData)
+              }
+            })
+          }
+        },
+        fail: (err) => {
+          console.error('云数据库查询失败', err)
+          // 保存到本地存储作为备用
+          wx.setStorageSync('plantGameData', gameData)
+        }
+      })
+    } else {
+      // 保存到本地存储作为备用
+      wx.setStorageSync('plantGameData', gameData)
+    }
+  },
+
+  // 显示提示信息
+  showTip(text) {
+    this.setData({
+      showTip: true,
+      tipText: text
+    })
+
+    // 3秒后自动隐藏提示
+    setTimeout(() => {
+      this.setData({
+        showTip: false
+      })
+    }, 3000)
+  }
+});
+
+                   SSUUMMMMAARRYY OOFF LLEESSSS CCOOMMMMAANNDDSS
+
+      Commands marked with * may be preceded by a number, _N.
+      Notes in parentheses indicate the behavior if _N is given.
+      A key preceded by a caret indicates the Ctrl key; thus ^K is ctrl-K.
+
+  h  H                 Display this help.
+  q  :q  Q  :Q  ZZ     Exit.
+ ---------------------------------------------------------------------------
+
+                           MMOOVVIINNGG
+
+  e  ^E  j  ^N  CR  *  Forward  one line   (or _N lines).
+  y  ^Y  k  ^K  ^P  *  Backward one line   (or _N lines).
+  f  ^F  ^V  SPACE  *  Forward  one window (or _N lines).
+  b  ^B  ESC-v      *  Backward one window (or _N lines).
+  z                 *  Forward  one window (and set window to _N).
+  w                 *  Backward one window (and set window to _N).
+  ESC-SPACE         *  Forward  one window, but don't stop at end-of-file.
+  d  ^D             *  Forward  one half-window (and set half-window to _N).
+  u  ^U             *  Backward one half-window (and set half-window to _N).
+  ESC-)  RightArrow *  Right one half screen width (or _N positions).
+  ESC-(  LeftArrow  *  Left  one half screen width (or _N positions).
+  ESC-}  ^RightArrow   Right to last column displayed.
+  ESC-{  ^LeftArrow    Left  to first column.
+  F                    Forward forever; like "tail -f".
+  ESC-F                Like F but stop when search pattern is found.
+  r  ^R  ^L            Repaint screen.
+  R                    Repaint screen, discarding buffered input.
+        ---------------------------------------------------
+        Default "window" is the screen height.
+        Default "half-window" is half of the screen height.
+ ---------------------------------------------------------------------------
+
+                          SSEEAARRCCHHIINNGG
+
+  /_p_a_t_t_e_r_n          *  Search forward for (_N-th) matching line.
+  ?_p_a_t_t_e_r_n          *  Search backward for (_N-th) matching line.
+  n                 *  Repeat previous search (for _N-th occurrence).
+  N                 *  Repeat previous search in reverse direction.
+  ESC-n             *  Repeat previous search, spanning files.
+  ESC-N             *  Repeat previous search, reverse dir. & spanning files.
+  ^O^N  ^On         *  Search forward for (_N-th) OSC8 hyperlink.
+  ^O^P  ^Op         *  Search backward for (_N-th) OSC8 hyperlink.
+  ^O^L  ^Ol            Jump to the currently selected OSC8 hyperlink.
+  ESC-u                Undo (toggle) search highlighting.
+  ESC-U                Clear search highlighting.
+  &_p_a_t_t_e_r_n          *  Display only matching lines.
+        ---------------------------------------------------
+        A search pattern may begin with one or more of:
+        ^N or !  Search for NON-matching lines.
+        ^E or *  Search multiple files (pass thru END OF FILE).
+        ^F or @  Start search at FIRST file (for /) or last file (for ?).
+        ^K       Highlight matches, but don't move (KEEP position).
+        ^R       Don't use REGULAR EXPRESSIONS.
+        ^S _n     Search for match in _n-th parenthesized subpattern.
+        ^W       WRAP search if no match found.
+        ^L       Enter next character literally into pattern.
+ ---------------------------------------------------------------------------
+
+                           JJUUMMPPIINNGG
+
+  g  <  ESC-<       *  Go to first line in file (or line _N).
+  G  >  ESC->       *  Go to last line in file (or line _N).
+  p  %              *  Go to beginning of file (or _N percent into file).
+  t                 *  Go to the (_N-th) next tag.
+  T                 *  Go to the (_N-th) previous tag.
+  {  (  [           *  Find close bracket } ) ].
+  }  )  ]           *  Find open bracket { ( [.
+  ESC-^F _<_c_1_> _<_c_2_>  *  Find close bracket _<_c_2_>.
+  ESC-^B _<_c_1_> _<_c_2_>  *  Find open bracket _<_c_1_>.
+        ---------------------------------------------------
+        Each "find close bracket" command goes forward to the close bracket 
+          matching the (_N-th) open bracket in the top line.
+        Each "find open bracket" command goes backward to the open bracket 
+          matching the (_N-th) close bracket in the bottom line.
+
+  m_<_l_e_t_t_e_r_>            Mark the current top line with <letter>.
+  M_<_l_e_t_t_e_r_>            Mark the current bottom line with <letter>.
+  '_<_l_e_t_t_e_r_>            Go to a previously marked position.
+  ''                   Go to the previous position.
+  ^X^X                 Same as '.
+  ESC-m_<_l_e_t_t_e_r_>        Clear a mark.
+        ---------------------------------------------------
+        A mark is any upper-case or lower-case letter.
+        Certain marks are predefined:
+             ^  means  beginning of the file
+             $  means  end of the file
+ ---------------------------------------------------------------------------
+
+                        CCHHAANNGGIINNGG FFIILLEESS
+
+  :e [_f_i_l_e]            Examine a new file.
+  ^X^V                 Same as :e.
+  :n                *  Examine the (_N-th) next file from the command line.
+  :p                *  Examine the (_N-th) previous file from the command line.
+  :x                *  Examine the first (or _N-th) file from the command line.
+  ^O^O                 Open the currently selected OSC8 hyperlink.
+  :d                   Delete the current file from the command line list.
+  =  ^G  :f            Print current file name.
+ ---------------------------------------------------------------------------
+
+                    MMIISSCCEELLLLAANNEEOOUUSS CCOOMMMMAANNDDSS
+
+  -_<_f_l_a_g_>              Toggle a command line option [see OPTIONS below].
+  --_<_n_a_m_e_>             Toggle a command line option, by name.
+  __<_f_l_a_g_>              Display the setting of a command line option.
+  ___<_n_a_m_e_>             Display the setting of an option, by name.
+  +_c_m_d                 Execute the less cmd each time a new file is examined.
+
+  !_c_o_m_m_a_n_d             Execute the shell command with $SHELL.
+  #_c_o_m_m_a_n_d             Execute the shell command, expanded like a prompt.
+<!--pages/tour-planner/tour-planner.wxml-->
+<view class="tp-wrap">
+
+  <!-- PAGE 0: 首页表单 -->
+  <view wx:if="{{currentPage===0}}" class="page-home">
+    <image class="page-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/背景图.jpg" mode="aspectFill"></image>
+
+    <scroll-view scroll-y class="form-scroll">
+      <view class="form-card">
+        <view class="form-row">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/出发地图标.png" mode="aspectFit"/><text class="flbl-txt">出发地</text></view>
+          <view class="form-val">
+            <picker bindchange="onDepart" value="{{departIdx}}" range="{{departList}}">
+              <view class="fval-select">
+                <text class="fval-txt {{form.depart?'':'ph'}}">{{form.depart||'选择城市'}}</text>
+                <text class="fval-arr">›</text>
+              </view>
+            </picker>
+            <view class="loc-btn" bindtap="useLocation">定位</view>
+          </view>
+        </view>
+        <view class="row-div"></view>
+
+        <view class="form-row">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/目的地图标.png" mode="aspectFit"/><text class="flbl-txt">目的地</text></view>
+          <view class="form-val">
+            <text class="fval-txt dest-fixed">广东 · 普宁</text>
+          </view>
+        </view>
+        <view class="row-div"></view>
+
+        <view class="form-row mod-people-head">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/出行人数图标.png" mode="aspectFit"/><text class="flbl-txt">出行人数</text></view>
+          <view class="form-val">
+            <text class="fval-txt">{{form.adults}}成人、{{form.children}}儿童</text>
+          </view>
+        </view>
+        <view class="people-ctrl-row mod-people-body">
+          <view class="ptype-block">
+            <text class="ptype-lbl">成人</text>
+            <view class="stepper">
+              <view class="step-btn" bindtap="decAdult">−</view>
+              <text class="step-n">{{form.adults}}</text>
+              <view class="step-btn" bindtap="incAdult">＋</view>
+            </view>
+          </view>
+          <view class="ptype-sep"></view>
+          <view class="ptype-block">
+            <text class="ptype-lbl">儿童</text>
+            <view class="stepper">
+              <view class="step-btn" bindtap="decChild">−</view>
+              <text class="step-n">{{form.children}}</text>
+              <view class="step-btn" bindtap="incChild">＋</view>
+            </view>
+          </view>
+        </view>
+        <view class="row-div"></view>
+
+        <view class="form-row mod-date-head">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/出行日期图标.png" mode="aspectFit"/><text class="flbl-txt">出行日期</text></view>
+        </view>
+        <view class="date-row mod-date-body">
+          <picker mode="date" value="{{form.startDate}}" bindchange="onStartDate">
+            <view class="date-pick">
+              <text class="date-tag">出发</text>
+              <text class="date-val {{form.startDate?'':'ph'}}">{{form.startDate||'选择日期'}}</text>
+            </view>
+          </picker>
+          <text class="date-sep">→</text>
+          <picker mode="date" value="{{form.endDate}}" bindchange="onEndDate">
+            <view class="date-pick">
+              <text class="date-tag">返回</text>
+              <text class="date-val {{form.endDate?'':'ph'}}">{{form.endDate||'选择日期'}}</text>
+            </view>
+          </picker>
+        </view>
+        <view class="row-div"></view>
+
+        <view class="form-row budget-title-row mod-budget-head">
+          <view class="form-lbl"><image class="flbl-icon-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/图标/预算.png" mode="aspectFit"/><text class="flbl-txt">预算（元/人）</text></view>
+          <text wx:if="{{form.noBudget}}" class="budget-nolimit-inline">不限预算，为你推荐最优体验</text>
+        </view>
+        <view class="budget-row mod-budget-mid" wx:if="{{!form.noBudget}}">
+          <input class="budget-inp" type="number" placeholder="最低" value="{{form.budgetMin}}" bindinput="onBudgetMin"/>
+          <text class="budget-dash">—</text>
+          <input class="budget-inp" type="number" placeholder="最高" value="{{form.budgetMax}}" bindinput="onBudgetMax"/>
+        </view>
+        <view class="mini-ck-row mod-budget-tail">
+          <view class="mini-ck {{form.noBudget?'mini-ck-on':''}}" bindtap="toggleNoBudget">
+            <text wx:if="{{form.noBudget}}" class="mini-ck-check">✓</text>
+          </view>
+          <text class="mini-ck-lbl" bindtap="toggleNoBudget">无明确预算</text>
+        </view>
+      </view>
+      <view style="height:160rpx"></view>
+    </scroll-view>
+
+
+    <!-- 左上角返回按键 -->
+    <view class="home-back-btn" bindtap="goBackHome">
+      <image class="home-back-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/右箭头.png" mode="aspectFit"></image>
+    </view>
+
+    <view class="home-footer">
+      <image
+        class="btn-plan-img"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/规划行程按钮.png"
+        mode="aspectFit"
+        bindtap="goPref"
+      ></image>
+    </view>
+  </view>
+
+  <!-- PAGE 1: 偏好选择 -->
+  <view wx:if="{{currentPage===1}}" class="page-pref">
+    <view class="pref-header">
+      <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>
+      <text class="pref-title">定制你的专属行程</text>
+    </view>
+    <scroll-view scroll-y class="pref-scroll">
+      <view class="pref-sec">
+        <text class="pref-q">你想去哪里？</text>
+        <view class="pref-dest-card">
+          <text class="pref-dest-flag">📌</text>
+          <view class="pref-dest-info">
+            <text class="pref-dest-name">广东普宁 · 南溪水乡</text>
+            <text class="pref-dest-sub">岭南水乡 · 非遗文化 · 生态农业</text>
+          </view>
+          <view class="pref-dest-badge">已选</view>
+        </view>
+      </view>
+
+      <view class="pref-sec">
+        <text class="pref-q">你想去多久？</text>
+        <view class="days-row">
+          <view class="days-stepper">
+            <view class="days-btn" bindtap="decDays">−</view>
+            <view class="days-center">
+              <text class="days-num">{{pref.days}}</text>
+              <text class="days-unit">天</text>
+            </view>
+            <view class="days-btn" bindtap="incDays">＋</view>
+          </view>
+          <view class="flex-toggle" bindtap="toggleFlex">
+            <view class="toggle-track {{pref.flexible?'toggle-on':''}}">
+              <view class="toggle-knob"></view>
+            </view>
+            <text class="toggle-lbl">灵活天数</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="pref-sec">
+        <text class="pref-q">旅行偏好<text class="pref-q-sub">（点击查看景点）</text></text>
+        <view class="tag-grid">
+          <view
+            wx:for="{{prefTags}}"
+            wx:key="id"
+            class="tag-item {{item.on?'tag-on':''}}"
+            bindtap="openTagSpots"
+            data-id="{{item.id}}"
+          >
+            <text class="tag-emoji">{{item.emoji}}</text>
+            <text class="tag-name">{{item.name}}</text>
+            <view wx:if="{{item.selectedCount>0}}" class="tag-badge">{{item.selectedCount}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="pref-sec">
+        <text class="pref-q">感兴趣的景点<text class="pref-q-sub">（可多选）</text></text>
+        <view class="spot-grid">
+          <view
+            wx:for="{{spotOptions}}"
+            wx:key="id"
+            class="spot-item {{item.on?'spot-on':''}}"
+            bindtap="toggleSpot"
+            data-id="{{item.id}}"
+          >
+            <text class="spot-emoji">{{item.emoji}}</text>
+            <text class="spot-nm">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+      <view style="height:160rpx"></view>
+    </scroll-view>
+
+    <view class="pref-footer">
+      <view class="btn-self" bindtap="goBack">返回修改</view>
+      <view class="btn-ai" bindtap="startGenerate">智能规划 ✨</view>
+    </view>
+  </view>
+
+  <!-- PAGE 2: 行程生成/展示 -->
+  <view wx:if="{{currentPage===2}}" class="page-result">
+
+
+    <!-- 加载中 -->
+    <view wx:if="{{generating}}" class="gen-loading">
+      <view class="gen-anim-wrap">
+        <view class="gen-circle gen-circle-1"></view>
+        <view class="gen-circle gen-circle-2"></view>
+        <view class="gen-circle gen-circle-3"></view>
+        <text class="gen-icon-center">🤖</text>
+      </view>
+      <text class="gen-status-txt">{{genStatusText}}</text>
+      <view class="gen-progress-bar">
+        <view class="gen-progress-fill" style="width:{{genProgress}}%"></view>
+      </view>
+      <text class="gen-hint">AI 正在为你定制专属行程，请稍候…</text>
+    </view>
+
+    <!-- 错误状态 -->
+    <view wx:if="{{!generating&&aiError}}" class="ai-error-wrap">
+      <text class="ai-error-icon">😕</text>
+      <text class="ai-error-msg">{{aiError}}</text>
+      <view class="ai-retry-btn" bindtap="retryGenerate">重新生成</view>
+      <view class="ai-back-btn" bindtap="goBack">返回修改</view>
+    </view>
+
+    <scroll-view wx:if="{{!generating&&showAiResult}}" scroll-y class="result-scroll">
+
+
+      <view class="ai-guide-card">
+        <view class="ai-guide-header">
+          <view class="ai-guide-title-wrap">
+            <text class="ai-guide-title">📋 AI 定制旅游攻略</text>
+            <text wx:if="{{aiIsReal}}" class="ai-real-tag">✅ AI专属定制</text>
+            <text wx:elif="{{aiFromFallback}}" class="ai-fallback-tag">📄 示例攻略</text>
+          </view>
+          <view class="ai-poster-btn" bindtap="generatePoster">🎨 生成海报</view>
+        </view>
+
+        <!-- 结构化每日行程 -->
+        <view wx:if="{{guideDays.length>0}}">
+          <view class="day-section" wx:for="{{guideDays}}" wx:key="day">
+            <view class="day-title-row">
+              <view class="day-num-pill">DAY {{item.day}}</view>
+              <text class="day-theme-txt">{{item.theme}}</text>
+            </view>
+            <view class="time-block" wx:for="{{item.blocks}}" wx:for-item="blk" wx:key="time">
+              <view class="time-hd">
+                <text class="time-icon">{{blk.icon}}</text>
+                <text class="time-label">{{blk.time}}</text>
+              </view>
+              <view class="time-body">
+                <text class="time-content-txt">{{blk.content}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 温馨提示 -->
+          <view wx:if="{{guideTips.length>0}}" class="tips-card-new">
+            <view class="tips-title-new">💡 温馨提示</view>
+            <view class="tips-item-new" wx:for="{{guideTips}}" wx:key="*this">
+              <text class="tip-num-new">{{index+1}}.</text>
+              <text class="tip-txt-new">{{item}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 解析失败兜底：显示原始文字 -->
+        <text wx:if="{{guideDays.length===0}}" class="ai-guide-content" selectable>{{aiGuide}}</text>
+      </view>
+
+      <view class="result-actions">
+        <view class="result-btn primary" bindtap="saveTripToPlan">生成我的行程</view>
+        <view class="result-btn" bindtap="onRestart">重新定制行程</view>
+      </view>
+
+      <view style="height:120rpx"></view>
+    </scroll-view>
+  </view>
+
+  <!-- PAGE 3: 行程详情 -->
+  <view wx:if="{{currentPage===3}}" class="page-detail">
+    <view class="detail-header">
+      <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>
+      <text class="detail-title">DAY {{detailDay}} · {{currentDayData.theme}}</text>
+    </view>
+
+    <!-- 海报按钮（固定在顶部） -->
+    <view class="poster-fixed-bar">
+      <view class="poster-fixed-btn {{posterLoading?'poster-btn-loading':''}}" bindtap="generatePoster">
+        <text class="poster-fixed-icon">🎨</text>
+        <text class="poster-fixed-txt">{{posterLoading?'生成中…':'生成旅游攻略海报'}}</text>
+      </view>
+    </view>
+
+    <!-- 当日模拟地图 -->
+    <view class="detail-map">
+      <view class="detail-map-inner">
+        <view wx:for="{{currentDayData.spots}}" wx:key="name" class="detail-map-pin" style="left:{{15+index*18}}%;top:{{25+index*12}}%">
+          <view class="dpin-dot">{{index+1}}</view>
+          <text class="dpin-name">{{item.name}}</text>
+        </view>
+        <view wx:if="{{currentDayData.spots.length>1}}" class="dmap-route"></view>
+      </view>
+    </view>
+
+    <!-- 景点列表 -->
+    <scroll-view scroll-y class="spot-list">
+      <view
+        wx:for="{{currentDayData.spots}}"
+        wx:key="name"
+        class="spot-card"
+        bindtap="showTransportModal"
+        data-idx="{{index}}"
+      >
+        <view class="spot-card-left">
+          <view class="spot-card-num">{{index+1}}</view>
+          <view wx:if="{{index<currentDayData.spots.length-1}}" class="spot-card-vline"></view>
+        </view>
+        <view class="spot-card-body">
+          <view class="spot-card-top">
+            <text class="spot-card-name">{{item.name}}</text>
+            <view class="spot-card-tag">{{item.tag}}</view>
+          </view>
+          <text class="spot-card-desc">{{item.desc}}</text>
+          <view wx:if="{{index>0}}" class="spot-card-trans">
+            <text class="spot-trans-icon">🚌</text>
+            <text class="spot-trans-txt">{{item.dist}} · {{item.time}}</text>
+          </view>
+        </view>
+      </view>
+      <view style="height:140rpx"></view>
+    </scroll-view>
+
+    <view class="edit-route-bar">
+      <view class="edit-route-btn" bindtap="editRoute">✏️ 编辑路线</view>
+    </view>
+  </view>
+
+  <!-- MODAL: 交通方式 -->
+  <view wx:if="{{showTransportModal}}" class="modal-mask" bindtap="closeTransportModal">
+    <view class="modal-box trans-modal" catchtap="noop">
+      <text class="modal-title">选择交通方式</text>
+      <view class="trans-options">
+        <view
+          wx:for="{{transportOptions}}"
+          wx:key="mode"
+          class="trans-opt {{selectedTransport===item.mode?'trans-opt-on':''}}"
+          bindtap="selectTransport"
+          data-mode="{{item.mode}}"
+        >
+          <text class="trans-opt-icon">{{item.icon}}</text>
+          <view class="trans-opt-info">
+            <text class="trans-opt-name">{{item.mode}}</text>
+            <text class="trans-opt-meta">{{item.dist}} · {{item.time}}</text>
+          </view>
+          <view wx:if="{{selectedTransport===item.mode}}" class="trans-opt-check">✓</view>
+        </view>
+      </view>
+      <view class="modal-confirm" bindtap="confirmTransport">确认</view>
+    </view>
+  </view>
+
+  <!-- MODAL: 海报生成 -->
+  <view wx:if="{{showPosterModal}}" class="modal-mask" bindtap="closePosterModal">
+    <view class="modal-box poster-modal" catchtap="noop">
+      <view class="poster-modal-hd">
+        <text class="poster-modal-title">🎨 旅游攻略海报</text>
+        <view class="poster-modal-close" bindtap="closePosterModal">✕</view>
+      </view>
+      <view class="poster-canvas-wrap">
+        <canvas canvas-id="posterCanvas" class="poster-canvas"></canvas>
+        <view wx:if="{{!posterImgPath}}" class="poster-canvas-loading">
+          <text class="poster-loading-txt">海报生成中…</text>
+        </view>
+        <image wx:if="{{posterImgPath}}" src="{{posterImgPath}}" class="poster-preview-img" mode="aspectFit"></image>
+      </view>
+      <view class="poster-modal-footer">
+        <view class="poster-save-btn {{posterSaving?'poster-btn-saving':''}}" bindtap="savePoster">
+          <text>{{posterSaving?'保存中…':'💾 保存到相册'}}</text>
+        </view>
+        <view class="poster-close-btn" bindtap="closePosterModal">关闭</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- MODAL: 偏好景点选择 -->
+  <view wx:if="{{showTagSpotsModal}}" class="modal-mask" bindtap="closeTagSpotsModal">
+    <view class="modal-box tag-spots-modal" catchtap="noop">
+      <view class="tag-spots-hd">
+        <view class="tag-spots-hd-left">
+          <text class="tag-spots-emoji">{{activeTagData.emoji}}</text>
+          <text class="tag-spots-title">{{activeTagData.name}}相关景点</text>
+        </view>
+        <view class="poster-modal-close" bindtap="closeTagSpotsModal">✕</view>
+      </view>
+      <scroll-view scroll-y enable-flex class="tag-spots-list">
+        <view wx:for="{{activeTagSpots}}" wx:key="id" class="tag-spot-row">
+          <view class="tag-spot-img-wrap">
+            <text class="tag-spot-img-emoji">{{item.emoji}}</text>
+          </view>
+          <view class="tag-spot-info">
+            <text class="tag-spot-name">{{item.name}}</text>
+            <text class="tag-spot-desc">{{item.desc}}</text>
+            <view class="tag-spot-meta">
+              <text class="tag-spot-type">{{item.type}}</text>
+              <text class="tag-spot-dur">建议{{item.duration}}</text>
+            </view>
+          </view>
+          <view class="tag-spot-add {{item.added?'tag-spot-added':''}}" bindtap="toggleTagSpot" data-id="{{item.id}}">
+            <text class="tag-spot-add-icon">{{item.added?'✓':'+'}}</text>
+          </view>
+        </view>
+        <view wx:if="{{activeTagSpots.length===0}}" class="tag-spots-empty">
+          <text>暂无相关景点数据</text>
+        </view>
+        <view style="height:20rpx"></view>
+      </scroll-view>
+      <view class="tag-spots-footer">
+        <text class="tag-spots-selected-tip">已选 {{activeTagSelectedCount}} 个景点</text>
+        <view class="tag-spots-confirm" bindtap="confirmTagSpots">确认添加</view>
+      </view>
+    </view>
+  </view>
+
+</view>   |XX_c_o_m_m_a_n_d            Pipe file between current pos & mark XX to shell command.
+  s _f_i_l_e               Save input to a file.
+  v                    Edit the current file with $VISUAL or $EDITOR.
+  V                    Print version number of "less".
+ ---------------------------------------------------------------------------
+
+                           OOPPTTIIOONNSS
+
+        Most options may be changed either on the command line,
+        or from within less by using the - or -- command.
+        Options may be given in one of two forms: either a single
+        character preceded by a -, or a name preceded by --.
+
+  -?  ........  --help
+                  Display help (from command line).
+  -a  ........  --search-skip-screen
+                  Search skips current screen.
+  -A  ........  --SEARCH-SKIP-SCREEN
+                  Search starts just after target line.
+  -b [_N]  ....  --buffers=[_N]
+                  Number of buffers.
+  -B  ........  --auto-buffers
+                  Don't automatically allocate buffers for pipes.
+  -c  ........  --clear-screen
+                  Repaint by clearing rather than scrolling.
+  -d  ........  --dumb
+                  Dumb terminal.
+  -D xx_c_o_l_o_r  .  --color=xx_c_o_l_o_r
+                  Set screen colors.
+  -e  -E  ....  --quit-at-eof  --QUIT-AT-EOF
+                  Quit at end of file.
+  -f  ........  --force
+                  Force open non-regular files.
+  -F  ........  --quit-if-one-screen
+                  Quit if entire file fits on first screen.
+  -g  ........  --hilite-search
+                  Highlight only last match for searches.
+  -G  ........  --HILITE-SEARCH
+                  Don't highlight any matches for searches.
+  -h [_N]  ....  --max-back-scroll=[_N]
+                  Backward scroll limit.
+  -i  ........  --ignore-case
+                  Ignore case in searches that do not contain uppercase.
+  -I  ........  --IGNORE-CASE
+                  Ignore case in all searches.
+  -j [_N]  ....  --jump-target=[_N]
+                  Screen position of target lines.
+  -J  ........  --status-column
+                  Display a status column at left edge of screen.
+  -k _f_i_l_e  ...  --lesskey-file=_f_i_l_e
+                  Use a compiled lesskey file.
+  -K  ........  --quit-on-intr
+                  Exit less in response to ctrl-C.
+  -L  ........  --no-lessopen
+                  Ignore the LESSOPEN environment variable.
+  -m  -M  ....  --long-prompt  --LONG-PROMPT
+                  Set prompt style.
+  -n .........  --line-numbers
+                  Suppress line numbers in prompts and messages.
+  -N .........  --LINE-NUMBERS
+                  Display line number at start of each line.
+  -o [_f_i_l_e] ..  --log-file=[_f_i_l_e]
+                  Copy to log file (standard input only).
+  -O [_f_i_l_e] ..  --LOG-FILE=[_f_i_l_e]
+                  Copy to log file (unconditionally overwrite).
+  -p _p_a_t_t_e_r_n .  --pattern=[_p_a_t_t_e_r_n]
+                  Start at pattern (from command line).
+  -P [_p_r_o_m_p_t]   --prompt=[_p_r_o_m_p_t]
+                  Define new prompt.
+[1mdiff --git a/pages/tour-planner/tour-planner.wxml b/pages/tour-planner/tour-planner.wxml[m
+[1mindex 5287966..dfa6e83 100644[m
+[1m--- a/pages/tour-planner/tour-planner.wxml[m
+[1m+++ b/pages/tour-planner/tour-planner.wxml[m
+[36m@@ -1,8 +1,9 @@[m
+ <!--pages/tour-planner/tour-planner.wxml-->[m
+ <view class="tp-wrap">[m
+ [m
+[31m-  <!-- PAGE 0: 首页表单 -->[m
+[32m+[m[32m  <!-- PAGE 0: 首页表单（我有计划模式） -->[m
+   <view wx:if="{{currentPage===0}}" class="page-home">[m
+[32m+[m[32m    <image class="page-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/背景图.jpg" mode="aspectFill"></image>[m
+     <scroll-view scroll-y class="form-scroll">[m
+       <view class="form-card">[m
+         <view class="form-row">[m
+[36m@@ -101,8 +102,6 @@[m
+       <view style="height:160rpx"></view>[m
+     </scroll-view>[m
+ [m
+[31m-[m
+[31m-    <!-- 左上角返回按键 -->[m
+     <view class="home-back-btn" bindtap="goBackHome">[m
+       <image class="home-back-img" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/右箭头.png" mode="aspectFit"></image>[m
+     </view>[m
+[36m@@ -117,25 +116,83 @@[m
+     </view>[m
+   </view>[m
+ [m
+[31m-  <!-- PAGE 1: 偏好选择 -->[m
+[31m-  <view wx:if="{{currentPage===1}}" class="page-pref">[m
+[31m-    <view class="pref-header">[m
+[32m+[m[32m  <!-- PAGE 1: 从候选池选择景点 -->[m
+[32m+[m[32m  <view wx:if="{{currentPage===1}}" class="page-pool">[m
+[32m+[m[32m    <view class="pool-header">[m
+       <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>[m
+[31m-      <text class="pref-title">定制你的专属行程</text>[m
+[32m+[m[32m      <text class="pool-title">选择要规划的景点</text>[m
+     </view>[m
+[31m-    <scroll-view scroll-y class="pref-scroll">[m
+[31m-      <view class="pref-sec">[m
+[31m-        <text class="pref-q">你想去哪里？</text>[m
+[31m-        <view class="pref-dest-card">[m
+[31m-          <text class="pref-dest-flag">📌</text>[m
+[31m-          <view class="pref-dest-info">[m
+[31m-            <text class="pref-dest-name">广东普宁 · 南溪水乡</text>[m
+[31m-            <text class="pref-dest-sub">岭南水乡 · 非遗文化 · 生态农业</text>[m
+[32m+[m
+[32m+[m[32m    <view class="pool-summary">[m
+[32m+[m[32m      <text class="pool-summary-count">已选 <text class="pool-summary-num">{{selectedPoolCount}}</text> 个</text>[m
+[32m+[m[32m      <view class="pool-summary-actions">[m
+[32m+[m[32m        <text class="pool-summary-action" bindtap="selectAllPool">全选</text>[m
+[32m+[m[32m        <text class="pool-summary-action" bindtap="clearPoolSelection">清空</text>[m
+[32m+[m[32m      </view>[m
+[32m+[m[32m    </view>[m
+[32m+[m
+[32m+[m[32m    <view class="pool-filter-row">[m
+[32m+[m[32m      <view[m
+[32m+[m[32m        wx:for="{{poolFilterTabs}}"[m
+[32m+[m[32m        wx:key="key"[m
+[32m+[m[32m        class="pool-filter-tab {{poolFilterKey===item.key?'pool-filter-on':''}}"[m
+[32m+[m[32m        bindtap="switchPoolFilter"[m
+[32m+[m[32m        data-key="{{item.key}}"[m
+[32m+[m[32m      >[m
+[32m+[m[32m        <text>{{item.label}}</text>[m
+[32m+[m[32m      </view>[m
+[32m+[m[32m    </view>[m
+[32m+[m
+[32m+[m[32m    <scroll-view scroll-y class="pool-scroll">[m
+[32m+[m[32m      <view wx:if="{{poolLoading}}" class="pool-loading">[m
+[32m+[m[32m        <van-loading size="32px" color="#2D5B27" />[m
+[32m+[m[32m      </view>[m
+[32m+[m
+[32m+[m[32m      <view wx:elif="{{filteredPoolItems.length>0}}" class="pool-list">[m
+[32m+[m[32m        <view[m
+[32m+[m[32m          wx:for="{{filteredPoolItems}}"[m
+[32m+[m[32m          wx:key="id"[m
+[32m+[m[32m          class="pool-item {{item._checked?'pool-item-on':''}}"[m
+[32m+[m[32m          bindtap="togglePoolItem"[m
+[32m+[m[32m          data-id="{{item.id}}"[m
+[32m+[m[32m        >[m
+[32m+[m[32m          <view class="pool-item-check {{item._checked?'pool-item-checked':''}}">[m
+[32m+[m[32m            <text wx:if="{{item._checked}}">✓</text>[m
+[32m+[m[32m          </view>[m
+[32m+[m[32m          <view class="pool-item-body">[m
+[32m+[m[32m            <view class="pool-item-top">[m
+[32m+[m[32m              <text class="pool-item-name">{{item.name}}</text>[m
+[32m+[m[32m              <view class="pool-item-type-tag">{{item.type==='spot'?'景点':item.type==='food'?'餐饮':item.type==='hotel'?'住宿':item.type==='activity'?'活动':'其他'}}</view>[m
+[32m+[m[32m            </view>[m
+[32m+[m[32m            <text wx:if="{{item.description}}" class="pool-item-desc">{{item.description}}</text>[m
+[32m+[m[32m            <text wx:if="{{item.town}}" class="pool-item-town">📍 {{item.town}}</text>[m
+           </view>[m
+[31m-          <view class="pref-dest-badge">已选</view>[m
+         </view>[m
+       </view>[m
+ [m
+[32m+[m[32m      <view wx:elif="{{!poolLoading}}" class="pool-empty">[m
+[32m+[m[32m        <text class="pool-empty-icon">📋</text>[m
+[32m+[m[32m        <text class="pool-empty-title">候选池还是空的</text>[m
+[32m+[m[32m        <text class="pool-empty-sub">去导览页添加感兴趣的景点吧</text>[m
+[32m+[m[32m        <view class="pool-empty-btn" bindtap="goToGuide">去导览页 →</view>[m
+[32m+[m[32m      </view>[m
+[32m+[m
+[32m+[m[32m      <view style="height:160rpx"></view>[m
+[32m+[m[32m    </scroll-view>[m
+[32m+[m
+[32m+[m[32m    <view class="pool-footer">[m
+[32m+[m[32m      <view class="btn-self" bindtap="goBack">返回修改</view>[m
+[32m+[m[32m      <view class="btn-ai {{selectedPoolCount>0?'':'btn-disabled'}}" bindtap="goPrefFromPool">智能规划 ✨</view>[m
+[32m+[m[32m    </view>[m
+[32m+[m[32m  </view>[m
+[32m+[m
+[32m+[m[32m  <!-- PAGE 2: 偏好选择（Mode B 专用） -->[m
+[32m+[m[32m  <view wx:if="{{currentPage===2}}" class="page-pref">[m
+[32m+[m[32m    <view class="pref-header">[m
+[32m+[m[32m      <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>[m
+[32m+[m[32m      <text class="pref-title">告诉我你的偏好</text>[m
+[32m+[m[32m    </view>[m
+[32m+[m[32m    <scroll-view scroll-y class="pref-scroll">[m
+       <view class="pref-sec">[m
+         <text class="pref-q">你想去多久？</text>[m
+         <view class="days-row">[m
+[36m@@ -157,34 +214,52 @@[m
+       </view>[m
+ [m
+       <view class="pref-sec">[m
+[31m-        <text class="pref-q">旅行偏好<text class="pref-q-sub">（点击查看景点）</text></text>[m
+[31m-        <view class="tag-grid">[m
+[32m+[m[32m        <text class="pref-q">旅行节奏</text>[m
+[32m+[m[32m        <text class="pref-q-sub">选择适合你的游玩强度</text>[m
+[32m+[m[32m        <view class="pace-row">[m
+           <view[m
+[31m-            wx:for="{{prefTags}}"[m
+[32m+[m[32m            wx:for="{{paceOptions}}"[m
+             wx:key="id"[m
+[31m-            class="tag-item {{item.on?'tag-on':''}}"[m
+[31m-            bindtap="openTagSpots"[m
+[32m+[m[32m            class="pace-card {{pref.pace===item.id?'pace-on':''}}"[m
+[32m+[m[32m            bindtap="selectPace"[m
+             data-id="{{item.id}}"[m
+           >[m
+[31m-            <text class="tag-emoji">{{item.emoji}}</text>[m
+[31m-            <text class="tag-name">{{item.name}}</text>[m
+[31m-            <view wx:if="{{item.selectedCount>0}}" class="tag-badge">{{item.selectedCount}}</view>[m
+[32m+[m[32m            <text class="pace-emoji">{{item.emoji}}</text>[m
+[32m+[m[32m            <text class="pace-name">{{item.name}}</text>[m
+[32m+[m[32m            <text class="pace-desc">{{item.desc}}</text>[m
+           </view>[m
+         </view>[m
+       </view>[m
+ [m
+       <view class="pref-sec">[m
+[31m-        <text class="pref-q">感兴趣的景点<text class="pref-q-sub">（可多选）</text></text>[m
+[31m-        <view class="spot-grid">[m
+[32m+[m[32m        <text class="pref-q">出行人群<text class="pref-q-sub">（可多选）</text></text>[m
+[32m+[m[32m        <view class="crowd-grid">[m
+           <view[m
+[31m-            wx:for="{{spotOptions}}"[m
+[32m+[m[32m            wx:for="{{crowdOptions}}"[m
+             wx:key="id"[m
+[31m-            class="spot-item {{item.on?'spot-on':''}}"[m
+[31m-            bindtap="toggleSpot"[m
+[32m+[m[32m            class="crowd-item {{item.on?'crowd-on':''}}"[m
+[32m+[m[32m            bindtap="toggleCrowd"[m
+             data-id="{{item.id}}"[m
+           >[m
+[31m-            <text class="spot-emoji">{{item.emoji}}</text>[m
+[31m-            <text class="spot-nm">{{item.name}}</text>[m
+[32m+[m[32m            <text class="crowd-emoji">{{item.emoji}}</text>[m
+[32m+[m[32m            <text class="crowd-name">{{item.name}}</text>[m
+[32m+[m[32m          </view>[m
+[32m+[m[32m        </view>[m
+[32m+[m[32m      </view>[m
+[32m+[m
+[32m+[m[32m      <view class="pref-sec">[m
+[32m+[m[32m        <text class="pref-q">旅行偏好<text class="pref-q-sub">（可多选）</text></text>[m
+[32m+[m[32m        <view class="tag-grid">[m
+[32m+[m[32m          <view[m
+[32m+[m[32m            wx:for="{{prefTags}}"[m
+[32m+[m[32m            wx:key="id"[m
+[32m+[m[32m            class="tag-item {{item.on?'tag-on':''}}"[m
+[32m+[m[32m            bindtap="openTagSpots"[m
+[32m+[m[32m            data-id="{{item.id}}"[m
+[32m+[m[32m          >[m
+[32m+[m[32m            <text class="tag-emoji">{{item.emoji}}</text>[m
+[32m+[m[32m            <text class="tag-name">{{item.name}}</text>[m
+[32m+[m[32m            <view wx:if="{{item.selectedCount>0}}" class="tag-badge">{{item.selectedCount}}</view>[m
+           </view>[m
+         </view>[m
+       </view>[m
+[36m@@ -197,8 +272,8 @@[m
+     </view>[m
+   </view>[m
+ [m
+[31m-  <!-- PAGE 2: 行程生成/展示 -->[m
+[31m-  <view wx:if="{{currentPage===2}}" class="page-result">[m
+[32m+[m[32m  <!-- PAGE 3: 行程生成/展示 -->[m
+[32m+[m[32m  <view wx:if="{{currentPage===3}}" class="page-result">[m
+ [m
+ [m
+     <!-- 加载中 -->[m
+[36m@@ -278,8 +353,8 @@[m
+     </scroll-view>[m
+   </view>[m
+ [m
+[31m-  <!-- PAGE 3: 行程详情 -->[m
+[31m-  <view wx:if="{{currentPage===3}}" class="page-detail">[m
+[32m+[m[32m  <!-- PAGE 4: 行程详情 -->[m
+[32m+[m[32m  <view wx:if="{{currentPage===4}}" class="page-detail">[m
+     <view class="detail-header">[m
+       <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>[m
+       <text class="detail-title">DAY {{detailDay}} · {{currentDayData.theme}}</text>[m
+warning: in the working copy of 'pages/tour-planner/tour-planner.wxss', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/pages/tour-planner/tour-planner.wxss b/pages/tour-planner/tour-planner.wxss[m
+[1mindex 5112a10..151154d 100644[m
+[1m--- a/pages/tour-planner/tour-planner.wxss[m
+[1m+++ b/pages/tour-planner/tour-planner.wxss[m
+[36m@@ -7,6 +7,43 @@[m
+   font-family: -apple-system, 'PingFang SC', sans-serif;[m
+ }[m
+ [m
+[32m+[m[32m/* ── 模式选择 ── */[m
+[32m+[m[32m.mode-switch {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 24rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.mode-card {[m
+[32m+[m[32m  flex: 1;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 8rpx;[m
+[32m+[m[32m  padding: 28rpx 16rpx;[m
+[32m+[m[32m  border-radius: 20rpx;[m
+[32m+[m[32m  background: rgba(255,255,255,0.85);[m
+[32m+[m[32m  border: 3rpx solid transparent;[m
+[32m+[m[32m  transition: all 0.25s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.mode-on {[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  background: rgba(45,91,39,0.08);[m
+[32m+[m[32m  box-shadow: 0 4rpx 16rpx rgba(45,91,39,0.15);[m
+[32m+[m[32m}[m
+[32m+[m[32m.mode-emoji { font-size: 48rpx; }[m
+[32m+[m[32m.mode-name { font-size: 28rpx; font-weight: 700; color: #222; }[m
+[32m+[m[32m.mode-desc { font-size: 20rpx; color: #888; text-align: center; }[m
+[32m+[m[32m.mode-on .mode-name { color: #2D5B27; }[m
+[32m+[m
+[32m+[m[32m.auto-hint {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  padding: 32rpx 24rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.auto-hint-icon { font-size: 40rpx; }[m
+[32m+[m[32m.auto-hint-text { font-size: 26rpx; color: #555; line-height: 1.6; }[m
+[32m+[m
+ /* ════════════════════════════════════[m
+    PAGE 0  首页[m
+ ════════════════════════════════════ */[m
+[36m@@ -17,6 +54,15 @@[m
+   background: transparent;[m
+   position: relative;[m
+ }[m
+[32m+[m[32m.page-bg {[m
+[32m+[m[32m  position: fixed;[m
+[32m+[m[32m  top: 0;[m
+[32m+[m[32m  left: 0;[m
+[32m+[m[32m  width: 100%;[m
+[32m+[m[32m  height: 100%;[m
+[32m+[m[32m  z-index: 0;[m
+[32m+[m[32m  pointer-events: none;[m
+[32m+[m[32m}[m
+ [m
+ /* 欢迎气泡 */[m
+ .welcome-bar {[m
+[36m@@ -470,7 +516,145 @@[m
+ .btn-disabled { opacity: 0.45; pointer-events: none; }[m
+ [m
+ /* ════════════════════════════════════[m
+[31m-   PAGE 1  偏好[m
+[32m+[m[32m   PAGE 1  候选池选择[m
+[32m+[m[32m════════════════════════════════════ */[m
+[32m+[m[32m.page-pool {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  min-height: 100vh;[m
+[32m+[m[32m  background: #f2f6f2;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-header {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 24rpx 28rpx;[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);[m
+[32m+[m[32m  position: sticky;[m
+[32m+[m[32m  top: 0;[m
+[32m+[m[32m  z-index: 10;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-title { font-size: 32rpx; font-weight: 700; color: #1a3d16; }[m
+[32m+[m[32m.pool-summary {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  justify-content: space-between;[m
+[32m+[m[32m  padding: 20rpx 28rpx;[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-summary-count { font-size: 26rpx; color: #555; }[m
+[32m+[m[32m.pool-summary-num { font-size: 32rpx; font-weight: 800; color: #2D5B27; }[m
+[32m+[m[32m.pool-summary-actions { display: flex; gap: 24rpx; }[m
+[32m+[m[32m.pool-summary-action { font-size: 24rpx; color: #2D5B27; font-weight: 600; }[m
+[32m+[m[32m.pool-filter-row {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  padding: 16rpx 28rpx 20rpx;[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m  border-bottom: 1rpx solid #eee;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-filter-tab {[m
+[32m+[m[32m  padding: 12rpx 28rpx;[m
+[32m+[m[32m  border-radius: 28rpx;[m
+[32m+[m[32m  background: #f0f4f0;[m
+[32m+[m[32m  font-size: 24rpx;[m
+[32m+[m[32m  color: #666;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-filter-on {[m
+[32m+[m[32m  background: #2D5B27;[m
+[32m+[m[32m  color: #fff;[m
+[32m+[m[32m  font-weight: 600;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-scroll { flex: 1; }[m
+[32m+[m[32m.pool-loading {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  justify-content: center;[m
+[32m+[m[32m  padding: 80rpx 0;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-list { padding: 0 24rpx; }[m
+[32m+[m[32m.pool-item {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: flex-start;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 24rpx 0;[m
+[32m+[m[32m  border-bottom: 1rpx solid #f0f4f0;[m
+[32m+[m[32m  transition: background 0.15s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-on { background: rgba(45,91,39,0.04); margin: 0 -24rpx; padding-left: 24rpx; padding-right: 24rpx; border-radius: 16rpx; }[m
+[32m+[m[32m.pool-item-check {[m
+[32m+[m[32m  width: 44rpx;[m
+[32m+[m[32m  height: 44rpx;[m
+[32m+[m[32m  border-radius: 50%;[m
+[32m+[m[32m  border: 3rpx solid #ccc;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  justify-content: center;[m
+[32m+[m[32m  flex-shrink: 0;[m
+[32m+[m[32m  margin-top: 4rpx;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-checked {[m
+[32m+[m[32m  background: #2D5B27;[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  color: #fff;[m
+[32m+[m[32m  font-size: 24rpx;[m
+[32m+[m[32m  font-weight: 700;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-body { flex: 1; min-width: 0; }[m
+[32m+[m[32m.pool-item-top { display: flex; align-items: center; gap: 12rpx; margin-bottom: 6rpx; }[m
+[32m+[m[32m.pool-item-name { font-size: 28rpx; font-weight: 700; color: #222; flex: 1; }[m
+[32m+[m[32m.pool-item-type-tag {[m
+[32m+[m[32m  font-size: 20rpx;[m
+[32m+[m[32m  padding: 4rpx 14rpx;[m
+[32m+[m[32m  border-radius: 12rpx;[m
+[32m+[m[32m  background: #eaf4ea;[m
+[32m+[m[32m  color: #2D5B27;[m
+[32m+[m[32m  font-weight: 600;[m
+[32m+[m[32m  flex-shrink: 0;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-desc {[m
+[32m+[m[32m  font-size: 22rpx;[m
+[32m+[m[32m  color: #888;[m
+[32m+[m[32m  line-height: 1.4;[m
+[32m+[m[32m  display: block;[m
+[32m+[m[32m  overflow: hidden;[m
+[32m+[m[32m  text-overflow: ellipsis;[m
+[32m+[m[32m  display: -webkit-box;[m
+[32m+[m[32m  -webkit-line-clamp: 2;[m
+[32m+[m[32m  -webkit-box-orient: vertical;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-town { font-size: 20rpx; color: #aaa; display: block; margin-top: 4rpx; }[m
+[32m+[m[32m.pool-empty {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  padding: 120rpx 40rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-empty-icon { font-size: 80rpx; margin-bottom: 24rpx; }[m
+[32m+[m[32m.pool-empty-title { font-size: 30rpx; font-weight: 700; color: #333; margin-bottom: 12rpx; }[m
+[32m+[m[32m.pool-empty-sub { font-size: 24rpx; color: #999; margin-bottom: 40rpx; }[m
+[32m+[m[32m.pool-empty-btn {[m
+[32m+[m[32m  padding: 20rpx 48rpx;[m
+[32m+[m[32m  border-radius: 40rpx;[m
+[32m+[m[32m  background: #2D5B27;[m
+[32m+[m[32m  color: #fff;[m
+[32m+[m[32m  font-size: 26rpx;[m
+[32warning: in the working copy of 'pages/tour-planner/tour-planner.wxss', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/pages/tour-planner/tour-planner.wxss b/pages/tour-planner/tour-planner.wxss[m
+[1mindex 5112a10..151154d 100644[m
+[1m--- a/pages/tour-planner/tour-planner.wxss[m
+[1m+++ b/pages/tour-planner/tour-planner.wxss[m
+[36m@@ -7,6 +7,43 @@[m
+   font-family: -apple-system, 'PingFang SC', sans-serif;[m
+ }[m
+ [m
+[32m+[m[32m/* ── 模式选择 ── */[m
+[32m+[m[32m.mode-switch {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 24rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.mode-card {[m
+[32m+[m[32m  flex: 1;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 8rpx;[m
+[32m+[m[32m  padding: 28rpx 16rpx;[m
+[32m+[m[32m  border-radius: 20rpx;[m
+[32m+[m[32m  background: rgba(255,255,255,0.85);[m
+[32m+[m[32m  border: 3rpx solid transparent;[m
+[32m+[m[32m  transition: all 0.25s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.mode-on {[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  background: rgba(45,91,39,0.08);[m
+[32m+[m[32m  box-shadow: 0 4rpx 16rpx rgba(45,91,39,0.15);[m
+[32m+[m[32m}[m
+[32m+[m[32m.mode-emoji { font-size: 48rpx; }[m
+[32m+[m[32m.mode-name { font-size: 28rpx; font-weight: 700; color: #222; }[m
+[32m+[m[32m.mode-desc { font-size: 20rpx; color: #888; text-align: center; }[m
+[32m+[m[32m.mode-on .mode-name { color: #2D5B27; }[m
+[32m+[m
+[32m+[m[32m.auto-hint {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  padding: 32rpx 24rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.auto-hint-icon { font-size: 40rpx; }[m
+[32m+[m[32m.auto-hint-text { font-size: 26rpx; color: #555; line-height: 1.6; }[m
+[32m+[m
+ /* ════════════════════════════════════[m
+    PAGE 0  首页[m
+ ════════════════════════════════════ */[m
+[36m@@ -17,6 +54,15 @@[m
+   background: transparent;[m
+   position: relative;[m
+ }[m
+[32m+[m[32m.page-bg {[m
+[32m+[m[32m  position: fixed;[m
+[32m+[m[32m  top: 0;[m
+[32m+[m[32m  left: 0;[m
+[32m+[m[32m  width: 100%;[m
+[32m+[m[32m  height: 100%;[m
+[32m+[m[32m  z-index: 0;[m
+[32m+[m[32m  pointer-events: none;[m
+[32m+[m[32m}[m
+ [m
+ /* 欢迎气泡 */[m
+ .welcome-bar {[m
+[36m@@ -470,7 +516,145 @@[m
+ .btn-disabled { opacity: 0.45; pointer-events: none; }[m
+ [m
+ /* ════════════════════════════════════[m
+[31m-   PAGE 1  偏好[m
+[32m+[m[32m   PAGE 1  候选池选择[m
+[32m+[m[32m════════════════════════════════════ */[m
+[32m+[m[32m.page-pool {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  min-height: 100vh;[m
+[32m+[m[32m  background: #f2f6f2;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-header {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 24rpx 28rpx;[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);[m
+[32m+[m[32m  position: sticky;[m
+[32m+[m[32m  top: 0;[m
+[32m+[m[32m  z-index: 10;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-title { font-size: 32rpx; font-weight: 700; color: #1a3d16; }[m
+[32m+[m[32m.pool-summary {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  justify-content: space-between;[m
+[32m+[m[32m  padding: 20rpx 28rpx;[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-summary-count { font-size: 26rpx; color: #555; }[m
+[32m+[m[32m.pool-summary-num { font-size: 32rpx; font-weight: 800; color: #2D5B27; }[m
+[32m+[m[32m.pool-summary-actions { display: flex; gap: 24rpx; }[m
+[32m+[m[32m.pool-summary-action { font-size: 24rpx; color: #2D5B27; font-weight: 600; }[m
+[32m+[m[32m.pool-filter-row {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  padding: 16rpx 28rpx 20rpx;[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m  border-bottom: 1rpx solid #eee;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-filter-tab {[m
+[32m+[m[32m  padding: 12rpx 28rpx;[m
+[32m+[m[32m  border-radius: 28rpx;[m
+[32m+[m[32m  background: #f0f4f0;[m
+[32m+[m[32m  font-size: 24rpx;[m
+[32m+[m[32m  color: #666;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-filter-on {[m
+[32m+[m[32m  background: #2D5B27;[m
+[32m+[m[32m  color: #fff;[m
+[32m+[m[32m  font-weight: 600;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-scroll { flex: 1; }[m
+[32m+[m[32m.pool-loading {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  justify-content: center;[m
+[32m+[m[32m  padding: 80rpx 0;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-list { padding: 0 24rpx; }[m
+[32m+[m[32m.pool-item {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: flex-start;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 24rpx 0;[m
+[32m+[m[32m  border-bottom: 1rpx solid #f0f4f0;[m
+[32m+[m[32m  transition: background 0.15s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-on { background: rgba(45,91,39,0.04); margin: 0 -24rpx; padding-left: 24rpx; padding-right: 24rpx; border-radius: 16rpx; }[m
+[32m+[m[32m.pool-item-check {[m
+[32m+[m[32m  width: 44rpx;[m
+[32m+[m[32m  height: 44rpx;[m
+[32m+[m[32m  border-radius: 50%;[m
+[32m+[m[32m  border: 3rpx solid #ccc;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  justify-content: center;[m
+[32m+[m[32m  flex-shrink: 0;[m
+[32m+[m[32m  margin-top: 4rpx;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-checked {[m
+[32m+[m[32m  background: #2D5B27;[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  color: #fff;[m
+[32m+[m[32m  font-size: 24rpx;[m
+[32m+[m[32m  font-weight: 700;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-body { flex: 1; min-width: 0; }[m
+[32m+[m[32m.pool-item-top { display: flex; align-items: center; gap: 12rpx; margin-bottom: 6rpx; }[m
+[32m+[m[32m.pool-item-name { font-size: 28rpx; font-weight: 700; color: #222; flex: 1; }[m
+[32m+[m[32m.pool-item-type-tag {[m
+[32m+[m[32m  font-size: 20rpx;[m
+[32m+[m[32m  padding: 4rpx 14rpx;[m
+[32m+[m[32m  border-radius: 12rpx;[m
+[32m+[m[32m  background: #eaf4ea;[m
+[32m+[m[32m  color: #2D5B27;[m
+[32m+[m[32m  font-weight: 600;[m
+[32m+[m[32m  flex-shrink: 0;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-desc {[m
+[32m+[m[32m  font-size: 22rpx;[m
+[32m+[m[32m  color: #888;[m
+[32m+[m[32m  line-height: 1.4;[m
+[32m+[m[32m  display: block;[m
+[32m+[m[32m  overflow: hidden;[m
+[32m+[m[32m  text-overflow: ellipsis;[m
+[32m+[m[32m  display: -webkit-box;[m
+[32m+[m[32m  -webkit-line-clamp: 2;[m
+[32m+[m[32m  -webkit-box-orient: vertical;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-item-town { font-size: 20rpx; color: #aaa; display: block; margin-top: 4rpx; }[m
+[32m+[m[32m.pool-empty {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  padding: 120rpx 40rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-empty-icon { font-size: 80rpx; margin-bottom: 24rpx; }[m
+[32m+[m[32m.pool-empty-title { font-size: 30rpx; font-weight: 700; color: #333; margin-bottom: 12rpx; }[m
+[32m+[m[32m.pool-empty-sub { font-size: 24rpx; color: #999; margin-bottom: 40rpx; }[m
+[32m+[m[32m.pool-empty-btn {[m
+[32m+[m[32m  padding: 20rpx 48rpx;[m
+[32m+[m[32m  border-radius: 40rpx;[m
+[32m+[m[32m  background: #2D5B27;[m
+[32m+[m[32m  color: #fff;[m
+[32m+[m[32m  font-size: 26rpx;[m
+[32m+[m[32m  font-weight: 600;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-footer {[m
+[32m+[m[32m  position: sticky;[m
+[32m+[m[32m  bottom: 0;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m  box-shadow: 0 -4rpx 16rpx rgba(0,0,0,0.06);[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m/* ════════════════════════════════════[m
+[32m+[m[32m   PAGE 2  偏好[m
+ ════════════════════════════════════ */[m
+ .page-pref {[m
+   display: flex;[m
+[36m@@ -603,6 +787,58 @@[m
+ .toggle-lbl { font-size: 26rpx; color: #666; }[m
+ [m
+ /* 偏好标签网格 */[m
+[32m+[m[32m.pace-row {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  margin-top: 16rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pace-card {[m
+[32m+[m[32m  flex: 1;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 8rpx;[m
+[32m+[m[32m  padding: 24rpx 12rpx;[m
+[32m+[m[32m  border-radius: 16rpx;[m
+[32m+[m[32m  border: 3rpx solid #e8eee8;[m
+[32m+[m[32m  background: #fafcfa;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pace-on {[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  background: #eaf4ea;[m
+[32m+[m[32m  box-shadow: 0 4rpx 12rpx rgba(45,91,39,0.12);[m
+[32m+[m[32m}[m
+[32m+[m[32m.pace-emoji { font-size: 44rpx; }[m
+[32m+[m[32m.pace-name { font-size: 26rpx; font-weight: 700; color: #222; }[m
+[32m+[m[32m.pace-desc { font-size: 18rpx; color: #999; text-align: center; }[m
+[32m+[m[32m.pace-on .pace-name { color: #2D5B27; }[m
+[32m+[m[32m.pace-on .pace-desc { color: #2D5B27; }[m
+[32m+[m
+[32m+[m[32m.crowd-grid {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-wrap: wrap;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  margin-top: 16rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.crowd-item {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 10rpx;[m
+[32m+[m[32m  padding: 16rpx 28rpx;[m
+[32m+[m[32m  border-radius: 32rpx;[m
+[32m+[m[32m  border: 2rpx solid #e8eee8;[m
+[32m+[m[32m  background: #fafcfa;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.crowd-on {[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  background: #eaf4ea;[m
+[32m+[m[32m}[m
+[32m+[m[32m.crowd-emoji { font-size: 32rpx; }[m
+[32m+[m[32m.crowd-name { font-size: 24rpx; color: #555; }[m
+[32m+[m[32m.crowd-on .crowd-name { color: #2D5B27; font-weight: 700; }[m
+[32m+[m
+ .tag-grid {[m
+   display: grid;[m
+   grid-template-columns: repeat(4, 1fr);[m
+m+[m[32m  font-weight: 600;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pool-footer {[m
+[32m+[m[32m  position: sticky;[m
+[32m+[m[32m  bottom: 0;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 20rpx;[m
+[32m+[m[32m  padding: 20rpx 28rpx calc(20rpx + env(safe-area-inset-bottom));[m
+[32m+[m[32m  background: #fff;[m
+[32m+[m[32m  box-shadow: 0 -4rpx 16rpx rgba(0,0,0,0.06);[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32m/* ════════════════════════════════════[m
+[32m+[m[32m   PAGE 2  偏好[m
+ ════════════════════════════════════ */[m
+ .page-pref {[m
+   display: flex;[m
+[36m@@ -603,6 +787,58 @@[m
+ .toggle-lbl { font-size: 26rpx; color: #666; }[m
+ [m
+ /* 偏好标签网格 */[m
+[32m+[m[32m.pace-row {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  margin-top: 16rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pace-card {[m
+[32m+[m[32m  flex: 1;[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-direction: column;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 8rpx;[m
+[32m+[m[32m  padding: 24rpx 12rpx;[m
+[32m+[m[32m  border-radius: 16rpx;[m
+[32m+[m[32m  border: 3rpx solid #e8eee8;[m
+[32m+[m[32m  background: #fafcfa;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.pace-on {[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  background: #eaf4ea;[m
+[32m+[m[32m  box-shadow: 0 4rpx 12rpx rgba(45,91,39,0.12);[m
+[32m+[m[32m}[m
+[32m+[m[32m.pace-emoji { font-size: 44rpx; }[m
+[32m+[m[32m.pace-name { font-size: 26rpx; font-weight: 700; color: #222; }[m
+[32m+[m[32m.pace-desc { font-size: 18rpx; color: #999; text-align: center; }[m
+[32m+[m[32m.pace-on .pace-name { color: #2D5B27; }[m
+[32m+[m[32m.pace-on .pace-desc { color: #2D5B27; }[m
+[32m+[m
+[32m+[m[32m.crowd-grid {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  flex-wrap: wrap;[m
+[32m+[m[32m  gap: 16rpx;[m
+[32m+[m[32m  margin-top: 16rpx;[m
+[32m+[m[32m}[m
+[32m+[m[32m.crowd-item {[m
+[32m+[m[32m  display: flex;[m
+[32m+[m[32m  align-items: center;[m
+[32m+[m[32m  gap: 10rpx;[m
+[32m+[m[32m  padding: 16rpx 28rpx;[m
+[32m+[m[32m  border-radius: 32rpx;[m
+[32m+[m[32m  border: 2rpx solid #e8eee8;[m
+[32m+[m[32m  background: #fafcfa;[m
+[32m+[m[32m  transition: all 0.2s;[m
+[32m+[m[32m}[m
+[32m+[m[32m.crowd-on {[m
+[32m+[m[32m  border-color: #2D5B27;[m
+[32m+[m[32m  background: #eaf4ea;[m
+[32m+[m[32m}[m
+[32m+[m[32m.crowd-emoji { font-size: 32rpx; }[m
+[32m+[m[32m.crowd-name { font-size: 24rpx; color: #555; }[m
+[32m+[m[32m.crowd-on .crowd-name { color: #2D5B27; font-weight: 700; }[m
+[32m+[m
+ .tag-grid {[m
+   display: grid;[m
+   grid-template-columns: repeat(4, 1fr);[m
+
+                   SSUUMMMMAARRYY OOFF LLEESSSS CCOOMMMMAANNDDSS
+
+      Commands marked with * may be preceded by a number, _N.
+      Notes in parentheses indicate the behavior if _N is given.
+      A key preceded by a caret indicates the Ctrl key; thus ^K is ctrl-K.
+
+  h  H                 Display this help.

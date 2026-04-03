@@ -90,7 +90,13 @@ Page({
   onLoad(options) {
     // 解析scene参数（扫码打卡）
     const scene = decodeURIComponent(options.scene || '')
-    let spotId = options.id
+    const rawId = options.id || ''
+    let spotId = String(rawId).trim()
+
+    if (spotId && spotId.indexOf('::') !== -1) {
+      const parts = spotId.split('::')
+      spotId = String(parts[0] || '').trim()
+    }
     
     if (scene) {
       // 从scene中解析参数
@@ -192,7 +198,10 @@ Page({
         return
       }
 
-      const images = Array.isArray(spot.images) ? spot.images : []
+      const images = Array.isArray(spot.images) ? spot.images.filter(Boolean) : []
+      const lat = Number(spot.lat || spot.latitude || 0)
+      const lng = Number(spot.lng || spot.longitude || 0)
+      const coverImg = images[0] || spot.img || spot.cover || ''
       await db.collection('trip_plans').add({
         data: {
           spotId: String(spotId),
@@ -201,9 +210,12 @@ Page({
           town: spot.town || '',
           category: spot.category || spot.type || '景点',
           address: spot.address || '',
-          latitude: Number(spot.lat || spot.latitude || 0),
-          longitude: Number(spot.lng || spot.longitude || 0),
-          image: images[0] || spot.img || spot.cover || '',
+          latitude: lat,
+          longitude: lng,
+          preciseLatitude: lat,
+          preciseLongitude: lng,
+          image: coverImg,
+          images: coverImg ? [coverImg] : [],
           intro: spot.intro || spot.description || '',
           source: 'spot_detail',
           status: 'active',
@@ -224,9 +236,14 @@ Page({
   async loadSpotDetail(id) {
     wx.showLoading({ title: '加载中...' })
 
+    const rawId = String(id || '').trim()
+    const idParts = rawId.split('::')
+    const pureId = String(idParts[0] || '').trim()
+    const pureName = idParts[1] ? decodeURIComponent(idParts[1]) : ''
+
     try {
       // 优先从云端 posts/scenic 获取（DataService 已做兼容）
-      const res = await DataService.getScenicDetail(id)
+      const res = await DataService.getScenicDetail(pureId)
       const spot = res.data || null
 
       if (spot) {
@@ -251,11 +268,37 @@ Page({
         return
       }
     } catch (err) {
-      console.error('加载云端景点失败，尝试本地与默认数据:', err)
+      console.error('加载云端景点失败，尝试按名称查询:', err)
+    }
+
+    if (pureName) {
+      try {
+        const db = wx.cloud.database()
+        const byName = await db.collection('scenic').where({ name: pureName }).limit(1).get()
+        const spotByName = byName && byName.data && byName.data[0] ? byName.data[0] : null
+        if (spotByName) {
+          const images = spotByName.images && spotByName.images.length > 0
+            ? spotByName.images
+            : (spotByName.img ? [spotByName.img] : [])
+          wx.hideLoading()
+          this.setData({
+            spot: this.normalizeSpotForDetail({ ...spotByName, images }),
+            loading: false,
+            bookingDate: this.formatDate(new Date()),
+            panoramaImages: spotByName.panoramaImages || [],
+            panoramaHotspots: spotByName.panoramaHotspots || []
+          })
+          this.loadRecommendSpots(pureId || pureName)
+          this.loadRecommendedHotels()
+          return
+        }
+      } catch (e) {
+        console.error('按名称查询景点失败:', e)
+      }
     }
 
     // 兜底：本地appData
-    const spotFromAppData = appData.scenic.find(item => String(item.id) === String(id))
+    const spotFromAppData = appData.scenic.find(item => String(item.id) === String(pureId || id) || String(item.name) === String(pureName))
     if (spotFromAppData) {
       const spot = {
         ...spotFromAppData,
@@ -279,7 +322,7 @@ Page({
     }
 
     // 最后兜底默认数据
-    const defaultSpot = this.getDefaultSpotData(String(id))
+    const defaultSpot = this.getDefaultSpotData(String(pureId || id))
     if (defaultSpot) {
       wx.hideLoading()
       this.setData({

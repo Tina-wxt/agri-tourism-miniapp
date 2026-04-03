@@ -1,20 +1,22 @@
 <!--pages/trip/trip.wxml-->
 <view class="page">
 
+  <!-- 自定义顶部导航栏背景 -->
+  <view class="custom-nav">
+    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/顶部背景.png" class="custom-nav-bg" mode="aspectFill" />
+    <text class="custom-nav-title-text">我的行程</text>
+  </view>
+
   <!-- 顶部标题栏 -->
   <view class="topbar">
-    <view class="topbar-left">
-      <text class="topbar-title">我的AI攻略</text>
-      <text class="topbar-sub">AI攻略 · 全程管理</text>
-    </view>
-    <view class="topbar-actions">
-      <view class="topbar-ai-btn" bindtap="goToAiCustomizePageDirect">
-        <text class="topbar-ai-icon">✦</text>
-        <text class="topbar-ai-text">新建AI攻略</text>
-      </view>
-      <view class="topbar-ai-btn" bindtap="startAIAdjust">
-        <text class="topbar-ai-icon">✦</text>
-        <text class="topbar-ai-text">调整已有行程</text>
+    <view class="topbar-inner">
+      <view class="topbar-actions">
+        <view class="topbar-ai-btn" bindtap="goToAiCustomizePageDirect">
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/AI定制按钮.png" class="topbar-ai-image" mode="aspectFit" />
+        </view>
+        <view class="topbar-ai-btn" bindtap="startAIAdjust">
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/AI调整按钮.png" class="topbar-ai-image" mode="aspectFit" />
+        </view>
       </view>
     </view>
   </view>
@@ -37,41 +39,22 @@
   <view wx:else class="trip-body">
 
     <view class="trip-status-row">
-      <text class="trip-status-badge {{currentTrip.status==='draft'?'badge-draft':'badge-active'}}">{{currentTrip.status==='draft'?'草稿':'已加入'}}</text>
-      <text wx:if="{{currentTrip.mode==='adjust'}}" class="trip-status-badge badge-adjust">调整版</text>
-      <text class="trip-status-tip">{{currentTrip.title||'我的行程'}}</text>
+      <view style="display: flex; align-items: center; gap: 10rpx;">
+        <view wx:if="{{currentTrip.status==='draft'}}" class="trip-status-badge badge-draft">草稿</view>
+        <view wx:else class="trip-status-badge badge-active">
+          <text class="badge-yi">已</text>
+          <text class="badge-ru">加入</text>
+          <text class="badge-count">{{(currentTrip.poolItems && currentTrip.poolItems.length) || 0}}项</text>
+        </view>
+        <text wx:if="{{currentTrip.mode==='adjust'}}" class="trip-status-badge badge-adjust">调整版</text>
+      </view>
+      <view class="section-add" bindtap="goToGuide">
+        <view class="button-container">
+          <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/添加行程按钮.png" class="add-button-image" mode="aspectFit" />
+          <text class="button-text">添加行程</text>
+        </view>
+      </view>
     </view>
-
-    <scroll-view wx:if="{{tripList && tripList.length>1}}" scroll-x class="trip-switch-scroll" show-scrollbar="false">
-      <view class="trip-switch-row">
-        <view
-          wx:for="{{tripList}}"
-          wx:key="_id"
-          class="trip-switch-chip {{currentTripId===item._id?'trip-switch-chip-on':''}}"
-          bindtap="switchTrip"
-          data-id="{{item._id}}"
-        >
-          <text class="trip-switch-chip-title">{{item.title||'我的行程'}}</text>
-          <text class="trip-switch-chip-tag">{{item.status==='draft'?'草稿':'已加入'}}</text>
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- 多天才显示 Day 切换，单天不重复展示 -->
-    <scroll-view wx:if="{{currentTrip.days.length > 1}}" scroll-x class="day-tabs-scroll" show-scrollbar="false">
-      <view class="day-tabs">
-        <view
-          wx:for="{{currentTrip.days}}"
-          wx:key="day"
-          class="day-tab {{index === activeDayIndex ? 'day-tab-active' : ''}}"
-          bindtap="switchDay"
-          data-index="{{index}}"
-        >
-          <text class="day-tab-num">Day {{item.day}}</text>
-          <text class="day-tab-sub">{{item.title || ''}}</text>
-        </view>
-      </view>
-    </scroll-view>
 
     <view class="trip-map-wrap" wx:if="{{tripMarkers.length}}">
       <map
@@ -86,113 +69,143 @@
     </view>
 
     <!-- 已加入候选池（横向） -->
-    <view class="pool-section">
-      <view class="section-head">
-        <view class="section-title-wrap">
-          <text class="section-title">已加入</text>
-          <text class="section-sub">{{(currentTrip.poolItems && currentTrip.poolItems.length) || 0}}项</text>
-        </view>
-        <view class="section-add" bindtap="goToGuide">+ 添加</view>
-      </view>
-
-      <view wx:if="{{currentTrip.poolItems && currentTrip.poolItems.length}}" class="pool-list-horizontal-wrap">
+    <view class="pool-section" wx:if="{{currentTrip.poolItems && currentTrip.poolItems.length}}">
+      <view class="pool-list-horizontal-wrap">
         <scroll-view scroll-x class="pool-list-horizontal" show-scrollbar="false">
           <view class="pool-horizontal-inner">
             <view wx:for="{{currentTrip.poolItems}}" wx:key="id" class="pool-chip-card">
-              <view class="pool-chip-name" catchtap="openItem" data-item="{{item}}">{{item.name}}</view>
-              <view class="pool-chip-meta-row">
-                <view class="pool-chip-town">{{item.town || '南溪镇'}}</view>
-                <view class="pool-chip-source {{item.source === 'trip_plans' ? 'source-plan' : 'source-manual'}}">{{item._sourceLabel || (item.source === 'trip_plans' ? '计划' : '手动')}}</view>
-              </view>
-              <view class="pool-chip-actions">
-                <view class="pool-chip-btn add" bindtap="movePoolItemToPlan" data-id="{{item.id}}">加入今日</view>
-                <view class="pool-chip-btn del" bindtap="deletePoolItem" data-id="{{item.id}}">删除</view>
+              <view class="pool-chip-background">
+                <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/地点背景.png" class="pool-chip-bg-image" mode="aspectFill" />
+                <view class="pool-chip-content">
+                  <view class="pool-chip-info">
+                    <view class="pool-chip-name" catchtap="openItem" data-item="{{item}}">{{item.name}}</view>
+                    <view class="pool-chip-location">{{item.town || '南溪镇'}}</view>
+                  </view>
+                </view>
+                <view class="pool-chip-actions">
+                  <view class="pool-chip-btn add-btn" bindtap="movePoolItemToPlan" data-id="{{item.id || item._id}}">
+                    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/加入今天按钮.png" class="btn-bg-image" mode="aspectFill" />
+                    <text class="btn-text add-text">加入今天</text>
+                  </view>
+                  <view class="pool-chip-btn del-btn" bindtap="deletePoolItem" data-id="{{item.id || item._id}}">
+                    <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/删除按钮.png" class="btn-bg-image" mode="aspectFill" />
+                    <text class="btn-text del-text">删除</text>
+                  </view>
+                </view>
               </view>
             </view>
           </view>
         </scroll-view>
       </view>
-      <view wx:else class="pool-empty-card">
-        <text class="pool-empty-title">还没有加入行程点</text>
-      </view>
+    </view>
+    
+    <!-- 新增小卡片 -->
+    <view class="bottom-card">
     </view>
 
-    <!-- 当日行程列表 -->
-    <view class="items-list" wx:if="{{currentTrip.days[activeDayIndex]}}">
-      <view class="items-day-title">
-        <text>{{currentTrip.days[activeDayIndex].title || '今日行程'}}</text>
-        <text class="drag-hint">长按拖拽排序</text>
+    <!-- 行程标题和日期选择 -->
+    <view class="trip-plan-section">
+      <view class="plan-title-bar">
+        <text class="plan-title">{{currentTrip.title || '我的行程'}}</text>
+        <view class="switch-trip-btn" bindtap="openTripSwitcher">切换行程</view>
       </view>
 
-      <view wx:if="{{!(currentTrip.days[activeDayIndex].items && currentTrip.days[activeDayIndex].items.length)}}" class="plan-empty">
-        <text class="plan-empty-title">还没有今日计划</text>
-        <view class="plan-empty-actions">
-          <view class="plan-empty-btn" bindtap="goToAiCustomizePageDirect">新建AI攻略</view>
+      <!-- 日期选择卡片 -->
+      <scroll-view scroll-x class="date-scroll" show-scrollbar="false">
+        <view class="date-tabs-container">
+          <view
+            wx:for="{{currentTrip.days}}"
+            wx:key="day"
+            class="date-card {{index === activeDayIndex ? 'date-card-active' : ''}}"
+            bindtap="switchDay"
+            data-index="{{index}}"
+          >
+            <image
+              src="{{index === activeDayIndex ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/日期今日背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/日期非今日背景.png'}}"
+              class="date-bg"
+              mode="aspectFill"
+            />
+            <view class="date-content">
+              <text class="date-label">Day {{item.day}}</text>
+              <text class="date-number">{{dayDates[index]}}</text>
+            </view>
+          </view>
         </view>
-      </view>
+      </scroll-view>
+    </view>
 
+
+
+    <!-- 当日行程列表（Timeline设计） -->
+    <view class="timeline-section" wx:if="{{currentTrip.days[activeDayIndex]}}">
       <view
         wx:for="{{currentTrip.days[activeDayIndex].items}}"
-        wx:key="index"
+        wx:key="id"
         wx:for-index="idx"
-        class="item-row {{idx === dragFromIndex ? 'item-row-dragging' : ''}} {{idx === dragToIndex && dragging && idx !== dragFromIndex ? 'item-row-target' : ''}}"
+        class="timeline-item"
+        bindlongpress="onCardLongPress"
+        bindtouchmove="onCardDragMove"
+        bindtouchend="onCardDragEnd"
+        data-index="{{idx}}"
       >
-        <view class="timeline">
-          <view class="timeline-dot {{idx === currentItemIndex ? 'dot-active' : idx < currentItemIndex ? 'dot-done' : ''}}">
-            <text wx:if="{{idx < currentItemIndex}}">✓</text>
-            <text wx:elif="{{idx === currentItemIndex}}">●</text>
-            <text wx:else>{{idx + 1}}</text>
-          </view>
+        <!-- 左侧：序号+圆圈+竖线 -->
+        <view class="timeline-left">
+          <text class="timeline-number">{{idx + 1}}</text>
+          <view class="timeline-circle {{idx === 0 ? 'circle-first' : ''}}"></view>
           <view class="timeline-line" wx:if="{{idx < currentTrip.days[activeDayIndex].items.length - 1}}"></view>
         </view>
 
-        <view
-          class="item-card {{idx === currentItemIndex ? 'item-card-active' : ''}}"
-          data-index="{{idx}}"
-          bindtap="toggleItem"
-          bindlongpress="onDragStart"
-          bindtouchmove="onDragMove"
-          bindtouchend="onDragEnd"
-        >
-          <view class="item-main">
-            <view class="item-left">
-              <view class="item-type-icon">
-                <van-icon wx:if="{{item.type === 'spot'}}" name="location-o" size="22px" color="#2563EB" />
-                <van-icon wx:elif="{{item.type === 'food'}}" name="shop-o" size="22px" color="#2563EB" />
-                <van-icon wx:elif="{{item.type === 'hotel'}}" name="home-o" size="22px" color="#2563EB" />
-                <van-icon wx:elif="{{item.type === 'activity'}}" name="flag-o" size="22px" color="#2563EB" />
-                <van-icon wx:else name="location-o" size="22px" color="#2563EB" />
-              </view>
-              <view class="item-info">
-                <text class="item-name">{{item.name}}</text>
-                <view class="item-meta">
-                  <text class="item-time" wx:if="{{item.time}}">{{item.time}}</text>
-                  <text class="item-sep" wx:if="{{item.time}}"> · </text>
-                  <text class="item-category">{{item.type === 'spot' ? '景点' : item.type === 'food' ? '餐饮' : item.type === 'hotel' ? '住宿' : item.type === 'activity' ? '活动' : '其他'}}</text>
-                </view>
-              </view>
-            </view>
-            <view class="item-right">
-              <view class="item-current-tag" wx:if="{{idx === currentItemIndex}}">进行中</view>
-              <view class="drag-handle">☰</view>
-              <view class="item-arrow {{expandedIndex === idx ? 'arrow-up' : ''}}">›</view>
+        <!-- 右侧：卡片 -->
+        <view class="timeline-card {{idx === 0 ? 'card-first' : 'card-other'}}" catchtap="viewItemDetail" data-item="{{item}}" bindtouchstart="onCardTouchStart" bindtouchmove="onCardTouchMove" bindtouchend="onCardTouchEnd" bindlongpress="onCardLongPress" data-index="{{idx}}">
+          <!-- 删除按钮 -->
+          <view class="delete-btn" wx:if="{{swipeIndex === idx}}" catchtap="deleteCard" data-index="{{idx}}">
+            <text class="delete-btn-text">删除</text>
+          </view>
+          <view class="card-top">
+            <text class="card-name {{idx === 0 ? '' : 'card-name-other'}}">{{item.name}}</text><text class="card-label {{idx === 0 ? '' : 'card-label-other'}}">景区入口</text>
+            <view class="card-duration">
+              <image src="{{idx === 0 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/景区游玩时间背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时长背景.png'}}" class="duration-bg" mode="aspectFill" />
+              <text class="duration-text {{idx === 0 ? '' : 'duration-text-other'}}">30分钟</text>
             </view>
           </view>
 
-          <view class="item-expanded" wx:if="{{expandedIndex === idx}}">
-            <text class="item-desc" wx:if="{{item.description}}">{{item.description}}</text>
-            <view class="item-addr" wx:if="{{item.address}}">
-              <van-icon name="location-o" size="14px" color="#6B7280" />
-              <text> {{item.address}}</text>
+          <view class="card-content-wrap">
+            <view class="card-image-wrap">
+              <image wx:if="{{item.image || item.cover || item.img}}" src="{{item.image || item.cover || item.img || ''}}" class="card-image" mode="aspectFill" />
+              <view wx:else class="card-thumbnail-placeholder">
+                <text class="placeholder-text">暂无图片</text>
+              </view>
             </view>
-            <view class="item-actions">
-              <view class="act-btn act-detail" catchtap="openItem" data-item="{{item}}">查看详情</view>
-              <view class="act-btn act-nav" catchtap="openNavigation" data-item="{{item}}">导航</view>
-              <view class="act-btn act-reserve" catchtap="reserveItem" data-item="{{item}}">预约</view>
-              <view class="act-btn act-del" catchtap="deleteItem" data-index="{{idx}}">删除</view>
+            <view class="card-description">
+              <text class="description-text">{{item.shortDescription || (item.description && item.description.trim() ? item.description.split('。')[0] + '。' : '暂无介绍')}}</text>
             </view>
           </view>
+
+          <!-- 卡片底部：时间信息 -->
+          <view class="card-bottom-row">
+            <view class="card-bottom-left">
+              <image src="{{idx >= 2 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/下午图标.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/上午图标.png'}}" class="time-icon" mode="aspectFit" />
+              <text class="time-text">{{idx >= 2 ? '下午|景点' : '上午|景点'}}</text>
+            </view>
+          </view>
+          
+          <!-- 右下角静态箭头 -->
+          <view class="card-expand-btn">
+            <view class="status-bg-container">
+              <image src="{{idx === 0 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/进行时背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时背景.png'}}" class="status-bg" mode="aspectFit" />
+              <text class="status-bg-text">{{idx === 0 ? '进行时' : '未进行'}}</text>
+            </view>
+            <image src="{{idx === 0 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/进行时右箭头.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时右箭头.png'}}" class="expand-icon" mode="aspectFit" />
+          </view>
         </view>
+      </view>
+    </view>
+
+    <view class="day-tips-card" wx:if="{{currentTrip.days[activeDayIndex].tips && currentTrip.days[activeDayIndex].tips.length}}">
+      <view class="day-tips-title">AI温馨提示</view>
+      <view class="day-tips-item" wx:for="{{currentTrip.days[activeDayIndex].tips}}" wx:key="index">
+        <text class="day-tips-dot">{{index + 1}}.</text>
+        <text class="day-tips-text">{{item}}</text>
       </view>
     </view>
 
@@ -213,19 +226,64 @@
       </view>
     </view>
 
-    <view class="bottom-actions">
-      <view class="bottom-btn btn-delete" bindtap="confirmDeleteTrip">
-        <text class="btn-icon">🗑</text>
-        <text>删除行程</text>
+  </view>
+
+</view>
+
+<!-- AI定制方式弹窗 -->
+<view wx:if="{{showAiCustomizeModal}}" class="ai-overlay">
+  <view class="ai-mask" bindtap="closeAiCustomizeModal"></view>
+  <view class="ai-choice-modal" catchtap="noop">
+    <view class="ai-choice-title">新建AI攻略</view>
+    <view class="ai-choice-subtitle">选择一种方式开始规划你的行程</view>
+
+    <view class="ai-choice-list">
+      <view class="ai-choice-item" bindtap="goAiCustomizeWithPlan">
+        <view class="ai-choice-icon">📋</view>
+        <view class="ai-choice-content">
+          <text class="ai-choice-item-title">我有计划</text>
+          <text class="ai-choice-item-desc">已选好景点，填表单后从候选池选择生成</text>
+        </view>
+        <view class="ai-choice-arrow">›</view>
       </view>
-      <view class="bottom-btn btn-secondary" bindtap="startAIAdjust">
-        <text class="btn-icon">✦</text>
-        <text>调整已有行程</text>
+
+      <view class="ai-choice-item" bindtap="goAiCustomizeHelpPlan">
+        <view class="ai-choice-icon">✨</view>
+        <view class="ai-choice-content">
+          <text class="ai-choice-item-title">帮我规划</text>
+          <text class="ai-choice-item-desc">告诉我偏好，AI为你量身定制攻略</text>
+        </view>
+        <view class="ai-choice-arrow">›</view>
       </view>
     </view>
 
+    <view class="ai-choice-cancel" bindtap="closeAiCustomizeModal">取消</view>
   </view>
+</view>
 
+<!-- 切换行程弹窗 -->
+<view wx:if="{{showTripSwitcher}}" class="ai-overlay">
+  <view class="ai-mask" bindtap="closeTripSwitcher"></view>
+  <view class="trip-switch-modal" catchtap="noop">
+    <view class="trip-switch-title">切换行程</view>
+    <scroll-view scroll-y class="trip-switch-list">
+      <view
+        wx:for="{{tripList}}"
+        wx:key="_id"
+        class="trip-switch-item {{item._id===currentTripId?'trip-switch-item-active':''}}"
+        bindtap="selectTripFromModal"
+        data-id="{{item._id}}"
+      >
+        <view class="trip-switch-main">
+          <text class="trip-switch-name">{{item.title||'未命名行程'}}</text>
+          <text class="trip-switch-meta">{{item.status==='draft'?'草稿':'进行中'}} · {{(item.days&&item.days.length)||0}}天</text>
+        </view>
+        <text wx:if="{{item._id===currentTripId}}" class="trip-switch-check">✓</text>
+      </view>
+      <view wx:if="{{!tripList||tripList.length===0}}" class="trip-switch-empty">暂无可切换行程</view>
+    </scroll-view>
+    <view class="trip-switch-cancel" bindtap="closeTripSwitcher">取消</view>
+  </view>
 </view>
 
 <!-- 添加景点弹窗 -->
@@ -360,9 +418,9 @@
 
   <view class="ai-panel" catchtap="noop">
     <view class="ai-panel-header">
+      <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/ai调节头部背景图.png" class="ai-panel-header-bg" mode="aspectFill" />
       <view class="ai-panel-title">
-        <text class="ai-panel-icon">✦</text>
-        <text>AI攻略助手</text>
+        <text>AI行程助手</text>
       </view>
       <view class="ai-panel-close" bindtap="closeAIChat">✕</view>
     </view>
@@ -373,11 +431,23 @@
         wx:key="index"
         class="ai-msg {{item.role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'}}"
       >
-        <view class="ai-msg-avatar" wx:if="{{item.role === 'assistant'}}">✦</view>
+        <view class="ai-msg-avatar" wx:if="{{item.role === 'assistant'}}">
+          <image
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png"
+            class="ai-avatar-image"
+            mode="aspectFill"
+          />
+        </view>
         <view class="ai-msg-bubble">{{item.content}}</view>
       </view>
       <view wx:if="{{aiLoading}}" class="ai-msg ai-msg-bot">
-        <view class="ai-msg-avatar">✦</view>
+        <view class="ai-msg-avatar">
+          <image
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/溪小柚/溪小柚_AI对话专用头像.png"
+            class="ai-avatar-image"
+            mode="aspectFill"
+          />
+        </view>
         <view class="ai-msg-bubble ai-loading-bubble">
           <view class="ai-dot"></view>
           <view class="ai-dot"></view>
@@ -386,6 +456,11 @@
       </view>
     </scroll-view>
 
+    <view class="ai-action-bar" wx:if="{{aiPendingAction && aiPendingAction.length}}">
+      <text class="ai-action-tip">识别到 {{aiPendingAction.length}} 条可应用调整</text>
+      <view class="ai-action-btn" bindtap="applyAiPendingAction">应用本次调整</view>
+    </view>
+
     <view class="ai-input-bar">
       <view
         class="ai-voice-icon-btn {{isRecording ? 'ai-voice-icon-recording' : ''}}"
@@ -393,12 +468,13 @@
         bindtouchend="onVoiceEnd"
         bindtouchcancel="onVoiceCancel"
       >
-        <text class="ai-voice-icon-text">🎙</text>
+        <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/录音.png" class="ai-voice-icon-image" mode="aspectFit" />
       </view>
 
       <input
         class="ai-input"
         placeholder="输入您的问题..."
+        placeholder-style="color:#BFFDC9;"
         value="{{aiInput}}"
         bindinput="onAIInputChange"
         confirm-type="send"

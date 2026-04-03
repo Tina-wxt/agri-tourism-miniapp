@@ -5,11 +5,18 @@
     "miniprogram": {
       "list": [
         {
+          "name": "行程",
+          "pathName": "pages/trip/trip",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "pages/ai-assistant/ai-assistant",
           "pathName": "pages/ai-assistant/ai-assistant",
           "query": "fromFloat=1",
-          "scene": null,
-          "launchMode": "default"
+          "launchMode": "default",
+          "scene": null
         },
         {
           "name": "pages/tour-planner/tour-planner",

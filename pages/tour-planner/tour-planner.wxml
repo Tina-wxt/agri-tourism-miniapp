@@ -3,6 +3,12 @@
 
   <!-- PAGE 0: 首页表单 -->
   <view wx:if="{{currentPage===0}}" class="page-home">
+    <image
+      class="page-home-bg"
+      src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/定制旅游切图/背景图.jpg"
+      mode="aspectFill"
+    ></image>
+
     <scroll-view scroll-y class="form-scroll">
       <view class="form-card">
         <view class="form-row">
@@ -117,6 +123,58 @@
     </view>
   </view>
 
+  <!-- PAGE 4: 计划页（候选池） -->
+  <view wx:if="{{currentPage===4}}" class="page-plan-pool">
+    <view class="pref-header">
+      <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>
+      <text class="pref-title">选择已加入计划</text>
+    </view>
+
+    <scroll-view scroll-y class="pref-scroll">
+      <view class="pref-sec">
+        <text class="pref-q">候选池景点/活动（可多选）</text>
+
+        <view wx:if="{{planPoolLoading}}" class="pool-loading-wrap">
+          <text class="pool-loading-txt">加载中...</text>
+        </view>
+
+        <view wx:elif="{{planPoolList.length===0}}" class="pool-empty-wrap">
+          <text class="pool-empty-txt">暂无已加入计划数据</text>
+        </view>
+
+        <view wx:else class="plan-pool-list">
+          <view
+            wx:for="{{planPoolList}}"
+            wx:key="id"
+            class="plan-pool-item {{selectedPlanPoolIds[item.id]?'plan-pool-item-on':''}}"
+            bindtap="togglePlanPoolSelect"
+            data-id="{{item.id}}"
+            data-item="{{item}}"
+          >
+            <image wx:if="{{item.image}}" class="plan-pool-cover" src="{{item.image}}" mode="aspectFill"></image>
+            <view wx:else class="plan-pool-cover plan-pool-cover-ph">
+              <text>无图</text>
+            </view>
+            <view class="plan-pool-info">
+              <text class="plan-pool-name">{{item.name}}</text>
+              <text class="plan-pool-meta">{{item.type||'spot'}} {{item.town||''}}</text>
+              <text wx:if="{{item.description}}" class="plan-pool-desc">{{item.description}}</text>
+            </view>
+            <view class="plan-pool-check {{selectedPlanPoolIds[item.id]?'plan-pool-check-on':''}}">
+              <text wx:if="{{selectedPlanPoolIds[item.id]}}">✓</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view style="height:160rpx"></view>
+    </scroll-view>
+
+    <view class="pref-footer">
+      <view class="btn-self" bindtap="goBack">返回</view>
+      <view class="btn-ai" bindtap="confirmPlanPool">智能规划（已选{{selectedPlanPoolCount}}）</view>
+    </view>
+  </view>
+
   <!-- PAGE 1: 偏好选择 -->
   <view wx:if="{{currentPage===1}}" class="page-pref">
     <view class="pref-header">
@@ -174,7 +232,11 @@
       </view>
 
       <view class="pref-sec">
-        <text class="pref-q">感兴趣的景点<text class="pref-q-sub">（可多选）</text></text>
+        <view class="pref-q-row">
+          <text class="pref-q">感兴趣的景点<text class="pref-q-sub">（可多选）</text></text>
+          <text wx:if="{{planPoolList.length>0}}" class="pref-q-tip">已按计划池同步</text>
+          <text wx:else class="pref-q-tip">使用推荐模板</text>
+        </view>
         <view class="spot-grid">
           <view
             wx:for="{{spotOptions}}"
@@ -234,7 +296,12 @@
             <text wx:if="{{aiIsReal}}" class="ai-real-tag">✅ AI专属定制</text>
             <text wx:elif="{{aiFromFallback}}" class="ai-fallback-tag">📄 示例攻略</text>
           </view>
-          <view class="ai-poster-btn" bindtap="generatePoster">🎨 生成海报</view>
+          <view class="ai-guide-actions">
+            <view class="ai-fb-btn" data-rating="like" bindtap="submitAiFeedback">👍</view>
+            <view class="ai-fb-btn" data-rating="dislike" bindtap="submitAiFeedback">👎</view>
+            <view class="ai-copy-btn" bindtap="copyAiGuide">复制攻略</view>
+            <view class="ai-poster-btn" bindtap="generatePoster">🎨 生成海报</view>
+          </view>
         </view>
 
         <!-- 结构化每日行程 -->
@@ -266,7 +333,7 @@
         </view>
 
         <!-- 解析失败兜底：显示原始文字 -->
-        <text wx:if="{{guideDays.length===0}}" class="ai-guide-content" selectable>{{aiGuide}}</text>
+        <text wx:if="{{guideDays.length===0}}" class="ai-guide-content" selectable user-select="true">{{aiGuide}}</text>
       </view>
 
       <view class="result-actions">
