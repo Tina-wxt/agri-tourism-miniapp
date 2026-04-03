@@ -215,11 +215,47 @@
       enable-satellite="{{enableSatellite}}"
       enable-traffic="{{false}}"
       bindmarkertap="onMarkerTap"
+      bindcallouttap="onCalloutTap"
       bindregionchange="onRegionChange"
       bindtap="onMapTap"
       bindupdated="onMapUpdated"
       bindpoitap="onPoiTap"
     ></map>
+    <!-- 标注快速卡片：遮罩 + 底部抽屉 -->
+    <view wx:if="{{showQuickCard}}" class="guide-map-mask" bindtap="onMapTap"></view>
+    <view wx:if="{{showQuickCard && quickCardSpot}}" class="guide-quick-sheet" catchtap="stopQuickCardTap">
+      <view class="guide-quick-content-offset">
+        <view class="guide-quick-main guide-quick-main-without-tabs">
+          <image class="guide-quick-cover" src="{{quickCardSpot.cover || '/images/marker-icon.png'}}" mode="aspectFill" />
+          <view class="guide-quick-info">
+            <view class="guide-quick-title-row">
+              <text class="guide-quick-title">{{quickCardSpot.name}}</text>
+              <text class="guide-quick-tag">{{quickCardSpot.type === 'user' ? '用户' : '美景'}}</text>
+            </view>
+            <view class="guide-quick-desc">{{quickCardSpot.desc || quickCardSpot.name}}</view>
+          </view>
+        </view>
+
+        <view class="guide-quick-divider"></view>
+
+        <view class="guide-quick-actions">
+          <view class="guide-quick-mini {{likedSpotMap[quickCardSpot.key] ? 'active' : ''}}" bindtap="toggleQuickLike">
+            <van-icon name="{{likedSpotMap[quickCardSpot.key] ? 'like' : 'like-o'}}" size="19px" color="{{likedSpotMap[quickCardSpot.key] ? '#ee0a24' : 'currentColor'}}" />
+            <text class="guide-mini-text">{{likedSpotMap[quickCardSpot.key] ? '1' : '0'}}</text>
+          </view>
+          <view class="guide-quick-mini" bindtap="quickNavigate">
+            <van-icon name="location-o" size="19px" color="currentColor" />
+            <text class="guide-mini-text">导航</text>
+          </view>
+          <view class="guide-quick-mini {{quickCardSpot.inPlan ? 'active' : ''}}" bindtap="toggleQuickPlan">
+            <van-icon name="{{quickCardSpot.inPlan ? 'success' : 'plus'}}" size="19px" color="currentColor" />
+            <text class="guide-mini-text">{{quickCardSpot.inPlan ? '已加入' : '加入计划'}}</text>
+          </view>
+          <view class="guide-quick-detail" bindtap="openQuickDetail">查看详情</view>
+        </view>
+      </view>
+    </view>
+
     <!-- 地图类型切换按钮 -->
     <view class="map-type-switch">
       <view class="map-type-btn {{mapType === 'normal' ? 'active' : ''}}" bindtap="switchMapType" data-type="normal">
@@ -231,7 +267,11 @@
     </view>
 
     <!-- 左侧分类按钮 -->
-    <view class="map-category-panel">
+    <view class="map-category-toggle" bindtap="toggleMapCategoryPanel">
+      <van-icon name="{{showMapCategoryPanel ? 'arrow-left' : 'apps-o'}}" size="18px" color="#2D5B27" />
+    </view>
+
+    <view wx:if="{{showMapCategoryPanel}}" class="map-category-panel">
       <view
         wx:for="{{mapCategoryFilters}}"
         wx:key="id"
@@ -271,7 +311,7 @@
             class="map-search-location-icon"
             src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/我的位置图标.png"
             mode="aspectFit"
-            bindtap="moveToCenter"
+            bindtap="onLocationAction"
           />
         </view>
         <scroll-view
@@ -549,6 +589,55 @@
     <text class="plan-float-text">开始定制行程</text>
   </view>
 
+</view>
+
+<view wx:if="{{showMarkerForm}}" class="marker-form-mask" bindtap="closeMarkerForm"></view>
+<view wx:if="{{showMarkerForm}}" class="marker-form-sheet" catchtap="stopQuickCardTap">
+  <view class="marker-form-header">
+    <text class="marker-form-title">添加标注</text>
+    <van-icon name="cross" size="22px" color="#999" bindtap="closeMarkerForm" />
+  </view>
+
+  <view class="marker-form-item">
+    <text class="marker-form-label">标注名称</text>
+    <input class="marker-form-input" placeholder="给这个位置起个名字" value="{{markerForm.name}}" bindinput="onMarkerNameInput" />
+  </view>
+
+  <view class="marker-form-item">
+    <text class="marker-form-label">标注类型</text>
+    <view class="marker-type-row">
+      <view
+        wx:for="{{markerTypeOptions}}"
+        wx:key="*this"
+        class="marker-type-chip {{markerForm.type === item ? 'active' : ''}}"
+        bindtap="onMarkerTypeSelect"
+        data-type="{{item}}"
+      >
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <view class="marker-form-item">
+    <text class="marker-form-label">文字介绍</text>
+    <textarea class="marker-form-textarea" placeholder="介绍一下这个地方吧（至少5个字）" maxlength="500" value="{{markerForm.intro}}" bindinput="onMarkerIntroInput" />
+    <text class="marker-count">{{markerIntroLength}}/500</text>
+  </view>
+
+  <view class="marker-form-item">
+    <text class="marker-form-label">上传图片（选填，最多3张）</text>
+    <view class="marker-image-row">
+      <view wx:for="{{markerForm.images}}" wx:key="*this" class="marker-image-item">
+        <image class="marker-image" src="{{item}}" mode="aspectFill" />
+        <view class="marker-image-remove" bindtap="removeMarkerImage" data-index="{{index}}">×</view>
+      </view>
+      <view wx:if="{{markerImageCount < 3}}" class="marker-image-add" bindtap="chooseMarkerImages">＋</view>
+    </view>
+  </view>
+
+  <view class="marker-submit-btn {{markerSubmitting ? 'disabled' : ''}}" bindtap="submitMarkerForm">
+    {{markerSubmitting ? '提交中...' : '提交标注'}}
+  </view>
 </view>
 
 

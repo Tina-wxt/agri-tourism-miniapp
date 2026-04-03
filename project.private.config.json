@@ -5,6 +5,13 @@
     "miniprogram": {
       "list": [
         {
+          "name": "导览",
+          "pathName": "pages/guide/guide",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "行程",
           "pathName": "pages/trip/trip",
           "query": "",

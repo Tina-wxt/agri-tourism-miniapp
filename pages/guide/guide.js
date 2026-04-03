@@ -128,6 +128,20 @@ Page({
     // 地图搜索与提示
     searchSuggestions: [],
     showSuggestions: false,
+
+    // 用户标注流程
+    showMarkerForm: false,
+    pendingMarkerLocation: null,
+    markerSubmitting: false,
+    markerTypeOptions: ['美食', '美景', '住宿', '购物', '其他'],
+    markerForm: {
+      name: '',
+      type: '美景',
+      intro: '',
+      images: []
+    },
+    markerIntroLength: 0,
+    markerImageCount: 0,
     
     // 地图相关数据
     latitude: 23.298, // 地图中心点（将在初始化时计算为所有景点的中心）
@@ -204,6 +218,7 @@ Page({
       '梅塘镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/梅塘镇.png',
       '普侨镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/普侨镇.png'
     },
+    showMapCategoryPanel: true,
     mapCategoryFilters: [
       { id: 'spot', name: '景点', icon: '/images/景点.png', color: '#8B3A2B', active: true },
       { id: 'farm', name: '农场', icon: '/images/农产品.png', color: '#2D5B27', active: true },
@@ -257,6 +272,12 @@ Page({
       '普侨镇': { latitude: 23.20, longitude: 116.15 }
     },
     markers: [],
+    showQuickCard: false,
+    quickCardSpot: null,
+    likedSpotMap: {},
+    plannedSpotMap: {},
+    likeLoading: false,
+    lastMarkerTapAt: 0,
 
     // 管理员模式预留（后续从云端读）
     enableAdminSpotManage: false,
@@ -306,6 +327,7 @@ Page({
       showAIFloat: app.globalData.showAIFloat
     });
 
+    this.refreshFavoriteState();
     this.refreshCurrentTripState();
     this.refreshAddedTripRefIds();
     
@@ -770,18 +792,32 @@ Page({
         DataService.getPosts({ pageSize: 200 })
       ])
 
-      const officialSpots = (spotResult.data || []).map(item => ({
-        id: item._id || item.id,
-        legacyId: item.legacyId || item.id || null,
-        name: item.name,
-        town: this.normalizeTownName(item.town) || '南溪镇',
-        latitude: item.latitude || item.lat,
-        longitude: item.longitude || item.lng,
-        cover: item.image || item.img || item.cover || '',
-        type: 'official'
-      })).filter(item => item.latitude && item.longitude)
+      const postList = postResult.data?.list || postResult.data || []
+      const introByName = {}
+      postList.forEach(post => {
+        const name = String(post.spotName || post.title || post.name || '').trim().toLowerCase()
+        const intro = post.intro || post.description || post.desc || post.content || post.summary || ''
+        if (name && intro && !introByName[name]) {
+          introByName[name] = intro
+        }
+      })
 
-      const userSpots = (postResult.data?.list || postResult.data || []).filter(item => item.type === 'map')
+      const officialSpots = (spotResult.data || []).map(item => {
+        const name = item.name || ''
+        return {
+          id: item._id || item.id,
+          legacyId: item.legacyId || item.id || null,
+          name,
+          town: this.normalizeTownName(item.town) || '南溪镇',
+          latitude: item.latitude || item.lat,
+          longitude: item.longitude || item.lng,
+          cover: item.image || item.img || item.cover || '',
+          intro: introByName[String(name).trim().toLowerCase()] || item.intro || item.description || item.desc || '',
+          type: 'official'
+        }
+      }).filter(item => item.latitude && item.longitude)
+
+      const userSpots = postList.filter(item => item.type === 'map')
         .map(item => ({
           id: item._id || item.id,
           name: item.title || item.name || '用户标注',
@@ -789,6 +825,7 @@ Page({
           latitude: item.latitude || item.lat,
           longitude: item.longitude || item.lng,
           cover: (item.images && item.images[0]) || '',
+          intro: item.intro || item.description || item.desc || item.content || item.summary || '',
           type: 'user'
         })).filter(item => item.latitude && item.longitude)
 
@@ -956,6 +993,10 @@ Page({
     this.setData({ mapCategoryFilters: filters })
     this.updateMarkersByTown()
     this.persistCurrentFilter()
+  },
+
+  toggleMapCategoryPanel() {
+    this.setData({ showMapCategoryPanel: !this.data.showMapCategoryPanel })
   },
 
 
@@ -2011,29 +2052,242 @@ Page({
     this.setData({ markers });
   },
 
-  // 地图标记点击事件
+  showQuickCardByMarkerId(markerId) {
+    const marker = this.data.markers.find(m => m.id === markerId);
+    if (!marker) return;
+
+    const sourceList = marker.type === 'user' ? (this.data.userSpots || []) : (this.data.officialSpots || []);
+    const spot = sourceList.find(item => String(item.id) === String(marker.refId || marker.id)) || {};
+    const name = spot.name || (marker.callout && marker.callout.content) || '未命名标注';
+    const town = spot.town || this.data.selectedTown || '';
+    const refId = String(marker.refId || marker.id || '')
+    const key = `spot-${refId}`
+
+    this.setData({
+      showQuickCard: true,
+      quickCardSpot: {
+        key,
+        markerId: marker.id,
+        refId,
+        type: marker.type || 'official',
+        name,
+        town,
+        cover: spot.cover || '',
+        desc: spot.intro || spot.description || spot.desc || spot.summary || name,
+        inPlan: !!(this.data.plannedSpotMap || {})[key],
+        latitude: marker.latitude,
+        longitude: marker.longitude
+      }
+    });
+
+    this.syncQuickPlanState(refId, key)
+  },
+
+  // 地图标记点击事件：仅展示快速卡片，不直接跳转
   onMarkerTap(e) {
     const markerId = e.detail.markerId;
-    const marker = this.data.markers.find(m => m.id === markerId);
-    if (!marker) {
-      return;
+    this.setData({ lastMarkerTapAt: Date.now() });
+    this.showQuickCardByMarkerId(markerId);
+  },
+
+  // 标注文字点击事件：也展示快速卡片
+  onCalloutTap(e) {
+    const markerId = e.detail.markerId;
+    this.setData({ lastMarkerTapAt: Date.now() });
+    this.showQuickCardByMarkerId(markerId);
+  },
+
+  stopQuickCardTap() {},
+
+  async syncQuickPlanState(refId, key) {
+    if (!refId || !key) return
+    try {
+      const db = wx.cloud.database()
+      const cmd = db.command
+      const res = await db.collection('trip_plans')
+        .where({
+          spotId: String(refId),
+          status: cmd.in(['active', 'planned'])
+        })
+        .limit(1)
+        .get()
+
+      const plannedSpotMap = { ...(this.data.plannedSpotMap || {}) }
+      const inPlan = !!(res.data && res.data.length > 0)
+      if (inPlan) {
+        plannedSpotMap[key] = true
+      } else {
+        delete plannedSpotMap[key]
+      }
+
+      const patch = { plannedSpotMap }
+      if (this.data.quickCardSpot && this.data.quickCardSpot.key === key) {
+        patch['quickCardSpot.inPlan'] = inPlan
+      }
+      this.setData(patch)
+    } catch (e) {
+      // 忽略状态读取失败
+    }
+  },
+
+  async refreshFavoriteState() {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'getFavorites',
+        data: { itemType: 'spot' }
+      })
+      const list = (res.result && res.result.data) || []
+      const likedSpotMap = {}
+      list.forEach(item => {
+        const idKey = String(item.itemId || '').trim()
+        if (idKey) likedSpotMap[`spot-${idKey}`] = true
+      })
+      this.setData({ likedSpotMap })
+    } catch (e) {
+      // 忽略收藏状态读取失败
+    }
+  },
+
+  async toggleQuickLike() {
+    const spot = this.data.quickCardSpot
+    if (!spot || this.data.likeLoading) return
+
+    const itemId = String(spot.refId || '')
+    if (!itemId) {
+      wx.showToast({ title: '景点ID缺失', icon: 'none' })
+      return
     }
 
-    if (marker.type === 'official') {
-      const targetId = marker.refId || markerId
+    const likeKey = `spot-${itemId}`
+    const liked = !!(this.data.likedSpotMap || {})[likeKey]
+
+    try {
+      this.setData({ likeLoading: true })
+      if (liked) {
+        await wx.cloud.callFunction({
+          name: 'removeFavorite',
+          data: { itemId, itemType: 'spot' }
+        })
+      } else {
+        await wx.cloud.callFunction({
+          name: 'addFavorite',
+          data: {
+            itemId,
+            itemType: 'spot',
+            itemName: spot.name || '',
+            itemImage: spot.cover || '',
+            itemPrice: 0
+          }
+        })
+      }
+
+      const likedSpotMap = { ...(this.data.likedSpotMap || {}) }
+      likedSpotMap[likeKey] = !liked
+      this.setData({ likedSpotMap })
+      wx.showToast({ title: liked ? '已取消点赞' : '已点赞', icon: 'none' })
+    } catch (e) {
+      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
+    } finally {
+      this.setData({ likeLoading: false })
+    }
+  },
+
+  async toggleQuickPlan() {
+    const spot = this.data.quickCardSpot
+    if (!spot) return
+
+    const refId = String(spot.refId || '')
+    if (!refId) {
+      wx.showToast({ title: '景点ID缺失', icon: 'none' })
+      return
+    }
+
+    const db = wx.cloud.database()
+    const cmd = db.command
+    try {
+      const res = await db.collection('trip_plans')
+        .where({ spotId: refId, status: cmd.in(['active', 'planned']) })
+        .limit(1)
+        .get()
+
+      if (res.data && res.data.length > 0) {
+        await db.collection('trip_plans').doc(res.data[0]._id).update({
+          data: {
+            status: 'cancelled',
+            updatedAt: new Date()
+          }
+        })
+
+        const plannedSpotMap = { ...(this.data.plannedSpotMap || {}) }
+        delete plannedSpotMap[spot.key]
+        this.setData({
+          plannedSpotMap,
+          'quickCardSpot.inPlan': false
+        })
+        wx.showToast({ title: '已移出计划', icon: 'none' })
+        return
+      }
+
+      const lat = Number(spot.latitude || 0)
+      const lng = Number(spot.longitude || 0)
+      const intro = spot.desc || ''
+      await db.collection('trip_plans').add({
+        data: {
+          spotId: refId,
+          spotRefId: refId,
+          name: spot.name || '未命名景点',
+          town: spot.town || '',
+          category: '景点',
+          address: '',
+          latitude: lat,
+          longitude: lng,
+          preciseLatitude: lat,
+          preciseLongitude: lng,
+          image: spot.cover || '',
+          images: spot.cover ? [spot.cover] : [],
+          intro,
+          source: 'guide_map_quick',
+          status: 'active',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      })
+
+      const plannedSpotMap = { ...(this.data.plannedSpotMap || {}), [spot.key]: true }
+      this.setData({
+        plannedSpotMap,
+        'quickCardSpot.inPlan': true
+      })
+      wx.showToast({ title: '已加入计划', icon: 'success' })
+    } catch (e) {
+      wx.showToast({ title: '操作失败，请重试', icon: 'none' })
+    }
+  },
+
+  quickNavigate() {
+    const spot = this.data.quickCardSpot;
+    if (!spot) return;
+    wx.openLocation({
+      latitude: Number(spot.latitude),
+      longitude: Number(spot.longitude),
+      name: spot.name,
+      address: spot.town || '普宁市',
+      scale: 16
+    });
+  },
+
+  openQuickDetail() {
+    const spot = this.data.quickCardSpot;
+    if (!spot) return;
+
+    if (spot.type === 'official') {
       wx.navigateTo({
-        url: `/pages/spot-detail/spot-detail?id=${targetId}`
+        url: `/pages/spot-detail/spot-detail?id=${spot.refId}`
       });
       return;
     }
 
-    if (marker.type === 'user') {
-      wx.showToast({
-        title: '用户标注：暂无详情页',
-        icon: 'none'
-      });
-      return;
-    }
+    wx.showToast({ title: '用户标注暂未开放详情页', icon: 'none' });
   },
   
   // 地图区域变化事件
@@ -2048,14 +2302,204 @@ Page({
     }
   },
   
-  // 地图点击事件
+  // 地图点击事件：点击空白处关闭快速卡片
   onMapTap(e) {
-    // 可以在这里添加地图点击的处理逻辑
+    const now = Date.now();
+    if (now - (this.data.lastMarkerTapAt || 0) < 280) {
+      return;
+    }
+
+    if (this.data.showQuickCard) {
+      this.setData({ showQuickCard: false, quickCardSpot: null });
+    }
     if (this.data.debugMode) {
       console.log('地图点击', e);
     }
   },
   
+  onLocationAction() {
+    wx.getLocation({
+      type: 'gcj02',
+      success: (res) => {
+        this.moveToCenterWithPosition(res.latitude, res.longitude)
+        wx.showModal({
+          title: '添加位置标注',
+          content: '是否在当前位置添加用户标注？其他用户也能看到哦～',
+          confirmText: '添加标注',
+          cancelText: '再想想',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              this.openMarkerForm(res.latitude, res.longitude)
+            }
+          }
+        })
+      },
+      fail: () => {
+        this.moveToCenter()
+      }
+    })
+  },
+
+  openMarkerForm(latitude, longitude) {
+    this.setData({
+      showMarkerForm: true,
+      pendingMarkerLocation: { latitude, longitude },
+      markerForm: {
+        name: '',
+        type: '美景',
+        intro: '',
+        images: []
+      },
+      markerIntroLength: 0,
+      markerImageCount: 0
+    })
+  },
+
+  closeMarkerForm() {
+    this.setData({ showMarkerForm: false })
+  },
+
+  onMarkerNameInput(e) {
+    this.setData({ 'markerForm.name': e.detail.value || '' })
+  },
+
+  onMarkerTypeSelect(e) {
+    const type = e.currentTarget.dataset.type || '美景'
+    this.setData({ 'markerForm.type': type })
+  },
+
+  onMarkerIntroInput(e) {
+    const value = e.detail.value || ''
+    this.setData({
+      'markerForm.intro': value,
+      markerIntroLength: value.length
+    })
+  },
+
+  chooseMarkerImages() {
+    const left = 3 - ((this.data.markerForm.images || []).length)
+    if (left <= 0) return
+    wx.chooseMedia({
+      count: left,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
+      success: async (res) => {
+        const tempFiles = (res.tempFiles || []).map(f => f.tempFilePath).filter(Boolean)
+        if (!tempFiles.length) return
+        wx.showLoading({ title: '上传中...' })
+        try {
+          const uploaded = []
+          for (let i = 0; i < tempFiles.length; i += 1) {
+            const filePath = tempFiles[i]
+            const uploadRes = await wx.cloud.uploadFile({
+              cloudPath: `map-marks/${Date.now()}_${i}.jpg`,
+              filePath
+            })
+            uploaded.push(uploadRes.fileID)
+          }
+          wx.hideLoading()
+          const nextImages = [...(this.data.markerForm.images || []), ...uploaded].slice(0, 3)
+          this.setData({
+            'markerForm.images': nextImages,
+            markerImageCount: nextImages.length
+          })
+        } catch (e) {
+          wx.hideLoading()
+          wx.showToast({ title: '图片上传失败', icon: 'none' })
+        }
+      }
+    })
+  },
+
+  removeMarkerImage(e) {
+    const idx = Number(e.currentTarget.dataset.index)
+    const list = [...(this.data.markerForm.images || [])]
+    if (idx >= 0) {
+      list.splice(idx, 1)
+      this.setData({
+        'markerForm.images': list,
+        markerImageCount: list.length
+      })
+    }
+  },
+
+  async submitMarkerForm() {
+    if (this.data.markerSubmitting) return
+    const { markerForm, pendingMarkerLocation } = this.data
+    const name = String(markerForm.name || '').trim()
+    const intro = String(markerForm.intro || '').trim()
+    if (!pendingMarkerLocation) {
+      wx.showToast({ title: '定位信息缺失', icon: 'none' })
+      return
+    }
+    if (!name) {
+      wx.showToast({ title: '请填写标注名称', icon: 'none' })
+      return
+    }
+    if (intro.length < 5) {
+      wx.showToast({ title: '介绍至少5个字', icon: 'none' })
+      return
+    }
+
+    try {
+      this.setData({ markerSubmitting: true })
+      const db = wx.cloud.database()
+      const center = this.getTownCenter(this.data.selectedTown || '') || {}
+      await db.collection('posts').add({
+        data: {
+          type: 'map',
+          title: name,
+          name,
+          category: markerForm.type || '美景',
+          content: intro,
+          intro,
+          description: intro,
+          images: markerForm.images || [],
+          latitude: Number(pendingMarkerLocation.latitude),
+          longitude: Number(pendingMarkerLocation.longitude),
+          town: this.data.selectedTown || '',
+          relatedType: 'spot',
+          relatedId: '',
+          status: 'active',
+          likes: 0,
+          comments: 0,
+          views: 0,
+          createTime: db.serverDate(),
+          updateTime: db.serverDate(),
+          centerLat: center.latitude || null,
+          centerLng: center.longitude || null
+        }
+      })
+
+      this.setData({ showMarkerForm: false, markerSubmitting: false })
+      wx.showToast({ title: '标注添加成功', icon: 'success' })
+      await this.loadMapData()
+      this.updateMarkersByTown()
+    } catch (e) {
+      this.setData({ markerSubmitting: false })
+      wx.showToast({ title: '提交失败，请重试', icon: 'none' })
+    }
+  },
+
+  moveToCenterWithPosition(latitude, longitude) {
+    const mapCtx = wx.createMapContext('guide-map', this)
+    this.setData({
+      isAutoAdjusting: true,
+      latitude,
+      longitude,
+      routeStart: {
+        lng: longitude,
+        lat: latitude,
+        name: '我的位置'
+      }
+    })
+
+    mapCtx.moveToLocation({ latitude, longitude })
+    setTimeout(() => {
+      this.setData({ isAutoAdjusting: false })
+    }, 200)
+  },
+
   // 定位到中心点（仅移动中心点，不改变缩放级别）
   moveToCenter() {
     const mapCtx = wx.createMapContext('guide-map', this);
@@ -2063,30 +2507,7 @@ Page({
     wx.getLocation({
       type: 'gcj02',
       success: (res) => {
-        // 设置自动调整标志，避免触发缩放更新
-        this.setData({ isAutoAdjusting: true });
-        
-        // 仅移动中心点，不改变缩放级别
-        this.setData({
-          latitude: res.latitude,
-          longitude: res.longitude,
-          routeStart: {
-            lng: res.longitude,
-            lat: res.latitude,
-            name: '我的位置'
-          }
-        });
-        
-        // 使用 moveToLocation 移动中心点
-        mapCtx.moveToLocation({
-          latitude: res.latitude,
-          longitude: res.longitude
-        });
-
-        setTimeout(() => {
-          this.setData({ isAutoAdjusting: false });
-        }, 200);
-        
+        this.moveToCenterWithPosition(res.latitude, res.longitude)
         wx.showToast({
           title: '已定位到当前位置',
           icon: 'success'

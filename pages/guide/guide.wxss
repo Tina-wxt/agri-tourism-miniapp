@@ -784,10 +784,25 @@
   box-sizing: border-box;
 }
 
-.map-category-panel {
+.map-category-toggle {
   position: absolute;
   left: 20rpx;
   bottom: calc(96rpx + env(safe-area-inset-bottom) + 430rpx);
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 131;
+}
+
+.map-category-panel {
+  position: absolute;
+  left: 20rpx;
+  bottom: calc(96rpx + env(safe-area-inset-bottom) + 500rpx);
   display: flex;
   flex-direction: column;
   gap: 14rpx;
@@ -1031,6 +1046,317 @@
   /* 优化图像渲染 */
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
+}
+
+/* 地图标注快速卡片（参考图风格：遮罩 + 底部抽屉） */
+.guide-map-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.38);
+  z-index: 123;
+}
+
+.guide-quick-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(96rpx + env(safe-area-inset-bottom));
+  min-height: 365rpx;
+  background: #ffffff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 16rpx 24rpx 14rpx;
+  box-shadow: 0 -8rpx 22rpx rgba(0, 0, 0, 0.14);
+  z-index: 124;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-quick-content-offset {
+  transform: translateY(10rpx);
+}
+
+.guide-quick-main {
+  display: flex;
+  align-items: flex-start;
+}
+
+.guide-quick-main-without-tabs {
+  padding-top: 12rpx;
+}
+
+.guide-quick-cover {
+  width: 302rpx;
+  height: 224rpx;
+  border-radius: 16rpx;
+  margin-right: 18rpx;
+  background: #f2f2f2;
+  flex-shrink: 0;
+}
+
+.guide-quick-info {
+  flex: 1;
+  min-width: 0;
+  height: 224rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-quick-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.guide-quick-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 29rpx;
+  line-height: 1.2;
+  color: #222;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guide-quick-tag {
+  padding: 4rpx 10rpx;
+  border-radius: 999rpx;
+  background: #e9f6ea;
+  color: #4c8b4a;
+  font-size: 18rpx;
+  line-height: 1.1;
+}
+
+.guide-quick-desc {
+  margin-top: auto;
+  font-size: 21rpx;
+  color: #8d8d8d;
+  line-height: 1.34;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.guide-quick-meta {
+  margin-top: 6rpx;
+  font-size: 18rpx;
+  color: #b2b2b2;
+  line-height: 1.2;
+}
+
+.guide-quick-divider {
+  margin: 4rpx 0 0;
+  height: 1rpx;
+  background: #ececec;
+}
+
+.guide-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 4rpx;
+  padding-top: 4rpx;
+  padding-bottom: 0;
+  transform: translateY(10rpx);
+}
+
+.guide-quick-mini {
+  display: inline-flex;
+  align-items: center;
+  color: #4b4b4b;
+  line-height: 1;
+}
+
+.guide-quick-mini .van-icon {
+  margin-right: 6rpx;
+}
+
+.guide-mini-text {
+  font-size: 25rpx;
+  line-height: 1;
+}
+
+.guide-quick-mini.active,
+.guide-quick-mini.active .guide-mini-text {
+  color: #2D5B27;
+}
+
+.guide-quick-detail {
+  margin-left: auto;
+  min-width: 146rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+  padding: 0 18rpx;
+  background: #2E8B3C;
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* 添加标注表单 */
+.marker-form-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.38);
+  z-index: 220;
+}
+
+.marker-form-sheet {
+  position: fixed;
+  left: 20rpx;
+  right: 20rpx;
+  bottom: calc(96rpx + env(safe-area-inset-bottom) + 10rpx);
+  background: #fff;
+  border-radius: 26rpx;
+  padding: 22rpx;
+  z-index: 221;
+  max-height: 72vh;
+  overflow-y: auto;
+}
+
+.marker-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.marker-form-title {
+  font-size: 34rpx;
+  color: #222;
+  font-weight: 600;
+}
+
+.marker-form-item {
+  margin-top: 18rpx;
+}
+
+.marker-form-label {
+  font-size: 26rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+.marker-form-input {
+  width: 100%;
+  height: 76rpx;
+  background: #f7f7f8;
+  border-radius: 14rpx;
+  padding: 0 18rpx;
+  box-sizing: border-box;
+  font-size: 28rpx;
+}
+
+.marker-type-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.marker-type-chip {
+  min-width: 90rpx;
+  height: 54rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  background: #f2f3f5;
+  color: #666;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marker-type-chip.active {
+  background: rgba(45, 91, 39, 0.1);
+  color: #2D5B27;
+}
+
+.marker-form-textarea {
+  width: 100%;
+  height: 150rpx;
+  background: #f7f7f8;
+  border-radius: 14rpx;
+  padding: 14rpx 18rpx;
+  box-sizing: border-box;
+  font-size: 26rpx;
+}
+
+.marker-count {
+  margin-top: 8rpx;
+  color: #b0b0b0;
+  font-size: 22rpx;
+  text-align: right;
+  display: block;
+}
+
+.marker-image-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.marker-image-item {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  position: relative;
+}
+
+.marker-image {
+  width: 100%;
+  height: 100%;
+}
+
+.marker-image-remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 0 0 0 12rpx;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marker-image-add {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  border: 2rpx dashed #d7d7d7;
+  color: #a0a0a0;
+  font-size: 42rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marker-submit-btn {
+  margin-top: 24rpx;
+  height: 82rpx;
+  border-radius: 41rpx;
+  background: linear-gradient(120deg, #2D5B27 0%, #43A047 100%);
+  color: #fff;
+  font-size: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marker-submit-btn.disabled {
+  opacity: 0.6;
 }
 
 /* 地图类型切换按钮 */
