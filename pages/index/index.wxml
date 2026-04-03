@@ -39,7 +39,7 @@
       />
       <image
         class="top-left-logo"
-        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/LOGO.png"
+        src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/Frame 506.png"
         mode="widthFix"
         style="top: {{statusBarHeight + 2}}px;"
       />
