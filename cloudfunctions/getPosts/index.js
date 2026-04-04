@@ -63,9 +63,11 @@ exports.main = async (event, context) => {
     
     // 8. 添加当前用户是否已点赞的标记
     const posts = listResult.data.map(post => {
+      const likedUsers = Array.isArray(post.likedUsers) ? post.likedUsers : []
       return {
         ...post,
-        isLiked: currentUserId ? post.likedUsers.includes(currentUserId) : false
+        likedUsers,
+        isLiked: currentUserId ? likedUsers.includes(currentUserId) : false
       }
     })
     

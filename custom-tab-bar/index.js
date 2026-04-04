@@ -36,53 +36,7 @@ Component({
       }
     ]
   },
-  attached() {
-    this.preloadSelectedIcons()
-  },
   methods: {
-    preloadSelectedIcons() {
-      const list = this.data.list
-      const cloudPaths = []
-
-      list.forEach(item => {
-        if (item.selectedIcon && item.selectedIcon.startsWith('cloud://')) {
-          cloudPaths.push(item.selectedIcon)
-        }
-      })
-
-      if (cloudPaths.length === 0) {
-        return
-      }
-
-      wx.cloud.getTempFileURL({
-        fileList: cloudPaths,
-        success: (res) => {
-          if (res.fileList && res.fileList.length > 0) {
-            const urlMap = {}
-            res.fileList.forEach(file => {
-              if (file.status === 0 && file.tempFileURL) {
-                urlMap[file.fileID] = file.tempFileURL
-              }
-            })
-
-            const updatedList = list.map(item => {
-              if (item.selectedIcon && item.selectedIcon.startsWith('cloud://') && urlMap[item.selectedIcon]) {
-                return {
-                  ...item,
-                  selectedIcon: urlMap[item.selectedIcon]
-                }
-              }
-              return item
-            })
-
-            this.setData({ list: updatedList })
-          }
-        },
-        fail: (err) => {
-          console.error('预加载选中图标失败:', err)
-        }
-      })
-    },
     switchTab(e) {
       const data = e.currentTarget.dataset
       const url = data.path

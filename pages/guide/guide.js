@@ -219,6 +219,12 @@ Page({
       '普侨镇': 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/18个镇/普侨镇.png'
     },
     showMapCategoryPanel: true,
+    // 地图底部镇筛选面板：可上下滑动收起
+    mapBottomPanelCollapsed: false,
+    mapBottomPanelOffset: 0,
+    mapBottomPanelMaxOffset: 0,
+    mapBottomPanelTouchStartY: 0,
+    mapBottomPanelTouchStartOffset: 0,
     mapCategoryFilters: [
       { id: 'spot', name: '景点', icon: '/images/景点.png', color: '#8B3A2B', active: true },
       { id: 'farm', name: '农场', icon: '/images/农产品.png', color: '#2D5B27', active: true },
@@ -312,6 +318,7 @@ Page({
 
   onReady() {
     this.setData({ isMapReady: true })
+    this.initMapBottomPanelGesture()
   },
 
   onShow() {
@@ -999,7 +1006,59 @@ Page({
     this.setData({ showMapCategoryPanel: !this.data.showMapCategoryPanel })
   },
 
+  initMapBottomPanelGesture() {
+    try {
+      const sys = wx.getSystemInfoSync()
+      const maxOffset = Math.max(140, Math.round((sys.windowHeight || 667) * 0.24))
+      this.setData({ mapBottomPanelMaxOffset: maxOffset })
+    } catch (e) {
+      this.setData({ mapBottomPanelMaxOffset: 180 })
+    }
+  },
 
+  onMapPanelTouchStart(e) {
+    const touch = e.touches && e.touches[0]
+    if (!touch) return
+    this.setData({
+      mapBottomPanelTouchStartY: touch.clientY,
+      mapBottomPanelTouchStartOffset: this.data.mapBottomPanelOffset || 0
+    })
+  },
+
+  onMapPanelTouchMove(e) {
+    const touch = e.touches && e.touches[0]
+    if (!touch) return
+
+    const startY = Number(this.data.mapBottomPanelTouchStartY || 0)
+    const startOffset = Number(this.data.mapBottomPanelTouchStartOffset || 0)
+    const maxOffset = Number(this.data.mapBottomPanelMaxOffset || 180)
+
+    const deltaY = touch.clientY - startY
+    const nextOffset = Math.min(Math.max(startOffset + deltaY, 0), maxOffset)
+
+    this.setData({ mapBottomPanelOffset: nextOffset })
+  },
+
+  onMapPanelTouchEnd() {
+    const maxOffset = Number(this.data.mapBottomPanelMaxOffset || 180)
+    const current = Number(this.data.mapBottomPanelOffset || 0)
+    const collapseThreshold = maxOffset * 0.45
+    const shouldCollapse = current >= collapseThreshold
+    const finalOffset = shouldCollapse ? maxOffset : 0
+
+    this.setData({
+      mapBottomPanelCollapsed: shouldCollapse,
+      mapBottomPanelOffset: finalOffset
+    })
+  },
+
+  toggleMapBottomPanel() {
+    const isCollapsed = !!this.data.mapBottomPanelCollapsed
+    this.setData({
+      mapBottomPanelCollapsed: !isCollapsed,
+      mapBottomPanelOffset: isCollapsed ? 0 : Number(this.data.mapBottomPanelMaxOffset || 180)
+    })
+  },
 
   // 平滑定位到所选镇中心，避免触发 regionchange 回写导致抖动
   centerMapToSpots(spots) {
@@ -2318,9 +2377,11 @@ Page({
   },
   
   onLocationAction() {
+    wx.showLoading({ title: '定位中...', mask: true })
     wx.getLocation({
       type: 'gcj02',
       success: (res) => {
+        wx.hideLoading()
         this.moveToCenterWithPosition(res.latitude, res.longitude)
         wx.showModal({
           title: '添加位置标注',
@@ -2334,8 +2395,25 @@ Page({
           }
         })
       },
-      fail: () => {
+      fail: (err) => {
+        wx.hideLoading()
+        const latitude = Number(this.data.latitude || 0)
+        const longitude = Number(this.data.longitude || 0)
         this.moveToCenter()
+        wx.showModal({
+          title: '添加位置标注',
+          content: '定位权限未开启，将使用当前地图中心点添加标注，是否继续？',
+          confirmText: '添加标注',
+          cancelText: '取消',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              this.openMarkerForm(latitude, longitude)
+            }
+          }
+        })
+      },
+      complete: () => {
+        wx.hideLoading()
       }
     })
   },
@@ -2494,7 +2572,12 @@ Page({
       }
     })
 
-    mapCtx.moveToLocation({ latitude, longitude })
+    try {
+      mapCtx.moveToLocation({ latitude, longitude })
+    } catch (e) {
+      // 开发者工具不支持 moveToLocation，真机可用
+    }
+
     setTimeout(() => {
       this.setData({ isAutoAdjusting: false })
     }, 200)
@@ -2521,10 +2604,13 @@ Page({
           longitude: this.data.longitude
         });
         
-        mapCtx.moveToLocation({
-          latitude: this.data.latitude,
-          longitude: this.data.longitude
-        });
+        try {
+          mapCtx.moveToLocation({
+            latitude: this.data.latitude,
+            longitude: this.data.longitude,
+            fail: () => {}
+          });
+        } catch (e) {}
 
         setTimeout(() => {
           this.setData({ isAutoAdjusting: false });

@@ -293,8 +293,18 @@
       </view>
     </view>
 
-    <!-- 底部面板（大气布局 + 镇按钮） -->
-    <view class="map-bottom-panel">
+    <!-- 底部面板（可上下滑动收起） -->
+    <view
+      class="map-bottom-panel {{mapBottomPanelCollapsed ? 'collapsed' : ''}}"
+      style="transform: translateY({{mapBottomPanelOffset}}px);"
+    >
+      <view
+        class="map-bottom-grabber"
+        catchtouchstart="onMapPanelTouchStart"
+        catchtouchmove="onMapPanelTouchMove"
+        catchtouchend="onMapPanelTouchEnd"
+        catchtouchcancel="onMapPanelTouchEnd"
+      ></view>
       <view class="map-search-container">
         <view class="map-search-bar">
           <van-icon name="search" size="22px" color="#9AA0A6" />
@@ -311,7 +321,7 @@
             class="map-search-location-icon"
             src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/导览切图/我的位置图标.png"
             mode="aspectFit"
-            bindtap="onLocationAction"
+            catchtap="onLocationAction"
           />
         </view>
         <scroll-view
@@ -367,6 +377,18 @@
           </view>
         </view>
       </scroll-view>
+    </view>
+
+    <view
+      wx:if="{{mapBottomPanelCollapsed}}"
+      class="map-bottom-reopen-handle"
+      bindtap="toggleMapBottomPanel"
+      catchtouchstart="onMapPanelTouchStart"
+      catchtouchmove="onMapPanelTouchMove"
+      catchtouchend="onMapPanelTouchEnd"
+      catchtouchcancel="onMapPanelTouchEnd"
+    >
+      <view class="map-bottom-reopen-pill"></view>
     </view>
   </view>
 
