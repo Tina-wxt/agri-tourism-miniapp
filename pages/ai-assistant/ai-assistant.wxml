@@ -32,7 +32,7 @@
 <view class="container">
   <image 
     class="background-image" 
-    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/整个背景图.png" 
+    src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/新背景.png" 
     mode="scaleToFill"
   />
   
@@ -164,7 +164,20 @@
               </view>
               <text>\n有什么想了解的吗？</text>
             </view>
-            <text wx:else class="message-text">{{item.content}}</text>
+            <view wx:else>
+              <text class="message-text">{{item.content}}</text>
+              <view class="ai-image-list" wx:if="{{item.cloudImages && item.cloudImages.length > 0}}">
+                <image
+                  class="ai-image-item"
+                  wx:for="{{item.cloudImages}}"
+                  wx:key="fileID"
+                  src="{{item.fileID}}"
+                  mode="widthFix"
+                  lazy-load="true"
+                  show-menu-by-longpress="true"
+                />
+              </view>
+            </view>
           </view>
           <view class="message-time">{{item.time}}</view>
           <!-- AI消息操作按钮 -->
@@ -242,7 +255,7 @@
       <button 
         class="quick-btn" 
         bindtap="quickQuestion"
-        data-question="南溪镇有哪些景点值得推荐？"
+        data-question="普宁有哪些景点值得推荐？"
       >
         <image class="quick-btn-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/选项景点推荐与历史故事框.png" mode="scaleToFill" />
         <image class="quick-btn-icon" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/聊天景点推荐与历史故事图标.png" mode="aspectFit" />
@@ -251,7 +264,7 @@
       <button 
         class="quick-btn" 
         bindtap="quickQuestion"
-        data-question="南溪镇有什么特色农产品？"
+        data-question="普宁有哪些特色农产品值得买？"
       >
         <image class="quick-btn-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/选项特色农产品介绍框.png" mode="scaleToFill" />
         <image class="quick-btn-icon" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/选项特色农产品图标.png" mode="aspectFit" />
@@ -260,7 +273,7 @@
       <button 
         class="quick-btn" 
         bindtap="quickQuestion"
-        data-question="南溪镇有哪些非遗活动？"
+        data-question="普宁近期有哪些非遗或民俗活动？"
       >
         <image class="quick-btn-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/选项非遗活动信息框.png" mode="scaleToFill" />
         <image class="quick-btn-icon" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/选项非遗活动信息图标.png" mode="aspectFit" />
@@ -269,7 +282,7 @@
       <button 
         class="quick-btn" 
         bindtap="quickQuestion"
-        data-question="如何前往南溪镇景点？"
+        data-question="第一次来普宁，推荐怎么玩和怎么走？"
       >
         <image class="quick-btn-bg" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/选项文旅导航指引框.png" mode="scaleToFill" />
         <image class="quick-btn-icon" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/溪小柚ai切图/选项文旅导航指引图标.png" mode="aspectFit" />

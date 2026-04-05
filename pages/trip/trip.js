@@ -51,6 +51,14 @@ Page({
   onLoad() { this.loadCurrentTrip() },
 
   onShow() {
+    try {
+      const latestGeneratedTripId = wx.getStorageSync('latestGeneratedTripId') || ''
+      if (latestGeneratedTripId) {
+        this._switchingToLatestTrip = true
+        wx.showLoading({ title: '正在切换至新行程...', mask: true })
+      }
+    } catch (e) {}
+
     this.loadCurrentTrip()
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 })
@@ -326,15 +334,26 @@ Page({
       }
 
       let preferredTripId = ''
+      let latestGeneratedTripId = ''
       try {
         const app = getApp && getApp()
-        const latestGeneratedTripId = wx.getStorageSync('latestGeneratedTripId') || ''
+        latestGeneratedTripId = wx.getStorageSync('latestGeneratedTripId') || ''
         preferredTripId = latestGeneratedTripId || (app && app.globalData && app.globalData.currentTripId) || wx.getStorageSync('currentTripId') || ''
       } catch (e) {}
 
       if (list.length > 0) {
         const targetTripId = preferredTripId || this.data.currentTripId || (list[0] && list[0]._id) || ''
         let targetIndex = list.findIndex(t => t._id === targetTripId)
+        if (targetIndex < 0 && latestGeneratedTripId) {
+          try {
+            const latestDoc = await db.collection('trips').doc(latestGeneratedTripId).get()
+            if (latestDoc && latestDoc.data) {
+              const latestTrip = this.enforceJoinOnlyItems(this.ensureTripShape(latestDoc.data))
+              list.unshift(latestTrip)
+              targetIndex = 0
+            }
+          } catch (e) {}
+        }
         if (targetIndex < 0) targetIndex = 0
 
         let targetTrip = list[targetIndex]
@@ -422,14 +441,31 @@ Page({
       if (finalTripId) {
         wx.setStorageSync('currentTripId', finalTripId)
         const latestGeneratedTripId = wx.getStorageSync('latestGeneratedTripId') || ''
-        if (latestGeneratedTripId && latestGeneratedTripId === finalTripId) {
+        const switchedToLatest = !!(latestGeneratedTripId && latestGeneratedTripId === finalTripId)
+        if (switchedToLatest) {
           wx.removeStorageSync('latestGeneratedTripId')
+        }
+        if (this._switchingToLatestTrip) {
+          wx.hideLoading()
+          if (switchedToLatest) {
+            wx.showToast({ title: '已切换到新行程', icon: 'success', duration: 1200 })
+          }
+          this._switchingToLatestTrip = false
         }
       } else {
         wx.removeStorageSync('currentTripId')
+        if (this._switchingToLatestTrip) {
+          wx.hideLoading()
+          wx.showToast({ title: '未找到新行程，已显示当前行程', icon: 'none', duration: 1800 })
+          this._switchingToLatestTrip = false
+        }
       }
     } catch (e) {
       this.setData({ loading: false })
+      if (this._switchingToLatestTrip) {
+        wx.hideLoading()
+        this._switchingToLatestTrip = false
+      }
       wx.showToast({ title: '行程加载失败', icon: 'none' })
     }
   },
@@ -446,10 +482,10 @@ Page({
         id: `plan_${p._id}`,
         refId: String(p.spotRefId || p.spotId || p._id),
         name: p.name || '未命名景点',
-        type: 'spot',
+        type: (p.type === 'activity' || p.type === 'hotel' || p.type === 'stay' || p.type === 'product') ? p.type : 'spot',
         town: p.town || '',
-        description: p.intro || '',
-        image: p.cover || p.image || '',
+        description: p.intro || p.description || '',
+        image: p.cover || p.image || (Array.isArray(p.images) && p.images[0]) || '',
         latitude: p.latitude,
         longitude: p.longitude,
         address: p.address || '',
@@ -725,7 +761,8 @@ Page({
           const normalizedName = this.normalizeSpotNameForLookup(item.name)
           const nameCandidates = Array.from(new Set([item.name, normalizedName].filter(Boolean)))
           for (const oneName of nameCandidates) {
-            const postRes = await db.collection('posts').where({ type: 'spot', name: oneName }).limit(1).get()
+            // 兜底不再限定 type，避免 posts 中历史类型（map/spot混用）导致匹配不到
+            const postRes = await db.collection('posts').where({ name: oneName }).limit(1).get()
             if (postRes.data && postRes.data.length > 0) {
               const post = postRes.data[0]
               const firstImage = getFirstImageFromSpot(post)

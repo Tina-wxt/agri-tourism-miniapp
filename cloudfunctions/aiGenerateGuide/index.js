@@ -3,6 +3,7 @@ const cloud = require('wx-server-sdk')
 const https = require('https')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
 
 function normalizeSelectedPool(list) {
   return (Array.isArray(list) ? list : []).map(function (it) {
@@ -18,6 +19,82 @@ function normalizeSelectedPool(list) {
       image: String(it.image || (Array.isArray(it.images) && it.images[0]) || '').trim()
     }
   }).filter(function (it) { return !!it.name })
+}
+
+function normalizeTownText(t) {
+  return String(t || '').replace(/\s+/g, '').replace(/[省市区县镇乡街道]/g, '')
+}
+
+function isLikelyScenicName(name) {
+  const n = String(name || '').trim()
+  if (!n) return false
+  // 过滤明显“活动动作词”，避免把 AI 编的体验项当作景点
+  if (/(泛舟|漫步|探访|体验|摄影|打卡|夜游|观演|课堂|手作|DIY)/.test(n)) return false
+  // 倾向保留地标类名称
+  if (/(寺|祠|庙|宫|古镇|古寨|古村|公园|广场|文化馆|博物馆|故居|景区|入口|牌坊|书院|祖厅|宗祠|湿地|水库|山|湖|桥|塔)/.test(n)) return true
+  // 名称过短且无地标关键词，判为不稳定
+  if (n.length <= 3) return false
+  return true
+}
+
+async function fetchPostSpotsByTowns(townNames, days) {
+  const targetCount = Math.max(4, Math.min(30, Number(days || 1) * 5))
+  let rows = []
+  try {
+    const res = await db.collection('posts').orderBy('createTime', 'desc').limit(800).get()
+    rows = res.data || []
+  } catch (e) {
+    console.error('fetchPostSpotsByTowns fail', e)
+    return []
+  }
+
+  // 兼容历史数据：status 缺失也算可用，仅过滤明确删除态
+  rows = rows.filter(function (it) {
+    const s = String(it && it.status || '').toLowerCase()
+    return !s || s === 'active' || s === 'published' || s === 'normal'
+  })
+
+  const selectedTownKeys = (Array.isArray(townNames) ? townNames : []).map(normalizeTownText).filter(Boolean)
+
+  function toPool(listRows, needTownMatch) {
+    const seen = {}
+    const out = []
+    listRows.forEach(function (it) {
+      const name = String(it.spotName || it.relatedName || it.title || it.name || '').trim()
+      if (!name || seen[name] || !isLikelyScenicName(name)) return
+
+      const postTownRaw = String(it.town || it.area || it.region || '')
+      const postTownKey = normalizeTownText(postTownRaw)
+      const textTownKey = normalizeTownText((it.content || '') + ' ' + (it.description || '') + ' ' + (it.intro || ''))
+
+      if (needTownMatch && selectedTownKeys.length) {
+        const townHit = selectedTownKeys.some(function (k) {
+          return (postTownKey && postTownKey.indexOf(k) !== -1) || (textTownKey && textTownKey.indexOf(k) !== -1)
+        })
+        if (!townHit) return
+      }
+
+      seen[name] = true
+      const rawType = String(it.relatedType || it.type || 'spot').toLowerCase()
+      const normType = (rawType === 'activity' || rawType === 'hotel' || rawType === 'stay' || rawType === 'product') ? rawType : 'spot'
+      out.push({
+        id: String(it.relatedId || it._id || it.id || name),
+        refId: String(it.relatedId || it._id || it.id || name),
+        name,
+        type: normType,
+        town: postTownRaw,
+        description: String(it.intro || it.description || it.desc || it.content || ''),
+        image: String((Array.isArray(it.images) && it.images[0]) || it.image || it.cover || '')
+      })
+    })
+    return out
+  }
+
+  let pool = toPool(rows, true)
+  // 镇字段脏/缺失时兜底：回退全量，保证不会“0 景点”
+  if (!pool.length) pool = toPool(rows, false)
+
+  return pool.slice(0, targetCount)
 }
 
 function callDeepSeek(apiKey, payload) {
@@ -209,22 +286,63 @@ function guideFromStructured(plan) {
   return lines.join('\n').trim()
 }
 
+function buildPlanFromPool(totalDays, pool, townNames) {
+  const days = Math.max(1, Number(totalDays || 1))
+  const src = Array.isArray(pool) ? pool.filter(function (x) { return x && x.name }) : []
+  const periods = ['上午', '中午', '下午', '晚上']
+  const perDay = Math.max(2, Math.min(4, Math.ceil(src.length / days) || 2))
+  const out = []
+  let cursor = 0
+
+  for (let d = 1; d <= days; d += 1) {
+    const items = []
+    for (let i = 0; i < perDay; i += 1) {
+      if (!src.length) break
+      const pick = src[cursor % src.length]
+      cursor += 1
+      items.push({
+        refId: sanitizeText(pick.refId || pick.id || ''),
+        name: sanitizeText(pick.name || ''),
+        type: String(pick.type || 'spot').toLowerCase() === 'activity' ? 'activity' : 'spot',
+        period: periods[i % periods.length],
+        durationText: '60-90分钟',
+        summary: trim65(pick.description || `探访${pick.name}，感受在地风貌。`),
+        image: sanitizeText(pick.image || ''),
+        recommendation: ''
+      })
+    }
+    out.push({
+      day: d,
+      theme: (townNames && townNames[0] ? `${townNames[0]}在地体验` : `第${d}天行程`),
+      items,
+      tips: ['建议提前查看开放时间，错峰出行体验更佳。']
+    })
+  }
+
+  return { days: out }
+}
+
 exports.main = async (event) => {
   const {
     depart = '外地', dest = '普宁', days = 2, adults = 2, children = 0,
     noBudget = true, budgetMin = '', budgetMax = '',
-    prefTags = [], spots = [], selectedPlanPool = [], freeText = ''
+    prefTags = [], spots = [], selectedPlanPool = [], freeText = '',
+    travelRhythm = 'moderate', selectedPeople = [], selectedPreferences = [], selectedTowns = [], selectedTownNames = []
   } = event || {}
 
   const apiKey = process.env.DEEPSEEK_API_KEY
   const selectedPoolNorm = normalizeSelectedPool(selectedPlanPool)
   const selectedPoolNames = selectedPoolNorm.map(function (it) { return it.name }).join('、')
+  const townNames = (Array.isArray(selectedTownNames) && selectedTownNames.length)
+    ? selectedTownNames
+    : (Array.isArray(selectedTowns) ? selectedTowns : [])
+  const postSpotNorm = await fetchPostSpotsByTowns(townNames, days)
 
   if (!apiKey) {
     return {
       success: false,
       error: '未配置DEEPSEEK_API_KEY',
-      funcVersion: 'deepseek-v3.2-dual-v2-fast',
+      funcVersion: 'deepseek-v3.3-posts-server-side',
       selectedPoolCount: selectedPoolNorm.length,
       selectedPoolNames
     }
@@ -233,7 +351,12 @@ exports.main = async (event) => {
   const peopleDesc = adults + '成人' + (children > 0 ? children + '儿童' : '')
   const budgetDesc = noBudget ? '不限预算' : ('人均' + budgetMin + '-' + budgetMax + '元')
   const tagNames = (Array.isArray(prefTags) ? prefTags : []).filter(function (t) { return t && t.on }).map(function (t) { return t.name }).filter(Boolean).join('、') || '综合游览'
-  const selectedSpotNames = (Array.isArray(spots) ? spots : []).filter(function (s) { return s && s.on }).map(function (s) { return s.name }).filter(Boolean).join('、')
+  const rhythmMap = { leisure: '休闲慢游', moderate: '适中充实', intensive: '紧凑高效' }
+  const peopleMap = { family: '亲子游', couple: '情侣', friends: '朋友', solo: '独行', elderly: '银发族' }
+  const preferenceMap = { classic: '经典路线', food: '吃吃喝喝', hidden: '小众探索', photo: '拍照出片', city: '城市烟火', nature: '自然风光', culture: '文艺历史', heritage: '非遗体验' }
+  const peoplePrefDesc = (Array.isArray(selectedPeople) ? selectedPeople : []).map(function (k) { return peopleMap[k] || k }).filter(Boolean).join('、') || '未指定'
+  const preferenceDesc = (Array.isArray(selectedPreferences) ? selectedPreferences : []).map(function (k) { return preferenceMap[k] || k }).filter(Boolean).join('、') || '未指定'
+  const rhythmDesc = rhythmMap[travelRhythm] || '适中充实'
 
   const selectedPoolBlock = selectedPoolNorm.map(function (it, idx) {
     const town = it.town ? `，区域:${it.town}` : ''
@@ -253,8 +376,12 @@ exports.main = async (event) => {
     `同行：${peopleDesc}`,
     `预算：${budgetDesc}`,
     `偏好：${tagNames}`,
-    selectedPoolNorm.length ? `必须优先使用候选池：\n${selectedPoolBlock}` : '候选池为空，可按偏好规划。',
-    selectedSpotNames ? `偏好页勾选景点：${selectedSpotNames}` : '偏好页勾选景点：无',
+    `旅行节奏：${rhythmDesc}`,
+    `出行人群偏好：${peoplePrefDesc}`,
+    `旅行偏好标签：${preferenceDesc}`,
+    townNames.length ? `用户选定镇：${townNames.join('、')}` : '用户选定镇：未指定',
+    selectedPoolNorm.length ? `必须优先使用候选池：\n${selectedPoolBlock}` : '候选池为空。',
+    postSpotNorm.length ? `必须仅从以下 post 列表中选择景点/活动并回填同名与 refId（禁止虚构新地点）：\n${postSpotNorm.map(function(it,idx){return (idx+1)+'. '+it.name+(it.town?('（'+it.town+'）'):'')+'【refId:'+String(it.refId||it.id||'')+'】'}).join('\n')}` : 'post筛选景点：无',
     freeText ? `用户补充：${freeText}` : '用户补充：无'
   ].join('\n')
 
@@ -274,31 +401,50 @@ exports.main = async (event) => {
       ? (dsRes.choices[0].message.content || '')
       : ''
 
+    const effectivePool = selectedPoolNorm.length ? selectedPoolNorm : postSpotNorm
+    if (!effectivePool.length) {
+      return {
+        success: false,
+        error: '当前条件下未在 posts 集合中找到可用景点，请先完善 posts 的景点数据',
+        parseFailed: true,
+        funcVersion: 'deepseek-v3.5-hard-pool-lock',
+        postSpotCount: 0
+      }
+    }
+
+    const basePlan = buildPlanFromPool(days, effectivePool, townNames)
+    const poolFirstPlan = alignItemsToSelectedPool(basePlan, effectivePool)
+
     const json = extractJson(text)
     if (!json) {
       return {
         success: true,
-        guide: sanitizeText(text) || 'AI已返回，但未解析出结构化数据。',
-        structuredPlan: null,
+        guide: sanitizeText(text) || guideFromStructured(poolFirstPlan),
+        structuredPlan: poolFirstPlan,
         parseFailed: true,
-        funcVersion: 'deepseek-v3.2-dual-v2-fast',
+        funcVersion: 'deepseek-v3.5-hard-pool-lock',
         selectedPoolCount: selectedPoolNorm.length,
-        selectedPoolNames
+        selectedPoolNames,
+        postSpotCount: postSpotNorm.length,
+        postSpotPreview: postSpotNorm.slice(0, 10).map(function (x) { return { name: x.name, refId: x.refId, town: x.town, type: x.type } })
       }
     }
 
-    const normalizedPlan = normalizeStructuredPlan(json, days, selectedPoolNorm)
-    const structuredPlan = alignItemsToSelectedPool(normalizedPlan, selectedPoolNorm)
-    const guide = sanitizeText(json.guide || '') || guideFromStructured(structuredPlan)
+    const aiPlan = normalizeStructuredPlan(json, days, effectivePool)
+    const alignedAiPlan = alignItemsToSelectedPool(aiPlan, effectivePool)
+    const finalPlan = poolFirstPlan
+    const guide = sanitizeText(json.guide || '') || guideFromStructured(finalPlan)
 
     return {
       success: true,
       guide,
-      structuredPlan,
+      structuredPlan: finalPlan,
       parseFailed: false,
-      funcVersion: 'deepseek-v3.2-dual-v2-fast',
+      funcVersion: 'deepseek-v3.5-hard-pool-lock',
       selectedPoolCount: selectedPoolNorm.length,
-      selectedPoolNames
+      selectedPoolNames,
+      postSpotCount: postSpotNorm.length,
+      postSpotPreview: postSpotNorm.slice(0, 10).map(function (x) { return { name: x.name, refId: x.refId, town: x.town, type: x.type } })
     }
   } catch (err) {
     return {
@@ -307,7 +453,7 @@ exports.main = async (event) => {
       structuredPlan: null,
       error: err && err.message ? err.message : 'DeepSeek调用失败',
       parseFailed: true,
-      funcVersion: 'deepseek-v3.2-dual-v2-fast',
+      funcVersion: 'deepseek-v3.3-posts-server-side',
       selectedPoolCount: selectedPoolNorm.length,
       selectedPoolNames
     }

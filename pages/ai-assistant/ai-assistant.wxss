@@ -239,6 +239,21 @@ input {
 .message-user { display: flex; align-items: flex-start; gap: 16rpx; flex-direction: row; justify-content: flex-end; }
 .message-user .message-content { display: flex; flex-direction: column; align-items: flex-end; flex: 0 1 auto; max-width: calc(100% - 88rpx); min-width: 0; }
 
+.ai-image-list {
+  margin-top: 14rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.ai-image-item {
+  width: 100%;
+  max-width: 420rpx;
+  border-radius: 12rpx;
+  background: #f6f7f8;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
 .recommend-section { margin-top: 16rpx; padding: 16rpx; background: linear-gradient(135deg, #F0F9F2, #E8F5E9); border-radius: 16rpx; border: 1rpx solid rgba(45,91,39,0.12); }
 .recommend-title { font-size: 26rpx; font-weight: 700; color: #2D5B27; margin-bottom: 14rpx; }
 .recommend-cards { display: grid; grid-template-columns: repeat(2,1fr); gap: 16rpx; }

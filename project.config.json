@@ -108,6 +108,30 @@
       {
         "value": "*.log",
         "type": "file"
+      },
+      {
+        "value": "*.tmp",
+        "type": "file"
+      },
+      {
+        "value": "*.patch",
+        "type": "file"
+      },
+      {
+        "value": "*.backup",
+        "type": "file"
+      },
+      {
+        "value": "*.xlsx",
+        "type": "file"
+      },
+      {
+        "value": "appcursorTrae*",
+        "type": "file"
+      },
+      {
+        "value": "underiesappcursorTrae*",
+        "type": "file"
       }
     ],
     "include": []

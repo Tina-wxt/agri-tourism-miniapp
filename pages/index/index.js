@@ -747,8 +747,19 @@ Page({
 
   // 新闻资讯更多
   openNewsMore() {
-    wx.navigateTo({
-      url: '/pages/tour-planner/tour-planner?mode=customize&from=index'
+    wx.showActionSheet({
+      itemList: ['我有计划（先选已加入计划）', '帮我规划（直接偏好规划）'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          wx.navigateTo({
+            url: '/pages/tour-planner/tour-planner?from=index&startPage=4'
+          })
+        } else if (res.tapIndex === 1) {
+          wx.navigateTo({
+            url: '/pages/tour-planner/tour-planner?from=index&startPage=1&entryMode=directPref'
+          })
+        }
+      }
     })
   },
 

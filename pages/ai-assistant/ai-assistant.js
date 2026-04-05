@@ -252,6 +252,112 @@ Page({
     return `${h < 10 ? '0' + h : h}:${m < 10 ? '0' + m : m}`
   },
 
+  // 解析云函数错误信息（尽量带上 Coze 的 code/msg）
+  parseCloudError(res, error) {
+    const result = (res && res.result) || {}
+    const parts = []
+
+    if (result.message) parts.push(`message=${result.message}`)
+    if (result.cozeCode !== undefined) parts.push(`cozeCode=${result.cozeCode}`)
+    if (result.cozeMsg) parts.push(`cozeMsg=${result.cozeMsg}`)
+    if (result.stage) parts.push(`stage=${result.stage}`)
+    if (result.status) parts.push(`status=${result.status}`)
+    if (result.httpStatus) parts.push(`httpStatus=${result.httpStatus}`)
+    if (error && error.errMsg) parts.push(`errMsg=${error.errMsg}`)
+
+    return parts.join(' | ') || '服务繁忙，请稍后再试'
+  },
+
+  // 从 Markdown 文本提取图片 URL（兜底：防止云函数未返回 imageUrls）
+  extractImageUrls(rawText) {
+    const text = String(rawText || '')
+    const urls = []
+    const reg = /!\[[^\]]*\]\((https?:\/\/[^)]+)\)/g
+    let match
+    while ((match = reg.exec(text)) !== null) {
+      if (match[1]) urls.push(match[1])
+    }
+    return Array.from(new Set(urls))
+  },
+
+  // 清洗 AI 文本：去掉 Markdown 强调符号与图片语法，避免原始标记直出
+  sanitizeAIText(rawText) {
+    let text = String(rawText || '')
+
+    // 1) 图片语法：![alt](url) -> [图片: alt]，若 alt 为空则 [图片]
+    text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt) => {
+      const label = (alt || '').trim()
+      return label ? `[图片: ${label}]` : '[图片]'
+    })
+
+    // 2) 链接语法：[title](url) -> title（避免显示超长签名链接）
+    text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
+
+    // 3) 去掉加粗/斜体符号
+    text = text.replace(/\*\*([^*]+)\*\*/g, '$1')
+    text = text.replace(/__([^_]+)__/g, '$1')
+    text = text.replace(/\*([^*]+)\*/g, '$1')
+    text = text.replace(/_([^_]+)_/g, '$1')
+
+    // 4) 去掉连续多余空行
+    text = text.replace(/\n{3,}/g, '\n\n').trim()
+
+    return text
+  },
+
+  // 打字机显示（注意：这是“展示流式”，不是网络真流式）
+  async typewriterUpdate(aiMessageIndex, fullText) {
+    const text = String(fullText || '')
+    const messages = this.data.messages
+    if (!messages[aiMessageIndex]) return
+
+    const step = 4
+    for (let i = step; i <= text.length; i += step) {
+      messages[aiMessageIndex].content = text.slice(0, i)
+      this.setData({ messages })
+      await new Promise(resolve => setTimeout(resolve, 16))
+    }
+
+    messages[aiMessageIndex].content = text
+    messages[aiMessageIndex].isStreaming = false
+    this.setData({ messages })
+  },
+
+  // 将 AI 返回的外链图片转存到云存储（不占用本地）
+  async persistAIImagesToCloud(aiMessageIndex, imageUrls, conversationId, chatId) {
+    const urls = Array.isArray(imageUrls) ? imageUrls.filter(Boolean) : []
+    if (!urls.length) return
+
+    try {
+      const saveRes = await wx.cloud.callFunction({
+        name: 'saveAiImageToCloud',
+        data: {
+          imageUrls: urls,
+          conversationId: conversationId || this.data.conversationId || '',
+          chatId: chatId || ''
+        }
+      })
+
+      const result = (saveRes && saveRes.result) || {}
+      const items = Array.isArray(result.images) ? result.images : []
+      const successItems = items.filter(i => i && i.success && i.fileID)
+      if (!successItems.length) return
+
+      const messages = this.data.messages
+      if (!messages[aiMessageIndex]) return
+
+      messages[aiMessageIndex].cloudImages = successItems.map(i => ({
+        fileID: i.fileID,
+        sourceUrl: i.sourceUrl || ''
+      }))
+
+      this.setData({ messages })
+      this.saveToHistory()
+    } catch (e) {
+      console.warn('图片转存云存储失败:', e)
+    }
+  },
+
   // 输入框变化
   onInputChange(e) {
     this.setData({
@@ -315,18 +421,28 @@ Page({
 
       console.log('云函数返回结果:', res)
       console.log('result:', res.result)
-      console.log('result.success:', res.result.success)
-      console.log('result.data:', res.result.data)
 
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
-        // 直接设置返回的内容
-        const responseContent = res.result.data || ''
-        console.log('设置内容，长度:', responseContent.length)
-        messages[aiMessageIndex].content = responseContent
-        messages[aiMessageIndex].isStreaming = false
+        const ok = res && res.result && res.result.success
+        const rawResponseContent = ok && res.result.data ? String(res.result.data) : ''
+        const responseContent = rawResponseContent
+          ? this.sanitizeAIText(rawResponseContent)
+          : ''
 
-        // 添加推荐
+        if (!ok || !responseContent) {
+          const errorMsg = this.parseCloudError(res)
+          console.log('⚠️ 返回异常，使用兜底文案:', errorMsg)
+          messages[aiMessageIndex].content = `抱歉，暂时没有获取到有效回复（${errorMsg}）`
+          messages[aiMessageIndex].isStreaming = false
+          this.setData({ messages, loading: false })
+          this.saveToHistory()
+          return
+        }
+
+        console.log('设置内容，长度:', responseContent.length)
+
+        // 先写入推荐信息，再做打字机展示
         const userQuery = messages[aiMessageIndex].originalUserQuery || ''
         const recommendations = this.getRecommendations(userQuery)
         if (recommendations.length > 0) {
@@ -334,11 +450,25 @@ Page({
           messages[aiMessageIndex].recommendType = this.getRecommendType(userQuery)
         }
 
-        this.setData({ 
-          messages, 
+        this.setData({
+          messages,
           loading: false,
-          conversationId: res.result.conversationId || this.data.conversationId
+          conversationId: (res.result && res.result.conversationId) || this.data.conversationId
         })
+
+        await this.typewriterUpdate(aiMessageIndex, responseContent)
+
+        // 异步转存 AI 返回图片到云存储（不阻塞主回复）
+        const cloudImageUrls = (res && res.result && res.result.imageUrls) || []
+        const fallbackImageUrls = this.extractImageUrls(rawResponseContent)
+        const imageUrls = cloudImageUrls.length > 0 ? cloudImageUrls : fallbackImageUrls
+
+        this.persistAIImagesToCloud(
+          aiMessageIndex,
+          imageUrls,
+          (res.result && res.result.conversationId) || this.data.conversationId,
+          (res.result && res.result.chatId) || ''
+        )
       }
 
       this.saveToHistory()
@@ -347,7 +477,8 @@ Page({
       console.error('错误详情:', error.errMsg)
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
-        messages[aiMessageIndex].content = '抱歉，我遇到了一些问题，请稍后再试。😔'
+        const errorMsg = this.parseCloudError(null, error)
+        messages[aiMessageIndex].content = `抱歉，调用失败（${errorMsg}）`
         messages[aiMessageIndex].isStreaming = false
         this.setData({ messages, loading: false })
       }

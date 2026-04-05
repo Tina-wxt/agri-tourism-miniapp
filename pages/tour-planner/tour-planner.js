@@ -4,10 +4,10 @@ var PT=[
   {id:'classic',emoji:'🗺',name:'经典路线',on:false,selectedCount:0},
   {id:'food',emoji:'🍜',name:'吃吃喝喝',on:false,selectedCount:0},
   {id:'hidden',emoji:'🔍',name:'小众探索',on:false,selectedCount:0},
-  {id:'photo',emoji:'📸',name:'拍照出片',on:true,selectedCount:0},
+  {id:'photo',emoji:'📸',name:'拍照出片',on:false,selectedCount:0},
   {id:'city',emoji:'🏙',name:'城市烟火',on:false,selectedCount:0},
   {id:'nature',emoji:'🌿',name:'自然风光',on:false,selectedCount:0},
-  {id:'culture',emoji:'🏛',name:'文艺历史',on:true,selectedCount:0},
+  {id:'culture',emoji:'🏛',name:'文艺历史',on:false,selectedCount:0},
   {id:'heritage',emoji:'🥁',name:'非遗体验',on:false,selectedCount:0}
 ]
 var SO=[
@@ -191,7 +191,7 @@ Page({
     formReady:false,freeTextLen:0,pref:{days:3,flexible:false},
     departList:DL,
     departIdx:-1,
-    prefTags:PT,spotOptions:SO,
+    prefTags:PT,spotOptions:[],
     aiAvatar: '',
     generating:false,genStatusText:'',genProgress:0,
     aiGuide:'',aiError:'',showAiResult:false,aiFromFallback:false,aiIsReal:false,
@@ -206,7 +206,15 @@ Page({
     planPoolLoading:false,
     planPoolList:[],
     selectedPlanPoolIds:{},
-    selectedPlanPoolCount:0
+    selectedPlanPoolCount:0,
+    // 新增偏好设置数据
+    travelRhythm: 'moderate', // 旅行节奏：leisure, moderate, intensive
+    selectedPeople: [], // 出行人群：family, couple, friends, solo, elderly
+    selectedPreferences: ['photo', 'culture'], // 旅行偏好：classic, food, hidden, photo, city, nature, culture, heritage
+    selectedTowns: ['nanxi'], // 旅行地（18镇）：chigang,daba,hongyang,nanxi,guangtai,qilin,nanjing,zhanlong,junbu,xiajiashan,gaopu,yunluo,daping,chuanbu,meilin,lihu,meitang,puqiao
+    selectedPeopleMap:{},
+    selectedPreferencesMap:{photo:true,culture:true},
+    selectedTownsMap:{nanxi:true}
   },
   _tryParseAiJson(text){
     var raw=String(text||'').trim()
@@ -389,6 +397,7 @@ Page({
       return
     }
     wx.showLoading({title:'保存行程中...'} )
+    db.collection('trips').where({status:'active'}).update({data:{status:'draft',updatedAt:new Date()}}).catch(function(){})
     db.collection('trips').add({data:payload}).then(function(res){
       var newTripId=res._id||''
       self.setData({savedTripId:newTripId})
@@ -414,8 +423,10 @@ Page({
     var opt=options||{}
     var startPage=Number(opt.startPage)
     var fromTrip=String(opt.from||'')==='trip'
-    var nextData={fromTrip:fromTrip}
-    if(!Number.isNaN(startPage)&&startPage>=0&&startPage<=3){
+    var fromPage=String(opt.from||'')
+    var directPref=String(opt.entryMode||'')==='directPref'&&startPage===1
+    var nextData={fromTrip:fromTrip,fromPage:fromPage,directPrefEntry:directPref}
+    if(!Number.isNaN(startPage)&&startPage>=0&&startPage<=4){
       nextData.currentPage=startPage
     }
     this.setData(nextData)
@@ -574,6 +585,22 @@ Page({
   },
   goBack(){
     var p=this.data.currentPage
+    var fromPage=this.data.fromPage||''
+    var directPrefEntry=!!this.data.directPrefEntry
+
+    if(directPrefEntry&&p===1){
+      if(fromPage==='index'){
+        wx.switchTab({url:'/pages/index/index'})
+      }else if(fromPage==='guide'){
+        wx.switchTab({url:'/pages/guide/guide'})
+      }else if(fromPage==='trip'){
+        wx.switchTab({url:'/pages/trip/trip'})
+      }else{
+        wx.navigateBack({delta:1})
+      }
+      return
+    }
+
     if(this.data.fromTrip&&p===1){
       wx.switchTab({url:'/pages/trip/trip'})
       return
@@ -612,6 +639,66 @@ Page({
     var cnt=spots.filter(s=>s.added).length
     this.setData({activeTagSpots:spots,activeTagSelectedCount:cnt})
   },
+  // 新增偏好设置方法
+  setTravelRhythm(e){
+    var rhythm=e.currentTarget.dataset.rhythm
+    this.setData({travelRhythm:rhythm})
+  },
+  _toggleKeyInMap(mapObj,key){
+    var map=Object.assign({},mapObj||{})
+    if(map[key])delete map[key]
+    else map[key]=true
+    return map
+  },
+  _keysFromMap(mapObj){
+    return Object.keys(mapObj||{})
+  },
+  togglePeople(e){
+    var key=(e.currentTarget&&e.currentTarget.dataset&&e.currentTarget.dataset.people)||''
+    if(!key)return
+    var map=this._toggleKeyInMap(this.data.selectedPeopleMap,key)
+    var on=!!map[key]
+    this.setData({selectedPeopleMap:map,selectedPeople:this._keysFromMap(map)})
+  },
+  togglePreference(e){
+    var key=(e.currentTarget&&e.currentTarget.dataset&&e.currentTarget.dataset.preference)||''
+    if(!key)return
+    var map=this._toggleKeyInMap(this.data.selectedPreferencesMap,key)
+    this.setData({selectedPreferencesMap:map,selectedPreferences:this._keysFromMap(map)})
+  },
+  toggleTown(e){
+    var key=(e.currentTarget&&e.currentTarget.dataset&&e.currentTarget.dataset.town)||''
+    if(!key)return
+    var map=this._toggleKeyInMap(this.data.selectedTownsMap,key)
+    this.setData({selectedTownsMap:map,selectedTowns:this._keysFromMap(map)})
+  },
+  _townKeyToName(key){
+    var map={
+      chigang:'赤岗镇',
+      daba:'大坝镇',
+      hongyang:'洪阳镇',
+      nanxi:'南溪镇',
+      guangtai:'广太镇',
+      qilin:'麒麟镇',
+      nanjing:'南径镇',
+      zhanlong:'占陇镇',
+      junbu:'军埠镇',
+      xiajiashan:'下架山镇',
+      gaopu:'高埔镇',
+      yunluo:'云落镇',
+      daping:'大坪镇',
+      chuanbu:'船埔镇',
+      meilin:'梅林镇',
+      lihu:'里湖镇',
+      meitang:'梅塘镇',
+      puqiao:'普侨镇'
+    }
+    return map[key]||''
+  },
+  _selectedTownNames(){
+    var self=this
+    return (this.data.selectedTowns||[]).map(function(k){return self._townKeyToName(k)}).filter(Boolean)
+  },
   confirmTagSpots(){
     var id=this.data.activeTagData.id
     var cnt=this.data.activeTagSelectedCount
@@ -619,7 +706,7 @@ Page({
     this.setData({prefTags:tags,showTagSpotsModal:false})
     if(cnt>0)wx.showToast({title:'已添加'+cnt+'个景点',icon:'success',duration:1200})
   },
-  startGenerate(){
+  async startGenerate(){
     var self=this
     this.setData({currentPage:2,generating:true,genStatusText:GS[0],genProgress:0,aiGuide:'',aiError:'',showAiResult:false})
     var step=0
@@ -628,11 +715,7 @@ Page({
       if(step<GS.length-1)self.setData({genStatusText:GS[step],genProgress:Math.round(step/(GS.length-1)*80)})
     },1200)
     var form=this.data.form,pref=this.data.pref
-    var app=getApp()
     var selectedPlanPool=Object.values(this.data.selectedPlanPoolIds||{})
-    if(!selectedPlanPool.length&&app&&app.globalData&&Array.isArray(app.globalData.tripPlanSelectedPool)){
-      selectedPlanPool=app.globalData.tripPlanSelectedPool
-    }
     var spotsForAi=this.data.spotOptions
     if(selectedPlanPool&&selectedPlanPool.length){
       // 优先使用候选池里的真实项目，避免偏好页静态名称与数据库不一致
@@ -658,14 +741,21 @@ Page({
       prefTags:this.data.prefTags,
       spots:spotsForAi,
       selectedPlanPool:selectedPlanPool,
-      freeText:form.freeText
+      freeText:form.freeText,
+      // 新增偏好设置数据
+      travelRhythm: this.data.travelRhythm,
+      selectedPeople: this.data.selectedPeople,
+      selectedPreferences: this.data.selectedPreferences,
+      selectedTowns: this.data.selectedTowns,
+      selectedTownNames:this._selectedTownNames()
     }
     console.log('[tour-planner] startGenerate payload',{
       depart:requestPayload.depart,
       days:requestPayload.days,
       prefTagCount:(requestPayload.prefTags||[]).filter(function(t){return t.on}).length,
       spotCount:(requestPayload.spots||[]).filter(function(s){return s.on}).length,
-      planPoolCount:(requestPayload.selectedPlanPool||[]).length
+      planPoolCount:(requestPayload.selectedPlanPool||[]).length,
+      townCount:(requestPayload.selectedTownNames||[]).length
     })
     wx.cloud.callFunction({
       name:'aiGenerateGuide',
@@ -844,7 +934,7 @@ Page({
     })
   },
   closePosterModal(){this.setData({showPosterModal:false,posterImgPath:''})},
-  onRestart(){this.setData({currentPage:0,aiGuide:'',aiError:'',showAiResult:false,generating:false,guideDays:[],guideTips:[],structuredPlan:null,aiFromFallback:false,aiIsReal:false,form:{depart:'',dest:'普宁',destOnly:true,adults:2,children:0,startDate:'',endDate:'',noBudget:true,budgetMin:'',budgetMax:'',freeText:''},formReady:false,departIdx:-1,freeTextLen:0})},
+  onRestart(){this.setData({currentPage:1,aiGuide:'',aiError:'',showAiResult:false,generating:false,guideDays:[],guideTips:[],structuredPlan:null,aiFromFallback:false,aiIsReal:false})},
   goBackHome(){
     if(this.data.fromTrip){
       wx.switchTab({url:'/pages/trip/trip'})

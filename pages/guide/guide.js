@@ -128,7 +128,7 @@ Page({
     // 地图搜索与提示
     searchSuggestions: [],
     showSuggestions: false,
-
+    
     // 用户标注流程
     showMarkerForm: false,
     pendingMarkerLocation: null,
@@ -812,15 +812,15 @@ Page({
       const officialSpots = (spotResult.data || []).map(item => {
         const name = item.name || ''
         return {
-          id: item._id || item.id,
-          legacyId: item.legacyId || item.id || null,
+        id: item._id || item.id,
+        legacyId: item.legacyId || item.id || null,
           name,
-          town: this.normalizeTownName(item.town) || '南溪镇',
-          latitude: item.latitude || item.lat,
-          longitude: item.longitude || item.lng,
-          cover: item.image || item.img || item.cover || '',
+        town: this.normalizeTownName(item.town) || '南溪镇',
+        latitude: item.latitude || item.lat,
+        longitude: item.longitude || item.lng,
+        cover: item.image || item.img || item.cover || '',
           intro: introByName[String(name).trim().toLowerCase()] || item.intro || item.description || item.desc || '',
-          type: 'official'
+        type: 'official'
         }
       }).filter(item => item.latitude && item.longitude)
 
@@ -2419,7 +2419,7 @@ Page({
   },
 
   openMarkerForm(latitude, longitude) {
-    this.setData({
+        this.setData({
       showMarkerForm: true,
       pendingMarkerLocation: { latitude, longitude },
       markerForm: {
@@ -2565,11 +2565,11 @@ Page({
       isAutoAdjusting: true,
       latitude,
       longitude,
-      routeStart: {
+          routeStart: {
         lng: longitude,
         lat: latitude,
-        name: '我的位置'
-      }
+            name: '我的位置'
+          }
     })
 
     try {
@@ -2578,7 +2578,7 @@ Page({
       // 开发者工具不支持 moveToLocation，真机可用
     }
 
-    setTimeout(() => {
+        setTimeout(() => {
       this.setData({ isAutoAdjusting: false })
     }, 200)
   },
@@ -2605,11 +2605,11 @@ Page({
         });
         
         try {
-          mapCtx.moveToLocation({
-            latitude: this.data.latitude,
+        mapCtx.moveToLocation({
+          latitude: this.data.latitude,
             longitude: this.data.longitude,
             fail: () => {}
-          });
+        });
         } catch (e) {}
 
         setTimeout(() => {
@@ -3065,12 +3065,18 @@ Page({
 
   // 列表页：开始定制行程
   goTripPlanner() {
-    wx.navigateTo({
-      url: '/pages/tour-planner/tour-planner',
-      fail: () => {
-        wx.showToast({
-          title: '页面打开失败',
-          icon: 'none'
+    wx.showActionSheet({
+      itemList: ['我有计划（先选已加入计划）', '帮我规划（直接偏好规划）'],
+      success: (res) => {
+        var startPage = res.tapIndex === 0 ? 4 : 1
+        wx.navigateTo({
+          url: '/pages/tour-planner/tour-planner?from=guide&startPage=' + startPage + (startPage===1?'&entryMode=directPref':''),
+          fail: () => {
+            wx.showToast({
+              title: '页面打开失败',
+              icon: 'none'
+            })
+          }
         })
       }
     })

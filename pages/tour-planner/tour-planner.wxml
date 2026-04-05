@@ -179,83 +179,206 @@
   <view wx:if="{{currentPage===1}}" class="page-pref">
     <view class="pref-header">
       <view class="back-btn" bindtap="goBack"><text class="back-icon">‹</text></view>
-      <text class="pref-title">定制你的专属行程</text>
+      <text class="pref-title">告诉我们你的偏好</text>
     </view>
     <scroll-view scroll-y class="pref-scroll">
-      <view class="pref-sec">
-        <text class="pref-q">你想去哪里？</text>
-        <view class="pref-dest-card">
-          <text class="pref-dest-flag">📌</text>
-          <view class="pref-dest-info">
-            <text class="pref-dest-name">广东普宁 · 南溪水乡</text>
-            <text class="pref-dest-sub">岭南水乡 · 非遗文化 · 生态农业</text>
-          </view>
-          <view class="pref-dest-badge">已选</view>
-        </view>
-      </view>
-
+      <!-- 旅行天数选择 -->
       <view class="pref-sec">
         <text class="pref-q">你想去多久？</text>
-        <view class="days-row">
-          <view class="days-stepper">
-            <view class="days-btn" bindtap="decDays">−</view>
-            <view class="days-center">
-              <text class="days-num">{{pref.days}}</text>
-              <text class="days-unit">天</text>
+        <view class="days-row-new">
+          <view class="days-stepper-new">
+            <view class="days-btn-new" bindtap="decDays">−</view>
+            <view class="days-center-new">
+              <text class="days-num-new">{{pref.days}}</text>
+              <text class="days-unit-new">天</text>
             </view>
-            <view class="days-btn" bindtap="incDays">＋</view>
+            <view class="days-btn-new" bindtap="incDays">＋</view>
           </view>
-          <view class="flex-toggle" bindtap="toggleFlex">
-            <view class="toggle-track {{pref.flexible?'toggle-on':''}}">
-              <view class="toggle-knob"></view>
+          <view class="flex-toggle-new" bindtap="toggleFlex">
+            <view class="toggle-track-new {{pref.flexible?'toggle-on-new':''}}">
+              <view class="toggle-knob-new"></view>
             </view>
-            <text class="toggle-lbl">灵活天数</text>
+            <text class="toggle-lbl-new">灵活天数</text>
           </view>
         </view>
       </view>
 
+      <!-- 旅行节奏选择 -->
       <view class="pref-sec">
-        <text class="pref-q">旅行偏好<text class="pref-q-sub">（点击查看景点）</text></text>
-        <view class="tag-grid">
-          <view
-            wx:for="{{prefTags}}"
-            wx:key="id"
-            class="tag-item {{item.on?'tag-on':''}}"
-            bindtap="openTagSpots"
-            data-id="{{item.id}}"
-          >
-            <text class="tag-emoji">{{item.emoji}}</text>
-            <text class="tag-name">{{item.name}}</text>
-            <view wx:if="{{item.selectedCount>0}}" class="tag-badge">{{item.selectedCount}}</view>
+        <text class="pref-q">旅行节奏</text>
+        <text class="pref-q-sub-new">选择适合你的游玩强度</text>
+        <view class="rhythm-grid">
+          <view class="rhythm-item {{travelRhythm === 'leisure' ? 'rhythm-item-active' : ''}}" bindtap="setTravelRhythm" data-rhythm="leisure">
+            <text class="rhythm-emoji">☕</text>
+            <text class="rhythm-name">休闲慢游</text>
+            <text class="rhythm-desc">每天2-3个景点，慢慢逛</text>
+          </view>
+          <view class="rhythm-item {{travelRhythm === 'moderate' ? 'rhythm-item-active' : ''}}" bindtap="setTravelRhythm" data-rhythm="moderate">
+            <text class="rhythm-emoji">🚶</text>
+            <text class="rhythm-name">适中充实</text>
+            <text class="rhythm-desc">每天4-5个景点，劳逸结合</text>
+          </view>
+          <view class="rhythm-item {{travelRhythm === 'intensive' ? 'rhythm-item-active' : ''}}" bindtap="setTravelRhythm" data-rhythm="intensive">
+            <text class="rhythm-emoji">🔥</text>
+            <text class="rhythm-name">紧凑高效</text>
+            <text class="rhythm-desc">每天6个以上景点，打卡为主</text>
           </view>
         </view>
       </view>
 
+      <!-- 出行人群选择 -->
       <view class="pref-sec">
-        <view class="pref-q-row">
-          <text class="pref-q">感兴趣的景点<text class="pref-q-sub">（可多选）</text></text>
-          <text wx:if="{{planPoolList.length>0}}" class="pref-q-tip">已按计划池同步</text>
-          <text wx:else class="pref-q-tip">使用推荐模板</text>
+        <text class="pref-q">出行人群</text>
+        <text class="pref-q-sub-new">可多选</text>
+        <view class="people-grid">
+          <view class="people-item {{selectedPeopleMap.family ? 'people-item-active' : ''}}" bindtap="togglePeople" data-people="family">
+            <text class="people-emoji">👨‍👩‍👧‍👦</text>
+            <text class="people-name">亲子游</text>
+          </view>
+          <view class="people-item {{selectedPeopleMap.couple ? 'people-item-active' : ''}}" bindtap="togglePeople" data-people="couple">
+            <text class="people-emoji">💕</text>
+            <text class="people-name">情侣</text>
+          </view>
+          <view class="people-item {{selectedPeopleMap.friends ? 'people-item-active' : ''}}" bindtap="togglePeople" data-people="friends">
+            <text class="people-emoji">👫</text>
+            <text class="people-name">朋友</text>
+          </view>
+          <view class="people-item {{selectedPeopleMap.solo ? 'people-item-active' : ''}}" bindtap="togglePeople" data-people="solo">
+            <text class="people-emoji">🧍</text>
+            <text class="people-name">独行</text>
+          </view>
+          <view class="people-item {{selectedPeopleMap.elderly ? 'people-item-active' : ''}}" bindtap="togglePeople" data-people="elderly">
+            <text class="people-emoji">👴</text>
+            <text class="people-name">银发族</text>
+          </view>
         </view>
-        <view class="spot-grid">
-          <view
-            wx:for="{{spotOptions}}"
-            wx:key="id"
-            class="spot-item {{item.on?'spot-on':''}}"
-            bindtap="toggleSpot"
-            data-id="{{item.id}}"
-          >
-            <text class="spot-emoji">{{item.emoji}}</text>
-            <text class="spot-nm">{{item.name}}</text>
+      </view>
+
+      <!-- 旅行偏好选择 -->
+      <view class="pref-sec">
+        <text class="pref-q">旅行偏好</text>
+        <text class="pref-q-sub-new">可多选</text>
+        <view class="preference-grid">
+          <view class="preference-item {{selectedPreferencesMap.classic ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="classic">
+            <text class="preference-emoji">🗺️</text>
+            <text class="preference-name">经典路线</text>
+          </view>
+          <view class="preference-item {{selectedPreferencesMap.food ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="food">
+            <text class="preference-emoji">🍜</text>
+            <text class="preference-name">吃吃喝喝</text>
+          </view>
+          <view class="preference-item {{selectedPreferencesMap.hidden ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="hidden">
+            <text class="preference-emoji">🔍</text>
+            <text class="preference-name">小众探索</text>
+          </view>
+          <view class="preference-item {{selectedPreferencesMap.photo ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="photo">
+            <text class="preference-emoji">📸</text>
+            <text class="preference-name">拍照出片</text>
+          </view>
+          <view class="preference-item {{selectedPreferencesMap.city ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="city">
+            <text class="preference-emoji">🏙️</text>
+            <text class="preference-name">城市烟火</text>
+          </view>
+          <view class="preference-item {{selectedPreferencesMap.nature ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="nature">
+            <text class="preference-emoji">🌿</text>
+            <text class="preference-name">自然风光</text>
+          </view>
+          <view class="preference-item {{selectedPreferencesMap.culture ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="culture">
+            <text class="preference-emoji">🏛️</text>
+            <text class="preference-name">文艺历史</text>
+          </view>
+          <view class="preference-item {{selectedPreferencesMap.heritage ? 'preference-item-active' : ''}}" bindtap="togglePreference" data-preference="heritage">
+            <text class="preference-emoji">🎭</text>
+            <text class="preference-name">非遗体验</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 旅行地选择 -->
+      <view class="pref-sec">
+        <text class="pref-q">旅行地选择</text>
+        <text class="pref-q-sub-new">选择想去的镇，可多选</text>
+        <view class="town-grid">
+          <view class="town-item {{selectedTownsMap.chigang ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="chigang">
+            <text class="town-emoji">🏞️</text>
+            <text class="town-name">赤岗镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.daba ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="daba">
+            <text class="town-emoji">💧</text>
+            <text class="town-name">大坝镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.hongyang ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="hongyang">
+            <text class="town-emoji">🏛️</text>
+            <text class="town-name">洪阳镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.nanxi ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="nanxi">
+            <text class="town-emoji">🌊</text>
+            <text class="town-name">南溪镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.guangtai ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="guangtai">
+            <text class="town-emoji">🌾</text>
+            <text class="town-name">广太镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.qilin ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="qilin">
+            <text class="town-emoji">🦒</text>
+            <text class="town-name">麒麟镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.nanjing ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="nanjing">
+            <text class="town-emoji">🛤️</text>
+            <text class="town-name">南径镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.zhanlong ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="zhanlong">
+            <text class="town-emoji">🧭</text>
+            <text class="town-name">占陇镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.junbu ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="junbu">
+            <text class="town-emoji">🚩</text>
+            <text class="town-name">军埠镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.xiajiashan ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="xiajiashan">
+            <text class="town-emoji">⛰️</text>
+            <text class="town-name">下架山镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.gaopu ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="gaopu">
+            <text class="town-emoji">🌄</text>
+            <text class="town-name">高埔镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.yunluo ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="yunluo">
+            <text class="town-emoji">🏘️</text>
+            <text class="town-name">云落镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.daping ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="daping">
+            <text class="town-emoji">🟩</text>
+            <text class="town-name">大坪镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.chuanbu ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="chuanbu">
+            <text class="town-emoji">🚤</text>
+            <text class="town-name">船埔镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.meilin ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="meilin">
+            <text class="town-emoji">🌿</text>
+            <text class="town-name">梅林镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.lihu ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="lihu">
+            <text class="town-emoji">🏕️</text>
+            <text class="town-name">里湖镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.meitang ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="meitang">
+            <text class="town-emoji">🌸</text>
+            <text class="town-name">梅塘镇</text>
+          </view>
+          <view class="town-item {{selectedTownsMap.puqiao ? 'town-item-active' : ''}}" bindtap="toggleTown" data-town="puqiao">
+            <text class="town-emoji">🌉</text>
+            <text class="town-name">普侨镇</text>
           </view>
         </view>
       </view>
       <view style="height:160rpx"></view>
     </scroll-view>
 
-    <view class="pref-footer">
-      <view class="btn-self" bindtap="goBack">返回修改</view>
-      <view class="btn-ai" bindtap="startGenerate">智能规划 ✨</view>
+    <view class="pref-footer-new">
+      <view class="btn-self-new" bindtap="goBack">返回修改</view>
+      <view class="btn-ai-new" bindtap="startGenerate">智能规划 ✨</view>
     </view>
   </view>
 
