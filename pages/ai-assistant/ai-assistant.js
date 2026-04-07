@@ -252,7 +252,7 @@ Page({
     return `${h < 10 ? '0' + h : h}:${m < 10 ? '0' + m : m}`
   },
 
-  // 解析云函数错误信息（尽量带上 Coze 的 code/msg）
+  // 解析云函数错误信息（用于日志，不直接给用户展示）
   parseCloudError(res, error) {
     const result = (res && res.result) || {}
     const parts = []
@@ -266,6 +266,31 @@ Page({
     if (error && error.errMsg) parts.push(`errMsg=${error.errMsg}`)
 
     return parts.join(' | ') || '服务繁忙，请稍后再试'
+  },
+
+  // 面向用户的友好错误文案（避免暴露底层 message）
+  getFriendlyErrorMessage(res, error) {
+    const result = (res && res.result) || {}
+    const errorType = result.errorType
+    const detail = String(result.message || (error && error.errMsg) || '').toLowerCase()
+
+    if (errorType === 'CONVERSATION_BUSY' || detail.includes('conversation occupied') || detail.includes('another chat is currently active') || result.cozeCode === 4016) {
+      return '上一条消息还在处理中，请稍等几秒后再试，或点击“新对话”。'
+    }
+
+    if (errorType === 'TIMEOUT' || detail.includes('超时') || detail.includes('timeout')) {
+      return '响应稍慢，请稍后重试。'
+    }
+
+    if (errorType === 'NETWORK' || detail.includes('network') || detail.includes('fail')) {
+      return '网络不稳定，请检查网络后重试。'
+    }
+
+    if (errorType === 'BAD_REQUEST') {
+      return '输入内容有误，请检查后重试。'
+    }
+
+    return '暂时没有获取到有效回复，请稍后再试。'
   },
 
   // 从 Markdown 文本提取图片 URL（兜底：防止云函数未返回 imageUrls）
@@ -367,6 +392,14 @@ Page({
 
   // 发送消息
   async sendMessage() {
+    if (this.data.loading) {
+      wx.showToast({
+        title: '上一条消息还在处理中',
+        icon: 'none'
+      })
+      return
+    }
+
     const content = this.data.inputValue.trim()
     
     if (!content) {
@@ -420,20 +453,23 @@ Page({
       })
 
       console.log('云函数返回结果:', res)
+      console.log('requestID:', res && res.requestID)
       console.log('result:', res.result)
 
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
         const ok = res && res.result && res.result.success
-        const rawResponseContent = ok && res.result.data ? String(res.result.data) : ''
-        const responseContent = rawResponseContent
+        let rawResponseContent = ok && res.result.data ? String(res.result.data) : ''
+        let responseContent = rawResponseContent
           ? this.sanitizeAIText(rawResponseContent)
           : ''
 
+
         if (!ok || !responseContent) {
-          const errorMsg = this.parseCloudError(res)
-          console.log('⚠️ 返回异常，使用兜底文案:', errorMsg)
-          messages[aiMessageIndex].content = `抱歉，暂时没有获取到有效回复（${errorMsg}）`
+          const errorDetail = this.parseCloudError(res)
+          const userTip = this.getFriendlyErrorMessage(res)
+          console.log('⚠️ 返回异常，错误详情:', errorDetail)
+          messages[aiMessageIndex].content = `抱歉，${userTip}`
           messages[aiMessageIndex].isStreaming = false
           this.setData({ messages, loading: false })
           this.saveToHistory()
@@ -477,8 +513,10 @@ Page({
       console.error('错误详情:', error.errMsg)
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
-        const errorMsg = this.parseCloudError(null, error)
-        messages[aiMessageIndex].content = `抱歉，调用失败（${errorMsg}）`
+        const errorDetail = this.parseCloudError(null, error)
+        const userTip = this.getFriendlyErrorMessage(null, error)
+        console.log('⚠️ 调用失败详情:', errorDetail)
+        messages[aiMessageIndex].content = `抱歉，${userTip}`
         messages[aiMessageIndex].isStreaming = false
         this.setData({ messages, loading: false })
       }
@@ -739,7 +777,15 @@ Page({
   async regenerateResponse(e) {
     const index = e.currentTarget.dataset.index
     const userQuery = e.currentTarget.dataset.userQuery
-    
+
+    if (this.data.loading) {
+      wx.showToast({
+        title: '上一条消息还在处理中',
+        icon: 'none'
+      })
+      return
+    }
+
     if (!userQuery) {
       wx.showToast({
         title: '无法重新生成',
@@ -748,57 +794,18 @@ Page({
       return
     }
 
-    // 删除当前的AI消息
-    const messages = this.data.messages
-    messages.splice(index, 1)
+    const messages = [...this.data.messages]
+    if (index >= 0 && index < messages.length) {
+      messages.splice(index, 1)
+    }
+
     this.setData({
-      messages: messages,
-      loading: true
+      messages,
+      inputValue: userQuery
     })
 
-    // 重新调用API
-    try {
-      const response = await this.callCozeAPI(userQuery)
-      
-      // 更新会话 ID
-      if (response.conversationId) {
-        this.setData({
-          conversationId: response.conversationId
-        })
-      }
-      
-      // 添加新的AI回复
-      const newMessage = {
-        type: 'ai',
-        content: response.content,
-        originalUserQuery: userQuery,
-        liked: false
-      }
-      
-      messages.splice(index, 0, {
-        id: `msg-${Date.now()}`,
-        ...newMessage,
-        time: this.formatTime(new Date())
-      })
-      
-      this.setData({
-        messages: messages,
-        scrollIntoView: messages[index].id
-      })
-      
-      // 保存到历史记录
-      this.saveToHistory()
-    } catch (error) {
-      console.error('重新生成失败', error)
-      wx.showToast({
-        title: '重新生成失败',
-        icon: 'none'
-      })
-    } finally {
-      this.setData({
-        loading: false
-      })
-    }
+    // 复用统一发送链路，避免并发与错误处理分叉
+    await this.sendMessage()
   },
 
   // 编辑消息

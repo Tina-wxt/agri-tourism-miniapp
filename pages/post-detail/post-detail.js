@@ -3,7 +3,7 @@ const localNotes = require('../../utils/localNotes')
 
 const LOCAL_STATS_KEY = 'postLocalStats'
 const LOCAL_COMMENTS_KEY = 'postLocalComments'
-const DEFAULT_AVATAR = '/images/default-avatar.png'
+const DEFAULT_AVATAR = '/images/用户.png'
 
 Page({
   data: {

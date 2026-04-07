@@ -2,7 +2,7 @@
   <scroll-view class="content" scroll-y>
     <view class="detail-top-bar">
       <view class="author-info">
-        <image class="author-avatar" src="{{post.userAvatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+        <image class="author-avatar" src="{{post.userAvatar || '/images/用户.png'}}" mode="aspectFill" />
         <view class="author-meta">
           <text class="author-name">{{post.userName || '游客'}}</text>
           <text class="author-time">{{postTime}}</text>
@@ -76,7 +76,7 @@
       </view>
 
       <view class="comment-item" wx:for="{{comments}}" wx:key="_id">
-        <image class="comment-avatar" src="{{item.userAvatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+        <image class="comment-avatar" src="{{item.userAvatar || '/images/用户.png'}}" mode="aspectFill" />
         <view class="comment-main">
           <view class="comment-top">
             <text class="comment-user">{{item.userName}}</text>

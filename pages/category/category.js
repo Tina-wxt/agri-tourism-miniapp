@@ -29,7 +29,7 @@ Page({
     promotionBanner: {
       url: "",
       text: "产地直供 满100减30",
-      link: "/pages/promotion/promotion"
+      link: "/pages/coupon/coupon"
     },
     
     // 商品列表数据
@@ -341,7 +341,7 @@ Page({
   // 去搜索页面
   goToSearch() {
     wx.navigateTo({
-      url: '/pages/search/search',
+      url: '/pages/global-search/global-search',
       fail: () => {
         wx.showToast({
           title: '搜索功能开发中',

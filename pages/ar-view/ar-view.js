@@ -158,10 +158,12 @@ Page({
 
   // ========== 生命周期 ==========
   onLoad() {
-    const sys = wx.getSystemInfoSync();
+    const win = wx.getWindowInfo ? wx.getWindowInfo() : {};
+    const ww = Number(win.windowWidth || 375);
+    const wh = Number(win.windowHeight || 667);
     this.setData({
-      renderWidth: sys.windowWidth * 2,
-      renderHeight: sys.windowHeight * 2,
+      renderWidth: ww * 2,
+      renderHeight: wh * 2,
       arTrackerState: '正在加载AR模型...',
       userInfo: getApp().globalData.userInfo || null
     });

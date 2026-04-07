@@ -69,6 +69,8 @@ Page({
           targetName: o.targetName
         })));
         const orders = res.data.map(order => {
+          const firstProduct = (order.products && order.products[0]) || {};
+
           // 确保订单有 id 字段
           if (!order.id && order._id) {
             order.id = order._id;
@@ -77,6 +79,27 @@ Page({
           if (!order.orderNo && order._id) {
             order.orderNo = order._id;
           }
+
+          // 酒店信息兜底（兼容旧数据/字段缺失）
+          if (!order.targetName) {
+            order.targetName = firstProduct.name || '酒店预订';
+          }
+          if (!order.roomType) {
+            order.roomType = firstProduct.name || '标准房';
+          }
+          if (!order.roomTypeImage) {
+            order.roomTypeImage = firstProduct.image || order.coverImg || '';
+          }
+          if (!order.totalAmount && order.totalAmount !== 0) {
+            order.totalAmount = Number(order.goodsAmount || firstProduct.price || 0);
+          }
+          if (!order.checkInDate) {
+            order.checkInDate = order.bookingDate || '';
+          }
+          if (!order.checkOutDate) {
+            order.checkOutDate = order.checkoutDate || '';
+          }
+
           // 计算用于展示的短订单号（与订单详情页保持一致）
           const fullOrderNo = order.orderNo || order._id || order.id || '';
           order.displayOrderNo = fullOrderNo && fullOrderNo.length > 10

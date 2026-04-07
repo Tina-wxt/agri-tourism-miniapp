@@ -17,9 +17,10 @@ Page({
   },
 
   onLoad(options) {
-    const sys = wx.getSystemInfoSync()
+    const win = wx.getWindowInfo ? wx.getWindowInfo() : {}
+    const appBase = wx.getAppBaseInfo ? wx.getAppBaseInfo() : {}
     this.setData({
-      statusBarHeight: sys.statusBarHeight || 20,
+      statusBarHeight: Number(win.statusBarHeight || appBase.statusBarHeight || 20),
       navBarHeight: 44
     })
 

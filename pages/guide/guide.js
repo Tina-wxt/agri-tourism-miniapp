@@ -1008,8 +1008,9 @@ Page({
 
   initMapBottomPanelGesture() {
     try {
-      const sys = wx.getSystemInfoSync()
-      const maxOffset = Math.max(140, Math.round((sys.windowHeight || 667) * 0.24))
+      const win = wx.getWindowInfo ? wx.getWindowInfo() : {}
+      const h = Number(win.windowHeight || 667)
+      const maxOffset = Math.max(140, Math.round(h * 0.24))
       this.setData({ mapBottomPanelMaxOffset: maxOffset })
     } catch (e) {
       this.setData({ mapBottomPanelMaxOffset: 180 })

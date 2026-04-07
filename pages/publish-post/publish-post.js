@@ -145,7 +145,7 @@ Page({
           likes: 0,
           time: '刚刚',
           userName: '我',
-          userAvatar: '/images/default-avatar.png',
+          userAvatar: '/images/用户.png',
           rating
         }
         let myPosts = wx.getStorageSync('myPosts') || []

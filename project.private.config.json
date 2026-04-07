@@ -5,6 +5,13 @@
     "miniprogram": {
       "list": [
         {
+          "name": "cs",
+          "pathName": "/pages/verify-records/verify-records",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "导览",
           "pathName": "pages/guide/guide",
           "query": "",
@@ -35,13 +42,6 @@
         {
           "name": "pages/tour-planner/tour-planner",
           "pathName": "pages/tour-planner/tour-planner",
-          "query": "",
-          "launchMode": "default",
-          "scene": null
-        },
-        {
-          "name": "pages/test-char/test-char",
-          "pathName": "pages/test-char/test-char",
           "query": "",
           "launchMode": "default",
           "scene": null

@@ -152,7 +152,7 @@
 
     <!-- 景点推荐 -->
     <view class="spot-recommend-section">
-      <view class="section-banner" bindtap="quickEntryClick" data-action="guide">
+      <view class="section-banner" bindtap="quickEntryClick" data-action="guide" data-type="spot">
         <image
           class="section-banner-image"
           src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/首页更新图标/景点推荐横条.png"

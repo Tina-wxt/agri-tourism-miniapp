@@ -706,9 +706,11 @@ Page({
 
   // 搜索框点击
   onSearchClick() {
-    wx.navigateTo({
-      url: '/pages/search/search'
-    })
+    const keyword = String(this.data.searchValue || '').trim()
+    const url = keyword
+      ? `/pages/global-search/global-search?keyword=${encodeURIComponent(keyword)}`
+      : '/pages/global-search/global-search'
+    wx.navigateTo({ url })
   },
 
   // 点击左侧Logo回到页面顶部
@@ -765,14 +767,15 @@ Page({
 
   // 查看全部活动
   goToAllActivities() {
-    wx.navigateTo({
-      url: '/pages/guide/guide?type=activity'
+    app.globalData.navigationParams = { type: 'activity' }
+    wx.switchTab({
+      url: '/pages/guide/guide'
     })
   },
 
   // 查看全部农产品
   goToAllProducts() {
-    wx.switchTab({
+    wx.navigateTo({
       url: '/pages/category/category'
     })
   },
@@ -791,6 +794,8 @@ Page({
     }
 
     if (action === 'guide') {
+      const type = e.currentTarget.dataset.type
+      app.globalData.navigationParams = { type: type || 'spot' }
       wx.switchTab({ url: '/pages/guide/guide' })
       return
     }

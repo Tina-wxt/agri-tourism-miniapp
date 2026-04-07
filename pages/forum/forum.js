@@ -38,7 +38,7 @@ Page({
       id: n.id,
       _id: n._id,
       user: {
-        avatar: n.userAvatar || '/images/default-avatar.png',
+        avatar: n.userAvatar || '/images/用户.png',
         nickname: n.userName || '游客'
       },
       title: n.title || '',
@@ -60,7 +60,7 @@ Page({
       favorites: n.favorites || 0,
       views: n.views || 0,
       userName: n.userName || '游客',
-      userAvatar: n.userAvatar || '/images/default-avatar.png'
+      userAvatar: n.userAvatar || '/images/用户.png'
     }))
   },
 
@@ -71,7 +71,7 @@ Page({
       _id: p._id,
       user: p.user || {
         nickname: p.userNickname || p.userName || '用户',
-        avatar: p.userAvatar || '/images/default-avatar.png'
+        avatar: p.userAvatar || '/images/用户.png'
       },
       images: p.images || [],
       content: p.content || '',
@@ -161,7 +161,7 @@ Page({
     const samplePosts = [
       {
         id: 'sample1',
-        user: { avatar: '/images/default-avatar.png', nickname: '南溪游客' },
+        user: { avatar: '/images/用户.png', nickname: '南溪游客' },
         content: '南溪水乡真的太美了！古镇的石桥、流水、人家，每一处都是风景。',
         images: [
           'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'
@@ -175,7 +175,7 @@ Page({
       },
       {
         id: 'sample2',
-        user: { avatar: '/images/default-avatar.png', nickname: '摄影爱好者' },
+        user: { avatar: '/images/用户.png', nickname: '摄影爱好者' },
         content: '水上杉林的倒影太震撼了，早上的光线特别柔和，拍出来的照片像画一样。',
         images: [
           'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/水上杉林1.jpg'
@@ -189,7 +189,7 @@ Page({
       },
       {
         id: 'sample3',
-        user: { avatar: '/images/default-avatar.png', nickname: '美食达人' },
+        user: { avatar: '/images/用户.png', nickname: '美食达人' },
         content: '德溪园农庄的农产品超级新鲜！现摘现吃的感觉太棒了，孩子们玩得很开心。',
         images: [
           'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg'
@@ -244,7 +244,7 @@ Page({
         locationDetail: post.locationDetail || null,
         image: post.image || (post.images && post.images[0]) || '',
         userName: post.userName || '我',
-        userAvatar: post.userAvatar || '/images/default-avatar.png'
+        userAvatar: post.userAvatar || '/images/用户.png'
       }
     })
   },

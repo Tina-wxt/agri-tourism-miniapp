@@ -47,10 +47,12 @@
         <!-- 酒店信息 -->
         <view class="hotel-info">
           <image 
+            wx:if="{{item.roomTypeImage || (item.products && item.products[0] && item.products[0].image) || item.coverImg}}"
             src="{{item.roomTypeImage || (item.products && item.products[0] && item.products[0].image) || item.coverImg}}" 
             class="hotel-image" 
             mode="aspectFill" 
           />
+          <view wx:else class="hotel-image hotel-image-placeholder">暂无图片</view>
           <view class="hotel-details">
             <text class="hotel-name">{{item.targetName}}</text>
             <view class="hotel-meta">

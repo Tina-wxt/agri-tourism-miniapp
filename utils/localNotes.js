@@ -29,7 +29,7 @@ const DEFAULT_HOME_NOTES = [
   }
 ]
 
-const DEFAULT_AVATAR = '/images/default-avatar.png'
+const DEFAULT_AVATAR = '/images/用户.png'
 
 /** 论坛云函数失败时的示例（与 forum.js 一致，便于详情页识别） */
 const FORUM_SAMPLE_LIST = [

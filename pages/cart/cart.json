@@ -2,7 +2,8 @@
   "navigationBarTitleText": "购物车",
   "backgroundColor": "#f5f5f5",
   "usingComponents": {
-    "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup"
+    "xi-xiaoyou-popup": "/components/xi-xiaoyou-popup/xi-xiaoyou-popup",
+    "van-popup": "@vant/weapp/popup/index"
   }
 }
 

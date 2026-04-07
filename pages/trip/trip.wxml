@@ -162,7 +162,7 @@
             <text class="delete-btn-text">删除</text>
           </view>
           <view class="card-top">
-            <text class="card-name {{idx === 0 ? '' : 'card-name-other'}}">{{item.name}}</text><text class="card-label {{idx === 0 ? '' : 'card-label-other'}}">景区入口</text>
+            <text class="card-name {{idx === 0 ? '' : 'card-name-other'}}">{{item.name}}</text><text class="card-label {{idx === 0 ? '' : 'card-label-other'}}">{{item.type === 'activity' ? '活动' : item.type === 'hotel' ? '住宿' : item.type === 'food' ? '美食' : '景点'}}</text>
             <view class="card-duration">
               <image src="{{idx === 0 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/景区游玩时间背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时长背景.png'}}" class="duration-bg" mode="aspectFill" />
               <text class="duration-text {{idx === 0 ? '' : 'duration-text-other'}}">30分钟</text>
@@ -185,7 +185,7 @@
           <view class="card-bottom-row">
             <view class="card-bottom-left">
               <image src="{{idx >= 2 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/下午图标.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/上午图标.png'}}" class="time-icon" mode="aspectFit" />
-              <text class="time-text">{{idx >= 2 ? '下午|景点' : '上午|景点'}}</text>
+              <text class="time-text">{{idx >= 2 ? '下午' : '上午'}}|{{item.type === 'activity' ? '活动' : item.type === 'hotel' ? '住宿' : item.type === 'food' ? '美食' : '景点'}}</text>
             </view>
           </view>
           

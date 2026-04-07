@@ -1,19 +1,5 @@
 // pages/address-edit/address-edit.js
 const app = getApp()
-// 导入省市区数据（固定使用本地文件，避免 npm 依赖解析异常）
-let areaList = {}
-try {
-  const areaData = require('../../utils/area-data.js')
-  areaList = areaData.areaList || areaData.default || areaData
-  console.log('使用本地省市区数据文件')
-} catch (e) {
-  console.error('无法加载省市区数据', e)
-  areaList = {
-    province_list: {},
-    city_list: {},
-    county_list: {}
-  }
-}
 
 Page({
   data: {
@@ -21,7 +7,11 @@ Page({
     addressId: '', // 地址ID，空表示新增
     showAreaPopup: false, // 控制地区选择器弹窗
     areaCode: '', // 当前选中的地区编码
-    areaList: areaList, // 省市区数据
+    areaList: {
+      province_list: {},
+      city_list: {},
+      county_list: {}
+    }, // 省市区数据（使用微信官方 chooseAddress 时无需本地大字典）
     from: '', // 来源页面
     form: {
       name: '',
@@ -141,18 +131,11 @@ Page({
     })
   },
 
-  // 打开地区选择器（使用 Vant 三级联动选择器）
+  // 打开地区选择器（当前统一走微信官方地址选择器）
   showAreaPicker() {
-    // 如果有已选中的地区，设置默认值
-    let areaCode = ''
-    if (this.data.form.province && this.data.form.city && this.data.form.district) {
-      // 尝试根据已选中的地区名称查找对应的编码
-      areaCode = this.findAreaCode(this.data.form.province, this.data.form.city, this.data.form.district)
-    }
-    
-    this.setData({
-      showAreaPopup: true,
-      areaCode: areaCode
+    wx.showToast({
+      title: '请使用“从微信地址导入”',
+      icon: 'none'
     })
   },
 

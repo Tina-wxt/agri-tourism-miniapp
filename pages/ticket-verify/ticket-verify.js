@@ -179,8 +179,9 @@ Page({
 
   // 查看验证记录
   viewRecords() {
-    wx.navigateTo({
-      url: '/pages/verify-records/verify-records'
+    wx.showToast({
+      title: '验证记录功能开发中',
+      icon: 'none'
     })
   },
 

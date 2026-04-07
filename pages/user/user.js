@@ -158,7 +158,7 @@ Page({
     const db = wx.cloud.database()
     const newUser = {
       nickName: '微信用户',
-      avatarUrl: '/images/default-avatar.png',
+      avatarUrl: '/images/用户.png',
       signature: '今天真开心开心',
       points: 0,
       level: 1,

@@ -64,7 +64,7 @@
     <view class="user-profile-section">
       <view wx:if="{{isLogin}}" class="profile-content">
         <view class="avatar-wrap">
-          <image mode="aspectFill" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" class="profile-avatar" />
+          <image mode="aspectFill" src="{{userInfo.avatarUrl || '/images/用户.png'}}" class="profile-avatar" />
           <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar"></button>
         </view>
         <view class="profile-info">
@@ -122,7 +122,7 @@
         </view>
       </view>
       <view wx:else class="login-tip" bindtap="quickLogin">
-        <image src="/images/default-avatar.png" class="profile-avatar" />
+        <image src="/images/用户.png" class="profile-avatar" />
         <view class="profile-info">
           <text class="login-text">点击登录</text>
         </view>

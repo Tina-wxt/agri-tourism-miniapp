@@ -181,8 +181,130 @@ Page({
   normalizeSpotNameForLookup(name = '') {
     return String(name || '')
       .replace(/\s+/g, '')
-      .replace(/(景区入口|景点入口|入口)$/g, '')
+      .replace(/(景区入口|景点入口|入口|景点|风景区|景区|公园)$/g, '')
       .trim()
+  },
+
+  sanitizeAiActionName(name = '') {
+    return String(name || '')
+      .replace(/[`*_#>\[\]]/g, '')
+      .replace(/[（(]\s*(spot|scenic|activity|hotel|stay|food)\s*[）)]/ig, '')
+      .replace(/^\d+[\.、]\s*/, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  },
+
+  parseAiActionIntent(name = '') {
+    const raw = this.sanitizeAiActionName(name)
+    const removeReg = /^(移除|删除|去掉|不要|剔除|取消)\s*/
+    const addReg = /^(新增|添加|增加|补充|换成|替换为|改成)\s*/
+
+    if (removeReg.test(raw)) {
+      return { op: 'remove', name: raw.replace(removeReg, '').trim() }
+    }
+    if (addReg.test(raw)) {
+      return { op: 'add', name: raw.replace(addReg, '').trim() }
+    }
+    return { op: 'add', name: raw }
+  },
+
+  normalizeAiActionType(type = '') {
+    const t = String(type || '').trim().toLowerCase()
+    if (!t) return 'spot'
+    if (t.includes('activity')) return 'activity'
+    if (t.includes('hotel') || t.includes('stay') || t.includes('住宿')) return 'hotel'
+    if (t.includes('food') || t.includes('餐')) return 'food'
+    return 'spot'
+  },
+
+  normalizeAiActionDay(item = {}, defaultDayIndex = 0, totalDays = 5) {
+    const maxDays = Math.max(1, Number(totalDays) || 5)
+    let idx = Number(defaultDayIndex) || 0
+
+    const raw = item && (item.dayIndex ?? item.day ?? item.dayNo ?? item.day_id)
+    if (typeof raw === 'number' && !Number.isNaN(raw)) {
+      // 兼容 day=1/2/3（自然日）和 dayIndex=0/1/2（下标）
+      idx = raw >= 1 && raw <= maxDays ? raw - 1 : raw
+    } else if (typeof raw === 'string') {
+      const txt = raw.trim()
+      const zh = txt.match(/第\s*(\d+)\s*天/i)
+      const en = txt.match(/day\s*(\d+)/i)
+      const num = txt.match(/^(\d+)$/)
+      const n = zh ? Number(zh[1]) : en ? Number(en[1]) : num ? Number(num[1]) : NaN
+      if (!Number.isNaN(n)) idx = n >= 1 && n <= maxDays ? n - 1 : n
+    }
+
+    if (idx < 0) idx = 0
+    if (idx > maxDays - 1) idx = maxDays - 1
+    return idx
+  },
+
+  isValidAiActionItem(item = {}) {
+    const intent = this.parseAiActionIntent(item.name || item.title || '')
+    const name = intent.name
+    if (!name || name.length < 2 || name.length > 30) return false
+    if (/[。！？:：]/.test(name)) return false
+    if (/行程|重置|优化|说明|天数|建议|安排如下|请你|可以|后续未完成项/.test(name)) return false
+    if (/^(第?\d+天|day\s*\d+)/i.test(name)) return false
+    return true
+  },
+
+  extractAiActionsFromReply(reply = '') {
+    const text = String(reply || '')
+    const candidates = []
+
+    const actionMatch = text.match(/\[ACTION\]\s*:\s*(\[[\s\S]*?\])/i)
+    if (actionMatch && actionMatch[1]) candidates.push(actionMatch[1])
+
+    const fencedJsonMatch = text.match(/```json\s*([\s\S]*?)```/i)
+    if (fencedJsonMatch && fencedJsonMatch[1]) candidates.push(fencedJsonMatch[1])
+
+    const fencedMatch = text.match(/```\s*([\s\S]*?)```/i)
+    if (fencedMatch && fencedMatch[1]) candidates.push(fencedMatch[1])
+
+    const plainArrayMatch = text.match(/(\[[\s\S]*\])/)
+    if (plainArrayMatch && plainArrayMatch[1]) candidates.push(plainArrayMatch[1])
+
+    for (const raw of candidates) {
+      try {
+        const parsed = JSON.parse(String(raw).trim())
+        if (Array.isArray(parsed)) return parsed
+      } catch (e) {}
+    }
+    return []
+  },
+
+  cleanAiReplyText(reply = '') {
+    let text = String(reply || '')
+    text = text.replace(/\[ACTION\]\s*:\s*\[[\s\S]*?\]\s*$/i, '').trim()
+    text = text.replace(/```json\s*[\s\S]*?```/ig, '').trim()
+    text = text.replace(/```\s*[\s\S]*?```/ig, '').trim()
+    return text
+  },
+
+  buildAiActionPreview(pending = []) {
+    const arr = Array.isArray(pending) ? pending : []
+    if (!arr.length) {
+      return '已为你生成调整方案，请点击“应用本次调整”。'
+    }
+
+    const byDay = {}
+    arr.forEach((it) => {
+      const d = Number(it.day || ((it.dayIndex || 0) + 1))
+      if (!byDay[d]) byDay[d] = { remove: [], add: [] }
+      if (it.op === 'remove') byDay[d].remove.push(it.name)
+      else byDay[d].add.push(it.name)
+    })
+
+    const lines = ['我已为你生成调整方案：']
+    Object.keys(byDay).sort((a, b) => Number(a) - Number(b)).forEach((day) => {
+      const info = byDay[day]
+      lines.push(`Day${day}：`)
+      if (info.remove.length) lines.push(`- 删除：${info.remove.join('、')}`)
+      if (info.add.length) lines.push(`- 新增：${info.add.join('、')}`)
+    })
+    lines.push('请确认后点击“应用本次调整”。')
+    return lines.join('\n')
   },
 
   ensureTripShape(trip) {
@@ -478,7 +600,7 @@ Page({
         .limit(100)
         .get()
 
-      const items = (res.data || []).map((p, i) => ({
+      let items = (res.data || []).map((p, i) => ({
         id: `plan_${p._id}`,
         refId: String(p.spotRefId || p.spotId || p._id),
         name: p.name || '未命名景点',
@@ -497,6 +619,11 @@ Page({
         _sourceLabel: '计划'
       }))
 
+      // 候选池为空时，回退从 posts 补齐一批基础景点
+      if (!items.length) {
+        items = await this.loadPlanPoolFromPosts()
+      }
+
       // Async enhance images without blocking
       this.enhanceItemsWithSpotImages(items).then(enhanced => {
         if (enhanced && enhanced.length > 0) {
@@ -507,6 +634,40 @@ Page({
       return items
     } catch (e) {
       console.error('加载trip_plans失败:', e)
+      const fallback = await this.loadPlanPoolFromPosts()
+      return fallback
+    }
+  },
+
+  async loadPlanPoolFromPosts() {
+    try {
+      const res = await db.collection('posts')
+        .where({ status: db.command.neq('deleted') })
+        .orderBy('createTime', 'desc')
+        .limit(60)
+        .get()
+
+      const list = (res.data || []).map((p, i) => ({
+        id: `post_${p._id}`,
+        refId: String(p.spotRefId || p.spotId || p._id),
+        name: p.name || p.title || '未命名景点',
+        type: 'spot',
+        town: p.town || '',
+        description: p.intro || p.description || p.content || '',
+        image: p.cover || p.image || p.img || (Array.isArray(p.images) && p.images[0]) || '',
+        latitude: p.latitude,
+        longitude: p.longitude,
+        address: p.address || '',
+        source: 'posts',
+        status: 'pool',
+        createdAt: p.createTime || p.createdAt || new Date(),
+        _sourceLabel: '帖子'
+      })).filter(it => !!it.name)
+
+      console.log('候选池回退到posts:', { count: list.length })
+      return list
+    } catch (e) {
+      console.error('加载posts候选池失败:', e)
       return []
     }
   },
@@ -738,11 +899,27 @@ Page({
           }
         }
 
-        // Try trip_plans table by refId
+        // Try trip_plans table by refId（优先按 spotRefId/spotId，最后兜底 _id）
         if (item.refId && itemType !== 'activity' && itemType !== 'hotel' && itemType !== 'stay') {
-          const res = await db.collection('trip_plans').where({ _id: item.refId }).limit(1).get()
-          if (res.data && res.data.length > 0) {
-            const plan = res.data[0]
+          let plan = null
+          const refVal = String(item.refId)
+          const q1 = await db.collection('trip_plans').where({ spotRefId: refVal }).limit(1).get()
+          if (q1.data && q1.data.length > 0) {
+            plan = q1.data[0]
+          }
+          if (!plan) {
+            const q2 = await db.collection('trip_plans').where({ spotId: refVal }).limit(1).get()
+            if (q2.data && q2.data.length > 0) {
+              plan = q2.data[0]
+            }
+          }
+          if (!plan) {
+            const q3 = await db.collection('trip_plans').where({ _id: refVal }).limit(1).get()
+            if (q3.data && q3.data.length > 0) {
+              plan = q3.data[0]
+            }
+          }
+          if (plan) {
             const img = plan.cover || plan.image || plan.img || ''
             const description = this.pickSpotDescription(plan)
             if (img && String(img).trim()) {
@@ -1568,40 +1745,52 @@ Page({
     const msgs = [...aiMessages, userMsg]
     this.setData({ aiMessages: msgs, aiInput: '', aiLoading: true })
     try {
-      const dayItems = (currentTrip.days[activeDayIndex] && currentTrip.days[activeDayIndex].items) || []
-      const ctx = `行程《${currentTrip.title || '我的行程'}》Day${activeDayIndex + 1}:
-` +
-        dayItems.map((it, i) => `${i + 1}. ${it.time || ''} ${it.name}（${it.type || '景点'}）`).join('\n')
-      const rule = '仅优化后续未完成项，不修改已完成项；如需调整行程，回复末尾输出：[ACTION]:[{"name":"...","time":"...","type":"..."}]'
+      const days = Array.isArray(currentTrip.days) ? currentTrip.days : []
+      const poolItems = Array.isArray(currentTrip.poolItems) ? currentTrip.poolItems.slice(0, 30) : []
+      const fullCtx = days.map((d, di) => {
+        const items = Array.isArray(d && d.items) ? d.items : []
+        const header = `Day${di + 1}:`
+        const body = items.length
+          ? items.map((it, i) => `${i + 1}. ${it.time || ''} ${it.name}（${it.type || '景点'}）`).join('\n')
+          : '（空）'
+        return `${header}\n${body}`
+      }).join('\n\n')
+      const poolCtx = poolItems.length
+        ? ('\n可选候选池（只能从中选择新增项）:\n' + poolItems.map((it, i) => `${i + 1}. ${it.name}|refId=${it.refId || ''}|type=${it.type || 'spot'}`).join('\n'))
+        : '\n可选候选池为空：可从 posts 中选择真实存在景点，但必须给出可查询名称。'
+      const rule = `你正在处理全行程（所有天）。仅优化后续未完成项，不修改已完成项。ACTION 必须是 JSON 数组，元素为 {"op":"remove|add","day":1-5或"DayX","name":"景点名","refId":"可选","time":"可选","type":"spot|activity|hotel|food"}。若未提供 day，默认当前 Day${activeDayIndex + 1}。禁止虚构景点，优先使用候选池名称。`
+      const ctx = `行程《${currentTrip.title || '我的行程'}》全量信息：\n${fullCtx}`
       const res = await wx.cloud.callFunction({
         name: 'aiChat',
-        data: { messages: [{ role: 'system', content: `你是旅行行程助手。${ctx}\n${rule}` }, ...msgs] }
+        data: { messages: [{ role: 'system', content: `你是旅行行程助手。${ctx}${poolCtx}\n${rule}` }, ...msgs] }
       })
       const reply = (res.result && res.result.reply) || 'AI暂时无法响应'
-      const m = reply.match(/\[ACTION\]:(\[[\s\S]*?\])/)
-      let pending = []
-      if (m && m[1]) {
-        try {
-          const parsed = JSON.parse(m[1])
-          if (Array.isArray(parsed)) {
-            pending = parsed
-              .filter(it => it && (it.name || it.title))
-              .map((it, idx) => ({
-                name: String(it.name || it.title || '').trim(),
-                time: String(it.time || '').trim(),
-                type: String(it.type || 'spot').trim(),
-                description: String(it.description || '').trim(),
-                refId: String(it.refId || '').trim(),
-                source: 'ai_adjust',
-                _joinedByUser: true,
-                _aiActionIdx: idx
-              }))
-              .filter(it => !!it.name)
+      const parsedActions = this.extractAiActionsFromReply(reply)
+      const pending = (Array.isArray(parsedActions) ? parsedActions : [])
+        .filter(it => this.isValidAiActionItem(it))
+        .map((it, idx) => {
+          const intent = this.parseAiActionIntent(it.name || it.title || '')
+          const dayIndex = this.normalizeAiActionDay(it, activeDayIndex, days.length || 5)
+          return {
+            name: intent.name,
+            op: it.op || intent.op,
+            dayIndex,
+            day: dayIndex + 1,
+            time: String(it.time || '').trim(),
+            type: this.normalizeAiActionType(it.type || 'spot'),
+            description: String(it.description || '').trim(),
+            refId: String(it.refId || '').trim(),
+            source: 'ai_adjust',
+            _joinedByUser: true,
+            _aiActionIdx: idx
           }
-        } catch (e) {}
-      }
+        })
+        .filter(it => !!it.name)
+
+      const cleanReply = this.cleanAiReplyText(reply)
+      const finalReply = cleanReply || this.buildAiActionPreview(pending)
       this.setData({
-        aiMessages: [...msgs, { role: 'assistant', content: reply.replace(/\[ACTION\]:[\s\S]*$/,'').trim() }],
+        aiMessages: [...msgs, { role: 'assistant', content: finalReply }],
         aiPendingAction: pending,
         aiLoading: false
       })
@@ -1615,41 +1804,120 @@ Page({
   },
 
   async applyAiPendingAction() {
-    const { currentTrip, activeDayIndex, currentItemIndex, aiPendingAction } = this.data
+    const { currentTrip, activeDayIndex, aiPendingAction } = this.data
     if (!currentTrip || !Array.isArray(aiPendingAction) || !aiPendingAction.length) {
       wx.showToast({ title: '暂无可应用的调整', icon: 'none' })
       return
     }
 
     const t = JSON.parse(JSON.stringify(currentTrip))
-    if (!t.days[activeDayIndex]) {
-      t.days[activeDayIndex] = { day: activeDayIndex + 1, title: '', tips: [], items: [] }
+    if (!Array.isArray(t.days)) t.days = []
+
+    const maxDays = Math.max(1, t.days.length || 5)
+    const pendingItems = aiPendingAction
+      .map((it) => {
+        const intent = this.parseAiActionIntent(it.name || '')
+        const dayIndex = this.normalizeAiActionDay(it, activeDayIndex, maxDays)
+        return {
+          ...it,
+          name: intent.name,
+          op: it.op || intent.op || 'add',
+          dayIndex,
+          day: dayIndex + 1
+        }
+      })
+      .filter(it => this.isValidAiActionItem(it))
+
+    if (!pendingItems.length) {
+      wx.showToast({ title: '未识别到有效景点调整项', icon: 'none' })
+      return
     }
-    const day = t.days[activeDayIndex]
-    const oldItems = Array.isArray(day.items) ? day.items : []
-    const lockedCount = Math.max(0, (currentItemIndex || 0) + 1)
-    const locked = oldItems.slice(0, lockedCount)
 
-    const merged = aiPendingAction.map((it, idx) => ({
-      id: it.id || it.refId || `ai_adjust_${Date.now()}_${idx}`,
-      name: it.name || '未命名行程',
-      time: it.time || '',
-      period: it.time || '',
-      type: it.type || 'spot',
-      refId: it.refId || '',
-      description: it.description || '',
-      shortDescription: this.extractFirstSentence(it.description || ''),
-      source: 'ai',
-      status: 'planned',
-      _joinedByUser: true,
-      _joinAction: 'ai_adjust_apply',
-      _joinedAt: new Date().toISOString()
-    }))
+    let removedCount = 0
+    let addedCount = 0
+    let droppedCount = 0
+    const removeTargets = []
 
-    day.items = [...locked, ...merged]
+    for (let d = 0; d < maxDays; d++) {
+      if (!t.days[d]) t.days[d] = { day: d + 1, title: '', tips: [], items: [] }
+      const day = t.days[d]
+      const oldItems = Array.isArray(day.items) ? day.items : []
+      const dayActions = pendingItems.filter(it => Number(it.dayIndex) === d)
+      if (!dayActions.length) continue
+
+      const removeKeys = new Set(
+        dayActions
+          .filter(it => it.op === 'remove')
+          .map(it => this.normalizeSpotNameForLookup(it.name))
+          .filter(Boolean)
+      )
+      removeTargets.push(...Array.from(removeKeys).map(n => `Day${d + 1}:${n}`))
+
+      const remained = oldItems.filter((it) => {
+        const key = this.normalizeSpotNameForLookup(it.name || '')
+        if (!removeKeys.has(key)) return true
+        if (String(it.status || '').toLowerCase() === 'completed') return true
+        return false
+      })
+      removedCount += Math.max(0, oldItems.length - remained.length)
+
+      const addItemsRaw = dayActions.filter(it => it.op !== 'remove')
+      const merged = addItemsRaw.map((it, idx) => ({
+        id: it.id || it.refId || `ai_adjust_${Date.now()}_${d}_${idx}`,
+        name: it.name || '未命名行程',
+        time: it.time || '',
+        period: it.time || '',
+        type: this.normalizeAiActionType(it.type || 'spot'),
+        refId: it.refId || '',
+        description: it.description || '',
+        shortDescription: this.extractFirstSentence(it.description || ''),
+        source: 'ai',
+        status: 'planned',
+        _joinedByUser: true,
+        _joinAction: 'ai_adjust_apply',
+        _joinedAt: new Date().toISOString(),
+        day: d + 1,
+        dayIndex: d
+      }))
+
+      const existedKeys = new Set(remained.map(it => this.normalizeSpotNameForLookup(it.name || '')).filter(Boolean))
+      const dedupAdds = merged.filter(it => {
+        const k = this.normalizeSpotNameForLookup(it.name || '')
+        if (!k || existedKeys.has(k)) return false
+        existedKeys.add(k)
+        return true
+      })
+
+      const enhancedAdds = dedupAdds.length ? await this.enhanceItemsWithSpotImages(dedupAdds) : []
+      const finalAdds = Array.isArray(enhancedAdds) && enhancedAdds.length ? enhancedAdds : dedupAdds
+
+      const validatedAdds = finalAdds.filter((it) => {
+        const ref = String(it.refId || '').trim()
+        const hasKnownRef = !!ref && !/^ai_adjust_/i.test(ref)
+        const hasVisual = !!(it.image || it.cover || it.img)
+        const hasDesc = !!(it.shortDescription || it.description)
+        return hasKnownRef || (hasVisual && hasDesc)
+      })
+
+      droppedCount += (finalAdds.length - validatedAdds.length)
+      addedCount += validatedAdds.length
+      day.items = [...remained, ...validatedAdds]
+    }
+
+    if (removedCount === 0 && addedCount === 0) {
+      wx.showToast({ title: '未识别到可用景点，请更换表述', icon: 'none' })
+      return
+    }
+
     this.setData({ currentTrip: t, aiPendingAction: [] })
     await this.saveTrip(t)
-    wx.showToast({ title: '已应用AI调整', icon: 'success' })
+
+    const statText = `已应用：删除${removedCount}项，新增${addedCount}项${droppedCount > 0 ? `，过滤${droppedCount}项` : ''}`
+    wx.showToast({
+      title: statText.length > 30 ? '已应用AI调整（见控制台）' : statText,
+      icon: 'none'
+    })
+    console.log('[AI调整统计]', { removedCount, addedCount, droppedCount, removeTargets })
   },
 
   addTripItem() { wx.navigateTo({ url: '/pages/guide/guide?type=spot' }) },
