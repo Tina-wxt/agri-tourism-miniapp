@@ -754,11 +754,23 @@ Page({
       success: (res) => {
         if (res.tapIndex === 0) {
           wx.navigateTo({
-            url: '/pages/tour-planner/tour-planner?from=index&startPage=4'
+            url: '/pages/tour-planner/tour-planner?mode=customize&from=index&startPage=0',
+            fail: () => {
+              wx.redirectTo({
+                url: '/pages/tour-planner/tour-planner?mode=customize&from=index&startPage=0',
+                fail: () => wx.showToast({ title: '页面打开失败', icon: 'none' })
+              })
+            }
           })
         } else if (res.tapIndex === 1) {
           wx.navigateTo({
-            url: '/pages/tour-planner/tour-planner?from=index&startPage=1&entryMode=directPref'
+            url: '/pages/tour-planner/tour-planner?mode=customize&from=index&startPage=1&entryMode=directPref',
+            fail: () => {
+              wx.redirectTo({
+                url: '/pages/tour-planner/tour-planner?mode=customize&from=index&startPage=1&entryMode=directPref',
+                fail: () => wx.showToast({ title: '页面打开失败', icon: 'none' })
+              })
+            }
           })
         }
       }

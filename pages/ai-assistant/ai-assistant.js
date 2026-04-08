@@ -1,6 +1,13 @@
 // pages/ai-assistant/ai-assistant.js
 const { XI_XIAOYOU_IMAGES, getRandomDialog, getImageByScene, getDialogByScene } = require('../../utils/xiXiaoyouConfig');
 
+const QUICK_FALLBACK_REPLY = {
+  scenic: '你好呀！我是你的水乡向导「溪山云境」🌊。普宁推荐优先看这几处：1）南溪水乡（核心水乡风貌）2）武略第（潮汕传统建筑与红色文化）3）洪阳古镇（历史文化名镇）4）白坑湖湿地公园（傍晚景色佳）5）《英歌情》剧场（非遗演出体验）。你可在小程序用【AR导览】和【智能规划】继续查看路线与详情。',
+  product: '呀，这位朋友你问对啦！普宁特色农产推荐：1）南溪荔枝（6-7月，清甜多汁）2）南溪芡实（8-9月鲜货，干货全年）3）南溪青橄榄（10-11月，回甘明显）。可直接在「溪山云境」小程序【商城】选购，支持便捷下单与配送。',
+  heritage: '呀，普宁非遗与民俗活动很精彩🌊。推荐关注：1）普宁英歌文化活动 2）古村落观光（德安里等）3）端午赛龙舟 4）横溪龙民俗活动 5）潮乐、木偶戏、工夫茶等非遗体验。实时安排请在小程序【活动专区】查看最新时间。',
+  navigation: '欢迎来普宁南溪🌊。一日路线建议：上午南溪水乡游船+古村漫步；下午南溪现代农业产业园体验采摘；傍晚在小程序【商城】选购特产邮寄回家。出行建议自驾先到“南溪镇人民政府”，再用小程序【景点页-一键导航】逐点前往。'
+}
+
 Page({
   data: {
     messages: [],
@@ -8,6 +15,7 @@ Page({
     scrollIntoView: '',
     loading: false,
     conversationId: null,  // 用于保持对话上下文
+    quickFallbackType: '',
     currentChatId: null,   // 当前对话ID
     chatTitle: '',         // 当前对话标题
     showHistoryMenu: false, // 是否显示历史记录菜单
@@ -469,9 +477,22 @@ Page({
           const errorDetail = this.parseCloudError(res)
           const userTip = this.getFriendlyErrorMessage(res)
           console.log('⚠️ 返回异常，错误详情:', errorDetail)
-          messages[aiMessageIndex].content = `抱歉，${userTip}`
+
+          const userQuery = messages[aiMessageIndex].originalUserQuery || ''
+          const fallbackType = this.data.quickFallbackType || this.inferFallbackType(userQuery)
+          const fallbackText = this.getQuickFallbackText(fallbackType)
+          const finalText = fallbackText || `抱歉，${userTip}`
+
+          messages[aiMessageIndex].content = finalText
           messages[aiMessageIndex].isStreaming = false
-          this.setData({ messages, loading: false })
+
+          const recommendations = this.getRecommendations(userQuery)
+          if (recommendations.length > 0) {
+            messages[aiMessageIndex].recommendations = recommendations
+            messages[aiMessageIndex].recommendType = this.getRecommendType(userQuery)
+          }
+
+          this.setData({ messages, loading: false, quickFallbackType: '' })
           this.saveToHistory()
           return
         }
@@ -479,7 +500,6 @@ Page({
         console.log('设置内容，长度:', responseContent.length)
 
         // 先写入推荐信息，再做打字机展示
-        const userQuery = messages[aiMessageIndex].originalUserQuery || ''
         const recommendations = this.getRecommendations(userQuery)
         if (recommendations.length > 0) {
           messages[aiMessageIndex].recommendations = recommendations
@@ -489,6 +509,7 @@ Page({
         this.setData({
           messages,
           loading: false,
+          quickFallbackType: '',
           conversationId: (res.result && res.result.conversationId) || this.data.conversationId
         })
 
@@ -516,9 +537,22 @@ Page({
         const errorDetail = this.parseCloudError(null, error)
         const userTip = this.getFriendlyErrorMessage(null, error)
         console.log('⚠️ 调用失败详情:', errorDetail)
-        messages[aiMessageIndex].content = `抱歉，${userTip}`
+
+        const userQuery = messages[aiMessageIndex].originalUserQuery || ''
+        const fallbackType = this.data.quickFallbackType || this.inferFallbackType(userQuery)
+        const fallbackText = this.getQuickFallbackText(fallbackType)
+        const finalText = fallbackText || `抱歉，${userTip}`
+
+        messages[aiMessageIndex].content = finalText
         messages[aiMessageIndex].isStreaming = false
-        this.setData({ messages, loading: false })
+
+        const recommendations = this.getRecommendations(userQuery)
+        if (recommendations.length > 0) {
+          messages[aiMessageIndex].recommendations = recommendations
+          messages[aiMessageIndex].recommendType = this.getRecommendType(userQuery)
+        }
+
+        this.setData({ messages, loading: false, quickFallbackType: '' })
       }
       this.saveToHistory()
     }
@@ -607,10 +641,23 @@ Page({
   // 快捷问题
   quickQuestion(e) {
     const question = e.currentTarget.dataset.question
+    const fallbackType = e.currentTarget.dataset.fallbackType || ''
     this.setData({
-      inputValue: question
+      inputValue: question,
+      quickFallbackType: fallbackType
     })
     this.sendMessage()
+  },
+
+  getQuickFallbackText(type) {
+    return QUICK_FALLBACK_REPLY[type] || ''
+  },
+
+  inferFallbackType(userQuery) {
+    const q = String(userQuery || '').toLowerCase()
+    if (!q) return ''
+    if (q.includes('路线') || q.includes('导航') || q.includes('怎么走') || q.includes('怎么玩')) return 'navigation'
+    return this.getRecommendType(q)
   },
 
   // 清空对话

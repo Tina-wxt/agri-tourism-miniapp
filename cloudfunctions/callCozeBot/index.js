@@ -11,6 +11,9 @@ const COZE_HOST = 'api.coze.cn'
 // 为保证“先能回复”，适当放宽轮询窗口，避免过早判定超时
 const MAX_POLL_TIMES = 24
 const POLL_INTERVAL_MS = 800
+const MIN_VALID_ANSWER_LEN = 6
+const SHORT_ANSWER_RETRY_TIMES = 3
+const SHORT_ANSWER_RETRY_INTERVAL_MS = 900
 
 exports.main = async (event) => {
   const { message, conversationId } = event || {}
@@ -108,7 +111,7 @@ async function callCozeChat({ userQuery, userId, conversationId }) {
   const chatId = chatData.id
 
   const directText = extractAnswerText(startRes)
-  if (directText) {
+  if (directText && directText.length >= MIN_VALID_ANSWER_LEN) {
     const parsed = parseMarkdownTextAndImages(directText)
     return { answer: parsed.text, imageUrls: parsed.imageUrls, conversationId: convId, chatId }
   }
@@ -132,13 +135,23 @@ async function callCozeChat({ userQuery, userId, conversationId }) {
 
     status = detailRes.data && detailRes.data.status
     console.log(`poll ${i + 1}/${MAX_POLL_TIMES}, status=${status}`)
+
+    // 状态长期 in_progress 时，提前尝试拉取消息正文，避免一直等不到 completed
+    if (status === 'in_progress' && ((i + 1) % 4 === 0)) {
+      const early = await tryFetchAnswerOnce(convId, chatId)
+      const earlyText = early && early.text ? String(early.text).trim() : ''
+      if (earlyText && earlyText.length >= MIN_VALID_ANSWER_LEN) {
+        return { answer: earlyText, imageUrls: early.imageUrls || [], conversationId: convId, chatId }
+      }
+    }
   }
 
   if (!isTerminalStatus(status)) {
-    // 超时前做一次“抢救式”取消息，尽可能返回可用回复
+    // 超时前做一次“抢救式”取消息，尽可能返回可用回复（但避免返回“呀”等极短文本）
     const rescue = await tryFetchAnswerOnce(convId, chatId)
-    if (rescue) {
-      return { answer: rescue.text, imageUrls: rescue.imageUrls, conversationId: convId, chatId }
+    const rescueText = rescue && rescue.text ? String(rescue.text).trim() : ''
+    if (rescueText && rescueText.length >= MIN_VALID_ANSWER_LEN) {
+      return { answer: rescueText, imageUrls: rescue.imageUrls, conversationId: convId, chatId }
     }
 
     const err = new Error('对话处理超时，请稍后重试')
@@ -167,15 +180,14 @@ async function callCozeChat({ userQuery, userId, conversationId }) {
   let answer = extractAnswerText(msgRes)
 
   // 短回复兜底：避免把“你好/呀”等寒暄短句直接返回给用户
-  if (answer && answer.length <= 2) {
-    await sleep(700)
-    const rescue = await tryFetchAnswerOnce(convId, chatId)
-    if (rescue && rescue.text && rescue.text.length > answer.length) {
-      answer = rescue.text
+  if (answer && answer.length < MIN_VALID_ANSWER_LEN) {
+    const improved = await fetchBetterAnswer(convId, chatId, answer)
+    if (improved && improved.length > answer.length) {
+      answer = improved
     }
   }
 
-  if (!answer) {
+  if (!answer || answer.length < 2) {
     console.log('msgRes(no answer):', JSON.stringify(msgRes).slice(0, 1500))
     throw new Error('未收到有效文本回复')
   }
@@ -215,6 +227,22 @@ async function tryFetchAnswerOnce(conversationId, chatId) {
     console.warn('tryFetchAnswerOnce failed:', e.message)
     return null
   }
+}
+
+async function fetchBetterAnswer(conversationId, chatId, baseAnswer) {
+  let best = String(baseAnswer || '').trim()
+
+  for (let i = 0; i < SHORT_ANSWER_RETRY_TIMES; i++) {
+    await sleep(SHORT_ANSWER_RETRY_INTERVAL_MS)
+    const rescue = await tryFetchAnswerOnce(conversationId, chatId)
+    const txt = rescue && rescue.text ? String(rescue.text).trim() : ''
+    if (txt && txt.length > best.length) {
+      best = txt
+    }
+    if (best.length >= MIN_VALID_ANSWER_LEN) break
+  }
+
+  return best
 }
 
 function isTerminalStatus(status) {

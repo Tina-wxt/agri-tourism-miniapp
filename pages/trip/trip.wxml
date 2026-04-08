@@ -40,7 +40,12 @@
 
     <view class="trip-status-row">
       <view style="display: flex; align-items: center; gap: 10rpx;">
-        <view wx:if="{{currentTrip.status==='draft'}}" class="trip-status-badge badge-draft">草稿</view>
+        <view wx:if="{{(currentTrip.poolItems && currentTrip.poolItems.length) > 0}}" class="trip-status-badge badge-active">
+          <text class="badge-yi">已</text>
+          <text class="badge-ru">加入</text>
+          <text class="badge-count">{{(currentTrip.poolItems && currentTrip.poolItems.length) || 0}}项</text>
+        </view>
+        <view wx:elif="{{currentTrip.status==='draft'}}" class="trip-status-badge badge-draft">草稿</view>
         <view wx:else class="trip-status-badge badge-active">
           <text class="badge-yi">已</text>
           <text class="badge-ru">加入</text>

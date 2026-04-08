@@ -3069,13 +3069,19 @@ Page({
     wx.showActionSheet({
       itemList: ['我有计划（先选已加入计划）', '帮我规划（直接偏好规划）'],
       success: (res) => {
-        var startPage = res.tapIndex === 0 ? 4 : 1
+        var startPage = res.tapIndex === 0 ? 0 : 1
+        var url = '/pages/tour-planner/tour-planner?mode=customize&from=guide&startPage=' + startPage + (startPage===1?'&entryMode=directPref':'')
         wx.navigateTo({
-          url: '/pages/tour-planner/tour-planner?from=guide&startPage=' + startPage + (startPage===1?'&entryMode=directPref':''),
+          url,
           fail: () => {
-            wx.showToast({
-              title: '页面打开失败',
-              icon: 'none'
+            wx.redirectTo({
+              url,
+              fail: () => {
+                wx.showToast({
+                  title: '页面打开失败',
+                  icon: 'none'
+                })
+              }
             })
           }
         })
