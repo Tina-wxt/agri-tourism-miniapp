@@ -36,7 +36,8 @@ Page({
         description: '漫步潮汕平原的水墨画卷，感受古村静谧与龙舟竞渡的热情，品味地道美食，沉浸于江南之外的水乡风情。',
         address: '揭阳市普宁市南溪镇',
         rating: '4.8',
-        coordinate: { lat: 23.297923, lng: 116.102614 },
+        // coordinate: { lat: 23.297923, lng: 116.102614 },
+        coordinate: { lat: 23.138834, lng: 113.023827 },
         markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/南溪古镇.jpg',
       },
       {
@@ -391,7 +392,7 @@ Page({
       const mainComp = this.selectComponent('#main-frame');
       const shareApi = mainComp?.scene?.scene?.share || mainComp?.scene?.share;
 
-      // ① XRFrame 截图
+      // 1.XRFrame 截图
       if (shareApi) {
         if (typeof shareApi.captureToLocalPathAsync === 'function') {
           backgroundPath = await shareApi.captureToLocalPathAsync({
@@ -406,7 +407,7 @@ Page({
         }
       }
 
-      // ② 兜底：相机拍照
+      // 2.兜底：相机拍照
       if (!backgroundPath) {
         const cameraCtx = wx.createCameraContext();
         const photo = await new Promise((resolve, reject) =>
@@ -415,7 +416,7 @@ Page({
         backgroundPath = photo.tempImagePath;
       }
 
-      // ③ Canvas 合成最终图
+      // 3.Canvas 合成最终图
       const composedPath = await ARSnapshotUtils.generateSnapshot(
         this,
         'myCanvas',
@@ -436,10 +437,10 @@ Page({
         shareImagePath: composedPath
       });
 
-      // ④ 显示打卡成功弹窗
+      // 4. 显示打卡成功弹窗
       this.showCheckInSuccessPopup();
 
-      // ⑤ 延迟显示分享弹窗（等打卡弹窗消失后）
+      // 5. 延迟显示分享弹窗（等打卡弹窗消失后）
       setTimeout(() => {
         this.setData({ showSharePopup: true });
       }, 2200); // 2.2秒后显示分享弹窗
