@@ -45,7 +45,9 @@ Page({
     tripMapCenter: { latitude: 23.299, longitude: 116.159 },
     tripMarkers: [],
     tripPolyline: [],
-    dayDates: [] // 存储每天的真实日期
+    dayDates: [], // 存储每天的真实日期
+    currentDayNextIndex: -1, // 当前天可勾选的“下一个行程项”索引
+    currentDayLastCompletedIndex: -1 // 当前天最近完成（可回退一步）的索引
   },
 
   onLoad() { this.loadCurrentTrip() },
@@ -556,7 +558,17 @@ Page({
       const finalTripId = currentTrip ? currentTrip._id : ''
       const currentItemIndex = currentTrip ? this.detectCurrentItem(currentTrip) : -1
       const dayDates = this.calculateDayDates(currentTrip ? currentTrip.days.length : 5)
-      this.setData({ tripList: list, currentTripId: finalTripId, currentTrip, loading: false, activeDayIndex: 0, currentItemIndex, dayDates }, () => {
+      this.setData({
+        tripList: list,
+        currentTripId: finalTripId,
+        currentTrip,
+        loading: false,
+        activeDayIndex: 0,
+        currentItemIndex,
+        currentDayNextIndex: this.calcActiveDayNextIndex(currentTrip, 0),
+        currentDayLastCompletedIndex: this.calcActiveDayLastCompletedIndex(currentTrip, 0),
+        dayDates
+      }, () => {
         this.updateTripMap(currentTrip, 0)
       })
       getApp().globalData.currentTripId = finalTripId
@@ -979,7 +991,15 @@ Page({
     const trip = list.find(t => t._id === id)
     if (!trip) return
     const currentItemIndex = this.detectCurrentItem(trip)
-    this.setData({ currentTripId: id, currentTrip: trip, activeDayIndex: 0, expandedIndex: -1, currentItemIndex }, () => {
+    this.setData({
+      currentTripId: id,
+      currentTrip: trip,
+      activeDayIndex: 0,
+      expandedIndex: -1,
+      currentItemIndex,
+      currentDayNextIndex: this.calcActiveDayNextIndex(trip, 0),
+      currentDayLastCompletedIndex: this.calcActiveDayLastCompletedIndex(trip, 0)
+    }, () => {
       this.updateTripMap(trip, 0)
     })
     getApp().globalData.currentTripId = id
@@ -1000,6 +1020,81 @@ Page({
     this.closeTripSwitcher()
   },
 
+  async renameTripFromModal(e) {
+    const id = e.currentTarget.dataset.id
+    const list = this.data.tripList || []
+    const trip = list.find(t => t && t._id === id)
+    if (!trip) return
+
+    wx.showModal({
+      title: '修改行程名称',
+      editable: true,
+      placeholderText: '请输入新的行程名称',
+      content: trip.title || '',
+      success: async (res) => {
+        if (!res.confirm) return
+        const nextTitle = String(res.content || '').trim()
+        if (!nextTitle) {
+          wx.showToast({ title: '名称不能为空', icon: 'none' })
+          return
+        }
+        try {
+          await db.collection('trips').doc(id).update({
+            data: { title: nextTitle, updatedAt: new Date() }
+          })
+          const nextTripList = list.map(it => (it && it._id === id ? { ...it, title: nextTitle } : it))
+          const patch = { tripList: nextTripList }
+          if (this.data.currentTrip && this.data.currentTrip._id === id) {
+            patch.currentTrip = { ...this.data.currentTrip, title: nextTitle }
+          }
+          this.setData(patch)
+          wx.showToast({ title: '已重命名', icon: 'success' })
+        } catch (err) {
+          wx.showToast({ title: '重命名失败', icon: 'none' })
+        }
+      }
+    })
+  },
+
+  async deleteTripFromModal(e) {
+    const id = e.currentTarget.dataset.id
+    const list = this.data.tripList || []
+    const trip = list.find(t => t && t._id === id)
+    if (!trip) return
+
+    wx.showModal({
+      title: '删除行程',
+      content: `确认删除「${trip.title || '未命名行程'}」吗？`,
+      confirmColor: '#E53E3E',
+      confirmText: '删除',
+      success: async (res) => {
+        if (!res.confirm) return
+        try {
+          await db.collection('trips').doc(id).remove()
+          const rest = list.filter(it => it && it._id !== id)
+          const nextCurrent = rest.find(it => it._id === this.data.currentTripId) || rest[0] || null
+          const nextCurrentId = nextCurrent ? nextCurrent._id : ''
+          this.setData({
+            tripList: rest,
+            currentTrip: nextCurrent,
+            currentTripId: nextCurrentId,
+            activeDayIndex: 0,
+            currentDayNextIndex: this.calcActiveDayNextIndex(nextCurrent, 0),
+            currentDayLastCompletedIndex: this.calcActiveDayLastCompletedIndex(nextCurrent, 0)
+          }, () => {
+            this.updateTripMap(nextCurrent, 0)
+          })
+          getApp().globalData.currentTripId = nextCurrentId
+          if (nextCurrentId) wx.setStorageSync('currentTripId', nextCurrentId)
+          else wx.removeStorageSync('currentTripId')
+          wx.showToast({ title: '行程已删除', icon: 'success' })
+        } catch (err) {
+          wx.showToast({ title: '删除失败', icon: 'none' })
+        }
+      }
+    })
+  },
+
   detectCurrentItem(trip) {
     if (!trip || !trip.days) return -1
     const hour = new Date().getHours()
@@ -1010,6 +1105,41 @@ Page({
       if (item.time && parseInt(item.time.split(':')[0], 10) <= hour) m = i
     })
     return m
+  },
+
+  isItemCompleted(item = {}) {
+    return String(item.status || '').toLowerCase() === 'completed' || item.completed === true
+  },
+
+  getNextPendingIndex(day = {}) {
+    const items = Array.isArray(day.items) ? day.items : []
+    for (let i = 0; i < items.length; i++) {
+      if (!this.isItemCompleted(items[i])) return i
+    }
+    return -1
+  },
+
+  calcActiveDayNextIndex(trip = this.data.currentTrip, activeDayIndex = this.data.activeDayIndex) {
+    if (!trip || !Array.isArray(trip.days)) return -1
+    const day = trip.days[activeDayIndex] || { items: [] }
+    return this.getNextPendingIndex(day)
+  },
+
+  calcActiveDayLastCompletedIndex(trip = this.data.currentTrip, activeDayIndex = this.data.activeDayIndex) {
+    if (!trip || !Array.isArray(trip.days)) return -1
+    const day = trip.days[activeDayIndex] || { items: [] }
+    const items = Array.isArray(day.items) ? day.items : []
+    let lastIndex = -1
+    let lastTime = 0
+    items.forEach((it, idx) => {
+      if (!this.isItemCompleted(it)) return
+      const t = this.parseDateValue(it.completedAt || it.updatedAt || 0)
+      if (t >= lastTime) {
+        lastTime = t
+        lastIndex = idx
+      }
+    })
+    return lastIndex
   },
 
   updateTripMap(trip = this.data.currentTrip, dayIndex = this.data.activeDayIndex) {
@@ -1088,6 +1218,10 @@ Page({
   switchDay(e) {
     const i = Number(e.currentTarget.dataset.index)
     if (!Number.isNaN(i)) this.setData({ activeDayIndex: i, expandedIndex: -1 }, () => {
+      this.setData({
+        currentDayNextIndex: this.calcActiveDayNextIndex(this.data.currentTrip, i),
+        currentDayLastCompletedIndex: this.calcActiveDayLastCompletedIndex(this.data.currentTrip, i)
+      })
       this.updateTripMap(this.data.currentTrip, i)
     })
   },
@@ -1241,6 +1375,75 @@ Page({
     })
   },
 
+  async completeNextItem(e) {
+    const idx = Number(e.currentTarget.dataset.index)
+    const { currentTrip, activeDayIndex } = this.data
+    if (!currentTrip || Number.isNaN(idx)) return
+
+    const nextIdx = this.calcActiveDayNextIndex(currentTrip, activeDayIndex)
+    if (nextIdx < 0) {
+      wx.showToast({ title: '今日行程已全部完成', icon: 'none' })
+      return
+    }
+    if (idx !== nextIdx) {
+      wx.showToast({ title: '请按顺序完成下一项', icon: 'none' })
+      return
+    }
+
+    const t = JSON.parse(JSON.stringify(currentTrip))
+    const day = (t.days && t.days[activeDayIndex]) || null
+    if (!day || !Array.isArray(day.items) || !day.items[idx]) return
+
+    day.items[idx].status = 'completed'
+    day.items[idx].completed = true
+    day.items[idx].completedAt = new Date().toISOString()
+
+    const newNextIdx = this.calcActiveDayNextIndex(t, activeDayIndex)
+    const lastCompletedIdx = this.calcActiveDayLastCompletedIndex(t, activeDayIndex)
+    this.setData({
+      currentTrip: t,
+      currentDayNextIndex: newNextIdx,
+      currentDayLastCompletedIndex: lastCompletedIdx
+    })
+    await this.saveTrip(t)
+    wx.showToast({ title: newNextIdx < 0 ? '今日已全部完成' : '已完成，继续下一项', icon: 'success' })
+  },
+
+  async undoCompletedItem(e) {
+    const idx = Number(e.currentTarget.dataset.index)
+    const { currentTrip, activeDayIndex } = this.data
+    if (!currentTrip || Number.isNaN(idx)) return
+
+    const lastCompletedIdx = this.calcActiveDayLastCompletedIndex(currentTrip, activeDayIndex)
+    if (lastCompletedIdx < 0) {
+      wx.showToast({ title: '暂无可回退项', icon: 'none' })
+      return
+    }
+    if (idx !== lastCompletedIdx) {
+      wx.showToast({ title: '仅可回退最近完成的一项', icon: 'none' })
+      return
+    }
+
+    const t = JSON.parse(JSON.stringify(currentTrip))
+    const day = (t.days && t.days[activeDayIndex]) || null
+    if (!day || !Array.isArray(day.items) || !day.items[idx]) return
+
+    const item = day.items[idx]
+    item.status = 'planned'
+    item.completed = false
+    delete item.completedAt
+
+    const newNextIdx = this.calcActiveDayNextIndex(t, activeDayIndex)
+    const newLastCompletedIdx = this.calcActiveDayLastCompletedIndex(t, activeDayIndex)
+    this.setData({
+      currentTrip: t,
+      currentDayNextIndex: newNextIdx,
+      currentDayLastCompletedIndex: newLastCompletedIdx
+    })
+    await this.saveTrip(t)
+    wx.showToast({ title: '已回退一步', icon: 'success' })
+  },
+
   onDragStart(e) {
     const i = Number(e.currentTarget.dataset.index)
     this._dragFromIndex = i
@@ -1286,6 +1489,14 @@ Page({
     this.setData({ currentTrip: t })
   },
 
+  upsertTripInList(trip) {
+    const list = Array.isArray(this.data.tripList) ? [...this.data.tripList] : []
+    const idx = list.findIndex(it => it && it._id === trip._id)
+    if (idx >= 0) list[idx] = trip
+    else list.unshift(trip)
+    return list
+  },
+
   async saveTrip(trip) {
     if (!trip || !trip._id) return
     try {
@@ -1297,10 +1508,18 @@ Page({
         startDate: normalizedTrip.startDate || new Date(today.getFullYear(), today.getMonth(), today.getDate()).toISOString(),
         updatedAt: new Date()
       }
-      await db.collection('trips').doc(trip._id).update({ data: updateData })
+
+      // 先同步本地内存，避免“切换行程后回到旧快照”
+      const nextTripList = this.upsertTripInList(normalizedTrip)
+      const nextState = { tripList: nextTripList }
       if (this.data.currentTrip && this.data.currentTrip._id === trip._id) {
-        this.setData({ currentTrip: normalizedTrip })
+        nextState.currentTrip = normalizedTrip
+        nextState.currentDayNextIndex = this.calcActiveDayNextIndex(normalizedTrip, this.data.activeDayIndex)
+        nextState.currentDayLastCompletedIndex = this.calcActiveDayLastCompletedIndex(normalizedTrip, this.data.activeDayIndex)
       }
+      this.setData(nextState)
+
+      await db.collection('trips').doc(trip._id).update({ data: updateData })
     } catch (e) {
       console.error('保存行程失败:', e)
       wx.showToast({ title: '保存失败', icon: 'none' })
@@ -1934,7 +2153,13 @@ Page({
         if (!res.confirm) return
         try {
           await db.collection('trips').doc(currentTrip._id).remove()
-          this.setData({ currentTrip: null, activeDayIndex: 0 })
+          const restTripList = (this.data.tripList || []).filter(it => it && it._id !== currentTrip._id)
+          this.setData({
+            tripList: restTripList,
+            currentTrip: restTripList[0] || null,
+            currentTripId: restTripList[0] ? restTripList[0]._id : '',
+            activeDayIndex: 0
+          })
           wx.showToast({ title: '行程已删除', icon: 'success' })
         } catch (e) {
           wx.showToast({ title: '删除失败', icon: 'none' })

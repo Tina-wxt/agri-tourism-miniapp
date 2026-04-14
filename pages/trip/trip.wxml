@@ -156,21 +156,33 @@
         <!-- 左侧：序号+圆圈+竖线 -->
         <view class="timeline-left">
           <text class="timeline-number">{{idx + 1}}</text>
-          <view class="timeline-circle {{idx === 0 ? 'circle-first' : ''}}"></view>
+          <view
+            wx:if="{{item.status === 'completed' || item.completed}}"
+            class="progress-check progress-check-done {{idx === currentDayLastCompletedIndex ? 'progress-check-undoable' : ''}}"
+            bindtap="undoCompletedItem"
+            data-index="{{idx}}"
+          ></view>
+          <view
+            wx:elif="{{idx === currentDayNextIndex}}"
+            class="progress-check progress-check-action"
+            bindtap="completeNextItem"
+            data-index="{{idx}}"
+          ></view>
+          <view wx:else class="progress-check progress-check-wait"></view>
           <view class="timeline-line" wx:if="{{idx < currentTrip.days[activeDayIndex].items.length - 1}}"></view>
         </view>
 
         <!-- 右侧：卡片 -->
-        <view class="timeline-card {{idx === 0 ? 'card-first' : 'card-other'}}" catchtap="viewItemDetail" data-item="{{item}}" bindtouchstart="onCardTouchStart" bindtouchmove="onCardTouchMove" bindtouchend="onCardTouchEnd" bindlongpress="onCardLongPress" data-index="{{idx}}">
+        <view class="timeline-card {{idx === currentDayNextIndex ? 'card-first' : 'card-other'}}" catchtap="viewItemDetail" data-item="{{item}}" bindtouchstart="onCardTouchStart" bindtouchmove="onCardTouchMove" bindtouchend="onCardTouchEnd" bindlongpress="onCardLongPress" data-index="{{idx}}">
           <!-- 删除按钮 -->
           <view class="delete-btn" wx:if="{{swipeIndex === idx}}" catchtap="deleteCard" data-index="{{idx}}">
             <text class="delete-btn-text">删除</text>
           </view>
           <view class="card-top">
-            <text class="card-name {{idx === 0 ? '' : 'card-name-other'}}">{{item.name}}</text><text class="card-label {{idx === 0 ? '' : 'card-label-other'}}">{{item.type === 'activity' ? '活动' : item.type === 'hotel' ? '住宿' : item.type === 'food' ? '美食' : '景点'}}</text>
+            <text class="card-name {{idx === currentDayNextIndex ? '' : 'card-name-other'}}">{{item.name}}</text><text class="card-label {{idx === currentDayNextIndex ? '' : 'card-label-other'}}">{{item.type === 'activity' ? '活动' : item.type === 'hotel' ? '住宿' : item.type === 'food' ? '美食' : '景点'}}</text>
             <view class="card-duration">
-              <image src="{{idx === 0 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/景区游玩时间背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时长背景.png'}}" class="duration-bg" mode="aspectFill" />
-              <text class="duration-text {{idx === 0 ? '' : 'duration-text-other'}}">30分钟</text>
+              <image src="{{idx === currentDayNextIndex ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/景区游玩时间背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时长背景.png'}}" class="duration-bg" mode="aspectFill" />
+              <text class="duration-text {{idx === currentDayNextIndex ? '' : 'duration-text-other'}}">30分钟</text>
             </view>
           </view>
 
@@ -197,10 +209,10 @@
           <!-- 右下角静态箭头 -->
           <view class="card-expand-btn">
             <view class="status-bg-container">
-              <image src="{{idx === 0 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/进行时背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时背景.png'}}" class="status-bg" mode="aspectFit" />
-              <text class="status-bg-text">{{idx === 0 ? '进行时' : '未进行'}}</text>
+              <image src="{{item.status === 'completed' || item.completed ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时背景.png' : (idx === currentDayNextIndex ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/进行时背景.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时背景.png')}}" class="status-bg" mode="aspectFit" />
+              <text class="status-bg-text">{{item.status === 'completed' || item.completed ? '已完成' : (idx === currentDayNextIndex ? '进行时' : '未进行')}}</text>
             </view>
-            <image src="{{idx === 0 ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/进行时右箭头.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时右箭头.png'}}" class="expand-icon" mode="aspectFit" />
+            <image src="{{idx === currentDayNextIndex ? 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/进行时右箭头.png' : 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/我的行程切图/未进行时右箭头.png'}}" class="expand-icon" mode="aspectFit" />
           </view>
         </view>
       </view>
@@ -283,7 +295,11 @@
           <text class="trip-switch-name">{{item.title||'未命名行程'}}</text>
           <text class="trip-switch-meta">{{item.status==='draft'?'草稿':'进行中'}} · {{(item.days&&item.days.length)||0}}天</text>
         </view>
-        <text wx:if="{{item._id===currentTripId}}" class="trip-switch-check">✓</text>
+        <view class="trip-switch-actions" catchtap="noop">
+          <view class="trip-switch-op" catchtap="renameTripFromModal" data-id="{{item._id}}">改名</view>
+          <view class="trip-switch-op trip-switch-op-del" catchtap="deleteTripFromModal" data-id="{{item._id}}">删除</view>
+          <text wx:if="{{item._id===currentTripId}}" class="trip-switch-check">✓</text>
+        </view>
       </view>
       <view wx:if="{{!tripList||tripList.length===0}}" class="trip-switch-empty">暂无可切换行程</view>
     </scroll-view>
