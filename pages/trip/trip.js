@@ -196,8 +196,84 @@ Page({
       .replace(/[`*_#>\[\]]/g, '')
       .replace(/[（(]\s*(spot|scenic|activity|hotel|stay|food)\s*[）)]/ig, '')
       .replace(/^\d+[\.、]\s*/, '')
+      .replace(/^[-*]\s*/, '')
+      .replace(/^['"“”‘’]+|['"“”‘’]+$/g, '')
       .replace(/\s+/g, ' ')
       .trim()
+  },
+
+  normalizeAiJsonSnippet(raw = '') {
+    let text = String(raw || '').trim()
+    if (!text) return ''
+    text = text
+      .replace(/^\[ACTION\]\s*:\s*/i, '')
+      .replace(/^action\s*:\s*/i, '')
+      .replace(/```json/ig, '')
+      .replace(/```/g, '')
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/，/g, ',')
+      .replace(/：/g, ':')
+      .replace(/；/g, ';')
+      .replace(/\/\/[^\n\r]*/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/,\s*([}\]])/g, '$1')
+      .trim()
+    return text
+  },
+
+  tryParseAiActionArray(raw = '') {
+    const text = this.normalizeAiJsonSnippet(raw)
+    if (!text) return []
+    const parseAsArray = (input) => {
+      try {
+        const parsed = JSON.parse(input)
+        if (Array.isArray(parsed)) return parsed
+        if (parsed && Array.isArray(parsed.actions)) return parsed.actions
+        if (parsed && Array.isArray(parsed.ACTION)) return parsed.ACTION
+      } catch (e) {}
+      return []
+    }
+
+    const direct = parseAsArray(text)
+    if (direct.length) return direct
+
+    const firstBracket = text.indexOf('[')
+    const lastBracket = text.lastIndexOf(']')
+    if (firstBracket >= 0 && lastBracket > firstBracket) {
+      const sliced = text.slice(firstBracket, lastBracket + 1)
+      const slicedParsed = parseAsArray(sliced)
+      if (slicedParsed.length) return slicedParsed
+    }
+
+    return []
+  },
+
+  isSpotNameLikelyMatch(removeKey = '', itemKey = '') {
+    const a = this.normalizeSpotNameForLookup(removeKey)
+    const b = this.normalizeSpotNameForLookup(itemKey)
+    if (!a || !b) return false
+    if (a === b) return true
+    if (a.length >= 2 && b.includes(a)) return true
+    if (b.length >= 2 && a.includes(b)) return true
+    return false
+  },
+
+  parseRemoveScopeKeyword(name = '') {
+    const raw = String(name || '')
+    if (/上午|早上|早晨/.test(raw)) return 'morning'
+    if (/下午|午后/.test(raw)) return 'afternoon'
+    if (/晚上|傍晚|夜间|夜晚/.test(raw)) return 'evening'
+    return ''
+  },
+
+  inferItemDayPeriod(item = {}, index = -1) {
+    const txt = `${item.time || ''} ${item.period || ''}`.toLowerCase()
+    if (/下午|午后|pm/.test(txt)) return 'afternoon'
+    if (/晚上|傍晚|夜间|夜晚/.test(txt)) return 'evening'
+    if (/上午|早上|早晨|am/.test(txt)) return 'morning'
+    if (typeof index === 'number' && index >= 0) return index < 2 ? 'morning' : 'afternoon'
+    return ''
   },
 
   parseAiActionIntent(name = '') {
@@ -247,11 +323,13 @@ Page({
 
   isValidAiActionItem(item = {}) {
     const intent = this.parseAiActionIntent(item.name || item.title || '')
-    const name = intent.name
-    if (!name || name.length < 2 || name.length > 30) return false
-    if (/[。！？:：]/.test(name)) return false
-    if (/行程|重置|优化|说明|天数|建议|安排如下|请你|可以|后续未完成项/.test(name)) return false
-    if (/^(第?\d+天|day\s*\d+)/i.test(name)) return false
+    const name = this.sanitizeAiActionName(intent.name || '')
+      .replace(/[。！？:：；;，,]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (!name || name.length < 2 || name.length > 50) return false
+    if (/^(删除|移除|新增|添加|增加|第?\d+天|day\s*\d+)$/i.test(name)) return false
+    if (/^(行程|重置|优化|说明|天数|建议|安排如下|请你|可以|后续未完成项)$/i.test(name)) return false
     return true
   },
 
@@ -270,12 +348,12 @@ Page({
 
     const plainArrayMatch = text.match(/(\[[\s\S]*\])/)
     if (plainArrayMatch && plainArrayMatch[1]) candidates.push(plainArrayMatch[1])
+    const blockArrays = text.match(/\[[\s\S]*?\]/g) || []
+    candidates.push(...blockArrays)
 
     for (const raw of candidates) {
-      try {
-        const parsed = JSON.parse(String(raw).trim())
-        if (Array.isArray(parsed)) return parsed
-      } catch (e) {}
+      const parsed = this.tryParseAiActionArray(raw)
+      if (Array.isArray(parsed) && parsed.length) return parsed
     }
     return []
   },
@@ -286,6 +364,21 @@ Page({
     text = text.replace(/```json\s*[\s\S]*?```/ig, '').trim()
     text = text.replace(/```\s*[\s\S]*?```/ig, '').trim()
     return text
+  },
+
+  isLikelyJsonOnlyReply(reply = '') {
+    const text = String(reply || '').trim()
+    if (!text) return false
+    // 仅在“整体就是JSON/数组”时命中，避免误伤正常文本
+    const first = text[0]
+    const last = text[text.length - 1]
+    if (!((first === '[' && last === ']') || (first === '{' && last === '}'))) return false
+    try {
+      JSON.parse(text)
+      return true
+    } catch (e) {
+      return false
+    }
   },
 
   buildAiActionPreview(pending = []) {
@@ -2115,7 +2208,7 @@ Page({
       const poolCtx = poolItems.length
         ? ('\n可选候选池（只能从中选择新增项）:\n' + poolItems.map((it, i) => `${i + 1}. ${it.name}|refId=${it.refId || ''}|type=${it.type || 'spot'}`).join('\n'))
         : '\n可选候选池为空：可从 posts 中选择真实存在景点，但必须给出可查询名称。'
-      const rule = `你正在处理全行程（所有天）。仅优化后续未完成项，不修改已完成项。ACTION 必须是 JSON 数组，元素为 {"op":"remove|add","day":1-5或"DayX","name":"景点名","refId":"可选","time":"可选","type":"spot|activity|hotel|food"}。若未提供 day，默认当前 Day${activeDayIndex + 1}。禁止虚构景点，优先使用候选池名称。`
+      const rule = `你正在处理全行程（所有天）。仅优化后续未完成项，不修改已完成项。请先用自然语言给出简短调整说明（2-4行，给用户直接阅读）。随后单独输出一行：[ACTION]: JSON数组。ACTION 元素为 {"op":"remove|add","day":1-5或"DayX","name":"景点名","refId":"可选","time":"可选","type":"spot|activity|hotel|food"}。若未提供 day，默认当前 Day${activeDayIndex + 1}。当用户说“删除上午/下午/晚上行程”时，必须按命中的全部景点逐条输出多个 remove（不要只输出1条）。禁止虚构景点，优先使用候选池名称。禁止只输出 JSON。`
       const ctx = `行程《${currentTrip.title || '我的行程'}》全量信息：\n${fullCtx}`
       const res = await wx.cloud.callFunction({
         name: 'aiChat',
@@ -2143,9 +2236,16 @@ Page({
           }
         })
         .filter(it => !!it.name)
+      console.log('[AI调整解析]', {
+        rawLength: String(reply || '').length,
+        parsedCount: Array.isArray(parsedActions) ? parsedActions.length : 0,
+        pendingCount: pending.length
+      })
 
       const cleanReply = this.cleanAiReplyText(reply)
-      const finalReply = cleanReply || this.buildAiActionPreview(pending)
+      const finalReply = (!this.isLikelyJsonOnlyReply(cleanReply) && cleanReply)
+        ? cleanReply
+        : this.buildAiActionPreview(pending)
       this.setData({
         aiMessages: [...msgs, { role: 'assistant', content: finalReply }],
         aiPendingAction: pending,
@@ -2209,10 +2309,20 @@ Page({
           .filter(Boolean)
       )
       removeTargets.push(...Array.from(removeKeys).map(n => `Day${d + 1}:${n}`))
+      const removeKeyList = Array.from(removeKeys)
+      const removeScopes = Array.from(new Set(
+        dayActions
+          .filter(it => it.op === 'remove')
+          .map(it => this.parseRemoveScopeKeyword(it.name))
+          .filter(Boolean)
+      ))
 
-      const remained = oldItems.filter((it) => {
+      const remained = oldItems.filter((it, idx) => {
         const key = this.normalizeSpotNameForLookup(it.name || '')
-        if (!removeKeys.has(key)) return true
+        const matched = removeKeyList.some(rk => this.isSpotNameLikelyMatch(rk, key))
+        const period = this.inferItemDayPeriod(it, idx)
+        const matchedByScope = removeScopes.includes(period)
+        if (!matched && !matchedByScope) return true
         if (String(it.status || '').toLowerCase() === 'completed') return true
         return false
       })
@@ -2249,11 +2359,14 @@ Page({
       const finalAdds = Array.isArray(enhancedAdds) && enhancedAdds.length ? enhancedAdds : dedupAdds
 
       const validatedAdds = finalAdds.filter((it) => {
+        const hasName = !!String(it.name || '').trim()
+        if (!hasName) return false
         const ref = String(it.refId || '').trim()
         const hasKnownRef = !!ref && !/^ai_adjust_/i.test(ref)
         const hasVisual = !!(it.image || it.cover || it.img)
         const hasDesc = !!(it.shortDescription || it.description)
-        return hasKnownRef || (hasVisual && hasDesc)
+        if (hasKnownRef || hasVisual || hasDesc) return true
+        return true
       })
 
       droppedCount += (finalAdds.length - validatedAdds.length)

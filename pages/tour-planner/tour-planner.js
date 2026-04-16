@@ -383,6 +383,25 @@ Page({
       }
     }
   },
+  async markSelectedPoolItemsPlannedInTrip(tripId){
+    var selected=Object.values(this.data.selectedPlanPoolIds||{})
+    if(!selected.length)return
+    var db=wx.cloud.database()
+    var tasks=selected.map(function(it){
+      var docId=String((it&&it.id)||'').trim()
+      if(!docId)return null
+      return db.collection('trip_plans').doc(docId).update({
+        data:{
+          status:'planned_in_trip',
+          linkedTripId:tripId||'',
+          updatedAt:new Date()
+        }
+      }).catch(function(e){
+        console.warn('更新trip_plans状态失败',docId,e)
+      })
+    }).filter(Boolean)
+    if(tasks.length)await Promise.all(tasks)
+  },
   saveTripToPlan(){
     var self=this
     if(!this.data.showAiResult){
@@ -398,12 +417,24 @@ Page({
     }
     wx.showLoading({title:'保存行程中...'} )
     db.collection('trips').where({status:'active'}).update({data:{status:'draft',updatedAt:new Date()}}).catch(function(){})
-    db.collection('trips').add({data:payload}).then(function(res){
+    db.collection('trips').add({data:payload}).then(async function(res){
       var newTripId=res._id||''
       self.setData({savedTripId:newTripId})
+      await self.markSelectedPoolItemsPlannedInTrip(newTripId)
+      var selectedIds=Object.keys(self.data.selectedPlanPoolIds||{})
+      if(selectedIds.length){
+        var nextList=(self.data.planPoolList||[]).filter(function(it){
+          return selectedIds.indexOf(String(it.id||''))===-1
+        })
+        self.setData({planPoolList:nextList,selectedPlanPoolIds:{},selectedPlanPoolCount:0})
+      }
       try{
         var app=getApp&&getApp()
-        if(app&&app.globalData)app.globalData.currentTripId=newTripId
+        if(app&&app.globalData){
+          app.globalData.currentTripId=newTripId
+          app.globalData.tripPlanSelectedPool=[]
+          app.globalData.tripPlanSelectedPoolIds={}
+        }
         wx.setStorageSync('currentTripId',newTripId)
         wx.setStorageSync('latestGeneratedTripId',newTripId)
       }catch(e){}
