@@ -96,22 +96,27 @@
   box-sizing: border-box;
   flex-shrink: 0;
   background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
 }
 .progress-check-wait {
-  border: 3rpx solid #D1D5DB;
+  border: 3rpx solid #B8CDC1;
   background: #fff;
 }
 .progress-check-action {
-  border: 3rpx solid #2D5B27;
+  border: 3rpx solid #2F7A4A;
   background: #fff;
-  box-shadow: 0 0 0 4rpx rgba(45, 91, 39, 0.12);
+  box-shadow: 0 0 0 4rpx rgba(47, 122, 74, 0.14);
 }
 .progress-check-done {
-  border: 3rpx solid #2D5B27;
-  background: #2D5B27;
+  border: 3rpx solid #2F7A4A;
+  background: linear-gradient(180deg, #4DA86B 0%, #2F7A4A 100%);
+  box-shadow: 0 4rpx 10rpx rgba(47, 122, 74, 0.25);
 }
 .progress-check-undoable {
-  box-shadow: 0 0 0 4rpx rgba(45, 91, 39, 0.18);
+  box-shadow: 0 0 0 4rpx rgba(47, 122, 74, 0.2), 0 6rpx 14rpx rgba(47, 122, 74, 0.24);
 }
 .timeline-line { position: absolute; left: 52rpx; top: 40rpx; width: 2rpx; height: 190rpx; background: #CCCCCC; }
 

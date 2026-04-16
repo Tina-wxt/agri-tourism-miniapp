@@ -161,7 +161,9 @@
             class="progress-check progress-check-done {{idx === currentDayLastCompletedIndex ? 'progress-check-undoable' : ''}}"
             bindtap="undoCompletedItem"
             data-index="{{idx}}"
-          ></view>
+          >
+            <van-icon name="success" size="14px" color="#FFFFFF" />
+          </view>
           <view
             wx:elif="{{idx === currentDayNextIndex}}"
             class="progress-check progress-check-action"
