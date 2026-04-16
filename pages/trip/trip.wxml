@@ -168,7 +168,12 @@
             bindtap="completeNextItem"
             data-index="{{idx}}"
           ></view>
-          <view wx:else class="progress-check progress-check-wait"></view>
+          <view
+            wx:else
+            class="progress-check progress-check-wait"
+            bindtap="completeNextItem"
+            data-index="{{idx}}"
+          ></view>
           <view class="timeline-line" wx:if="{{idx < currentTrip.days[activeDayIndex].items.length - 1}}"></view>
         </view>
 

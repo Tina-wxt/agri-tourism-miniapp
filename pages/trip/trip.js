@@ -3,6 +3,9 @@ const app = getApp()
 const db = wx.cloud.database()
 const DataService = require('../../utils/dataService')
 
+/** 全局候选池：与 trip_plans 中「待选计划」一致（与导览/历史数据对齐） */
+const GLOBAL_POOL_PLAN_STATUS = ['active', 'planned']
+
 Page({
   data: {
     loading: true,
@@ -47,7 +50,8 @@ Page({
     tripPolyline: [],
     dayDates: [], // 存储每天的真实日期
     currentDayNextIndex: -1, // 当前天可勾选的“下一个行程项”索引
-    currentDayLastCompletedIndex: -1 // 当前天最近完成（可回退一步）的索引
+    currentDayLastCompletedIndex: -1, // 当前天最近完成（可回退一步）的索引
+    globalPoolItems: [] // 来自 trip_plans（active/planned），所有行程共享展示
   },
 
   onLoad() { this.loadCurrentTrip() },
@@ -414,15 +418,32 @@ Page({
     try {
       const pendingKey = 'tripPendingPool'
       const pendingPool = wx.getStorageSync(pendingKey) || []
-      const planPoolFromDb = await this.loadPlanPoolFromDb()
-      console.log('加载候选池:', { planPoolFromDb: planPoolFromDb?.length || 0, pendingPool: pendingPool?.length || 0 })
+      const tripsQuery = db.collection('trips').where({ status: db.command.in(['active', 'draft']) }).orderBy('createdAt', 'desc').limit(20).get()
+      const plansQuery = db.collection('trip_plans')
+        .where({ status: db.command.in(GLOBAL_POOL_PLAN_STATUS) })
+        .orderBy('createdAt', 'desc')
+        .limit(200)
+        .get()
+        .catch((e) => {
+          console.warn('trip_plans 候选池读取失败:', e)
+          return { data: [] }
+        })
+      const [res, plansRes] = await Promise.all([
+        tripsQuery,
+        plansQuery
+      ])
+      console.log('加载候选池:', { pendingPool: pendingPool?.length || 0 })
 
-      const res = await db.collection('trips').where({ status: db.command.in(['active', 'draft']) }).orderBy('createdAt', 'desc').limit(20).get()
-      let list = (res.data || []).map(t => {
-        const before = this.ensureTripShape(t)
-        const after = this.enforceJoinOnlyItems(before)
-        return after
-      })
+      const globalPoolItems = await this.loadGlobalPoolFromTripPlans(pendingPool, plansRes)
+
+      /** 候选池以 trip_plans 为准；若用库里陈旧的 trips.poolItems 做 enforce，会把「已加入今天」又从 days 里删掉 */
+      const attachGlobalPoolAndEnforce = (rawTrip) => {
+        const shaped = this.ensureTripShape(rawTrip)
+        shaped.poolItems = globalPoolItems
+        return this.enforceJoinOnlyItems(shaped)
+      }
+
+      let list = (res.data || []).map(t => attachGlobalPoolAndEnforce(t))
       console.log('从数据库加载的行程:', { count: list.length, poolItems: list[0]?.poolItems?.length || 0 })
       list.sort((a, b) => {
         const pa = a.status === 'active' ? 0 : 1
@@ -443,16 +464,16 @@ Page({
             createdAt: new Date(),
             updatedAt: new Date(),
             days: days,
-            poolItems: pendingPool
+            poolItems: globalPoolItems
           }
         })
-        list = [this.ensureTripShape({
+        list = [attachGlobalPoolAndEnforce({
           _id: createRes._id,
           title: '南溪水乡——岭南水乡初体验',
           source: 'manual',
           status: 'active',
           days: days,
-          poolItems: pendingPool
+          poolItems: globalPoolItems
         })]
         wx.removeStorageSync(pendingKey)
       }
@@ -472,7 +493,7 @@ Page({
           try {
             const latestDoc = await db.collection('trips').doc(latestGeneratedTripId).get()
             if (latestDoc && latestDoc.data) {
-              const latestTrip = this.enforceJoinOnlyItems(this.ensureTripShape(latestDoc.data))
+              const latestTrip = attachGlobalPoolAndEnforce(latestDoc.data)
               list.unshift(latestTrip)
               targetIndex = 0
             }
@@ -488,42 +509,20 @@ Page({
         }
         if (!Array.isArray(targetTrip.days[0].items)) targetTrip.days[0].items = []
 
-        const basePool = Array.isArray(targetTrip.poolItems) ? targetTrip.poolItems : []
-        const keyOf = (it = {}) => String(it.refId || it.id || it._id || '')
-        const existingRef = new Set(basePool.map(it => keyOf(it)).filter(Boolean))
-
-        const appendPending = pendingPool.filter(it => !existingRef.has(keyOf(it)))
-        const appendPlan = planPoolFromDb.filter(it => !existingRef.has(keyOf(it)) && !appendPending.find(p => keyOf(p) === keyOf(it)))
-        const append = [...appendPending, ...appendPlan]
-        const merged = [...basePool, ...append].sort((a, b) => {
-          const ta = this.parseDateValue(a.createdAt || 0)
-          const tb = this.parseDateValue(b.createdAt || 0)
-          return tb - ta
-        })
-
-        console.log('合并后的poolItems:', {
-          tripId: targetTrip._id,
-          basePool: basePool.length,
-          pendingPool: pendingPool.length,
-          appendPending: appendPending.length,
-          appendPlan: appendPlan.length,
-          merged: merged.length,
-          mergedIds: merged.map(m => ({ id: m.id, name: m.name }))
-        })
-
+        targetTrip.poolItems = globalPoolItems
         const strictTarget = this.enforceJoinOnlyItems(targetTrip)
-        await db.collection('trips').doc(targetTrip._id).update({
+        db.collection('trips').doc(targetTrip._id).update({
           data: {
-            poolItems: merged,
             days: strictTarget.days,
             updatedAt: new Date()
           }
-        })
+        }).catch((err) => console.warn('行程骨架同步失败（后台重试即可）:', err))
 
-        targetTrip.poolItems = merged
         targetTrip.days = strictTarget.days
         list[targetIndex] = targetTrip
       }
+
+      list = this.applyGlobalPoolToTrips(list, globalPoolItems)
 
       if (pendingPool.length > 0) {
         wx.removeStorageSync(pendingKey)
@@ -533,20 +532,6 @@ Page({
       const currentTripRaw = list.find(t => t._id === currentTripId) || list[0] || null
       const currentTrip = currentTripRaw ? this.enforceJoinOnlyItems(currentTripRaw) : null
 
-      // 兜底：如果历史加入过“空图”的行程项，这里加载时统一补齐缩略图
-      try {
-        if (currentTrip && Array.isArray(currentTrip.days)) {
-          for (let di = 0; di < currentTrip.days.length; di++) {
-            const day = currentTrip.days[di]
-            if (day && Array.isArray(day.items) && day.items.length) {
-              day.items = await this.enhanceItemsWithSpotImages(day.items)
-            }
-          }
-        }
-      } catch (e) {
-        console.warn('加载行程补齐图片失败:', e)
-      }
-      
       // 测试：打印行程数据，查看是否有行程项
       console.log('行程数据:', {
         tripId: currentTrip?._id,
@@ -563,6 +548,7 @@ Page({
         currentTripId: finalTripId,
         currentTrip,
         loading: false,
+        globalPoolItems,
         activeDayIndex: 0,
         currentItemIndex,
         currentDayNextIndex: this.calcActiveDayNextIndex(currentTrip, 0),
@@ -571,6 +557,30 @@ Page({
       }, () => {
         this.updateTripMap(currentTrip, 0)
       })
+
+      if (currentTrip && Array.isArray(currentTrip.days) && currentTrip.days.some(d => d && Array.isArray(d.items) && d.items.length)) {
+        const tripIdForEnhance = currentTrip._id
+        Promise.all(
+          currentTrip.days.map(async (day, di) => {
+            if (!day || !Array.isArray(day.items) || !day.items.length) return
+            currentTrip.days[di].items = await this.enhanceItemsWithSpotImages(day.items)
+          })
+        ).then(() => {
+          if (!this.data.currentTrip || this.data.currentTrip._id !== tripIdForEnhance) return
+          const pool = this.data.globalPoolItems || []
+          const nextList = this.applyGlobalPoolToTrips(this.data.tripList || [], pool)
+          const idx = nextList.findIndex(t => t && t._id === tripIdForEnhance)
+          if (idx >= 0) nextList[idx] = { ...nextList[idx], days: currentTrip.days }
+          const ai = this.data.activeDayIndex || 0
+          this.setData({
+            currentTrip: { ...currentTrip },
+            tripList: nextList,
+            currentDayNextIndex: this.calcActiveDayNextIndex(currentTrip, ai),
+            currentDayLastCompletedIndex: this.calcActiveDayLastCompletedIndex(currentTrip, ai)
+          }, () => this.updateTripMap(this.data.currentTrip, ai))
+        }).catch((e) => console.warn('加载行程补齐图片失败:', e))
+      }
+
       getApp().globalData.currentTripId = finalTripId
       if (finalTripId) {
         wx.setStorageSync('currentTripId', finalTripId)
@@ -607,7 +617,7 @@ Page({
   async loadPlanPoolFromDb() {
     try {
       const res = await db.collection('trip_plans')
-        .where({ status: db.command.in(['active', 'planned']) })
+        .where({ status: db.command.in(GLOBAL_POOL_PLAN_STATUS) })
         .orderBy('createdAt', 'desc')
         .limit(100)
         .get()
@@ -688,8 +698,11 @@ Page({
     if (!Array.isArray(items) || items.length === 0) return items
 
     const enhanced = await Promise.all(items.map(async (item) => {
-      // 即使有图片，也需要获取景点介绍
       let enhancedItem = { ...item }
+      const hasVisual = !!(String(item.image || item.cover || item.img || '').trim())
+      const hasIntro = !!(String(item.shortDescription || item.description || '').trim())
+      if (hasVisual && hasIntro) return enhancedItem
+
       const itemType = String(item && item.type ? item.type : 'spot').toLowerCase()
       // refId 可能在历史数据/过滤后为空，因此做 id/_id 兜底
       const refId = item && item.refId != null
@@ -1497,6 +1510,110 @@ Page({
     return list
   },
 
+  keyOfPoolItem(it = {}) {
+    return String(it.refId || it.id || it._id || '')
+  },
+
+  mergePoolItems(...groups) {
+    const seen = new Set()
+    const merged = []
+    groups.flat().forEach((it) => {
+      if (!it) return
+      const key = this.keyOfPoolItem(it)
+      if (!key || seen.has(key)) return
+      seen.add(key)
+      merged.push(it)
+    })
+    return merged.sort((a, b) => this.parseDateValue(b.createdAt || 0) - this.parseDateValue(a.createdAt || 0))
+  },
+
+  applyGlobalPoolToTrips(trips = [], poolItems = []) {
+    const nextPool = Array.isArray(poolItems) ? poolItems : []
+    return (Array.isArray(trips) ? trips : []).map((trip) => ({
+      ...trip,
+      poolItems: nextPool
+    }))
+  },
+
+  tripPlanDocToPoolItem(p) {
+    if (!p || !p._id) return null
+    const rawType = p.type
+    const type = (rawType === 'activity' || rawType === 'hotel' || rawType === 'stay' || rawType === 'food' || rawType === 'product')
+      ? rawType
+      : 'spot'
+    const desc = p.intro || p.description || ''
+    const img = p.cover || p.image || (Array.isArray(p.images) && p.images[0]) || ''
+    return {
+      id: `plan_${p._id}`,
+      refId: String(p.spotRefId || p.spotId || '').trim(),
+      name: p.name || '未命名景点',
+      type,
+      town: p.town || '',
+      description: desc,
+      shortDescription: this.extractFirstSentence(desc),
+      image: img,
+      cover: img,
+      latitude: p.latitude,
+      longitude: p.longitude,
+      address: p.address || '',
+      source: p.source || 'trip_plans',
+      status: 'pool',
+      createdAt: p.createdAt || new Date(),
+      _planId: p._id,
+      _sourceLabel: '计划'
+    }
+  },
+
+  /**
+   * 全局候选池仅来自 trip_plans（active/planned），按景点 ref 去重；可合并本地 pending（生成前暂存，不写库）。
+   */
+  async loadGlobalPoolFromTripPlans(pendingPool = [], preloadedPlansRes = null) {
+    let docs = []
+    try {
+      const res = preloadedPlansRes != null
+        ? preloadedPlansRes
+        : await db.collection('trip_plans')
+          .where({ status: db.command.in(GLOBAL_POOL_PLAN_STATUS) })
+          .orderBy('createdAt', 'desc')
+          .limit(200)
+          .get()
+      docs = res.data || []
+    } catch (e) {
+      console.warn('读取 trip_plans 候选池失败:', e)
+    }
+
+    const seen = new Set()
+    const fromDb = []
+    for (const p of docs) {
+      const ref = String(p.spotRefId || p.spotId || '').trim()
+      const dedupeKey = ref || `_id:${p._id}`
+      if (seen.has(dedupeKey)) continue
+      seen.add(dedupeKey)
+      const item = this.tripPlanDocToPoolItem(p)
+      if (item) fromDb.push(item)
+    }
+
+    const pending = Array.isArray(pendingPool) ? pendingPool : []
+    return this.mergePoolItems(fromDb, pending)
+  },
+
+  syncGlobalPoolItems(poolItems = []) {
+    const nextPool = Array.isArray(poolItems) ? poolItems : []
+    const nextTripList = this.applyGlobalPoolToTrips(this.data.tripList || [], nextPool)
+    const nextState = { globalPoolItems: nextPool, tripList: nextTripList }
+    if (this.data.currentTrip) {
+      nextState.currentTrip = { ...this.data.currentTrip, poolItems: nextPool }
+    }
+    this.setData(nextState)
+  },
+
+  resolvePoolItemPlanDocId(item = {}, fallbackId = '') {
+    if (item._planId) return String(item._planId)
+    const id = String(fallbackId || item.id || '')
+    if (id.startsWith('plan_')) return id.slice(5)
+    return ''
+  },
+
   async saveTrip(trip) {
     if (!trip || !trip._id) return
     try {
@@ -1548,20 +1665,23 @@ Page({
     if (!currentTrip || !id) return
     const t = JSON.parse(JSON.stringify(currentTrip))
     const target = (t.poolItems || []).find(it => it.id === id || it._id === id)
-    t.poolItems = (t.poolItems || []).filter(it => it.id !== id && it._id !== id)
-    this.setData({ currentTrip: t })
-    await this.saveTrip(t)
+    const planDocId = this.resolvePoolItemPlanDocId(target || {}, id)
 
-    // 同步移除 trip_plans 里的活跃项
-    if (target && target._planId) {
+    if (planDocId) {
       try {
-        await db.collection('trip_plans').doc(target._planId).update({
+        await db.collection('trip_plans').doc(planDocId).update({
           data: { status: 'cancelled', updatedAt: new Date() }
         })
       } catch (e) {
-        console.error('同步移除trip_plans失败:', e)
+        console.error('同步移除 trip_plans 失败:', e)
       }
     }
+
+    const nextPool = (this.data.globalPoolItems || t.poolItems || []).filter(it => it.id !== id && it._id !== id)
+    t.poolItems = nextPool
+    this.setData({ currentTrip: t })
+    await this.saveTrip(t)
+    this.syncGlobalPoolItems(nextPool)
 
     wx.showToast({ title: '已从候选池移除', icon: 'none' })
   },
@@ -1576,24 +1696,11 @@ Page({
       return
     }
     const t = JSON.parse(JSON.stringify(currentTrip))
-    const pool = t.poolItems || []
-
-    // 如果候选池在前端已被清空/未同步，先拉取最新 trip 文档
-    if (!Array.isArray(pool) || pool.length === 0) {
-      try {
-        const fresh = await db.collection('trips').doc(currentTrip._id).get()
-        const freshTrip = fresh && fresh.data ? fresh.data : null
-        if (freshTrip) {
-          t.poolItems = Array.isArray(freshTrip.poolItems) ? freshTrip.poolItems : []
-          this.setData({ currentTrip: t })
-          console.log('movePoolItemToPlan: 已刷新候选池', { poolSize: t.poolItems.length })
-        }
-      } catch (e) {
-        console.warn('movePoolItemToPlan: 拉取trip失败', e)
-      }
-    }
+    const pool = Array.isArray(this.data.globalPoolItems) && this.data.globalPoolItems.length
+      ? this.data.globalPoolItems
+      : (t.poolItems || [])
     console.log('pool items:', pool.map(it => ({ id: it.id, name: it.name })))
-    const pool2 = t.poolItems || []
+    const pool2 = [...pool]
     const idx = pool2.findIndex(it => it.id === id || it._id === id || (it.id && String(it.id) === String(id)))
     console.log('找到的索引:', idx)
     if (idx < 0) {
@@ -1629,10 +1736,23 @@ Page({
     }
     t.days[activeDayIndex].items = t.days[activeDayIndex].items || []
     t.days[activeDayIndex].items.push(planItem)
-    t.poolItems.splice(idx, 1)
+    pool2.splice(idx, 1)
+    t.poolItems = pool2
+
+    const planDocId = this.resolvePoolItemPlanDocId(target, id)
+    if (planDocId) {
+      try {
+        await db.collection('trip_plans').doc(planDocId).update({
+          data: { status: 'planned_in_trip', updatedAt: new Date() }
+        })
+      } catch (e) {
+        console.warn('更新 trip_plans 状态失败:', e)
+      }
+    }
 
     this.setData({ currentTrip: t })
-    this.saveTrip(t)
+    await this.saveTrip(t)
+    this.syncGlobalPoolItems(pool2)
     wx.showToast({ title: '已加入今日行程', icon: 'success' })
   },
 
@@ -1906,7 +2026,8 @@ Page({
     const t = JSON.parse(JSON.stringify(currentTrip))
 
     // 仅保留在候选池中，用户需要点击“加入今天”才会出现在下方行程
-    t.poolItems = (t.poolItems || []).map((it) => {
+    const sourcePool = (this.data.globalPoolItems || t.poolItems || [])
+    const nextPool = sourcePool.map((it) => {
       const hit = selected.find(s => s.id === it.id)
       if (!hit) return it
       return {
@@ -1916,9 +2037,26 @@ Page({
         time: hit.time || it.time || ''
       }
     })
+    t.poolItems = nextPool
+
+    const tasks = []
+    for (const it of nextPool) {
+      const hit = selected.find(s => s.id === it.id)
+      if (!hit) continue
+      const pid = this.resolvePoolItemPlanDocId(it)
+      if (!pid) continue
+      const intro = hit.description || it.description || ''
+      tasks.push(
+        db.collection('trip_plans').doc(pid).update({
+          data: { intro, updatedAt: new Date() }
+        }).catch((e) => console.warn('更新 trip_plans 草案字段失败:', e))
+      )
+    }
+    if (tasks.length) await Promise.all(tasks)
 
     this.setData({ currentTrip: t })
     await this.saveTrip(t)
+    this.syncGlobalPoolItems(nextPool)
     this.closePlanConfirm()
     wx.showToast({ title: '已生成建议，请点击“加入今天”', icon: 'none' })
   },
@@ -2216,30 +2354,56 @@ Page({
 
     const selected = Object.values(selectedSpotIds)
     const t = JSON.parse(JSON.stringify(currentTrip))
-    const pool = Array.isArray(t.poolItems) ? t.poolItems : []
+    const pool = Array.isArray(this.data.globalPoolItems) ? this.data.globalPoolItems : (Array.isArray(t.poolItems) ? t.poolItems : [])
     const existingRef = new Set(pool.map(it => it.refId))
 
-    const appendItems = selected
-      .filter(s => !existingRef.has(s.id))
-      .map((s, i) => ({
-        id: `pool_${Date.now()}_${i}`,
-        refId: s.id,
-        name: s.name,
-        type: s.category === '餐饮' ? 'food' : s.category === '住宿' ? 'hotel' : 'spot',
-        description: '',
-        source: 'manual',
-        status: 'pool',
-        createdAt: new Date(),
-        _sourceLabel: '手动'
-      }))
+    const toAdd = selected.filter(s => !existingRef.has(s.id))
+    const appendItems = []
+    for (let i = 0; i < toAdd.length; i++) {
+      const s = toAdd[i]
+      const kind = s.category === '餐饮' ? 'food' : s.category === '住宿' ? 'hotel' : 'spot'
+      const img = s.cover || ''
+      try {
+        const addRes = await db.collection('trip_plans').add({
+          data: {
+            spotId: String(s.id),
+            spotRefId: String(s.id),
+            name: s.name,
+            type: kind,
+            intro: '',
+            image: img,
+            images: img ? [img] : [],
+            source: 'trip_manual_pick',
+            status: 'active',
+            createdAt: new Date(),
+            updatedAt: new Date()
+          }
+        })
+        const pid = addRes._id
+        appendItems.push({
+          id: `plan_${pid}`,
+          _planId: pid,
+          refId: String(s.id),
+          name: s.name,
+          type: kind,
+          description: '',
+          shortDescription: '',
+          image: img,
+          cover: img,
+          source: 'trip_manual_pick',
+          status: 'pool',
+          createdAt: new Date(),
+          _sourceLabel: '手动'
+        })
+      } catch (e) {
+        console.error('写入 trip_plans 失败:', e)
+      }
+    }
 
-    t.poolItems = [...pool, ...appendItems].sort((a, b) => {
-      const ta = this.parseDateValue(a.createdAt || 0)
-      const tb = this.parseDateValue(b.createdAt || 0)
-      return tb - ta
-    })
+    t.poolItems = this.mergePoolItems(pool, appendItems)
     this.setData({ currentTrip: t, showAddSpot: false, selectedSpotIds: {}, selectedSpotCount: 0 })
     await this.saveTrip(t)
+    this.syncGlobalPoolItems(t.poolItems)
 
     if (appendItems.length > 0) {
       wx.showToast({ title: `已加入候选池 ${appendItems.length} 个`, icon: 'success' })

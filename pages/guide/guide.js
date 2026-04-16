@@ -8,6 +8,27 @@ const DataService = require('../../utils/dataService')
 const FILTER_CACHE_KEY = 'guideCurrentFilter'
 const CURRENT_TRIP_ID_KEY = 'currentTripId'
 
+/** 与行程页一致：候选池 = trip_plans 中 status 为待选的状态 */
+const GUIDE_TRIP_PLAN_CANDIDATE_STATUS = ['active', 'planned']
+
+async function getTripPlansCandidateRefSet() {
+  const set = new Set()
+  if (!(wx.cloud && wx.cloud.database)) return set
+  try {
+    const db = wx.cloud.database()
+    const cmd = db.command
+    const res = await db.collection('trip_plans')
+      .where({ status: cmd.in(GUIDE_TRIP_PLAN_CANDIDATE_STATUS) })
+      .limit(200)
+      .get()
+    ;(res.data || []).forEach((doc) => {
+      const k = String(doc.spotRefId || doc.spotId || '').trim()
+      if (k) set.add(k)
+    })
+  } catch (e) {}
+  return set
+}
+
 Page({
   data: {
     // 调试模式
@@ -1874,21 +1895,9 @@ Page({
   },
 
   async refreshAddedTripRefIds() {
+    const set = await getTripPlansCandidateRefSet()
     const map = {}
-    try {
-      const db = wx.cloud.database()
-      const cmd = db.command
-      const res = await db.collection('trip_plans')
-        .where({ status: cmd.in(['active', 'planned']) })
-        .limit(500)
-        .get()
-
-      ;(res.data || []).forEach(it => {
-        const ref = String(it.spotRefId || it.spotId || '').trim()
-        if (ref) map[ref] = true
-      })
-    } catch (e) {}
-
+    set.forEach((k) => { map[k] = true })
     this.setData({ addedTripRefIds: map })
   },
 
@@ -1904,17 +1913,18 @@ Page({
       const db = wx.cloud.database()
       const cmd = db.command
       const refId = String(item.id)
+
       const dup = await db.collection('trip_plans')
-        .where({
-          spotRefId: refId,
-          status: cmd.in(['active', 'planned'])
-        })
+        .where(cmd.and([
+          cmd.or([{ spotRefId: refId }, { spotId: refId }]),
+          { status: cmd.in(GUIDE_TRIP_PLAN_CANDIDATE_STATUS) }
+        ]))
         .limit(1)
         .get()
 
       if (dup.data && dup.data.length) {
         wx.hideLoading()
-        wx.showToast({ title: '已在计划中', icon: 'none' })
+        wx.showToast({ title: '已在候选池', icon: 'none' })
         return
       }
 
@@ -1925,7 +1935,7 @@ Page({
       this.setData({ addedTripRefIds: nextAdded })
 
       wx.hideLoading()
-      wx.showToast({ title: '已加入计划', icon: 'success' })
+      wx.showToast({ title: '已加入候选池', icon: 'success' })
     } catch (error) {
       wx.hideLoading()
       wx.showToast({ title: '加入失败', icon: 'none' })
@@ -2162,18 +2172,10 @@ Page({
   async syncQuickPlanState(refId, key) {
     if (!refId || !key) return
     try {
-      const db = wx.cloud.database()
-      const cmd = db.command
-      const res = await db.collection('trip_plans')
-        .where({
-          spotId: String(refId),
-          status: cmd.in(['active', 'planned'])
-        })
-        .limit(1)
-        .get()
+      const set = await getTripPlansCandidateRefSet()
+      const inPlan = set.has(String(refId).trim())
 
       const plannedSpotMap = { ...(this.data.plannedSpotMap || {}) }
-      const inPlan = !!(res.data && res.data.length > 0)
       if (inPlan) {
         plannedSpotMap[key] = true
       } else {
@@ -2266,7 +2268,10 @@ Page({
     const cmd = db.command
     try {
       const res = await db.collection('trip_plans')
-        .where({ spotId: refId, status: cmd.in(['active', 'planned']) })
+        .where(cmd.and([
+          cmd.or([{ spotId: refId }, { spotRefId: refId }]),
+          { status: cmd.in(GUIDE_TRIP_PLAN_CANDIDATE_STATUS) }
+        ]))
         .limit(1)
         .get()
 
@@ -2284,6 +2289,7 @@ Page({
           plannedSpotMap,
           'quickCardSpot.inPlan': false
         })
+        this.refreshAddedTripRefIds()
         wx.showToast({ title: '已移出计划', icon: 'none' })
         return
       }
@@ -2318,6 +2324,7 @@ Page({
         plannedSpotMap,
         'quickCardSpot.inPlan': true
       })
+      this.refreshAddedTripRefIds()
       wx.showToast({ title: '已加入计划', icon: 'success' })
     } catch (e) {
       wx.showToast({ title: '操作失败，请重试', icon: 'none' })
