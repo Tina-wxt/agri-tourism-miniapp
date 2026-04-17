@@ -16,7 +16,7 @@
     "uglifyFileName": false,
     "checkInvalidKey": true,
     "checkSiteMap": true,
-    "uploadWithSourceMap": false,
+    "uploadWithSourceMap": true,
     "compileHotReLoad": false,
     "lazyloadPlaceholderEnable": false,
     "useMultiFrameRuntime": true,
@@ -46,6 +46,18 @@
   "packOptions": {
     "ignore": [
       {
+        "value": ".md",
+        "type": "file"
+      },
+      {
+        "value": ".txt",
+        "type": "file"
+      },
+      {
+        "value": "cloudfunctions",
+        "type": "folder"
+      },
+      {
         "value": "node_modules",
         "type": "folder"
       },
@@ -54,83 +66,7 @@
         "type": "folder"
       },
       {
-        "value": ".vscode",
-        "type": "folder"
-      },
-      {
-        "value": ".kiro",
-        "type": "folder"
-      },
-      {
-        "value": "docs",
-        "type": "folder"
-      },
-      {
-        "value": "*.md",
-        "type": "file"
-      },
-      {
-        "value": "*.py",
-        "type": "file"
-      },
-      {
         "value": "package-lock.json",
-        "type": "file"
-      },
-      {
-        "value": ".gitignore",
-        "type": "file"
-      },
-      {
-        "value": ".gitattributes",
-        "type": "file"
-      },
-      {
-        "value": "extract*.js",
-        "type": "file"
-      },
-      {
-        "value": "cloudfunctions",
-        "type": "folder"
-      },
-      {
-        "value": "terminals",
-        "type": "folder"
-      },
-      {
-        "value": "data",
-        "type": "folder"
-      },
-      {
-        "value": "*.map",
-        "type": "file"
-      },
-      {
-        "value": "*.log",
-        "type": "file"
-      },
-      {
-        "value": "*.tmp",
-        "type": "file"
-      },
-      {
-        "value": "*.patch",
-        "type": "file"
-      },
-      {
-        "value": "*.backup",
-        "type": "file"
-      },
-      {
-        "value": "*.xlsx",
-        "type": "file"
-      },
-      {
-        "value": "appcursorTrae*",
-        "type": "file"
-      },
-      {
-        "value": "underiesappcursorTrae*",
         "type": "file"
       }
     ],

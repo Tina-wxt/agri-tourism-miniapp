@@ -29,7 +29,7 @@
     "pages/traceability/traceability",
     "pages/planting-game/planting-game"
   ],
-  "subPackages": [
+  "subpackages": [
     { "root": "pages/ai-recipe-intro", "pages": ["ai-recipe-intro"] },
     { "root": "pages/ai-recipe-permission", "pages": ["ai-recipe-permission"] },
     { "root": "pages/ai-recipe-capture", "pages": ["ai-recipe-capture"] },
