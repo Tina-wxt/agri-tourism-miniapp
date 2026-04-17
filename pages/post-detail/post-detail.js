@@ -4,6 +4,12 @@ const localNotes = require('../../utils/localNotes')
 const LOCAL_STATS_KEY = 'postLocalStats'
 const LOCAL_COMMENTS_KEY = 'postLocalComments'
 const DEFAULT_AVATAR = '/images/用户.png'
+const LOCATION_FALLBACK_MAP = {
+  '南溪古镇': { latitude: 23.1455, longitude: 111.5612, name: '南溪古镇', address: '广东省普宁市南溪镇' },
+  '水上杉林': { latitude: 23.152, longitude: 111.568, name: '水上杉林', address: '广东省普宁市南溪镇' },
+  '德溪园农庄': { latitude: 23.14, longitude: 111.56, name: '德溪园农庄', address: '广东省普宁市' },
+  '里湖镇': { latitude: 23.173, longitude: 111.487, name: '里湖镇', address: '广东省普宁市里湖镇' }
+}
 
 Page({
   data: {
@@ -310,19 +316,46 @@ Page({
 
   openPostLocation() {
     const { locationDetail, location } = this.data.post || {}
-    if (locationDetail && locationDetail.latitude && locationDetail.longitude) {
+
+    // 优先使用精确坐标（兼容 latitude/longitude 与 lat/lng 两种字段）
+    if (locationDetail) {
+      const rawLat = locationDetail.latitude != null ? locationDetail.latitude : locationDetail.lat
+      const rawLng = locationDetail.longitude != null ? locationDetail.longitude : locationDetail.lng
+      const latitude = Number(rawLat)
+      const longitude = Number(rawLng)
+      if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+        wx.openLocation({
+          latitude,
+          longitude,
+          name: locationDetail.name || location || '发布位置',
+          address: locationDetail.address || location || '',
+          scale: 16,
+          fail: () => {
+            wx.showToast({ title: '打开地图失败', icon: 'none' })
+          }
+        })
+        return
+      }
+    }
+
+    // 无精确坐标时按地点名兜底
+    const fallback = LOCATION_FALLBACK_MAP[String(location || '').trim()]
+    if (fallback) {
       wx.openLocation({
-        latitude: Number(locationDetail.latitude),
-        longitude: Number(locationDetail.longitude),
-        name: locationDetail.name || '发布位置',
-        address: locationDetail.address || location || '',
-        scale: 16
+        latitude: fallback.latitude,
+        longitude: fallback.longitude,
+        name: fallback.name,
+        address: fallback.address,
+        scale: 14,
+        fail: () => {
+          wx.showToast({ title: '打开地图失败', icon: 'none' })
+        }
       })
       return
     }
 
     wx.showToast({
-      title: '该笔记无精准坐标',
+      title: '该笔记暂无可用坐标',
       icon: 'none'
     })
   },

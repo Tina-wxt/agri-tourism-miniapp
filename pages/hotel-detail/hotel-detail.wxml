@@ -132,7 +132,7 @@
               <text class="price-value">{{item.price}}</text>
               <text class="price-unit">/晚</text>
             </view>
-            <view class="select-btn {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}" bindtap="selectRoom" data-room="{{item}}">
+            <view class="select-btn {{selectedRoom && selectedRoom.id === item.id ? 'selected' : ''}}" catchtap="bookRoom" data-room="{{item}}">
               <image src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/订房按钮.png" mode="aspectFit" class="select-btn-image" />
             </view>
           </view>
@@ -207,7 +207,7 @@
     </view>
     <view class="book-btn {{hasBooked ? 'booked' : ''}}" bindtap="{{hasBooked ? 'viewBookingOrder' : 'openBookModal'}}">
       <image wx:if="{{!hasBooked}}" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/酒店详情界面图标/预定按钮.png" mode="aspectFit" class="book-btn-image" />
-      <text wx:if="{{!hasBooked}}" class="book-btn-text">立即按钮</text>
+      <text wx:if="{{!hasBooked}}" class="book-btn-text">立即预定</text>
       <text wx:else>已预订</text>
     </view>
     <view class="action-btn map-btn" bindtap="viewMap">

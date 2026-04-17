@@ -621,6 +621,26 @@ Page({
       this.calculateTotalPrice();
     });
   },
+
+  // 点击房型右侧“订”按钮：直接进入预订流程
+  bookRoom(e) {
+    const room = e.currentTarget.dataset.room;
+    if (!room) return;
+
+    // 检查是否还有可预订房间
+    if (room.available <= 0) {
+      wx.showToast({
+        title: '该房型已售罄',
+        icon: 'none'
+      });
+      return;
+    }
+
+    this.setData({ selectedRoom: room }, () => {
+      this.calculateTotalPrice();
+      this.openBookModal();
+    });
+  },
   
   // 打开预订弹窗
   openBookModal() {
