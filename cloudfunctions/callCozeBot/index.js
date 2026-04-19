@@ -11,6 +11,8 @@ const COZE_HOST = 'api.coze.cn'
 // 为保证“先能回复”，适当放宽轮询窗口，避免过早判定超时
 const MAX_POLL_TIMES = 24
 const POLL_INTERVAL_MS = 800
+// 云函数 config.json 的 timeout（秒）需与本逻辑一致；预留收尾 HTTPS，避免整段逻辑超过云函数上限
+const MAX_FN_MS = 52000
 const MIN_VALID_ANSWER_LEN = 6
 const SHORT_ANSWER_RETRY_TIMES = 3
 const SHORT_ANSWER_RETRY_INTERVAL_MS = 900
@@ -75,6 +77,7 @@ exports.main = async (event) => {
 }
 
 async function callCozeChat({ userQuery, userId, conversationId }) {
+  const fnStart = Date.now()
   const startPath = conversationId
     ? `/v3/chat?conversation_id=${encodeURIComponent(conversationId)}`
     : '/v3/chat'
@@ -125,6 +128,11 @@ async function callCozeChat({ userQuery, userId, conversationId }) {
     if (isTerminalStatus(status)) break
 
     await sleep(POLL_INTERVAL_MS)
+
+    if (Date.now() - fnStart > MAX_FN_MS) {
+      console.warn(`callCozeBot: stop polling early (${i + 1}/${MAX_POLL_TIMES}), fn elapsed ~${Date.now() - fnStart}ms`)
+      break
+    }
 
     const detailPath = `/v3/chat/retrieve?conversation_id=${encodeURIComponent(convId)}&chat_id=${encodeURIComponent(chatId)}`
     const detailRes = await cozeRequest({ method: 'GET', path: detailPath })
