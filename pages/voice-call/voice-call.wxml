@@ -21,17 +21,18 @@
       <text>{{errorMessage}} (点击关闭)</text>
     </view>
 
-    <!-- 对话信息框 - 核心区域 -->
-    <view class="chat-box" bindtap="startListening">
+    <!-- 对话信息框：AI 说话时轻触可打断回复 -->
+    <view class="chat-box" bindtap="onChatAreaTap">
       <view class="chat-header">
         <text class="chat-title">💬 对话记录</text>
-        <text class="chat-hint" wx:if="{{callState === 'ready'}}">点击说话</text>
+        <text class="chat-hint" wx:if="{{callState === 'ready' || callState === 'listening'}}">说完自动发送</text>
+        <text class="chat-hint chat-hint-wait" wx:if="{{callState === 'processing'}}">思考中…</text>
       </view>
       <scroll-view class="chat-content" scroll-y scroll-into-view="msg-{{subtitles.length - 1}}">
         <!-- 空状态提示 -->
         <view wx:if="{{subtitles.length === 0}}" class="empty-hint">
           <text class="empty-icon">🎙️</text>
-          <text class="empty-text">点击这里开始和溪小柚聊天</text>
+          <text class="empty-text">欢迎语结束后直接说话即可</text>
         </view>
         <!-- 对话消息 -->
         <view wx:for="{{subtitles}}" wx:key="timestamp" 
@@ -47,15 +48,36 @@
       </scroll-view>
     </view>
 
-    <!-- 底部控制按钮 -->
+    <!-- 底部控制：与对话区同系的柔和田园色，圆角矩形 -->
     <view class="control-bar">
-      <button class="action-btn mic-btn {{isMuted ? 'muted' : ''}}" bindtap="toggleMute">
-        <text class="btn-icon">{{isMuted ? '🔇' : '🎤'}}</text>
-        <text class="btn-text">{{isMuted ? '已静音' : '麦克风'}}</text>
+      <button
+        class="control-btn mic-btn {{isMuted ? 'is-muted' : ''}}"
+        hover-class="control-btn-hover"
+        hover-stay-time="80"
+        bindtap="toggleMute"
+      >
+        <view class="control-btn-glow mic-glow" wx:if="{{!isMuted}}" />
+        <view class="control-btn-body">
+          <text class="control-glyph">{{isMuted ? '🔕' : '🎙'}}</text>
+          <view class="control-text-wrap">
+            <text class="control-title">{{isMuted ? '已静音' : '麦克风'}}</text>
+            <text class="control-sub">{{isMuted ? '轻触恢复拾音' : '轻触关闭拾音'}}</text>
+          </view>
+        </view>
       </button>
-      <button class="action-btn hangup-btn" bindtap="hangUp">
-        <text class="btn-icon">📞</text>
-        <text class="btn-text">挂断</text>
+      <button
+        class="control-btn hangup-btn"
+        hover-class="control-btn-hover"
+        hover-stay-time="80"
+        bindtap="hangUp"
+      >
+        <view class="control-btn-body">
+          <text class="control-glyph hangup-glyph">📞</text>
+          <view class="control-text-wrap">
+            <text class="control-title">结束通话</text>
+            <text class="control-sub">返回上一页</text>
+          </view>
+        </view>
       </button>
     </view>
   </view>
