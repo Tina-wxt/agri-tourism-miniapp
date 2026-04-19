@@ -172,25 +172,39 @@ Page({
         data: { text: playText }
       })
       .then((res) => {
-        const audioData = res && res.result && res.result.audioData
-        if (!audioData) {
+        const r = (res && res.result) || {}
+        if (r.success === false || !r.audioData) {
           this.setData({ playing: false })
           return
         }
+        const audioData = r.audioData
         const fs = wx.getFileSystemManager()
         const path = `${wx.env.USER_DATA_PATH}/crop_tts_${Date.now()}.mp3`
+        // 与 voice-call 一致：base64 字符串 + encoding:'base64'，避免真机 Buffer 不可用
         fs.writeFile({
           filePath: path,
-          data: Buffer.from(audioData, 'base64'),
-          encoding: 'binary',
+          data: audioData,
+          encoding: 'base64',
           success: () => {
             const ctx = wx.createInnerAudioContext()
+            ctx.obeyMuteSwitch = false
             ctx.src = path
+            ctx.onEnded(() => {
+              this.setData({ playing: false })
+              try {
+                fs.unlink({ filePath: path, fail: () => {} })
+              } catch (_) {}
+            })
+            ctx.onError((err) => {
+              console.error('[识农] 音频播放失败', err)
+              this.setData({ playing: false })
+            })
             ctx.play()
-            ctx.onEnded(() => this.setData({ playing: false }))
-            ctx.onError(() => this.setData({ playing: false }))
           },
-          fail: () => this.setData({ playing: false })
+          fail: (e) => {
+            console.error('[识农] 写音频文件失败', e)
+            this.setData({ playing: false })
+          }
         })
       })
       .catch(() => this.setData({ playing: false }))
