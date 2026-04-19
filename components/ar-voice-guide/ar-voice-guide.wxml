@@ -1,17 +1,17 @@
 <view class="voice-guide" wx:if="{{showPanel}}">
     <view class="voice-panel">
-
+ 
         <view class="panel-actions">
-            <view class="action-btn close" bindtap="togglePanel">关闭</view>
+            <view class="action-btn close" bindtap="togglePanel">收起</view>
             <view class="action-btn" bindtap="askSpotIntro">讲解景点</view>
             <view class="action-btn" bindtap="clearConversation">清空</view>
         </view>
 
         <scroll-view class="subtitle-list" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation>
-            <view class="placeholder" wx:if="{{subtitles.length === 0}}">随时可以开始跟我聊天...</view>
+            <view class="placeholder" wx:if="{{subtitles.length === 0}}">随时可以开始跟我语聊哦...</view>
             <view class="subtitle-item {{item.type}}" wx:for="{{subtitles}}" wx:key="timestamp" id="msg-{{item.timestamp}}">
                 <view class="msg-header">
-                    <image wx:if="{{item.type === 'ai'}}" class="ai-avatar" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/溪小柚AI对话专用头像.png" mode="aspectFill"></image>
+                    <image wx:if="{{item.type === 'ai'}}" class="ai-avatar" src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/溪小柚_AI对话专用头像.png" mode="aspectFill"></image>
                     <text class="role-name" wx:if="{{item.type === 'user'}}">我：</text>
                 </view>
                 <text class="content">{{item.content}}</text>

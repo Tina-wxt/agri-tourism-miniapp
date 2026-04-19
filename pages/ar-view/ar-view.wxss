@@ -309,35 +309,6 @@
   font-size: 24rpx;
 }
 
-/* 分享弹窗样式 */
-.share-popup {
-  padding: 24rpx 20rpx 40rpx;
-}
-.share-grid {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 20rpx 0;
-}
-.share-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12rpx;
-}
-.share-item text {
-  font-size: 24rpx;
-  color: #2D5B27;
-}
-.share-cancel {
-  margin-top: 12rpx;
-  text-align: center;
-  padding: 18rpx 0;
-  border-top: 1rpx solid #f0f0f0;
-  color: #666;
-  font-size: 28rpx;
-}
-
 /* AR 信息弹窗 */
 .ar-info-popup {
   background-color: #fff;
@@ -354,13 +325,13 @@
   border-bottom: 1rpx solid #f0f0f0;
 }
 
-.popup-title {
+.ar-info-popup .popup-title {
   font-size: 32rpx;
   font-weight: bold;
   color: #333;
 }
 
-.popup-content {
+.ar-info-popup .popup-content {
   padding: 30rpx;
   display: flex;
   flex-direction: column;
@@ -393,64 +364,17 @@
   font-size: 28rpx;
   font-weight: bold;
   color: #333;
+  text-align: left;
 }
 
 .info-desc {
   font-size: 24rpx;
   color: #999;
   line-height: 1.5;
-}
-
-/* 确保标题与描述文字为左对齐 */
-.info-title,
-.info-desc {
   text-align: left;
 }
 
 
-.ar-status-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 4;
-  background-color: rgba(0, 0, 0, 0.3);
-}
-
-.status-indicator {
-  background: rgba(0, 0, 0, 0.8);
-  padding: 40rpx;
-  border-radius: 20rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  backdrop-filter: blur(10rpx);
-}
-
-.loading-spinner {
-  width: 48rpx;
-  height: 48rpx;
-  border: 4rpx solid rgba(255, 255, 255, 0.3);
-  border-top: 4rpx solid #fff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 20rpx;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.status-text {
-  color: #fff;
-  font-size: 28rpx;
-  text-align: center;
-}
 /* 打卡成功激励弹窗 */
 .check-in-popup {
   position: absolute;
@@ -468,7 +392,7 @@
   animation: popupFadeIn 0.3s ease-out, popupFadeOut 0.3s ease-out 2.7s forwards;
 }
 
-.popup-content {
+.check-in-popup .popup-content {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -480,7 +404,7 @@
   animation: popupScale 0.5s ease-out;
 }
 
-.popup-title {
+.check-in-popup .popup-title {
   font-size: 36rpx;
   font-weight: bold;
   color: #2D5B27;
@@ -591,74 +515,6 @@ button.share-option {
   padding: 20rpx 0;
   font-size: 32rpx;
   color: #666;
-}
-
-@keyframes slideUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-
-/* WebAssembly 错误提示 */
-.webassembly-error {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  background-color: #000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  padding: 40rpx;
-}
-
-.error-icon {
-  font-size: 100rpx;
-  margin-bottom: 30rpx;
-}
-
-.error-title {
-  color: #fff;
-  font-size: 36rpx;
-  font-weight: bold;
-  margin-bottom: 20rpx;
-  text-align: center;
-}
-
-.error-desc {
-  color: rgba(255,255,255,0.7);
-  font-size: 28rpx;
-  text-align: center;
-  margin-bottom: 40rpx;
-  line-height: 1.6;
-}
-
-.error-btn {
-  width: 200rpx;
-  height: 70rpx;
-  border-radius: 35rpx;
-  border: none;
-  background: linear-gradient(135deg, #2D5B27 0%, #4A7C47 100%);
-  color: #fff;
-  font-size: 28rpx;
-  font-weight: 600;
-}
-
-/* 拍照提示 */
-.tip {
-  position: fixed;
-  top: 100rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.7);
-  color: #fff;
-  padding: 16rpx 24rpx;
-  border-radius: 20rpx;
-  font-size: 24rpx;
-  z-index: 100;
-  backdrop-filter: blur(10rpx);
 }
 
 /* 侧边最近景点提示 */

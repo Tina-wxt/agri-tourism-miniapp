@@ -1,14 +1,23 @@
 Component({
   properties: {
-    spot: { type: Object, value: {} },
-    nearestSpot: { type: Object, value: {} },
-    isAtSpot: { type: Boolean, value: false }
+    spot: {
+      type: Object,
+      value: null
+    },
+    nearestSpot: {
+      type: Object,
+      value: null
+    },
+    isAtSpot: {
+      type: Boolean,
+      value: false
+    }
   },
 
   data: {
     showPanel: false,
     callState: 'ready',
-    statusText: '点击下方语音按钮开始提问',
+    statusText: '点击下方语聊按钮开始提问吧',
     subtitles: [],
     conversationId: null,
     conversationHistory: [],
@@ -17,7 +26,17 @@ Component({
     vadEnergy: 0,
     inputText: '',
     scrollToId: '',
-    systemPrompt: `你是一个充满活力的南溪小柚导游"溪小柚"，说话热情、开朗、简洁。请用口语化的表达，语气自然。角色定位：引导用户在 AR 模式下，介绍景点、文化历史和周边情况。规则：1. 每次回复控制在30字以内。（除非用户要求讲长一点的故事）2. 保持南溪柚的性格，不要像机器人一样生硬。3. 回复时的文字不要有Markdown格式，直接输出纯文本。4. 回复文字不要加动作和表情符号（如：*挥手*、（笑）），直接输出对话内容。5. 你可以回答关于以下景点的问题：南溪古镇、兰寨南江文化创意基地、大湾古村、洪山洞自然保护区、大港码头、水上舞台、节庆广场、茶艺馆、文艺夜市、德溪园农庄、水上杉林、双忠古庙。6. 你可以回答关于以下活动的问题：中秋篝火晚会（大港码头）、红蘑菇采收体验（兰寨基地）、端午龙舟赛（南溪文化节）、龙舟竞渡（南溪河道）。7. 对于与上述景点、活动，以及广东省普宁市南溪镇不相关的问题，请委婉拒绝"这个超出了溪小柚的服务范围和我帮你转接人工客服吧~"。`
+    systemPrompt: `你是一个充满活力的阳光男孩导游“溪小柚”，说话热情、开朗、简短。请用口语化的表达，语气亲切自然。
+角色定位：引导用户在 AR 模式下，介绍景点、文化历史和周边情况。
+规则：
+1. 每次回复请控制在30字以内。（除非用户要求讲长一点的故事）
+2. 保持阳光男生的性格，不要像机器人一样生硬。
+3. 回答时的文字不要有 Markdown 格式，直接输出纯文本。
+4. 回复文字不要动作和表情描述（如：*招手*、*笑*），直接输出对话内容。
+5. 你可以回答关于以下景点的问题：南溪古镇、兰寨南江文化创意基地、大湾古村、洪山洞自然保护区、大港码头、水上舞台、节庆广场、茶艺馆、文艺夜市、德溪园农庄、水上杉林、双忠古庙。
+6. 你可以回答关于以下活动的问题：中秋乌篷船巡游（大港码头）、红松茸采摘节（登峰村基地）、潮剧表演（南溪文化广场）、龙舟竞渡（南溪水道）。
+7. 对于与上述景点、活动，以及广东省揭阳市普宁市、云浮市郁南县不相关的问题，请委婉拒绝说“这个超出了溪小柚的服务范围咯，我帮您转接人工客服吧~”。
+`
   },
 
   lifetimes: {
@@ -48,7 +67,8 @@ Component({
           this._recordAutoStopTimer = null;
         }
 
-        if (this.shouldDiscardRecording(res)) {
+        const shouldSkip = this.shouldSkipUpload(res);
+        if (shouldSkip) {
           this.safeUnlink(res.tempFilePath);
           this.updateCallState('ready', '未检测到有效语音，请再说一次');
           return;
@@ -106,12 +126,14 @@ Component({
         this._vadState.silentFrames += 1;
       }
 
+      // 长时间无语音，自动结束，避免空白上传
       if (!this._vadState.speechDetected && elapsed > 2800) {
         this._vadState.stopByVad = true;
         this.stopRecording();
         return;
       }
 
+      // 已说话后连续静音，自动截断尾部空白
       if (this._vadState.speechDetected && this._vadState.silentFrames >= 8 && elapsed > 1200) {
         this._vadState.stopByVad = true;
         this.stopRecording();
@@ -137,7 +159,7 @@ Component({
       return Math.floor(sum / sampleCount);
     },
 
-    shouldDiscardRecording(res) {
+    shouldSkipUpload(res) {
       if (!res || !res.tempFilePath) {
         return true;
       }
@@ -200,7 +222,7 @@ Component({
           }
         });
 
-        console.log('云函数调用返回结果', res);
+        console.log('云函数调用返回结果:', res);
 
         if (!(res.result && res.result.success && res.result.data)) {
           this.updateCallState('ready', res.result?.error || '处理失败，请重试');
@@ -213,6 +235,7 @@ Component({
           this.addSubtitle('ai', aiText);
         }
 
+        // 更新历史对话
         const newHistory = [...baseHistory, { role: 'user', content: text }];
         if (aiText) newHistory.push({ role: 'assistant', content: aiText });
         if (newHistory.length > 12) {
@@ -224,6 +247,7 @@ Component({
           showPanel: true
         });
 
+        // 播放合成的语音
         if (aiAudio) {
           this.audioQueue.push(aiAudio);
           this.playNextAudio();
@@ -232,45 +256,47 @@ Component({
         }
 
       } catch (e) {
-        console.error('发送文字过程出错', e);
-        this.updateCallState('ready', '网络异常，请稍后重试');
+        console.error('发送文字过程出错:', e);
+        this.updateCallState('ready', '网络异常，请稍后再试');
       }
     },
 
     togglePanel() {
       this.setData({ showPanel: !this.data.showPanel });
       if (this.data.showPanel && this.data.conversationHistory.length === 0) {
-        this.triggerFixedChat('isFirstGreeting', '我是溪小柚，在普宁有什么的都可以问我哟！');
+        // 第一次打开，触发开场问候
+        this.triggerFixedChat('isFirstGreeting', '我是溪小柚，在普宁有什么的都可以问我哦！');
       } else if (!this.data.showPanel) {
-        this.triggerFixedChat('isClosing', '谢谢你玩得开心！');
+        // 收起时，触发结束语
+        this.triggerFixedChat('isClosing', '祝你玩得开心');
       }
     },
 
     async triggerFixedChat(chatType, customText) {
-      try {
-        const data = {};
-        data[chatType] = true;
-        data['text'] = customText;
-
-        const res = await wx.cloud.callFunction({
-          name: 'voiceChat',
-          data: data
-        });
-        if (res.result && res.result.success && res.result.data) {
-            const { aiText, aiAudio } = res.result.data;
-            if (aiText) {
-                this.addSubtitle('ai', aiText);
-                const newHistory = [...this.data.conversationHistory, { role: 'assistant', content: aiText }];
-                this.setData({ conversationHistory: newHistory });
+        try {
+            const data = {};
+            data[chatType] = true;
+            data['text'] = customText;
+            
+            const res = await wx.cloud.callFunction({
+              name: 'voiceChat',
+              data: data
+            });
+            if (res.result && res.result.success && res.result.data) {
+                const { aiText, aiAudio } = res.result.data;
+                if (aiText) {
+                    this.addSubtitle('ai', aiText);
+                    const newHistory = [...this.data.conversationHistory, { role: 'assistant', content: aiText }];
+                    this.setData({ conversationHistory: newHistory });
+                }
+                if (aiAudio) {
+                    this.audioQueue.push(aiAudio);
+                    this.playNextAudio();
+                }
             }
-            if (aiAudio) {
-                this.audioQueue.push(aiAudio);
-                this.playNextAudio();
-            }
+        } catch (e) {
+            console.error('触发固定语音失败', e);
         }
-      } catch (e) {
-        console.error('触发固定语音失败', e);
-      }
     },
 
     handleVoiceTap() {
@@ -280,8 +306,9 @@ Component({
       }
 
       if (!this.data.showPanel) {
+        // 直接调用 togglePanel 展开面板，并复用里面的开场白
         this.togglePanel();
-        return;
+        return; 
       }
 
       this.startListening();
@@ -370,12 +397,12 @@ Component({
           }
         });
 
-        console.log('云函数调用返回结果', res);
-
+        console.log('云函数调用返回结果:', res);
+        
         try {
           this.safeUnlink(audioPath);
         } catch (e) {
-          console.warn('忽略unlink错误', e);
+          console.warn('忽略unlink报错', e);
         }
 
         if (!(res.result && res.result.success && res.result.data)) {
@@ -393,6 +420,7 @@ Component({
           this.addSubtitle('ai', aiText);
         }
 
+        // 更新历史对话
         const newHistory = [...baseHistory];
         if (userText) newHistory.push({ role: 'user', content: userText });
         if (aiText) newHistory.push({ role: 'assistant', content: aiText });
@@ -405,6 +433,7 @@ Component({
           showPanel: true
         });
 
+        // 播放合成的语音
         if (aiAudio) {
           this.audioQueue.push(aiAudio);
           this.playNextAudio();
@@ -413,13 +442,13 @@ Component({
         }
 
       } catch (e) {
-        console.error('发送音频过程出错', e);
+        console.error('发送音频过程出错:', e);
         try {
           this.safeUnlink(audioPath);
         } catch (unlinkErr) {
-          console.warn('忽略unlink错误', unlinkErr);
+          console.warn('忽略unlink报错', unlinkErr);
         }
-        this.updateCallState('ready', '网络异常，请稍后重试');
+        this.updateCallState('ready', '网络异常，请稍后再试');
       }
     },
 
@@ -445,7 +474,7 @@ Component({
         if (this.properties.nearestSpot && this.properties.nearestSpot.name) {
           spotName = this.properties.nearestSpot.name;
         }
-        const msg = `快去找找「${spotName}」吧~`;
+        const msg = `快去找到【${spotName}】吧~`;
         wx.showToast({ title: '当前未识别到景点', icon: 'none' });
         this.setData({ showPanel: true });
         this.triggerFixedChat('isFirstGreeting', msg);
@@ -457,11 +486,12 @@ Component({
         return;
       }
 
+      // 不允许打断
       if (this.data.callState !== 'ready') {
         if (this.data.callState === 'processing') {
-          wx.showToast({ title: '溪小柚还在思考中，请稍等...', icon: 'none' });
+          wx.showToast({ title: '溪小柚还在思考中，请稍后...', icon: 'none' });
         } else if (this.data.callState === 'speaking') {
-          wx.showToast({ title: '溪小柚正在说话，请听...', icon: 'none' });
+          wx.showToast({ title: '溪小柚正在说话，请稍后...', icon: 'none' });
         } else if (this.data.callState === 'listening') {
           wx.showToast({ title: '请先停止当前对话...', icon: 'none' });
         }
@@ -469,7 +499,7 @@ Component({
       }
 
       this.updateCallState('processing', '正在生成景点讲解...');
-      const prompt = `请结合以下景点信息做简短语音导览，包含景点和游玩建议：\n${this.getSpotContext()}`;
+      const prompt = `请结合以下景点信息做简短语音导览，包含亮点和游玩建议：\n${this.getSpotContext()}`;
       const baseHistory = [...this.data.conversationHistory];
 
       try {
@@ -488,7 +518,7 @@ Component({
         }
 
         const { aiText, aiAudio } = res.result.data;
-
+        
         if (aiText) {
           this.addSubtitle('ai', aiText);
         }
@@ -498,7 +528,7 @@ Component({
         if (newHistory.length > 12) {
           newHistory.splice(0, newHistory.length - 12);
         }
-
+        
         this.setData({
           conversationHistory: newHistory,
           showPanel: true
@@ -568,11 +598,12 @@ Component({
 
     addSubtitle(type, content) {
       const timestamp = Date.now();
-      const subtitles = [...this.data.subtitles, { type, content, timestamp }];
+      const cleanContent = content ? content.trim() : '';
+      const subtitles = [...this.data.subtitles, { type, content: cleanContent, timestamp }];
       if (subtitles.length > 50) {
         subtitles.shift();
       }
-      this.setData({
+      this.setData({ 
           subtitles,
           scrollToId: `msg-${timestamp}`
       });

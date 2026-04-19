@@ -1,8 +1,9 @@
 // pages/ar-view/ar-view.js
-const CloudUtils = require('../../utils/getFileTempUrl');
-const ARSnapshotUtils = require('../../utils/ar-snapshot');
+import CloudUtils from '../../utils/getFileTempUrl';
+import ARSnapshotUtils from '../../utils/ar-snapshot';
 
-const FIXED_MODEL_ID = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/glb/溪小柚打卡成功.glb';
+// const FIXED_MODEL_ID = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/glb/溪小柚打卡成功.glb';
+const FIXED_MODEL_ID = 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/glb/原地走30帧_compressed_basetoolbox.glb';
 
 // 创建全局缓存
 const resourceCache = {
@@ -20,7 +21,7 @@ Page({
     modelPath: '',
     selectedSpot: null,
     arTrackerState: '正在定位中...', // 修改初始状态
-    modelRotation: "0 90 -20",
+    modelRotation: "0 0 -20",
     loadingSpot: false,
     hasNearbySpot: true, //标记附近是否有景点
     lastCaptureTime: 0, // 上次拍照时间戳
@@ -37,7 +38,8 @@ Page({
         address: '揭阳市普宁市南溪镇',
         rating: '4.8',
         // coordinate: { lat: 23.297923, lng: 116.102614 },
-        coordinate: { lat: 23.138834, lng: 113.023827 },
+        // coordinate: { lat: 23.138834, lng: 113.023827 },//AB栋
+        coordinate: { lat: 23.1427880859375, lng: 113.03139187282986 },//小镇宿舍
         markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/南溪古镇.jpg',
       },
       {
@@ -141,12 +143,12 @@ Page({
       },
     //   {
     //     id: 13,
-    //     name: '测试',
+    //     name: '宿舍测试',
     //     description: '-------------------------------------------。',
     //     address: '----------------------',
     //     rating: '4.7',
-    //     coordinate: { lat: 22.809003, lng: 114.528918 },
-    //     markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/我家.jpg',
+    //     coordinate: { lat: 23.1427880859375, lng: 113.03139187282986 },
+    //     markerId: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/ar-osdmarker/images/水杯.jpg',
     //   }
     ],
 
@@ -158,6 +160,7 @@ Page({
   },
 
   // ========== 生命周期 ==========
+  
   onLoad() {
     const win = wx.getWindowInfo ? wx.getWindowInfo() : {};
     const ww = Number(win.windowWidth || 375);
@@ -182,30 +185,36 @@ Page({
   // 预加载GLB模型
   async preloadModel() {
     try {
-      if (resourceCache.model) {
-        this.setData({
-          modelPath: resourceCache.model,
-          modelLoaded: true,
-          arTrackerState: '正在定位当前位置...'
-        });
-      } else {
-        const modelUrl = await CloudUtils.getFileTempUrl(FIXED_MODEL_ID);
+      let modelUrl = resourceCache.model;
+      
+      // 如果没有缓存，再去云端获取
+      if (!modelUrl) {
+        modelUrl = await CloudUtils.getFileTempUrl(FIXED_MODEL_ID);
         resourceCache.model = modelUrl;
 
-        this.setData({
-          modelPath: modelUrl,
-          modelLoaded: true,
-          arTrackerState: '正在定位当前位置...'
-        });
+        // 预缓存以提升资源加载
+        if (wx.preDownloadAssets) {
+          wx.preDownloadAssets({
+            data: [{ url: modelUrl }],
+            success: (res) => console.log('模型预缓存成功', res),
+            fail: (err) => console.warn('预缓存失败', err)
+          });
+        }
       }
 
-      this.autoDetectLocation();
+      this.setData({
+        modelPath: modelUrl,
+        modelLoaded: true,
+        arTrackerState: '正在定位当前位置...'
+      });
     } catch (error) {
       console.error('预加载模型失败:', error);
       this.setData({
         modelLoaded: false,
-        arTrackerState: '模型加载失败，正在定位...'
+        arTrackerState: '模型预加载失败，正在定位...'
       });
+    } finally {
+      // 无论模型地址是否成功获取，都进入定位步骤，避免阻塞页面流程
       this.autoDetectLocation();
     }
   },

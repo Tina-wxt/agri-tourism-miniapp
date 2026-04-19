@@ -9,10 +9,6 @@ Component({
         type: String,
         value: 'https://mmbizwxaminiprogram-1258344707.cos.ap-guangzhou.myqcloud.com/xr-frame/demo/butterfly/index.glb'
       },
-      modelRotation: {
-        type: String,
-        value: "0 0 0"
-      }
     },
     data: {
       loaded: false,
@@ -30,7 +26,7 @@ Component({
       },
       // 资源加载进度
       handleAssetsProgress({ detail }) {
-        console.log('assets progress', detail.value);
+        console.log('glb模型加载进度:', detail.value);
       },
       handleAssetsLoaded({ detail }) {
         this.setData({ loaded: true });

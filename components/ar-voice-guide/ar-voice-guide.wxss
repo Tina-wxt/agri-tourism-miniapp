@@ -3,7 +3,7 @@
   left: 30rpx;
   top: 80rpx;
   z-index: 30;
-  pointer-events: none;
+  pointer-events: none; 
 }
 
 .voice-panel {
@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: 16rpx;
-  pointer-events: auto;
+  pointer-events: auto; 
 }
 
 .panel-actions {
@@ -30,8 +30,8 @@
   margin-bottom: 12rpx;
   padding: 8rpx 16rpx;
   border-radius: 12rpx;
-  background: rgba(0, 0, 0, 0.25);
-  display: flex;
+  background: rgba(0, 0, 0, 0.25); 
+  display: flex; 
   flex-direction: row;
   align-items: flex-start;
   gap: 12rpx;
@@ -53,11 +53,11 @@
 }
 
 .subtitle-item.user {
-  background: rgba(45, 91, 39, 0.35);
+  background: rgba(45, 91, 39, 0.35); 
 }
 
 .subtitle-item.ai {
-  background: rgba(51, 108, 255, 0.25);
+  background: rgba(51, 108, 255, 0.25); 
 }
 
 .subtitle-item.user .role-name {
@@ -69,7 +69,7 @@
   color: #ffffff;
   line-height: 1.6;
   text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.8);
-  flex: 1;
+  flex: 1; 
 }
 
 .placeholder {
@@ -79,6 +79,7 @@
   padding: 30rpx 10rpx;
 }
 
+/* 状态和景点标签区 */
 .info-tags {
   display: flex;
   flex-direction: column;
@@ -99,6 +100,12 @@
 
 .spot-tag.muted {
   color: rgba(255,255,255,0.75);
+}
+
+.panel-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 2rpx;
 }
 
 .action-btn {
@@ -125,7 +132,7 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 31;
+    z-index: 31; 
     display: flex;
     justify-content: flex-start;
 }
