@@ -18,8 +18,8 @@
             {{item.name}}
           </view>
         </scroll-view>
-        <view class="fav-icon-btn" bindtap="toggleFarmFav">
-          <text class="fav-icon {{currentFarm && currentFarm.isFav ? 'active' : ''}}">★</text>
+        <view class="fav-icon-btn" bindtap="openAiRecognition">
+          <text class="fav-icon ai-entry">AI识农</text>
         </view>
       </view>
 
@@ -61,8 +61,8 @@
           <text class="farm-name">{{currentFarm.name}}</text>
           <text class="farm-intro">{{currentFarm.intro}}</text>
         </view>
-        <view class="collect-btn" bindtap="toggleFarmFav">
-          {{currentFarm.isFav ? '已收藏' : '收藏'}}
+        <view class="collect-btn ai-entry-btn" bindtap="openAiRecognition">
+          AI识农
         </view>
       </view>
 

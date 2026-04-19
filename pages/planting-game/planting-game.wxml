@@ -121,7 +121,9 @@
 
     <!-- 植物停止生长警告 -->
     <view wx:if="{{isPlantStopped}}" class="stop-warning">        
-      <text class="stop-warning-text">⚠️ 植物已停止生长！请调整状态</text>
+      <view class="stop-warning-content">
+        <text class="stop-warning-text">⚠️ 植物已停止生长！请调整状态</text>
+      </view>
     </view>
 
     <!-- 植物状态条 -->

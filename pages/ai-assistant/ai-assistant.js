@@ -24,12 +24,21 @@ Page({
     xiXiaoyouImage: XI_XIAOYOU_IMAGES.avatar, // 溪小柚头像
     isVoiceCalling: false,  // 是否正在语音通话
     recorderManager: null,  // 录音管理器
-    audioContext: null      // 音频播放器
+    audioContext: null,     // 音频播放器
+    pendingCropContext: null
   },
 
   onLoad(options) {
-    // 检查是否是首次进入AI助手（从悬浮按钮进入则不显示欢迎动画）
     const isFirstTime = !options.fromFloat;
+    const mode = String(options.mode || '')
+    const cropName = decodeURIComponent(options.cropName || '')
+    const growthStage = decodeURIComponent(options.growthStage || '')
+    const harvestDays = decodeURIComponent(options.harvestDays || '')
+    const imagePath = decodeURIComponent(options.imagePath || '')
+
+    this.pendingCropContext = mode === 'crop-recognition'
+      ? { cropName, growthStage, harvestDays, imagePath }
+      : null
     
     // 创建新对话
     this.startNewChat()
@@ -39,9 +48,12 @@ Page({
     // 初始化录音管理器
     this.initRecorder()
     
-    // 只在首次进入时显示欢迎动画，不自动关闭，用户点击关闭
+    if (this.pendingCropContext) {
+      this.injectCropRecognitionMessage(this.pendingCropContext)
+      this.pendingCropContext = null
+    }
+
     if (!isFirstTime) {
-      // 从悬浮按钮进入，直接隐藏欢迎动画
       this.setData({ showWelcomeAnimation: false });
     }
   },
@@ -116,6 +128,36 @@ Page({
       content: '您好！我是南溪百事通🏮\n\n我能够精准回答关于广东省南溪镇的各类问题：\n🏞 景点推荐与历史故事\n🍎 特色农产品介绍\n🎭 非遗活动信息\n🧭 文旅导航指引\n\n有什么想了解的吗？',
       isRichText: true,
       liked: false
+    })
+  },
+
+  injectCropRecognitionMessage(context) {
+    const cropName = context && context.cropName ? context.cropName : '生菜'
+    const growthStage = context && context.growthStage ? context.growthStage : '生长期'
+    const harvestDays = context && context.harvestDays ? context.harvestDays : '5'
+    const text = `这是${cropName}，当前处于${growthStage}，约${harvestDays}天后可采摘。你可以继续问我它的光照、水肥和采收建议。`
+
+    this.addMessage({
+      type: 'ai',
+      content: text,
+      originalUserQuery: `识别农作物：${cropName}`,
+      liked: false,
+      isCropRecognition: true,
+      cropContext: {
+        cropName,
+        growthStage,
+        harvestDays,
+        imagePath: context && context.imagePath ? context.imagePath : ''
+      }
+    })
+
+    this.setData({
+      conversationId: this.data.conversationId || `crop_${Date.now()}`
+    })
+
+    wx.showToast({
+      title: '已识别并播报',
+      icon: 'success'
     })
   },
 
@@ -409,6 +451,7 @@ Page({
     }
 
     const content = this.data.inputValue.trim()
+    const cropContext = this.getLastCropContext()
     
     if (!content) {
       wx.showToast({
@@ -418,11 +461,27 @@ Page({
       return
     }
 
+    const cropFollowUp = this.normalizeCropFollowUpText(content)
+
     // 添加用户消息
     this.addMessage({
       type: 'user',
       content: content
     })
+
+    if (cropFollowUp) {
+      this.addMessage({
+        type: 'ai',
+        content: cropFollowUp,
+        originalUserQuery: content,
+        liked: false,
+        isCropRecognition: true,
+        cropContext: this.getLastCropContext()
+      })
+      this.setData({ loading: false, inputValue: '' })
+      this.saveToHistory()
+      return
+    }
 
     // 清空输入框
     this.setData({
@@ -539,8 +598,11 @@ Page({
         console.log('⚠️ 调用失败详情:', errorDetail)
 
         const userQuery = messages[aiMessageIndex].originalUserQuery || ''
+        const cropContext = this.getLastCropContext()
         const fallbackType = this.data.quickFallbackType || this.inferFallbackType(userQuery)
-        const fallbackText = this.getQuickFallbackText(fallbackType)
+        const fallbackText = cropContext
+          ? `这是${cropContext.cropName}，当前处于${cropContext.growthStage}，约${cropContext.harvestDays}天后可采摘。`
+          : this.getQuickFallbackText(fallbackType)
         const finalText = fallbackText || `抱歉，${userTip}`
 
         messages[aiMessageIndex].content = finalText
@@ -647,6 +709,33 @@ Page({
       quickFallbackType: fallbackType
     })
     this.sendMessage()
+  },
+
+  normalizeCropFollowUpText(userText) {
+    const text = String(userText || '').trim()
+    const context = this.getLastCropContext()
+    if (!context) return ''
+    if (!text) return ''
+
+    if (text.includes('怎么养') || text.includes('怎么管理') || text.includes('怎么种') || text.includes('后续')) {
+      return `基于刚刚识别的${context.cropName}，我建议重点关注光照、浇水和通风管理。当前处于${context.growthStage}，再过${context.harvestDays}天左右可采摘。`
+    }
+
+    if (text.includes('什么时候采') || text.includes('几天') || text.includes('多久')) {
+      return `这株${context.cropName}当前处于${context.growthStage}，约${context.harvestDays}天后可采摘。`
+    }
+
+    return ''
+  },
+
+  getLastCropContext() {
+    for (let i = this.data.messages.length - 1; i >= 0; i--) {
+      const msg = this.data.messages[i]
+      if (msg && msg.type === 'ai' && msg.isCropRecognition && msg.cropContext) {
+        return msg.cropContext
+      }
+    }
+    return null
   },
 
   getQuickFallbackText(type) {

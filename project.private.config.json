@@ -5,6 +5,13 @@
     "miniprogram": {
       "list": [
         {
+          "name": "",
+          "pathName": "pages/traceability/traceability",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
           "name": "cs",
           "pathName": "/pages/verify-records/verify-records",
           "query": "",

@@ -77,65 +77,59 @@ Page({
   },
 
   checkCanAdvance() {
-    const gameData = wx.getStorageSync('plantGameData')
+    const currentTime = this.getCurrentTime()
+    const timeDiffIncrement = currentTime - this.data.lastCheckTime
+    this.setData({
+      lastCheckTime: currentTime
+    })
 
-    if (gameData) {
-      const currentTime = this.getCurrentTime()
-      const lastUpdateTime = gameData.lastUpdateTime || 0
+    const isWeedTooHigh = this.data.weedLevel > 80
+    const isMoistureTooLow = this.data.moistureLevel < 20
+    const isMoistureTooHigh = this.data.moistureLevel > 80
+    const isAcidityTooLow = this.data.acidityLevel < 20
+    const isAcidityTooHigh = this.data.acidityLevel > 80
 
-      const timeDiffIncrement = currentTime - this.data.lastCheckTime
+    const isPlantStopped = isWeedTooHigh || isMoistureTooLow || isMoistureTooHigh || isAcidityTooLow || isAcidityTooHigh
+
+    if (isPlantStopped !== this.data.isPlantStopped) {
       this.setData({
-        lastCheckTime: currentTime
+        isPlantStopped: isPlantStopped
       })
-
-      const isWeedTooHigh = this.data.weedLevel > 80
-      const isMoistureTooLow = this.data.moistureLevel < 20
-      const isMoistureTooHigh = this.data.moistureLevel > 80
-      const isAcidityTooLow = this.data.acidityLevel < 20
-      const isAcidityTooHigh = this.data.acidityLevel > 80
-
-      const isPlantStopped = isWeedTooHigh || isMoistureTooLow || isMoistureTooHigh || isAcidityTooLow || isAcidityTooHigh
-
-      if (isPlantStopped !== this.data.isPlantStopped) {
-        this.setData({
-          isPlantStopped: isPlantStopped
-        })
-        if (isPlantStopped) {
-          let stopReason = ''
-          if (isWeedTooHigh) stopReason += '杂草过多！'
-          if (isMoistureTooLow) stopReason += '湿度过低！'
-          if (isMoistureTooHigh) stopReason += '湿度过高！'
-          if (isAcidityTooLow) stopReason += '酸度过低！'
-          if (isAcidityTooHigh) stopReason += '酸度过高！'
-          this.showTip(`植物停止生长！原因：${stopReason}请使用工具调整植物状态`)
-        }
+      if (isPlantStopped) {
+        let stopReason = ''
+        if (isWeedTooHigh) stopReason += '杂草过多！'
+        if (isMoistureTooLow) stopReason += '湿度过低！'
+        if (isMoistureTooHigh) stopReason += '湿度过高！'
+        if (isAcidityTooLow) stopReason += '酸度过低！'
+        if (isAcidityTooHigh) stopReason += '酸度过高！'
+        this.showTip(`植物停止生长！原因：${stopReason}请使用工具调整植物状态`)
       }
+    }
 
-      const baseGrowthIncrement = Math.floor((timeDiffIncrement / 5) * 100)
-      const weedFactor = Math.max(1 - (this.data.weedLevel / 200), 0.5)
-      const moistureFactor = Math.max(1 - Math.abs(this.data.moistureLevel - 50) / 100, 0.5)
-      const acidityFactor = Math.max(1 - Math.abs(this.data.acidityLevel - 50) / 100, 0.5)
-      const totalFactor = weedFactor * moistureFactor * acidityFactor
-      const growthIncrement = isPlantStopped ? 0 : Math.floor(baseGrowthIncrement * totalFactor)
-      const newGrowthProgress = Math.min(this.data.growthProgress + growthIncrement, 100)
+    const baseGrowthIncrement = Math.floor((timeDiffIncrement / 5) * 100)
+    const weedFactor = Math.max(1 - (this.data.weedLevel / 200), 0.5)
+    const moistureFactor = Math.max(1 - Math.abs(this.data.moistureLevel - 50) / 100, 0.5)
+    const acidityFactor = Math.max(1 - Math.abs(this.data.acidityLevel - 50) / 100, 0.5)
+    const totalFactor = weedFactor * moistureFactor * acidityFactor
+    const growthIncrement = isPlantStopped ? 0 : Math.floor(baseGrowthIncrement * totalFactor)
+    const newGrowthProgress = Math.min(this.data.growthProgress + growthIncrement, 100)
 
-      if (newGrowthProgress !== this.data.growthProgress) {
-        this.setData({
-          growthProgress: newGrowthProgress
-        })
-      }
+    if (newGrowthProgress !== this.data.growthProgress) {
+      this.setData({
+        growthProgress: newGrowthProgress
+      })
+    }
 
-      const newWeedLevel = Math.min(this.data.weedLevel + 1, 100)
-      const newMoistureLevel = Math.max(this.data.moistureLevel - 1, 0)
-      const newAcidityLevel = Math.max(this.data.acidityLevel - 1, 0)
+    const newWeedLevel = Math.min(this.data.weedLevel + 1, 100)
+    const newMoistureLevel = Math.max(this.data.moistureLevel - 1, 0)
+    const newAcidityLevel = Math.max(this.data.acidityLevel - 1, 0)
 
-      if (newWeedLevel !== this.data.weedLevel || newMoistureLevel !== this.data.moistureLevel || newAcidityLevel !== this.data.acidityLevel) {
-        this.setData({
-          weedLevel: newWeedLevel,
-          moistureLevel: newMoistureLevel,
-          acidityLevel: newAcidityLevel
-        })
-      }
+    if (newWeedLevel !== this.data.weedLevel || newMoistureLevel !== this.data.moistureLevel || newAcidityLevel !== this.data.acidityLevel) {
+      this.setData({
+        weedLevel: newWeedLevel,
+        moistureLevel: newMoistureLevel,
+        acidityLevel: newAcidityLevel
+      })
     }
   },
 
@@ -397,7 +391,7 @@ Page({
   },
 
   showPlantIntroStage2() {
-    const introText = '第二阶段：双核共生关系建立\n\n这是蘑菇能否存活和生长的核心，通常持续数年。\n\n1. 接触与识别：蘑菇的双核体接触并包围宿主树木（如松树）的细小根尖。\n2. 形成菌根：双核体与树木建立共生关系，形成外生菌根——菌丝在树根外形成鞘（菌套），并部分侵入根的表皮层之间形成哈蒂氏网，但不进入细胞内。\n3. 共生交换：\n   · 蘑菇为树木：极大地增加树木吸收水分和矿物质（特别是磷、氮）的能力\n   · 树木为蘑菇：提供碳水化合物（糖类）作为能量来源\n4. 关键条件：需要特定的宿主树种（如松树）、适宜的土壤pH值（5.0-6.5）和良好的排水条件。'
+    const introText = '第二阶段：双核共生关系建立\n\n这是蘑菇能否存活和生长的核心，通常持续数年。\n\n1. 接触与识别：蘑菇的双核体接触并包围宿主树木（如松树）的细小根尖。\n2. 形成菌根：双核体与树木建立共生关系，形成外生菌根——菌丝在树根外形成鞘（菌套），并部分侵入根的表皮层之间形成哈蒂氏网，但不进入细胞内。\n3. 共生交换：\n- 蘑菇为树木：极大地增加树木吸收水分和矿物质（特别是磷、氮）的能力\n- 树木为蘑菇：提供碳水化合物（糖类）作为能量来源\n4. 关键条件：需要特定的宿主树种（如松树）、适宜的土壤pH值（5.0-6.5）和良好的排水条件。'
 
     wx.showModal({
       title: '植物介绍',
@@ -408,7 +402,7 @@ Page({
   },
 
   showPlantIntroStage3() {
-    const introText = '第三阶段：出菇（子实体形成）\n\n这是蘑菇最壮观的生命阶段。\n\n1. 环境刺激：当温度、湿度、光照等条件适宜时，菌丝体开始聚集形成"原基"（子实体原基）。\n2. 原基发育：原基逐渐分化，形成蘑菇的各个结构——菌盖、菌柄、菌褶等。\n3. 快速生长：蘑菇子实体可以在数天内从原基长到成熟，是自然界中生长最快的生物之一。\n4. 关键条件：\n   · 温度骤降（"冷刺激"）\n   · 高湿度（85-95%）\n   · 适当的光照（诱导菌盖形成）\n   · 充足的营养储备'
+    const introText = '第三阶段：出菇（子实体形成）\n\n这是蘑菇最壮观的生命阶段。\n\n1. 环境刺激：当温度、湿度、光照等条件适宜时，菌丝体开始聚集形成"原基"（子实体原基）。\n2. 原基发育：原基逐渐分化，形成蘑菇的各个结构——菌盖、菌柄、菌褶等。\n3. 快速生长：蘑菇子实体可以在数天内从原基长到成熟，是自然界中生长最快的生物之一。\n4. 关键条件：\n- 温度骤降（"冷刺激"）\n- 高湿度（85-95%）\n- 适当的光照（诱导菌盖形成）\n- 充足的营养储备'
 
     wx.showModal({
       title: '植物介绍',
@@ -419,7 +413,7 @@ Page({
   },
 
   showPlantIntroStage4() {
-    const introText = '第四阶段：采收\n\n这是收获劳动成果的时刻。\n\n1. 采收时机：当蘑菇菌盖完全展开但尚未释放孢子时是最佳采收时机。\n2. 采收方法：\n   · 轻轻旋转蘑菇基部\n   · 避免损伤周围的菌丝体\n   · 保持菌盖完整\n3. 采收后处理：\n   · 及时清理采收痕迹\n   · 保持环境湿度\n   · 等待下一轮出菇\n4. 注意事项：\n   · 不要过度采收\n   · 保留部分蘑菇让其释放孢子\n   · 为下一轮生长做准备'
+    const introText = '第四阶段：采收\n\n这是收获劳动成果的时刻。\n\n1. 采收时机：当蘑菇菌盖完全展开但尚未释放孢子时是最佳采收时机。\n2. 采收方法：\n- 轻轻旋转蘑菇基部\n- 避免损伤周围的菌丝体\n- 保持菌盖完整\n3. 采收后处理：\n- 及时清理采收痕迹\n- 保持环境湿度\n- 等待下一轮出菇\n4. 注意事项：\n- 不要过度采收\n- 保留部分蘑菇让其释放孢子\n- 为下一轮生长做准备'
 
     wx.showModal({
       title: '植物介绍',

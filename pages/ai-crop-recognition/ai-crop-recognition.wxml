@@ -1,0 +1,69 @@
+<view class="page">
+  <view class="hero">
+    <image class="hero-image" src="{{imagePath}}" mode="aspectFill" />
+    <view class="hero-mask"></view>
+    <view class="hero-topbar">
+      <view class="top-btn" bindtap="backHome">
+        <van-icon name="arrow-left" size="18px" color="#fff" />
+      </view>
+      <view class="title-pill">AI识农</view>
+      <view class="top-btn" bindtap="pickImage">
+        <van-icon name="photograph" size="18px" color="#fff" />
+      </view>
+    </view>
+    <view class="hero-status">
+      <view class="status-tag" wx:if="{{loading}}">识别中...</view>
+      <view class="status-tag success" wx:else>识别完成</view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="crop-name">{{cropName || '正在识别作物'}}</view>
+    <view class="crop-meta">
+      <text>生长阶段：{{growthStage || '—'}}</text>
+      <text>约 {{harvestDays || '—'}} 天后可采摘</text>
+      <text>置信度：{{confidence || '—'}}</text>
+    </view>
+
+    <view class="speech-card">
+      <view class="speech-dot"></view>
+      <text class="speech-text">{{speechText}}</text>
+      <view class="speech-actions">
+        <view class="play-btn" bindtap="playSpeech" data-text="{{speechText}}">
+          <van-icon name="volume-o" size="16px" />
+          <text>{{playing ? '播报中' : '重播'}}</text>
+        </view>
+        <view class="play-btn" bindtap="copyDebugBase64">
+          <van-icon name="description" size="16px" />
+          <text>复制测试入参</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="chat-box">
+      <view class="chat-list">
+        <view wx:for="{{messages}}" wx:key="id" class="chat-item {{item.type}}">
+          <text class="chat-text">{{item.content}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="input-wrap">
+      <view class="input-card">
+        <van-field
+          value="{{followUpText}}"
+          placeholder="继续追问：怎么养护、什么时候采、要注意什么？"
+          border="false"
+          bind:input="onInputChange"
+          confirm-type="send"
+          bind:confirm="sendFollowUp"
+        />
+        <view class="send-btn" bindtap="sendFollowUp">发送</view>
+      </view>
+      <view class="debug-row">
+        <view class="debug-btn" bindtap="copyBase64Only">复制base64</view>
+        <view class="debug-btn" bindtap="copyDebugBase64">复制测试JSON</view>
+      </view>
+    </view>
+  </view>
+</view>

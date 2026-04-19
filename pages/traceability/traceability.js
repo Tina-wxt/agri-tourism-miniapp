@@ -169,22 +169,30 @@ Page({
   },
 
   toggleFarmFav() {
-    var selectedFarmId = this.data.selectedFarmId
-    var farms = this.data.farms
-    var nextFarms = farms.map(function(farm) {
-      if (farm.id === selectedFarmId) {
-        return Object.assign({}, farm, { isFav: !farm.isFav })
-      }
-      return farm
+    wx.showToast({
+      title: '请点击「AI识农」',
+      icon: 'none'
     })
+  },
 
-    this.setData({ farms: nextFarms }, function() {
-      this.syncCurrentFarmData()
-      wx.showToast({
-        title: this.data.currentFarm.isFav ? '已收藏' : '已取消',
-        icon: 'none'
-      })
-    }.bind(this))
+  openAiRecognition() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['camera'],
+      camera: 'back',
+      success: (res) => {
+        const file = (res.tempFiles && res.tempFiles[0]) || {}
+        const imagePath = file.tempFilePath || ''
+        if (!imagePath) return
+        wx.navigateTo({
+          url: `/pages/ai-crop-recognition/ai-crop-recognition?imagePath=${encodeURIComponent(imagePath)}`
+        })
+      },
+      fail: () => {
+        wx.showToast({ title: '已取消拍摄', icon: 'none' })
+      }
+    })
   },
 
   openActivityDetail(e) {

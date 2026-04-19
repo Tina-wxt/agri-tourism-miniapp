@@ -27,6 +27,7 @@
     "pages/address-edit/address-edit",
     "pages/coupon/coupon",
     "pages/traceability/traceability",
+    "pages/ai-crop-recognition/ai-crop-recognition",
     "pages/planting-game/planting-game"
   ],
   "subpackages": [
@@ -92,26 +93,11 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "首页"
-      },
-      {
-        "pagePath": "pages/trip/trip",
-        "text": "AI攻略"
-      },
-      {
-        "pagePath": "pages/guide/guide",
-        "text": "导览"
-      },
-      {
-        "pagePath": "pages/traceability/traceability",
-        "text": "智慧农场"
-      },
-      {
-        "pagePath": "pages/user/user",
-        "text": "我的"
-      }
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/trip/trip", "text": "AI攻略" },
+      { "pagePath": "pages/guide/guide", "text": "导览" },
+      { "pagePath": "pages/traceability/traceability", "text": "智慧农场" },
+      { "pagePath": "pages/user/user", "text": "我的" }
     ]
   },
   "usingComponents": {
@@ -155,8 +141,5 @@
       "desc": "您的位置信息将用于提供更好的服务"
     }
   },
-  "requiredPrivateInfos": [
-    "chooseAddress",
-    "getLocation"
-  ]
+  "requiredPrivateInfos": ["chooseAddress", "getLocation"]
 }
