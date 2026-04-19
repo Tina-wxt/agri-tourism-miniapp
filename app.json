@@ -51,7 +51,6 @@
     { "root": "pages/ticket-verify", "pages": ["ticket-verify"] },
     { "root": "pages/culture-knowledge", "pages": ["culture-knowledge"] },
     { "root": "pages/culture-knowledge-detail", "pages": ["culture-knowledge-detail"] },
-    { "root": "pages/nanxi-vision", "pages": ["nanxi-vision"] },
     { "root": "pages/my-owned", "pages": ["my-owned"] },
     { "root": "pages/owned-item-detail", "pages": ["owned-item-detail"] },
     { "root": "pages/aftersale", "pages": ["aftersale"] },

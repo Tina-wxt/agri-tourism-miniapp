@@ -1,7 +1,0 @@
-{
-  "navigationBarTitleText": "AI识农",
-  "usingComponents": {
-    "van-icon": "@vant/weapp/icon/index",
-    "van-field": "@vant/weapp/field/index"
-  }
-}

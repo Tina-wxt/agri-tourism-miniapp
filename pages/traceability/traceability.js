@@ -179,6 +179,7 @@ Page({
     wx.chooseMedia({
       count: 1,
       mediaType: ['image'],
+      sizeType: ['compressed'],
       sourceType: ['camera'],
       camera: 'back',
       success: (res) => {

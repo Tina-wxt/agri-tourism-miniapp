@@ -658,7 +658,7 @@ Page({
     // 如果是普宁南溪发展图景，跳转到专门的页面
     if (id === 'of-vision') {
       wx.navigateTo({
-        url: '/pages/nanxi-vision/nanxi-vision'
+        url: '/pages/ai-crop-recognition/ai-crop-recognition'
       });
       return;
     }

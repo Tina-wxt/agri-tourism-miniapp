@@ -1,8 +1,9 @@
 {
   "navigationBarTitleText": "AI识农",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
   "usingComponents": {
     "van-icon": "@vant/weapp/icon/index",
-    "van-field": "@vant/weapp/field/index",
-    "van-button": "@vant/weapp/button/index"
+    "van-field": "@vant/weapp/field/index"
   }
 }
