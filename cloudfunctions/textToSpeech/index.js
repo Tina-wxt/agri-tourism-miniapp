@@ -1,97 +1,105 @@
-// 云函数：文本转语音（TTS）
+/**
+ * 文本转语音（TTS）
+ * 使用硅基流动 OpenAPI /v1/audio/speech（与项目内 callSiliconFlow 一致，返回 mp3 二进制）
+ * 环境变量：SILICONFLOW_API_KEY（与 aiCropRecognize / aiCropChat 相同）
+ */
 const cloud = require('wx-server-sdk')
 const https = require('https')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
-// Coze 配置
-const COZE_CONFIG = {
-  botId: '7566200921123143743',
-  apiKey: 'YOUR_COZE_PAT'
+const SF_HOST = 'api.siliconflow.cn'
+const SF_PATH = '/v1/audio/speech'
+
+const TTS_BODY = {
+  model: 'FunAudioLLM/CosyVoice2-0.5B',
+  voice: 'FunAudioLLM/CosyVoice2-0.5B:claire',
+  response_format: 'mp3',
+  speed: 1.0,
+  stream: false
 }
 
-exports.main = async (event, context) => {
-  const { text, language = 'zh-CN' } = event
-  
+exports.main = async (event) => {
+  const text = event && String(event.text || '').trim()
   if (!text) {
+    return { success: false, message: '文本不能为空' }
+  }
+
+  const apiKey = process.env.SILICONFLOW_API_KEY
+  if (!apiKey) {
     return {
       success: false,
-      message: '文本不能为空'
+      message: '未配置 SILICONFLOW_API_KEY（请在云函数环境变量中配置，与 AI识农 相同）'
     }
   }
-  
+
   try {
-    // 调用 Coze TTS API
-    const audioData = await callCozeTextToSpeech(text, language)
-    
-    return {
-      success: true,
-      audioData: audioData
-    }
+    const audioData = await siliconFlowTts(text, apiKey)
+    return { success: true, audioData }
   } catch (err) {
-    console.error('TTS 失败', err)
+    console.error('TTS 失败', err && err.message)
     return {
       success: false,
-      message: 'TTS 失败: ' + err.message,
-      error: err.message
+      message: 'TTS 失败: ' + ((err && err.message) || '未知错误'),
+      error: err && err.message
     }
   }
 }
 
-// 调用 Coze 文本转语音 API
-function callCozeTextToSpeech(text, language) {
+function siliconFlowTts(text, apiKey) {
+  const payload = JSON.stringify({
+    ...TTS_BODY,
+    input: text
+  })
+
   return new Promise((resolve, reject) => {
-    const requestBody = JSON.stringify({
-      text: text,
-      voice_id: 'zh-CN-XiaoxiaoNeural',  // 中文女性语音
-      rate: 1.0,
-      pitch: 1.0
-    })
-    
-    const options = {
-      hostname: 'api.coze.cn',
-      port: 443,
-      path: '/v3/text_to_speech',
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${COZE_CONFIG.apiKey}`,
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(requestBody)
-      }
-    }
-    
-    const req = https.request(options, (res) => {
-      let data = ''
-      
-      res.on('data', (chunk) => {
-        data += chunk.toString('binary')
-      })
-      
-      res.on('end', () => {
-        try {
-          // 如果响应是 JSON，解析它
-          if (res.headers['content-type'] && res.headers['content-type'].includes('application/json')) {
-            const jsonData = JSON.parse(data)
-            if (jsonData.data && jsonData.data.audio) {
-              resolve(Buffer.from(jsonData.data.audio, 'base64').toString('base64'))
-            } else {
-              reject(new Error('无效的响应数据'))
+    const req = https.request(
+      {
+        hostname: SF_HOST,
+        path: SF_PATH,
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Length': Buffer.byteLength(payload)
+        },
+        timeout: 60000
+      },
+      (res) => {
+        const chunks = []
+        res.on('data', (c) => chunks.push(c))
+        res.on('end', () => {
+          const buf = Buffer.concat(chunks)
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            const ct = (res.headers['content-type'] || '').toLowerCase()
+            if (ct.includes('application/json')) {
+              try {
+                const j = JSON.parse(buf.toString('utf8'))
+                const msg =
+                  j.message || j.msg || JSON.stringify(j).slice(0, 200)
+                reject(new Error(msg || 'TTS 返回 JSON 错误'))
+              } catch (e) {
+                reject(new Error('TTS 响应异常'))
+              }
+              return
             }
-          } else {
-            // 直接返回音频数据
-            resolve(Buffer.from(data, 'binary').toString('base64'))
+            resolve(buf.toString('base64'))
+            return
           }
-        } catch (e) {
-          reject(e)
-        }
-      })
-    })
-    
-    req.on('error', (e) => {
-      reject(e)
-    })
-    
-    req.write(requestBody)
+          let errText = `HTTP ${res.statusCode}`
+          try {
+            const j = JSON.parse(buf.toString('utf8'))
+            errText = j.message || j.msg || errText
+          } catch (_) {
+            errText = buf.toString('utf8').slice(0, 200) || errText
+          }
+          reject(new Error(errText))
+        })
+      }
+    )
+    req.on('timeout', () => req.destroy(new Error('TTS 请求超时')))
+    req.on('error', reject)
+    req.write(payload)
     req.end()
   })
 }

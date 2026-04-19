@@ -513,6 +513,7 @@ Page({
       
       const res = await wx.cloud.callFunction({
         name: 'callCozeBot',
+        timeout: 60000,
         data: {
           message: content,
           conversationId: this.data.conversationId
@@ -525,6 +526,7 @@ Page({
 
       const messages = this.data.messages
       if (messages[aiMessageIndex]) {
+        const userQuery = messages[aiMessageIndex].originalUserQuery || ''
         const ok = res && res.result && res.result.success
         let rawResponseContent = ok && res.result.data ? String(res.result.data) : ''
         let responseContent = rawResponseContent
@@ -537,7 +539,6 @@ Page({
           const userTip = this.getFriendlyErrorMessage(res)
           console.log('⚠️ 返回异常，错误详情:', errorDetail)
 
-          const userQuery = messages[aiMessageIndex].originalUserQuery || ''
           const fallbackType = this.data.quickFallbackType || this.inferFallbackType(userQuery)
           const fallbackText = this.getQuickFallbackText(fallbackType)
           const finalText = fallbackText || `抱歉，${userTip}`
