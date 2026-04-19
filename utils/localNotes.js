@@ -26,6 +26,14 @@ const DEFAULT_HOME_NOTES = [
     image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/德溪园农庄1.jpg',
     likes: 84,
     location: '德溪园农庄'
+  },
+  {
+    id: 104,
+    title: '里湖古街夜色散步',
+    content: '晚饭后在古街慢慢走，灯光和人文氛围都很舒服。',
+    image: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png',
+    likes: 72,
+    location: '里湖镇'
   }
 ]
 
@@ -66,6 +74,18 @@ const FORUM_SAMPLE_LIST = [
     time: '6小时前',
     likes: 12,
     comments: 4,
+    shares: 1,
+    isLiked: false
+  },
+  {
+    id: 'sample4',
+    user: { avatar: DEFAULT_AVATAR, nickname: '散步爱好者' },
+    content: '里湖古街晚上特别适合散步，街巷安静又有烟火气。',
+    images: ['cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/nxgz1.png'],
+    location: '里湖镇',
+    time: '8小时前',
+    likes: 9,
+    comments: 2,
     shares: 1,
     isLiked: false
   }
