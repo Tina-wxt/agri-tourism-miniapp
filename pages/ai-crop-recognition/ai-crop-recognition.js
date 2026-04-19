@@ -1,117 +1,284 @@
-const CLOUD_FUNCTION_NAME = 'aiCropRecognize'
+const CLOUD_RECOGNIZE = 'aiCropRecognize'
+const CLOUD_CHAT = 'aiCropChat'
+
+/** 客户端轮询有总时长上限，大图 base64 易触发 -404012，先压缩再上传 */
+function compressImageForRecognize(src) {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve(src)
+      return
+    }
+    if (!wx.compressImage) {
+      resolve(src)
+      return
+    }
+    wx.compressImage({
+      src,
+      quality: 68,
+      compressedWidth: 768,
+      success: (res) => resolve(res.tempFilePath || src),
+      fail: () => resolve(src)
+    })
+  })
+}
+
+function callCloud(name, data) {
+  return wx.cloud.callFunction({
+    name,
+    data,
+    config: {
+      timeout: 120000
+    }
+  })
+}
+
+/** 先传到云存储，callFunction 只带 fileID，避免超大 base64 触发 -404012 */
+function uploadCropImageToCloud(localPath) {
+  return new Promise((resolve, reject) => {
+    if (!wx.cloud || !wx.cloud.uploadFile) {
+      reject(new Error('no cloud'))
+      return
+    }
+    const ext = (localPath.match(/\.(\w+)$/) || [])[1] || 'jpg'
+    const cloudPath = `crop-temp/${Date.now()}_${Math.random()
+      .toString(36)
+      .slice(2, 11)}.${ext}`
+    wx.cloud.uploadFile({
+      cloudPath,
+      filePath: localPath,
+      success: (res) => {
+        if (res && res.fileID) resolve(res.fileID)
+        else reject(new Error('no fileID'))
+      },
+      fail: reject
+    })
+  })
+}
 
 Page({
   data: {
     imagePath: '',
-    imageBase64: '',
-    cropName: '',
-    confidence: '',
-    growthStage: '',
-    harvestDays: '',
-    speechText: '等待识别结果...',
+    introText: '',
+    speechText: '',
     loading: false,
     playing: false,
     conversationId: '',
     cropContext: null,
-    followUpText: '',
-    messages: []
+    suggestedQuestions: [],
+    chatMessages: [],
+    inputText: '',
+    scrollInto: '',
+    history: []
   },
 
   onLoad(options) {
     const imagePath = decodeURIComponent(options.imagePath || '')
     const conversationId = options.conversationId || `crop_${Date.now()}`
-    this.setData({ imagePath, conversationId, loading: !!imagePath })
-
+    this.setData({ conversationId })
     if (imagePath) {
+      this.setData({ imagePath, loading: true })
       this.recognize(imagePath)
     }
   },
 
+  normalizeBase64(raw) {
+    return String(raw || '')
+      .replace(/^data:image\/\w+;base64,/, '')
+      .replace(/\s+/g, '')
+  },
+
   async recognize(imagePath) {
-    const reqId = `crop_${Date.now()}`
     try {
       this.setData({ loading: true })
-      console.log(`[AI识农][${reqId}] 准备识别`, { imagePath })
+      const compressedPath = await compressImageForRecognize(imagePath)
+      if (compressedPath !== imagePath) {
+        this.setData({ imagePath: compressedPath })
+      }
 
-      const fs = wx.getFileSystemManager()
-      const rawBase64 = fs.readFileSync(imagePath, 'base64')
-      const imageBase64 = this.normalizeBase64(rawBase64)
-      console.log(`[AI识农][${reqId}] base64已生成`, { length: imageBase64 ? imageBase64.length : 0, head: imageBase64.slice(0, 16) })
+      let callPayload
+      try {
+        const fileID = await uploadCropImageToCloud(compressedPath)
+        callPayload = { fileID }
+      } catch (upErr) {
+        console.warn('[识农] 云存储上传失败，回退 base64', upErr)
+        const fs = wx.getFileSystemManager()
+        const rawBase64 = fs.readFileSync(compressedPath, 'base64')
+        callPayload = { imageBase64: this.normalizeBase64(rawBase64) }
+      }
 
-      this.setData({ imageBase64 })
+      const res = await callCloud(CLOUD_RECOGNIZE, callPayload)
 
-      const res = await wx.cloud.callFunction({
-        name: CLOUD_FUNCTION_NAME,
-        data: { imageBase64, debug: true }
-      })
-
-      console.log(`[AI识农][${reqId}] 云函数原始返回`, res)
       const result = (res && res.result) || {}
-      console.log(`[AI识农][${reqId}] 云函数结果`, result)
-
       if (!result.success) {
-        console.warn(`[AI识农][${reqId}] 识别失败`, result)
-        this.setData({ loading: false, speechText: `识别失败：${result.message || '未知原因'}` })
+        this.setData({
+          loading: false,
+          introText: result.message || '识别失败，请重试',
+          cropContext: null,
+          suggestedQuestions: []
+        })
         wx.showToast({ title: result.message || '识别失败', icon: 'none' })
         return
       }
 
       const cropContext = {
         cropName: result.cropName || '未知作物',
-        growthStage: result.growthStage || '未知阶段',
-        harvestDays: typeof result.harvestDays === 'number' ? result.harvestDays : (result.harvestDays || '不确定'),
-        confidence: result.confidence || '0.00',
-        source: result.source || (result.ingredientTop ? 'ingredient' : 'plant')
+        growthStage: result.growthStage || '',
+        harvestDays:
+          typeof result.harvestDays === 'number' ? result.harvestDays : null,
+        confidence: result.confidence || '',
+        speechText: result.speechText || '',
+        source: result.source || 'vision'
       }
-      const speechText = result.speechText || `这是${cropContext.cropName}，当前处于${cropContext.growthStage}，约${cropContext.harvestDays || '不确定'}天后可采摘。`
+      const speechText = result.speechText || ''
+      const suggestedQuestions = Array.isArray(result.suggestedQuestions)
+        ? result.suggestedQuestions.slice(0, 3)
+        : []
+
       this.setData({
-        cropName: cropContext.cropName,
-        confidence: cropContext.confidence,
-        growthStage: cropContext.growthStage,
-        harvestDays: cropContext.harvestDays,
-        speechText,
         cropContext,
-        messages: [{ id: `m_${Date.now()}`, type: 'ai', content: speechText, time: this.formatTime(new Date()) }],
+        speechText,
+        introText: speechText,
+        suggestedQuestions,
+        chatMessages: [],
+        history: [],
         loading: false
       })
       this.playSpeech(speechText)
     } catch (err) {
-      console.error(`[AI识农][${reqId}] 识别异常`, err)
-      this.setData({ loading: false, speechText: `调用异常：${(err && err.errMsg) || (err && err.message) || '未知错误'}` })
-      wx.showToast({ title: '识别失败', icon: 'none' })
+      console.error(err)
+      const msg = (err && err.errMsg) || ''
+      this.setData({
+        loading: false,
+        introText: msg.includes('-404012')
+          ? '识别请求超时，请重试或稍后重试'
+          : '识别异常，请检查网络后重试',
+        cropContext: null
+      })
+      if (msg.includes('-404012') || msg.includes('polling exceed')) {
+        wx.showToast({ title: '请求超时，已自动压缩图片，请重试', icon: 'none' })
+      } else {
+        wx.showToast({ title: '识别失败', icon: 'none' })
+      }
     }
   },
 
-  normalizeBase64(input) {
-    return String(input || '').replace(/^data:image\/\w+;base64,/, '').replace(/\s+/g, '')
+  playSpeech(text) {
+    const playText = text || this.data.speechText
+    if (!wx.cloud || !playText) return
+    this.setData({ playing: true })
+    wx.cloud
+      .callFunction({
+        name: 'textToSpeech',
+        data: { text: playText }
+      })
+      .then((res) => {
+        const audioData = res && res.result && res.result.audioData
+        if (!audioData) {
+          this.setData({ playing: false })
+          return
+        }
+        const fs = wx.getFileSystemManager()
+        const path = `${wx.env.USER_DATA_PATH}/crop_tts_${Date.now()}.mp3`
+        fs.writeFile({
+          filePath: path,
+          data: Buffer.from(audioData, 'base64'),
+          encoding: 'binary',
+          success: () => {
+            const ctx = wx.createInnerAudioContext()
+            ctx.src = path
+            ctx.play()
+            ctx.onEnded(() => this.setData({ playing: false }))
+            ctx.onError(() => this.setData({ playing: false }))
+          },
+          fail: () => this.setData({ playing: false })
+        })
+      })
+      .catch(() => this.setData({ playing: false }))
   },
 
-  copyDebugBase64() {
-    const payload = {
-      imageBase64: this.data.imageBase64 || '',
-      debug: true
-    }
-    wx.setClipboardData({
-      data: JSON.stringify(payload),
-      success: () => wx.showToast({ title: '已复制测试入参', icon: 'success' })
-    })
+  onInput(e) {
+    this.setData({ inputText: e.detail })
   },
 
-  copyBase64Only() {
-    if (!this.data.imageBase64) {
-      wx.showToast({ title: '暂无 base64', icon: 'none' })
+  buildHistoryFromMessages() {
+    return this.data.chatMessages.map((m) => ({
+      role: m.role,
+      content: m.content
+    }))
+  },
+
+  async sendChat(userText) {
+    const text = String(userText || '').trim()
+    if (!text) return
+    if (!this.data.cropContext) {
+      wx.showToast({ title: '请先拍摄识别作物', icon: 'none' })
       return
     }
-    wx.setClipboardData({
-      data: this.data.imageBase64,
-      success: () => wx.showToast({ title: '已复制 base64', icon: 'success' })
+
+    const msgs = this.data.chatMessages.slice()
+    const uid = `u_${Date.now()}`
+    msgs.push({ id: uid, role: 'user', content: text })
+    this.setData({ chatMessages: msgs, inputText: '' }, () => {
+      this.setData({ scrollInto: `msg-${msgs.length - 1}` })
     })
+
+    const history = this.buildHistoryFromMessages()
+    history.pop()
+
+    wx.showLoading({ title: '正在思考…', mask: true })
+    try {
+      const res = await callCloud(CLOUD_CHAT, {
+        message: text,
+        cropContext: this.data.cropContext,
+        conversationId: this.data.conversationId,
+        history
+      })
+      const answer =
+        (res && res.result && res.result.answer) ||
+        '我再帮你看看，可以换个说法吗？'
+      const msgs2 = this.data.chatMessages.slice()
+      msgs2.push({
+        id: `a_${Date.now()}`,
+        role: 'assistant',
+        content: answer
+      })
+      this.setData({ chatMessages: msgs2 }, () => {
+        this.setData({ scrollInto: `msg-${msgs2.length - 1}` })
+      })
+      this.playSpeech(answer)
+    } catch (e) {
+      console.error(e)
+      const msg = (e && e.errMsg) || ''
+      if (
+        msg.includes('-504003') ||
+        msg.includes('timed out') ||
+        msg.includes('-404012') ||
+        msg.includes('polling exceed')
+      ) {
+        wx.showToast({ title: '回答超时，请重试', icon: 'none' })
+      } else {
+        wx.showToast({ title: '回复失败', icon: 'none' })
+      }
+    } finally {
+      wx.hideLoading()
+    }
+  },
+
+  sendText() {
+    const t = this.data.inputText
+    this.sendChat(t)
+  },
+
+  quickAsk(e) {
+    const q = e.currentTarget.dataset.q
+    if (q) this.sendChat(q)
   },
 
   pickImage() {
     wx.chooseMedia({
       count: 1,
       mediaType: ['image'],
+      sizeType: ['compressed'],
       sourceType: ['album', 'camera'],
       camera: 'back',
       success: (res) => {
@@ -124,75 +291,23 @@ Page({
     })
   },
 
-  playSpeech(text) {
-    const playText = text || this.data.speechText
-    if (!wx.cloud || !playText) return
-    this.setData({ playing: true })
-    wx.cloud.callFunction({
-      name: 'textToSpeech',
-      data: { text: playText }
-    }).then((res) => {
-      const audioData = res && res.result && res.result.audioData
-      if (!audioData) return
-      const fs = wx.getFileSystemManager()
-      const path = `${wx.env.USER_DATA_PATH}/crop_speech_${Date.now()}.mp3`
-      fs.writeFile({
-        filePath: path,
-        data: Buffer.from(audioData, 'base64'),
-        encoding: 'binary',
-        success: () => {
-          const ctx = wx.createInnerAudioContext()
-          ctx.src = path
-          ctx.play()
-          ctx.onEnded(() => this.setData({ playing: false }))
-          ctx.onError(() => this.setData({ playing: false }))
-        },
-        fail: () => this.setData({ playing: false })
-      })
-    }).catch(() => this.setData({ playing: false }))
-  },
-
-  onInputChange(e) {
-    this.setData({ followUpText: e.detail.value })
-  },
-
-  async sendFollowUp() {
-    const text = String(this.data.followUpText || '').trim()
-    if (!text) return
-    const messages = this.data.messages.slice()
-    messages.push({ id: `u_${Date.now()}`, type: 'user', content: text, time: this.formatTime(new Date()) })
-    this.setData({ messages, followUpText: '' })
-
-    try {
-      const res = await wx.cloud.callFunction({
-        name: 'aiCropChat',
-        data: {
-          message: text,
-          cropContext: this.data.cropContext,
-          conversationId: this.data.conversationId
-        }
-      })
-      const answer = (res && res.result && res.result.answer) || '我再帮你看看。'
-      messages.push({ id: `a_${Date.now()}`, type: 'ai', content: answer, time: this.formatTime(new Date()) })
-      this.setData({ messages })
-      this.playSpeech(answer)
-    } catch (err) {
-      console.error(err)
-      wx.showToast({ title: '回复失败', icon: 'none' })
-    }
-  },
-
-  rePhoto() {
-    this.pickImage()
-  },
-
-  backHome() {
-    wx.switchTab({ url: '/pages/index/index' })
-  },
-
-  formatTime(date) {
-    const h = date.getHours()
-    const m = date.getMinutes()
-    return `${h < 10 ? '0' + h : h}:${m < 10 ? '0' + m : m}`
+  openCamera() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
+      sourceType: ['camera'],
+      camera: 'back',
+      success: (res) => {
+        const file = (res.tempFiles && res.tempFiles[0]) || {}
+        const path = file.tempFilePath || ''
+        if (!path) return
+        this.setData({ imagePath: path })
+        this.recognize(path)
+      },
+      fail: () => {
+        wx.showToast({ title: '已取消拍摄', icon: 'none' })
+      }
+    })
   }
 })

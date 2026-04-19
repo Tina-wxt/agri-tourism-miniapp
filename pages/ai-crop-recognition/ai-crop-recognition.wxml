@@ -1,69 +1,87 @@
 <view class="page">
-  <view class="hero">
-    <image class="hero-image" src="{{imagePath}}" mode="aspectFill" />
-    <view class="hero-mask"></view>
-    <view class="hero-topbar">
-      <view class="top-btn" bindtap="backHome">
-        <van-icon name="arrow-left" size="18px" color="#fff" />
-      </view>
-      <view class="title-pill">AI识农</view>
-      <view class="top-btn" bindtap="pickImage">
-        <van-icon name="photograph" size="18px" color="#fff" />
+  <view class="preview">
+    <image wx:if="{{imagePath}}" class="preview-img" src="{{imagePath}}" mode="aspectFill" />
+    <view wx:else class="preview-placeholder">
+      <text class="ph-title">拍摄作物</text>
+      <text class="ph-sub">对准叶片或果实，点击下方相机开始</text>
+    </view>
+
+    <view class="preview-tools">
+      <view class="tool-dot" />
+      <view class="tool-btn" bindtap="pickImage">
+        <van-icon name="search" size="20px" color="#ffffff" />
       </view>
     </view>
-    <view class="hero-status">
-      <view class="status-tag" wx:if="{{loading}}">识别中...</view>
-      <view class="status-tag success" wx:else>识别完成</view>
+
+    <view class="loading-mask" wx:if="{{loading}}">
+      <view class="loading-box">
+        <view class="spinner" />
+        <text>识别中…</text>
+      </view>
     </view>
   </view>
 
-  <view class="panel">
-    <view class="crop-name">{{cropName || '正在识别作物'}}</view>
-    <view class="crop-meta">
-      <text>生长阶段：{{growthStage || '—'}}</text>
-      <text>约 {{harvestDays || '—'}} 天后可采摘</text>
-      <text>置信度：{{confidence || '—'}}</text>
+  <view class="sheet">
+    <view class="intro-block">
+      <text class="intro-text">{{introText || (loading ? '正在识别作物…' : '请拍摄作物照片')}}</text>
     </view>
 
-    <view class="speech-card">
-      <view class="speech-dot"></view>
-      <text class="speech-text">{{speechText}}</text>
-      <view class="speech-actions">
-        <view class="play-btn" bindtap="playSpeech" data-text="{{speechText}}">
-          <van-icon name="volume-o" size="16px" />
-          <text>{{playing ? '播报中' : '重播'}}</text>
-        </view>
-        <view class="play-btn" bindtap="copyDebugBase64">
-          <van-icon name="description" size="16px" />
-          <text>复制测试入参</text>
-        </view>
+    <view
+      class="quick-section"
+      wx:if="{{cropContext && !loading && suggestedQuestions.length}}"
+    >
+      <text class="quick-label">快捷提问</text>
+      <view class="quick-chips">
+        <view
+          class="quick-chip"
+          wx:for="{{suggestedQuestions}}"
+          wx:key="idx"
+          wx:for-item="q"
+          wx:for-index="idx"
+          data-q="{{q}}"
+          hover-class="quick-chip--active"
+          hover-stay-time="80"
+          bindtap="quickAsk"
+        >{{q}}</view>
       </view>
     </view>
 
-    <view class="chat-box">
-      <view class="chat-list">
-        <view wx:for="{{messages}}" wx:key="id" class="chat-item {{item.type}}">
-          <text class="chat-text">{{item.content}}</text>
-        </view>
+    <scroll-view
+      wx:if="{{chatMessages.length}}"
+      class="chat-scroll"
+      scroll-y
+      scroll-with-animation
+      scroll-into-view="{{scrollInto}}"
+    >
+      <view
+        wx:for="{{chatMessages}}"
+        wx:key="id"
+        id="msg-{{index}}"
+        class="msg {{item.role}}"
+      >
+        <text class="msg-text">{{item.content}}</text>
       </view>
-    </view>
+    </scroll-view>
 
-    <view class="input-wrap">
-      <view class="input-card">
+    <view class="input-bar">
+      <view class="input-field-wrap">
         <van-field
-          value="{{followUpText}}"
-          placeholder="继续追问：怎么养护、什么时候采、要注意什么？"
-          border="false"
-          bind:input="onInputChange"
+          value="{{inputText}}"
+          placeholder="继续问作物怎么养护、怎么挑…"
+          border="{{false}}"
+          custom-class="field-inner"
+          bind:change="onInput"
           confirm-type="send"
-          bind:confirm="sendFollowUp"
+          bind:confirm="sendText"
         />
-        <view class="send-btn" bindtap="sendFollowUp">发送</view>
       </view>
-      <view class="debug-row">
-        <view class="debug-btn" bindtap="copyBase64Only">复制base64</view>
-        <view class="debug-btn" bindtap="copyDebugBase64">复制测试JSON</view>
-      </view>
+      <view class="send-pill" hover-class="send-pill--active" bindtap="sendText">发送</view>
+    </view>
+  </view>
+
+  <view class="fab-wrap">
+    <view class="fab" bindtap="openCamera">
+      <van-icon name="photograph" size="44px" color="#ffffff" />
     </view>
   </view>
 </view>
