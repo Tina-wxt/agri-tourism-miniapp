@@ -1,68 +1,81 @@
 <ai-float-button show="{{showAIFloat}}" />
 
 <view class="farm-page">
-  <image class="bg-image" mode="aspectFill" src="{{bgImage}}"></image>
-  <view class="overlay"></view>
+  <view class="custom-nav" style="height: {{navTotalHeight}}px;">
+    <image
+      class="custom-nav-bg"
+      src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/顶部背景.png"
+      mode="aspectFill"
+    />
+  </view>
 
-  <scroll-view class="page-scroll" scroll-y="true">
+  <scroll-view class="page-scroll" scroll-y="true" style="padding-top: {{navTotalHeight}}px;">
     <view class="page-inner">
-      <view class="top-switch-row">
-        <scroll-view class="farm-tabs" scroll-x="true" enable-flex="true" show-scrollbar="false">
-          <view
-            wx:for="{{farms}}"
-            wx:key="id"
-            class="farm-tab {{selectedFarmId === item.id ? 'active' : ''}}"
-            data-id="{{item.id}}"
-            bindtap="switchFarm"
-          >
-            {{item.name}}
+      <view class="top-bg-block">
+        <image
+          class="top-bg-image"
+          mode="aspectFill"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/背景图.png"
+        />
+        <view class="top-bg-fade"></view>
+        <view class="top-bg-content">
+          <view class="top-switch-row">
+            <scroll-view class="farm-tabs" scroll-x="true" enable-flex="true" show-scrollbar="false">
+              <view
+                wx:for="{{farms}}"
+                wx:key="id"
+                class="farm-tab {{selectedFarmId === item.id ? 'active' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="switchFarm"
+              >
+                {{item.name}}
+              </view>
+            </scroll-view>
           </view>
-        </scroll-view>
-        <view class="fav-icon-btn" bindtap="openAiRecognition">
-          <text class="fav-icon ai-entry">AI识农</text>
+
+          <view class="iot-card">
+            <view class="metrics-grid">
+              <view class="metric-item">
+                <text class="metric-label">温度</text>
+                <text class="metric-value">{{currentFarm.metrics.temp}}</text>
+                <text class="metric-unit">℃</text>
+              </view>
+              <view class="metric-item">
+                <text class="metric-label">湿度</text>
+                <text class="metric-value">{{currentFarm.metrics.humidity}}</text>
+                <text class="metric-unit">%</text>
+              </view>
+              <view class="metric-item">
+                <text class="metric-label">土壤</text>
+                <text class="metric-value">{{currentFarm.metrics.soil}}</text>
+                <text class="metric-unit">%</text>
+              </view>
+              <view class="metric-item">
+                <text class="metric-label">光照</text>
+                <text class="metric-value">{{currentFarm.metrics.light}}</text>
+                <text class="metric-unit">klux</text>
+              </view>
+            </view>
+
+            <view class="chart-wrap">
+              <view class="chart-title-row">
+                <text class="chart-title">📈 ECharts 趋势监测</text>
+                <text class="chart-sub">近 10 时段</text>
+              </view>
+              <canvas canvas-id="trendCanvas" id="trendCanvas" class="trend-canvas" width="{{canvasWidth}}" height="{{canvasHeight}}"></canvas>
+            </view>
+          </view>
         </view>
       </view>
 
-      <view class="iot-card">
-        <view class="metrics-grid">
-          <view class="metric-item">
-            <text class="metric-label">温度</text>
-            <text class="metric-value">{{currentFarm.metrics.temp}}</text>
-            <text class="metric-unit">℃</text>
-          </view>
-          <view class="metric-item">
-            <text class="metric-label">湿度</text>
-            <text class="metric-value">{{currentFarm.metrics.humidity}}</text>
-            <text class="metric-unit">%</text>
-          </view>
-          <view class="metric-item">
-            <text class="metric-label">土壤</text>
-            <text class="metric-value">{{currentFarm.metrics.soil}}</text>
-            <text class="metric-unit">%</text>
-          </view>
-          <view class="metric-item">
-            <text class="metric-label">光照</text>
-            <text class="metric-value">{{currentFarm.metrics.light}}</text>
-            <text class="metric-unit">klux</text>
-          </view>
-        </view>
-
-        <view class="chart-wrap">
-          <view class="chart-title-row">
-            <text class="chart-title">📈 ECharts 趋势监测</text>
-            <text class="chart-sub">近 10 时段</text>
-          </view>
-          <canvas canvas-id="trendCanvas" id="trendCanvas" class="trend-canvas" width="{{canvasWidth}}" height="{{canvasHeight}}"></canvas>
-        </view>
-      </view>
-
-      <view class="farm-info-card">
+      <view class="farm-info-card" bindtap="openAiRecognition">
+        <image
+          class="farm-info-bg"
+          mode="widthFix"
+          src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/AI识农框.png"
+          bindtap="openAiRecognition"
+        />
         <view class="farm-info-main">
-          <text class="farm-name">{{currentFarm.name}}</text>
-          <text class="farm-intro">{{currentFarm.intro}}</text>
-        </view>
-        <view class="collect-btn ai-entry-btn" bindtap="openAiRecognition">
-          AI识农
         </view>
       </view>
 
@@ -74,7 +87,11 @@
 
       <view class="content-section" wx:if="{{displayActivities.length}}">
         <view class="section-head">
-          <text class="section-title">体验活动</text>
+          <image
+            class="section-title-img"
+            mode="heightFix"
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/体验活动1.png"
+          />
         </view>
         <scroll-view class="activity-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
           <view class="activity-card" wx:for="{{displayActivities}}" wx:key="id" bindtap="openActivityDetail" data-item="{{item}}">
@@ -106,17 +123,41 @@
 
       <view class="bottom-section">
         <view class="ai-card">
-          <text class="ai-title">AI 智能农事建议</text>
-          <view class="advice-item" wx:for="{{currentFarm.aiAdvice}}" wx:key="index">
-            {{item}}
+          <image
+            class="card-title-img ai-title-img"
+            mode="heightFix"
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/AI农事建议.png"
+          />
+          <view class="card-merged-block">
+            <view class="advice-line" wx:for="{{currentFarm.aiAdvice}}" wx:key="index">
+              <image
+                class="line-icon"
+                mode="aspectFit"
+                src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/感叹号.png"
+              />
+              <text class="advice-text">{{item}}</text>
+            </view>
           </view>
         </view>
 
         <view class="comment-card">
-          <text class="comment-title">用户评论</text>
-          <view class="comment-item" wx:for="{{currentFarm.comments}}" wx:key="id">
-            <text class="comment-user">{{item.user}}</text>
-            <text class="comment-text">{{item.text}}</text>
+          <image
+            class="card-title-img"
+            mode="heightFix"
+            src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/用户评论.png"
+          />
+          <view class="card-merged-block">
+            <view class="comment-item" wx:for="{{currentFarm.comments}}" wx:key="id">
+              <view class="comment-head">
+                <image
+                  class="line-icon comment-dot-icon"
+                  mode="aspectFit"
+                  src="cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/小圆点.png"
+                />
+                <text class="comment-user">{{item.user}}</text>
+              </view>
+              <text class="comment-text">{{item.text}}</text>
+            </view>
           </view>
         </view>
       </view>

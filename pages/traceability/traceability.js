@@ -3,9 +3,9 @@ const app = getApp()
 Page({
   data: {
     showAIFloat: false,
-    bgImage: 'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/images/导览/智慧农场/智慧农场背景图.png',
+    navTotalHeight: 0,
     canvasWidth: 640,
-    canvasHeight: 220,
+    canvasHeight: 180,
     selectedFarmId: 'f1',
     currentFilter: 'all',
     farms: [
@@ -87,6 +87,7 @@ Page({
   },
 
   onLoad() {
+    this.initNavHeight()
     this.syncCurrentFarmData()
   },
 
@@ -97,24 +98,61 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 3 })
     }
+    // 切回页面时兜底重绘一次，避免 canvas 偶发空白
+    setTimeout(function() {
+      this.initCanvasSize(3)
+    }.bind(this), 60)
   },
 
   onReady() {
-    this.initCanvasSize()
+    // 兜底：某些机型/基础库下首次渲染节奏不同，onLoad->setData 回调可能早于节点真实布局
+    setTimeout(function() {
+      this.initCanvasSize(3)
+    }.bind(this), 50)
   },
 
-  initCanvasSize() {
+  initNavHeight() {
+    try {
+      var sys = wx.getSystemInfoSync() || {}
+      var statusBarHeight = sys.statusBarHeight || 0
+      var menu = wx.getMenuButtonBoundingClientRect ? wx.getMenuButtonBoundingClientRect() : null
+
+      var navBarHeight = 44
+      if (menu && menu.top && menu.height) {
+        navBarHeight = (menu.top - statusBarHeight) * 2 + menu.height
+      }
+
+      this.setData({
+        navTotalHeight: Math.round(statusBarHeight + navBarHeight)
+      })
+    } catch (e) {
+      this.setData({ navTotalHeight: 88 })
+    }
+  },
+
+  initCanvasSize(retryLeft) {
+    if (typeof retryLeft !== 'number') retryLeft = 0
     var query = wx.createSelectorQuery().in(this)
-    query.select('.trend-canvas').boundingClientRect()
+    query.select('#trendCanvas').boundingClientRect()
     query.exec(function(res) {
       if (res && res[0] && res[0].width && res[0].height) {
         this.setData({
           canvasWidth: Math.round(res[0].width),
           canvasHeight: Math.round(res[0].height)
         }, function() {
-          this.renderTrendChart()
+          // 避免少数机型上 setData 后画布还未刷新
+          setTimeout(function() {
+            this.renderTrendChart()
+          }.bind(this), 0)
         }.bind(this))
       } else {
+        if (retryLeft > 0) {
+          setTimeout(function() {
+            this.initCanvasSize(retryLeft - 1)
+          }.bind(this), 80)
+          return
+        }
+        // 最后兜底：即便拿不到节点尺寸，也按默认宽高尝试绘制
         this.renderTrendChart()
       }
     }.bind(this))
@@ -133,7 +171,15 @@ Page({
       displayActivities: displayActivities,
       displayProducts: displayProducts
     }, function() {
-      this.renderTrendChart()
+      if (typeof wx.nextTick === 'function') {
+        wx.nextTick(function() {
+          this.initCanvasSize(3)
+        }.bind(this))
+      } else {
+        setTimeout(function() {
+          this.initCanvasSize(3)
+        }.bind(this), 0)
+      }
     }.bind(this))
   },
 
@@ -237,7 +283,7 @@ Page({
     var width = this.data.canvasWidth || 640
     var height = this.data.canvasHeight || 220
     var topPadding = 30
-    var bottomPadding = 32
+    var bottomPadding = 18
     var leftPadding = 10
     var rightPadding = 10
     var chartHeight = height - topPadding - bottomPadding
