@@ -5,32 +5,11 @@
     "miniprogram": {
       "list": [
         {
-          "name": "",
-          "pathName": "pages/traceability/traceability",
+          "name": "pages/index/index",
+          "pathName": "pages/index/index",
           "query": "",
-          "launchMode": "default",
-          "scene": null
-        },
-        {
-          "name": "cs",
-          "pathName": "/pages/verify-records/verify-records",
-          "query": "",
-          "launchMode": "default",
-          "scene": null
-        },
-        {
-          "name": "导览",
-          "pathName": "pages/guide/guide",
-          "query": "",
-          "launchMode": "default",
-          "scene": null
-        },
-        {
-          "name": "行程",
-          "pathName": "pages/trip/trip",
-          "query": "",
-          "launchMode": "default",
-          "scene": null
+          "scene": null,
+          "launchMode": "default"
         },
         {
           "name": "pages/ai-assistant/ai-assistant",
@@ -49,6 +28,13 @@
         {
           "name": "pages/tour-planner/tour-planner",
           "pathName": "pages/tour-planner/tour-planner",
+          "query": "",
+          "launchMode": "default",
+          "scene": null
+        },
+        {
+          "name": "pages/test-char/test-char",
+          "pathName": "pages/test-char/test-char",
           "query": "",
           "launchMode": "default",
           "scene": null
@@ -64,7 +50,7 @@
     }
   },
   "setting": {
-    "urlCheck": false,
+    "urlCheck": true,
     "coverView": true,
     "lazyloadPlaceholderEnable": false,
     "skylineRenderEnable": false,
