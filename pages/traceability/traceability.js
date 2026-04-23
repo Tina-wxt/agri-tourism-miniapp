@@ -8,6 +8,30 @@ Page({
     canvasHeight: 180,
     selectedFarmId: 'f1',
     currentFilter: 'all',
+    checkinWallImages: [
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/青梅.png',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/鸡心种.jpg',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/普宁甜杨梅.jpg',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/普宁焦柑.jpg',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/普宁赤岗龙鳞荔枝.jpg',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/苹果蕉.jpg',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/普宁番石榴.jpg',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/利泰樱桃番茄.jpg',
+      'cloud://cloud1-6gipsb7i25b7525c.636c-cloud1-6gipsb7i25b7525c-1384503633/智慧农场/石硖龙眼.jpg'
+    ],
+    checkinWallTags: [
+      '青梅',
+      '鸡心种',
+      '普宁甜杨梅',
+      '普宁焦柑',
+      '普宁赤岗龙鳞荔枝',
+      '苹果蕉',
+      '普宁番石榴',
+      '利泰樱桃番茄',
+      '石硖龙眼'
+    ],
+    // 动态打卡状态：登录后从云端拉取用户打卡记录计算
+    myCheckinNames: [],
     farms: [
       {
         id: 'f1',
@@ -83,12 +107,14 @@ Page({
     ],
     currentFarm: null,
     displayActivities: [],
-    displayProducts: []
+    displayProducts: [],
+    displayCheckinWall: []
   },
 
   onLoad() {
     this.initNavHeight()
     this.syncCurrentFarmData()
+    this.loadMyCheckins()
   },
 
   onShow() {
@@ -102,6 +128,8 @@ Page({
     setTimeout(function() {
       this.initCanvasSize(3)
     }.bind(this), 60)
+
+    this.loadMyCheckins()
   },
 
   onReady() {
@@ -165,11 +193,13 @@ Page({
 
     var displayActivities = this.getDisplayActivities(currentFarm, this.data.currentFilter)
     var displayProducts = this.getDisplayProducts(currentFarm, this.data.currentFilter)
+    var displayCheckinWall = this.getDisplayCheckinWall(currentFarm, this.data.currentFilter)
 
     this.setData({
       currentFarm: currentFarm,
       displayActivities: displayActivities,
-      displayProducts: displayProducts
+      displayProducts: displayProducts,
+      displayCheckinWall: displayCheckinWall
     }, function() {
       if (typeof wx.nextTick === 'function') {
         wx.nextTick(function() {
@@ -193,6 +223,81 @@ Page({
     return farm.products || []
   },
 
+  getDisplayCheckinWall(farm, filter) {
+    if (filter === 'activity') return []
+    var products = (farm && farm.products) || []
+    var images = this.data.checkinWallImages || []
+    var tags = this.data.checkinWallTags || []
+    var myCheckinNames = this.data.myCheckinNames || []
+    var normalizeName = function(value) {
+      return String(value || '').replace(/\s+/g, '').trim()
+    }
+    var checkedNames = myCheckinNames.map(normalizeName).filter(Boolean)
+    var checkedNameMap = {}
+    checkedNames.forEach(function(name) {
+      checkedNameMap[name] = true
+    })
+    var cards = []
+    var total = 9
+
+    for (var i = 0; i < total; i++) {
+      var source = products[i] || {}
+      var tagText = tags[i] || ''
+      var normTag = normalizeName(tagText)
+      var checked = !!checkedNameMap[normTag]
+      if (!checked && normTag) {
+        // 兼容：打卡记录名称和墙上物品名不完全一致时，做包含匹配
+        checked = checkedNames.some(function(n) {
+          return n.includes(normTag) || normTag.includes(n)
+        })
+      }
+      cards.push({
+        id: source.id || ('checkin_' + i),
+        name: source.name || '',
+        link: source.link || '',
+        image: images[i] || '',
+        tagText: tagText,
+        checked: checked,
+        statusText: checked ? '已打卡' : '未打卡'
+      })
+    }
+    return cards
+  },
+
+  // 拉取“我的打卡记录”，并映射到九宫格状态
+  loadMyCheckins() {
+    if (!wx.cloud || !wx.cloud.callFunction) {
+      this.setData({ myCheckinNames: [] })
+      this.syncCurrentFarmData()
+      return
+    }
+
+    wx.cloud.callFunction({
+      name: 'getMyCheckins',
+      data: {}
+    }).then((res) => {
+      const payload = (res && res.result) || {}
+      if (!payload.success) {
+        this.setData({ myCheckinNames: [] })
+        this.syncCurrentFarmData()
+        return
+      }
+
+      const checkins = (payload.data && payload.data.checkins) || []
+      // 统一用 pointName 做匹配：pointName 命中九宫格物品名 => 已打卡
+      const names = checkins
+        .map((item) => (item && (item.pointName || item.name)) || '')
+        .filter(Boolean)
+
+      this.setData({ myCheckinNames: names }, () => {
+        this.syncCurrentFarmData()
+      })
+    }).catch(() => {
+      this.setData({ myCheckinNames: [] })
+      this.syncCurrentFarmData()
+    })
+  },
+
   switchFarm(e) {
     var id = e.currentTarget.dataset.id
     if (!id || id === this.data.selectedFarmId) return
@@ -210,7 +315,8 @@ Page({
     this.setData({
       currentFilter: filter,
       displayActivities: this.getDisplayActivities(currentFarm, filter),
-      displayProducts: this.getDisplayProducts(currentFarm, filter)
+      displayProducts: this.getDisplayProducts(currentFarm, filter),
+      displayCheckinWall: this.getDisplayCheckinWall(currentFarm, filter)
     })
   },
 

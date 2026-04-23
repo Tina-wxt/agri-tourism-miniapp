@@ -367,6 +367,143 @@
   font-weight: 700;
 }
 
+.checkin-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.checkin-wall-title-wrap {
+  position: relative;
+  display: inline-block;
+  padding-right: 6rpx;
+}
+
+.checkin-wall-title {
+  position: relative;
+  z-index: 2;
+  color: #2B2D39;
+  font-size: 28rpx;
+}
+
+.checkin-wall-title-decor {
+  position: absolute;
+  right: -2rpx;
+  bottom: -4rpx;
+  width: 58rpx;
+  height: 16rpx;
+  border-radius: 999rpx;
+  background: #D4F89D;
+  opacity: 0.95;
+  z-index: 1;
+}
+
+.checkin-wall-card {
+  position: relative;
+  background: #FFF4C8;
+  border: 3rpx solid #F0DD95;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 4rpx;
+  height: 232rpx;
+}
+
+.checkin-wall-image {
+  position: absolute;
+  top: 4rpx;
+  left: 4rpx;
+  width: calc(100% - 8rpx);
+  height: 157rpx;
+  border-radius: 20rpx;
+  z-index: 2;
+}
+
+.checkin-wall-image-mask {
+  position: absolute;
+  top: 4rpx;
+  left: 4rpx;
+  width: calc(100% - 8rpx);
+  height: 157rpx;
+  border-radius: 20rpx;
+  background: rgba(240, 239, 239, 0.10);
+  backdrop-filter: blur(5px);
+  z-index: 2;
+}
+
+.checkin-wall-image-tag {
+  position: absolute;
+  left: 4rpx;
+  top: 128rpx;
+  bottom: auto;
+  height: 34rpx;
+  padding: 0 10rpx;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4rpx 20rpx 4rpx 20rpx;
+  background: #C99E04;
+  z-index: 5;
+}
+
+.checkin-wall-image-tag-text {
+  font-size: 20rpx;
+  line-height: 1;
+  color: #FFFFFF;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateY(-1rpx);
+}
+
+.checkin-wall-status {
+  position: absolute;
+  left: 50%;
+  top: 168rpx;
+  transform: translateX(-50%);
+  width: 150rpx;
+  max-width: calc(100% - 24rpx);
+  height: 56rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.checkin-wall-status.is-checked {
+  background: #F6D973;
+}
+
+.checkin-wall-status.is-unchecked {
+  background: #E9E9E9;
+}
+
+.checkin-wall-status-clickable:active {
+  opacity: 0.88;
+}
+
+.checkin-wall-status-text {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #2B2D39;
+  transform: translateY(-1rpx);
+  white-space: nowrap;
+}
+
+.checkin-wall-status.is-checked .checkin-wall-status-text {
+  color: #685100;
+}
+
+.checkin-wall-status.is-unchecked .checkin-wall-status-text {
+  color: #606167;
+}
+.checkin-wall-inner {
+  width: 100%;
+  height: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 .bottom-section {
   margin-top: 22rpx;
 }

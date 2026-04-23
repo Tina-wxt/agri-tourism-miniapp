@@ -105,18 +105,35 @@
         </scroll-view>
       </view>
 
-      <view class="content-section" wx:if="{{displayProducts.length}}">
+      <view class="content-section" wx:if="{{displayCheckinWall.length}}">
         <view class="section-head">
-          <text class="section-title">农产品</text>
+          <view class="checkin-wall-title-wrap">
+            <text class="section-title checkin-wall-title">农场风物打卡墙</text>
+            <view class="checkin-wall-title-decor"></view>
+          </view>
         </view>
-        <view class="product-grid">
-          <view class="product-card" wx:for="{{displayProducts}}" wx:key="id" bindtap="openProductDetail" data-item="{{item}}">
-            <image class="product-image" mode="aspectFill" src="{{item.image}}"></image>
-            <view class="product-info">
-              <text class="product-name">{{item.name}}</text>
-              <text class="product-sub">{{item.sub}}</text>
-              <text class="product-price">¥{{item.price}}</text>
+        <view class="checkin-wall-grid">
+          <view class="checkin-wall-card" wx:for="{{displayCheckinWall}}" wx:key="id">
+            <image wx:if="{{item.image}}" class="checkin-wall-image" mode="aspectFill" src="{{item.image}}"></image>
+            <view wx:if="{{!item.checked}}" class="checkin-wall-image-mask"></view>
+            <view wx:if="{{item.tagText}}" class="checkin-wall-image-tag">
+              <text class="checkin-wall-image-tag-text">{{item.tagText}}</text>
             </view>
+
+            <view
+              wx:if="{{item.checked}}"
+              class="checkin-wall-status is-checked"
+            >
+              <text class="checkin-wall-status-text">{{item.statusText}}</text>
+            </view>
+            <view
+              wx:else
+              class="checkin-wall-status is-unchecked checkin-wall-status-clickable"
+              bindtap="openAiRecognition"
+            >
+              <text class="checkin-wall-status-text">{{item.statusText}}</text>
+            </view>
+            <view class="checkin-wall-inner"></view>
           </view>
         </view>
       </view>
